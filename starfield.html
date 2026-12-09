@@ -36331,10 +36331,12 @@ body #sf-hatch-list .sf-hl-tier-badge {
     'varying vec3 vWorldPos;',
     'uniform float uTime;',
     'uniform float uFade;',
+    'uniform float uLensMode;   // 0 = 赤道吸积盘, 1 = 上下引力透镜薄弧',
     'void main() {',
     '  float r = length(vLocalPos.xy);',
     '  float t = (r - 1.18) / (4.6 - 1.18);',
-    '  if (t < 0.0 || t > 1.0) discard;',
+    '  if (uLensMode < 0.5) { if (t < 0.0 || t > 1.0) discard; }',
+    '  else { if (r < 1.02 || r > 2.35) discard; }',
     '  float ang = atan(vLocalPos.y, vLocalPos.x);',
     '  float swirl = fbm4(vec3(r * 3.2, sin(ang * 3.0 + uTime * 1.3 - r * 3.8), cos(ang * 3.0 + uTime * 1.3 - r * 3.8)));',
     '  float streaks = 0.55 + 0.45 * sin(r * 38.0 - uTime * 3.2 + swirl * 6.5);',
@@ -36353,6 +36355,18 @@ body #sf-hatch-list .sf-hl-tier-badge {
     '  // ISCO 光子环：内缘一圈极细的亮环（Build 212 从 starfield-v3 回迁）',
     '  float photonRing = exp(-pow((r - 1.24) * 26.0, 2.0)) * 2.2;',
     '  col += vec3(0.95, 0.98, 1.00) * photonRing * doppler;',
+    '  // Build 212 第二波 A4: 独立 uLensMode 渲染被引力抬到视界上下的背面盘薄弧。',
+    '  // 真实卡冈图雅里这条弧来自"盘背面绕过黑洞被抬升"，形状是靠近视界的一道细弧，',
+    '  // 且只在上下两端明显（左右被视界遮住），所以用 |sin(ang)| 做上下权重。',
+    '  if (uLensMode > 0.5) {',
+    '    float upDown = abs(sin(ang));',
+    '    float lensBand = smoothstep(0.32, 0.985, upDown);',
+    '    float arcT = exp(-pow((r - 1.62) * 5.0, 2.0));',
+    '    float arcAlpha = clamp(lensBand * arcT * uFade * 0.88 * doppler, 0.0, 1.0);',
+    '    vec3 arcCol = mix(vec3(0.62, 0.78, 1.00), vec3(0.98, 0.94, 0.88), 0.38);',
+    '    gl_FragColor = vec4(arcCol * arcAlpha * 1.20, arcAlpha);',
+    '    return;',
+    '  }',
     '  float alpha = clamp(heat * (0.52 + 0.52 * streaks) * uFade + photonRing * 0.35, 0.0, 1.0);',
     '  gl_FragColor = vec4(col * dopTint * doppler * alpha * 1.35, alpha);',
     '}'
@@ -36883,7 +36897,7 @@ body #sf-hatch-list .sf-hl-tier-badge {
           transparent: true,
           depthWrite: false,
           blending: THREE.AdditiveBlending,
-          uniforms: { uTime: { value: 0 }, uFade: { value: 1.0 } }
+          uniforms: { uTime: { value: 0 }, uFade: { value: 1.0 }, uLensMode: { value: 0.0 } }
         });
         var bhRingGeo = new THREE.RingGeometry(1.18, 4.6, 128, 3);
         var bhDisk = new THREE.Mesh(bhRingGeo, bhDiskMat);
@@ -36893,10 +36907,21 @@ body #sf-hatch-list .sf-hl-tier-badge {
         // 起航点像素统计：mean 0.0089 / p99 0.287 / warm 0.0036（不再是纯黑全屏）。
         bhDisk.rotation.x = Math.PI * 0.5 - 0.16;
         bhG.add(bhDisk);
-        var bhHalo = new THREE.Mesh(new THREE.RingGeometry(1.02, 2.35, 128, 2), bhDiskMat);
+        // Build 212 A4: 透镜弧改用独立材质（同 shader 的 uLensMode=1 分支），不再与吸积盘共用
+        var bhHaloMat = new THREE.ShaderMaterial({
+          vertexShader: RING_VERT,
+          fragmentShader: BH_DISK_FRAG,
+          side: THREE.DoubleSide,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          uniforms: { uTime: { value: 0 }, uFade: { value: 1.0 }, uLensMode: { value: 1.0 } }
+        });
+        var bhHalo = new THREE.Mesh(new THREE.RingGeometry(1.02, 2.35, 128, 2), bhHaloMat);
         bhG.add(bhHalo);
         sc.add(bhG);
-        this.bhGroup = { group: bhG, core: bhCore, disk: bhDisk, halo: bhHalo, mat: bhDiskMat };
+        this.bhGroup = { group: bhG, core: bhCore, disk: bhDisk, halo: bhHalo,
+                         mat: bhDiskMat, haloMat: bhHaloMat };
 
         // 5. Spiral Galaxy Pool (5 galaxies)
         var galGeo = new THREE.PlaneGeometry(2, 2);
@@ -37359,7 +37384,13 @@ body #sf-hatch-list .sf-hl-tier-badge {
         bh.halo.lookAt(ex, ey, ez);
         bh.mat.uniforms.uTime.value = t;
         var bhDist = Math.hypot(bhFound.x - gc.eye[0], bhFound.y - gc.eye[1], bhFound.z - gc.eye[2]);
-        bh.mat.uniforms.uFade.value = Math.min(1.0, Math.max(0.0, (175000 - bhDist) / 32000));
+        var bhFade = Math.min(1.0, Math.max(0.0, (175000 - bhDist) / 32000));
+        bh.mat.uniforms.uFade.value = bhFade;
+        // Build 212 A4: 透镜弧改用独立材质，必须单独同步，否则那道弧会永远停在初始 uTime=0。
+        if (bh.haloMat) {
+          bh.haloMat.uniforms.uTime.value = t;
+          bh.haloMat.uniforms.uFade.value = bhFade;
+        }
       } else {
         this.bhGroup.group.visible = false;
       }
