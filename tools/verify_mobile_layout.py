@@ -46,8 +46,8 @@ CLOSE_ALL = ("() => {"
 # 不关闭，导致后面 4 个状态测的其实是「机库还开着」的复合态，并误报出 316px2 遮挡。
 TEARDOWN_JS = ("() => {"
     " const ids = ['sf-hatch','sf-hatch-list','codex-modal','settings-drawer','photo-mode',"
-    "'sf-surface-ui','sf-deep-choice','fleet-customizer','hangar-sheet'];"
-    " for (const i of ids) { const e = document.getElementById(i); if (e) e.classList.remove('on','open'); }"
+    "'sf-surface-ui','sf-deep-choice','fleet-customizer','hangar-sheet','sf-upgrades-modal','photo-ui','sf-docking-prompt'];"
+    " for (const i of ids) { const e = document.getElementById(i); if (e) e.classList.remove('on','open','active'); }"
     " for (const c of ['.fc-root','.fc-overlay','.codex-container','.photo-dock']) {"
     "   for (const e of document.querySelectorAll(c)) e.classList.remove('on','open'); }"
     " try { if (window.SFSurface && window.SFSurface.isActive && window.SFSurface.isActive()) window.SFSurface.exit(); } catch (e) {}"
@@ -90,7 +90,9 @@ STATES = [
             " if (c) c.click(); const r = document.getElementById('sf-hatch-list');"
             " if (r) r.classList.remove('on');"
             " const d = document.getElementById('settings-drawer'); if (!d) return false;"
-            " d.classList.add('open'); return true; }",
+            " d.classList.add('open');"
+            " document.body.classList.add('sf-modal-open');"
+            " return true; }",
          wait_js="() => !!document.getElementById('settings-drawer')"
                  " && document.getElementById('settings-drawer').classList.contains('open')",
          wait_ms=900),

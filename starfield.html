@@ -6385,6 +6385,9 @@ button:focus-visible{
   font-family:var(--ui-mono) !important;
 }
 #settings-drawer .codex-close{
+  /* Build 213 W3: 巡检实测该关闭键只有 10x36（单字符 ✕、横向 padding 为 0），
+     低于 36x36 触控标准；加 min-width 与居中，视觉不变。 */
+  min-width:40px !important;text-align:center !important;
   border:0 !important;
   border-bottom:1px solid rgba(230,237,242,.20) !important;
   background:none !important;
