@@ -9064,6 +9064,8 @@ body:has(#photo-ui.active) .sf-touch-cluster{
     },
 
     open() {
+      // Build 213 W3: 面板打开时隐藏右上 contract HUD，避免它压在面板标题/关闭键上（巡检实测 316/135px2 几何重叠）
+      document.body.classList.add('sf-modal-open');
       this.isOpen = true;
       const modal = document.getElementById('hangar-modal');
       if (modal) {
@@ -9076,6 +9078,8 @@ body:has(#photo-ui.active) .sf-touch-cluster{
     },
 
     close() {
+      // Build 213 W3: 面板关闭时恢复 contract HUD
+      document.body.classList.remove('sf-modal-open');
       this.isOpen = false;
       const modal = document.getElementById('hangar-modal');
       if (modal) {
@@ -10617,12 +10621,16 @@ const Codex = {
   },
 
   open() {
+    // Build 213 W3: 面板打开时隐藏右上 contract HUD，避免它压在面板标题/关闭键上（巡检实测 316/135px2 几何重叠）
+    document.body.classList.add('sf-modal-open');
     $('codex-modal').classList.add('open');
     if ($('comms-hud')) $('comms-hud').style.display = 'none';
     this.render();
   },
 
   close() {
+    // Build 213 W3: 面板关闭时恢复 contract HUD
+    document.body.classList.remove('sf-modal-open');
     $('codex-modal').classList.remove('open');
     if ($('comms-hud')) $('comms-hud').style.display = '';
   },
@@ -10779,6 +10787,8 @@ const PhotoStudio = {
   },
 
   open() {
+    // Build 213 W3: 面板打开时隐藏右上 contract HUD，避免它压在面板标题/关闭键上（巡检实测 316/135px2 几何重叠）
+    document.body.classList.add('sf-modal-open');
     if (!started) return;
     this.active = true;
     this.origPaused = paused;
@@ -10796,6 +10806,8 @@ const PhotoStudio = {
   },
 
   close() {
+    // Build 213 W3: 面板关闭时恢复 contract HUD
+    document.body.classList.remove('sf-modal-open');
     this.active = false;
     paused = this.origPaused;
     $('photo-ui').classList.remove('active');
@@ -11247,10 +11259,14 @@ const GameSettings = {
   },
 
   open() {
+    // Build 213 W3: 面板打开时隐藏右上 contract HUD，避免它压在面板标题/关闭键上（巡检实测 316/135px2 几何重叠）
+    document.body.classList.add('sf-modal-open');
     $('settings-drawer').classList.add('open');
   },
 
   close() {
+    // Build 213 W3: 面板关闭时恢复 contract HUD
+    document.body.classList.remove('sf-modal-open');
     $('settings-drawer').classList.remove('open');
   }
 };
@@ -28306,6 +28322,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     openDashboard() {
+      // Build 213 W3: 面板打开时隐藏右上 contract HUD，避免它压在面板标题/关闭键上（巡检实测 316/135px2 几何重叠）
+      document.body.classList.add('sf-modal-open');
       this.isDashboardOpen = true;
       const existing = document.getElementById('sf-focus-dashboard-modal');
       if (existing) existing.remove();
@@ -28381,6 +28399,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     closeDashboard() {
+      // Build 213 W3: 面板关闭时恢复 contract HUD
+      document.body.classList.remove('sf-modal-open');
       this.isDashboardOpen = false;
       const modal = document.getElementById('sf-focus-dashboard-modal');
       if (modal) {
@@ -30700,6 +30720,7 @@ document.addEventListener('DOMContentLoaded', () => {
   var style = document.createElement('style');
   style.id = 'sf-contract-style';
   style.textContent = [
+    'body.sf-modal-open #sf-contract-hud{display:none !important}',
     '#sf-contract-hud{position:fixed;right:var(--pad,40px);top:calc(var(--pad,40px) + 34px);z-index:820;pointer-events:none;text-align:right;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;opacity:0;transform:translateY(-3px);transition:opacity .45s ease,transform .45s ease;text-shadow:0 2px 10px rgba(0,0,0,.85)}',
     '#sf-contract-hud.show{opacity:1;transform:none}',
     '#sf-contract-hud .sc-head{display:flex;align-items:baseline;justify-content:flex-end;gap:12px}',
