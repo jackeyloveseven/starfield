@@ -37136,6 +37136,15 @@ body #sf-hatch-list .sf-hl-tier-badge {
 
         // 8. Multi-Pass GPU HDR Bloom Setup (with FBO Completeness Check & Safe Fallback)
         this.initPostPipeline(window.innerWidth, window.innerHeight, Math.min(window.devicePixelRatio || 1, 2.0));
+
+        // Build 213 W6: 预热编译全部已建材质与后处理 pass。
+        // bench_perf_gc 实测：两轮预热后 600 帧内仍新增 2 个 shader program（黑洞与卡面首次
+        // 出现时才编译），真机上就是一次性卡顿。引擎 init 结束时一次性 compile 是唯一能在
+        // 这一侧覆盖的做法；gl.finish() 确保编译真的落地而不是被延迟到下次 draw。
+        try {
+          this.renderer.compile(sc, cam);
+          this.renderer.getContext().finish();
+        } catch (e) {}
         return true;
       } catch (err) {
         console.warn('[StarfieldGPURendererV3] Init fallback:', err);
@@ -37832,6 +37841,8 @@ body #sf-hatch-list .sf-hl-tier-badge {
         this.glCanvas = cv; this.renderer = r; this.scene = sc; this.cam = cam;
         this.group = grp; this.body = body; this.atmo = atmo; this.ring = ring;
         this.wonder = wonder; this.moon = moon; this.pU = pU; this.aU = aU; this.rU = rU;
+        // Build 213 W6: 卡面渲染器同样预热编译（这是 bench 里剩下的最后 1 个惰性 program）。
+        try { r.compile(sc, cam); r.getContext().finish(); } catch (e) {}
         this.ok = true;
         return true;
       } catch (e) {
