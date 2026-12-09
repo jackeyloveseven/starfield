@@ -1,12 +1,12 @@
 {
   "tool": "tools/verify_surface_lifecycle.py",
   "schema": 1,
-  "generated_at": "2026-12-09T19:01:17+08:00",
-  "generated_from_cwd": "D:\\Game",
+  "generated_at": "2026-12-09T23:33:32+08:00",
+  "generated_from_cwd": "D:\\items\\code\\projects\\starfield\\starfield-pub",
   "target": "D:\\items\\code\\projects\\starfield\\starfield-pub\\starfield.html",
   "verdict": "PASS",
   "failing_checks": [],
-  "wall_time_s": 145.9,
+  "wall_time_s": 141.5,
   "thresholds": {
     "surface_dark_max": 0.85,
     "surface_bright_max": 0.5,
@@ -66,7 +66,7 @@
   },
   "environment": {
     "target": "D:\\items\\code\\projects\\starfield\\starfield-pub\\starfield.html",
-    "url": "http://127.0.0.1:32495/starfield.html",
+    "url": "http://127.0.0.1:55215/starfield.html",
     "viewport": [
       1280,
       720
@@ -87,25 +87,25 @@
     ],
     "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
     "boot_contexts": {
-      "alive": 3,
+      "alive": 4,
       "lost": 1,
-      "created": 4
+      "created": 5
     },
     "boot": {
-      "alive_webgl_contexts": 3,
+      "alive_webgl_contexts": 4,
       "by_canvas": {
         "#anon": {
-          "alive": 2,
+          "alive": 3,
           "lost": 1,
-          "draws": 4
+          "draws": 141
         },
         "sf-gpu-stage": {
           "alive": 1,
           "lost": 0,
-          "draws": 4915
+          "draws": 4669
         }
       },
-      "js_heap_bytes": 33990757
+      "js_heap_bytes": 36051773
     }
   },
   "check_summary": [
@@ -295,9 +295,9 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "dark_ratio": 0.0036,
-        "bright_ratio": 0.0008,
-        "mean_luma": 0.1522
+        "dark_ratio": 0.0002,
+        "bright_ratio": 0.0006,
+        "mean_luma": 0.15442
       },
       "threshold": {
         "dark_ratio": "< 0.85",
@@ -337,7 +337,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "diff_400ms": 4.933
+        "diff_400ms": 6.719
       },
       "threshold": {
         "diff_400ms": "> 1.00"
@@ -394,9 +394,9 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "dark_ratio": 0.118,
-        "bright_ratio": 0.0014,
-        "mean_luma": 0.24565
+        "dark_ratio": 0.1153,
+        "bright_ratio": 0.0013,
+        "mean_luma": 0.23919
       },
       "threshold": {
         "dark_ratio": "< 0.85",
@@ -436,7 +436,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "diff_400ms": 11.527
+        "diff_400ms": 12.34
       },
       "threshold": {
         "diff_400ms": "> 1.00"
@@ -493,9 +493,9 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "dark_ratio": 0.1433,
+        "dark_ratio": 0.1492,
         "bright_ratio": 0.0015,
-        "mean_luma": 0.16717
+        "mean_luma": 0.16055
       },
       "threshold": {
         "dark_ratio": "< 0.85",
@@ -535,7 +535,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "diff_400ms": 14.324
+        "diff_400ms": 11.444
       },
       "threshold": {
         "diff_400ms": "> 1.00"
@@ -592,9 +592,9 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "dark_ratio": 0.0987,
-        "bright_ratio": 0.0014,
-        "mean_luma": 0.28115
+        "dark_ratio": 0.1012,
+        "bright_ratio": 0.0013,
+        "mean_luma": 0.28035
       },
       "threshold": {
         "dark_ratio": "< 0.85",
@@ -634,7 +634,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "diff_400ms": 5.858
+        "diff_400ms": 6.384
       },
       "threshold": {
         "diff_400ms": "> 1.00"
@@ -691,9 +691,9 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "dark_ratio": 0.0125,
-        "bright_ratio": 0.001,
-        "mean_luma": 0.20868
+        "dark_ratio": 0.0121,
+        "bright_ratio": 0.0011,
+        "mean_luma": 0.2081
       },
       "threshold": {
         "dark_ratio": "< 0.85",
@@ -733,7 +733,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "diff_400ms": 5.151
+        "diff_400ms": 6.306
       },
       "threshold": {
         "diff_400ms": "> 1.00"
@@ -790,9 +790,9 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "dark_ratio": 0.1162,
-        "bright_ratio": 0.002,
-        "mean_luma": 0.22835
+        "dark_ratio": 0.1142,
+        "bright_ratio": 0.0023,
+        "mean_luma": 0.22319
       },
       "threshold": {
         "dark_ratio": "< 0.85",
@@ -832,7 +832,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "diff_400ms": 15.999
+        "diff_400ms": 17.246
       },
       "threshold": {
         "diff_400ms": "> 1.00"
@@ -889,9 +889,9 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "dark_ratio": 0.0038,
-        "bright_ratio": 0.0026,
-        "mean_luma": 0.37808
+        "dark_ratio": 0.0043,
+        "bright_ratio": 0.0028,
+        "mean_luma": 0.37806
       },
       "threshold": {
         "dark_ratio": "< 0.85",
@@ -931,7 +931,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "diff_400ms": 11.411
+        "diff_400ms": 10.316
       },
       "threshold": {
         "diff_400ms": "> 1.00"
@@ -990,7 +990,7 @@
       "measured": {
         "dark_ratio": 0.0031,
         "bright_ratio": 0.0013,
-        "mean_luma": 0.2481
+        "mean_luma": 0.24991
       },
       "threshold": {
         "dark_ratio": "< 0.85",
@@ -1030,7 +1030,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "diff_400ms": 8.425
+        "diff_400ms": 8.46
       },
       "threshold": {
         "diff_400ms": "> 1.00"
@@ -1087,9 +1087,9 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "dark_ratio": 0.0271,
+        "dark_ratio": 0.0263,
         "bright_ratio": 0.0007,
-        "mean_luma": 0.12336
+        "mean_luma": 0.12417
       },
       "threshold": {
         "dark_ratio": "< 0.85",
@@ -1105,13 +1105,9 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "errs": [
-          1282
-        ],
+        "errs": [],
         "persistent": [],
-        "transient": [
-          1282
-        ],
+        "transient": [],
         "lost": false,
         "w": 1280,
         "h": 720,
@@ -1133,7 +1129,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "diff_400ms": 4.187
+        "diff_400ms": 3.521
       },
       "threshold": {
         "diff_400ms": "> 1.00"
@@ -1190,9 +1186,9 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "dark_ratio": 0.2342,
-        "bright_ratio": 0.0003,
-        "mean_luma": 0.1274
+        "dark_ratio": 0.2279,
+        "bright_ratio": 0.0007,
+        "mean_luma": 0.12586
       },
       "threshold": {
         "dark_ratio": "< 0.85",
@@ -1232,7 +1228,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "diff_400ms": 6.516
+        "diff_400ms": 4.753
       },
       "threshold": {
         "diff_400ms": "> 1.00"
@@ -1311,7 +1307,7 @@
       "pass": true,
       "gating": false,
       "measured": {
-        "diff": 57.555
+        "diff": 56.336
       },
       "threshold": {
         "diff": "> 2.00"
@@ -1344,8 +1340,8 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "mean_luma": 0.008,
-        "dark_ratio": 0.9744,
+        "mean_luma": 0.01002,
+        "dark_ratio": 0.9687,
         "ms_after_exit": 400
       },
       "threshold": {
@@ -1361,7 +1357,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "draws_delta": 347
+        "draws_delta": 366
       },
       "threshold": {
         "draws_delta": ">= 1"
@@ -1393,11 +1389,11 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "baseline": 3,
-        "before_enter": 3,
-        "after_exit": 3,
+        "baseline": 4,
+        "before_enter": 4,
+        "after_exit": 4,
         "delta": 0,
-        "created": 15
+        "created": 16
       },
       "threshold": {
         "after_exit": "<= baseline + 0"
@@ -1412,7 +1408,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "usedJSHeapSize": 37926170
+        "usedJSHeapSize": 39688477
       },
       "threshold": {
         "available": true
@@ -1472,7 +1468,7 @@
       "pass": true,
       "gating": false,
       "measured": {
-        "diff": 51.91
+        "diff": 55.944
       },
       "threshold": {
         "diff": "> 2.00"
@@ -1505,8 +1501,8 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "mean_luma": 0.00806,
-        "dark_ratio": 0.9744,
+        "mean_luma": 0.01007,
+        "dark_ratio": 0.9687,
         "ms_after_exit": 400
       },
       "threshold": {
@@ -1522,7 +1518,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "draws_delta": 308
+        "draws_delta": 528
       },
       "threshold": {
         "draws_delta": ">= 1"
@@ -1554,11 +1550,11 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "baseline": 3,
-        "before_enter": 3,
-        "after_exit": 3,
+        "baseline": 4,
+        "before_enter": 4,
+        "after_exit": 4,
         "delta": 0,
-        "created": 16
+        "created": 17
       },
       "threshold": {
         "after_exit": "<= baseline + 0"
@@ -1573,7 +1569,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "usedJSHeapSize": 38163697
+        "usedJSHeapSize": 40424109
       },
       "threshold": {
         "available": true
@@ -1617,7 +1613,7 @@
         "persistent": [],
         "transient": [],
         "lost": false,
-        "post_capture_err": 1282
+        "post_capture_err": 0
       },
       "threshold": {
         "persistent": 0,
@@ -1633,7 +1629,7 @@
       "pass": true,
       "gating": false,
       "measured": {
-        "diff": 37.721
+        "diff": 39.117
       },
       "threshold": {
         "diff": "> 2.00"
@@ -1666,8 +1662,8 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "mean_luma": 0.00809,
-        "dark_ratio": 0.9742,
+        "mean_luma": 0.0101,
+        "dark_ratio": 0.9686,
         "ms_after_exit": 400
       },
       "threshold": {
@@ -1683,7 +1679,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "draws_delta": 352
+        "draws_delta": 343
       },
       "threshold": {
         "draws_delta": ">= 1"
@@ -1715,11 +1711,11 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "baseline": 3,
-        "before_enter": 3,
-        "after_exit": 3,
+        "baseline": 4,
+        "before_enter": 4,
+        "after_exit": 4,
         "delta": 0,
-        "created": 17
+        "created": 18
       },
       "threshold": {
         "after_exit": "<= baseline + 0"
@@ -1734,7 +1730,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "usedJSHeapSize": 38002658
+        "usedJSHeapSize": 40142627
       },
       "threshold": {
         "available": true
@@ -1778,7 +1774,7 @@
         "persistent": [],
         "transient": [],
         "lost": false,
-        "post_capture_err": 0
+        "post_capture_err": 1282
       },
       "threshold": {
         "persistent": 0,
@@ -1794,7 +1790,7 @@
       "pass": true,
       "gating": false,
       "measured": {
-        "diff": 62.783
+        "diff": 59.061
       },
       "threshold": {
         "diff": "> 2.00"
@@ -1827,8 +1823,8 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "mean_luma": 0.00874,
-        "dark_ratio": 0.9731,
+        "mean_luma": 0.00852,
+        "dark_ratio": 0.974,
         "ms_after_exit": 400
       },
       "threshold": {
@@ -1844,7 +1840,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "draws_delta": 310
+        "draws_delta": 500
       },
       "threshold": {
         "draws_delta": ">= 1"
@@ -1876,11 +1872,11 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "baseline": 3,
-        "before_enter": 3,
-        "after_exit": 3,
+        "baseline": 4,
+        "before_enter": 4,
+        "after_exit": 4,
         "delta": 0,
-        "created": 18
+        "created": 19
       },
       "threshold": {
         "after_exit": "<= baseline + 0"
@@ -1895,7 +1891,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "usedJSHeapSize": 38040554
+        "usedJSHeapSize": 40163355
       },
       "threshold": {
         "available": true
@@ -1955,7 +1951,7 @@
       "pass": true,
       "gating": false,
       "measured": {
-        "diff": 31.672
+        "diff": 31.472
       },
       "threshold": {
         "diff": "> 2.00"
@@ -1988,8 +1984,8 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "mean_luma": 0.00876,
-        "dark_ratio": 0.9734,
+        "mean_luma": 0.01076,
+        "dark_ratio": 0.9674,
         "ms_after_exit": 400
       },
       "threshold": {
@@ -2005,7 +2001,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "draws_delta": 320
+        "draws_delta": 958
       },
       "threshold": {
         "draws_delta": ">= 1"
@@ -2037,11 +2033,11 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "baseline": 3,
-        "before_enter": 3,
-        "after_exit": 3,
+        "baseline": 4,
+        "before_enter": 4,
+        "after_exit": 4,
         "delta": 0,
-        "created": 19
+        "created": 20
       },
       "threshold": {
         "after_exit": "<= baseline + 0"
@@ -2056,7 +2052,7 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "usedJSHeapSize": 37587487
+        "usedJSHeapSize": 40488729
       },
       "threshold": {
         "available": true
@@ -2071,9 +2067,9 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "delta_mb": -0.32,
-        "first_bytes": 37926170,
-        "last_bytes": 37587487
+        "delta_mb": 0.76,
+        "first_bytes": 39688477,
+        "last_bytes": 40488729
       },
       "threshold": {
         "delta_mb": "< 15.0"
@@ -2088,8 +2084,8 @@
       "pass": true,
       "gating": true,
       "measured": {
-        "boot_baseline": 3,
-        "cycle_baseline": 3
+        "boot_baseline": 4,
+        "cycle_baseline": 4
       },
       "threshold": {
         "cycle_baseline": "<= boot_baseline"
@@ -2131,14 +2127,14 @@
         "env": "水世界浅滩 · SURFACE FLIGHT"
       },
       "frame": {
-        "mean_luma": 0.1522,
-        "std_luma": 0.07455,
-        "max_luma": 0.9471,
-        "dark_ratio": 0.0036,
-        "bright_ratio": 0.0008,
+        "mean_luma": 0.15442,
+        "std_luma": 0.07642,
+        "max_luma": 0.9089,
+        "dark_ratio": 0.0002,
+        "bright_ratio": 0.0006,
         "px": 921600
       },
-      "anim_diff": 4.933,
+      "anim_diff": 6.719,
       "gl": {
         "unavailable": false,
         "errs": [],
@@ -2176,14 +2172,14 @@
         "env": "工业船坞 · SURFACE FLIGHT"
       },
       "frame": {
-        "mean_luma": 0.24565,
-        "std_luma": 0.11847,
-        "max_luma": 0.9616,
-        "dark_ratio": 0.118,
-        "bright_ratio": 0.0014,
+        "mean_luma": 0.23919,
+        "std_luma": 0.11657,
+        "max_luma": 0.9505,
+        "dark_ratio": 0.1153,
+        "bright_ratio": 0.0013,
         "px": 921600
       },
-      "anim_diff": 11.527,
+      "anim_diff": 12.34,
       "gl": {
         "unavailable": false,
         "errs": [],
@@ -2221,14 +2217,14 @@
         "env": "未来科技 · SURFACE FLIGHT"
       },
       "frame": {
-        "mean_luma": 0.16717,
-        "std_luma": 0.11196,
-        "max_luma": 0.9157,
-        "dark_ratio": 0.1433,
+        "mean_luma": 0.16055,
+        "std_luma": 0.09873,
+        "max_luma": 0.9162,
+        "dark_ratio": 0.1492,
         "bright_ratio": 0.0015,
         "px": 921600
       },
-      "anim_diff": 14.324,
+      "anim_diff": 11.444,
       "gl": {
         "unavailable": false,
         "errs": [],
@@ -2266,14 +2262,14 @@
         "env": "原始有机 · SURFACE FLIGHT"
       },
       "frame": {
-        "mean_luma": 0.28115,
-        "std_luma": 0.10042,
-        "max_luma": 0.9944,
-        "dark_ratio": 0.0987,
-        "bright_ratio": 0.0014,
+        "mean_luma": 0.28035,
+        "std_luma": 0.10059,
+        "max_luma": 1.0,
+        "dark_ratio": 0.1012,
+        "bright_ratio": 0.0013,
         "px": 921600
       },
-      "anim_diff": 5.858,
+      "anim_diff": 6.384,
       "gl": {
         "unavailable": false,
         "errs": [],
@@ -2311,14 +2307,14 @@
         "env": "类地文明 · SURFACE FLIGHT"
       },
       "frame": {
-        "mean_luma": 0.20868,
-        "std_luma": 0.10296,
-        "max_luma": 0.8993,
-        "dark_ratio": 0.0125,
-        "bright_ratio": 0.001,
+        "mean_luma": 0.2081,
+        "std_luma": 0.10292,
+        "max_luma": 0.9036,
+        "dark_ratio": 0.0121,
+        "bright_ratio": 0.0011,
         "px": 921600
       },
-      "anim_diff": 5.151,
+      "anim_diff": 6.306,
       "gl": {
         "unavailable": false,
         "errs": [],
@@ -2356,14 +2352,14 @@
         "env": "发达城市 · SURFACE FLIGHT"
       },
       "frame": {
-        "mean_luma": 0.22835,
-        "std_luma": 0.13099,
-        "max_luma": 0.9633,
-        "dark_ratio": 0.1162,
-        "bright_ratio": 0.002,
+        "mean_luma": 0.22319,
+        "std_luma": 0.13129,
+        "max_luma": 0.9547,
+        "dark_ratio": 0.1142,
+        "bright_ratio": 0.0023,
         "px": 921600
       },
-      "anim_diff": 15.999,
+      "anim_diff": 17.246,
       "gl": {
         "unavailable": false,
         "errs": [],
@@ -2401,14 +2397,14 @@
         "env": "荒漠戈壁 · SURFACE FLIGHT"
       },
       "frame": {
-        "mean_luma": 0.37808,
-        "std_luma": 0.13854,
+        "mean_luma": 0.37806,
+        "std_luma": 0.13907,
         "max_luma": 0.9678,
-        "dark_ratio": 0.0038,
-        "bright_ratio": 0.0026,
+        "dark_ratio": 0.0043,
+        "bright_ratio": 0.0028,
         "px": 921600
       },
-      "anim_diff": 11.411,
+      "anim_diff": 10.316,
       "gl": {
         "unavailable": false,
         "errs": [],
@@ -2446,14 +2442,14 @@
         "env": "灾变废墟 · SURFACE FLIGHT"
       },
       "frame": {
-        "mean_luma": 0.2481,
-        "std_luma": 0.1095,
-        "max_luma": 0.8751,
+        "mean_luma": 0.24991,
+        "std_luma": 0.11159,
+        "max_luma": 0.8748,
         "dark_ratio": 0.0031,
         "bright_ratio": 0.0013,
         "px": 921600
       },
-      "anim_diff": 8.425,
+      "anim_diff": 8.46,
       "gl": {
         "unavailable": false,
         "errs": [],
@@ -2491,23 +2487,19 @@
         "env": "雷暴云海外 · SURFACE FLIGHT"
       },
       "frame": {
-        "mean_luma": 0.12336,
-        "std_luma": 0.06082,
+        "mean_luma": 0.12417,
+        "std_luma": 0.061,
         "max_luma": 0.874,
-        "dark_ratio": 0.0271,
+        "dark_ratio": 0.0263,
         "bright_ratio": 0.0007,
         "px": 921600
       },
-      "anim_diff": 4.187,
+      "anim_diff": 3.521,
       "gl": {
         "unavailable": false,
-        "errs": [
-          1282
-        ],
+        "errs": [],
         "persistent": [],
-        "transient": [
-          1282
-        ],
+        "transient": [],
         "lost": false,
         "w": 1280,
         "h": 720
@@ -2540,14 +2532,14 @@
         "env": "幽冥虚空 · SURFACE FLIGHT"
       },
       "frame": {
-        "mean_luma": 0.1274,
-        "std_luma": 0.10682,
-        "max_luma": 0.8087,
-        "dark_ratio": 0.2342,
-        "bright_ratio": 0.0003,
+        "mean_luma": 0.12586,
+        "std_luma": 0.10037,
+        "max_luma": 0.874,
+        "dark_ratio": 0.2279,
+        "bright_ratio": 0.0007,
         "px": 921600
       },
-      "anim_diff": 6.516,
+      "anim_diff": 4.753,
       "gl": {
         "unavailable": false,
         "errs": [],
@@ -2571,23 +2563,23 @@
   ],
   "cycles": {
     "baseline": {
-      "alive_webgl_contexts": 3,
-      "created": 14,
+      "alive_webgl_contexts": 4,
+      "created": 15,
       "by_canvas": {
         "#anon": {
-          "alive": 2,
+          "alive": 3,
           "lost": 1,
-          "draws": 4
+          "draws": 141
         },
         "sf-gpu-stage": {
           "alive": 1,
           "lost": 0,
-          "draws": 8151
+          "draws": 8899
         },
         "sf-surface-canvas": {
           "alive": 0,
           "lost": 10,
-          "draws": 30477
+          "draws": 33405
         }
       }
     },
@@ -2610,22 +2602,22 @@
         },
         "surface": {
           "frame": {
-            "mean_luma": 0.21172,
-            "std_luma": 0.10323,
-            "max_luma": 0.9858,
-            "dark_ratio": 0.0,
-            "bright_ratio": 0.0012,
+            "mean_luma": 0.21012,
+            "std_luma": 0.10371,
+            "max_luma": 0.8965,
+            "dark_ratio": 0.0112,
+            "bright_ratio": 0.001,
             "px": 921600
           },
           "drag": {
-            "moves_sent": 23,
+            "moves_sent": 22,
             "steps_planned": 40,
-            "duration_ms": 2091,
+            "duration_ms": 2137,
             "target_ms": 2000,
             "dx": -260,
             "dy": 90
           },
-          "post_drag_diff": 57.555,
+          "post_drag_diff": 56.336,
           "gl": {
             "unavailable": false,
             "errs": [],
@@ -2647,11 +2639,11 @@
         },
         "stage": {
           "frame_early": {
-            "mean_luma": 0.008,
-            "std_luma": 0.06044,
+            "mean_luma": 0.01002,
+            "std_luma": 0.06431,
             "max_luma": 0.932,
-            "dark_ratio": 0.9744,
-            "bright_ratio": 0.0011,
+            "dark_ratio": 0.9687,
+            "bright_ratio": 0.0013,
             "px": 921600
           },
           "context": {
@@ -2660,19 +2652,19 @@
             "w": 1280,
             "h": 720
           },
-          "draws_delta_600ms": 347,
-          "draws_total": 9186
+          "draws_delta_600ms": 366,
+          "draws_total": 9670
         },
         "contexts": {
-          "baseline": 3,
-          "before_enter": 3,
-          "after_exit": 3,
+          "baseline": 4,
+          "before_enter": 4,
+          "after_exit": 4,
           "delta": 0,
-          "created": 15
+          "created": 16
         },
         "heap": {
-          "usedJSHeapSize": 37926170,
-          "mb": 36.17
+          "usedJSHeapSize": 39688477,
+          "mb": 37.85
         },
         "pass": true
       },
@@ -2694,22 +2686,22 @@
         },
         "surface": {
           "frame": {
-            "mean_luma": 0.23772,
-            "std_luma": 0.1285,
-            "max_luma": 0.9547,
-            "dark_ratio": 0.1214,
-            "bright_ratio": 0.0015,
+            "mean_luma": 0.23253,
+            "std_luma": 0.13054,
+            "max_luma": 0.9544,
+            "dark_ratio": 0.1203,
+            "bright_ratio": 0.0018,
             "px": 921600
           },
           "drag": {
             "moves_sent": 28,
             "steps_planned": 40,
-            "duration_ms": 2070,
+            "duration_ms": 2103,
             "target_ms": 2000,
             "dx": -260,
             "dy": 90
           },
-          "post_drag_diff": 51.91,
+          "post_drag_diff": 55.944,
           "gl": {
             "unavailable": false,
             "errs": [],
@@ -2731,11 +2723,11 @@
         },
         "stage": {
           "frame_early": {
-            "mean_luma": 0.00806,
-            "std_luma": 0.06081,
+            "mean_luma": 0.01007,
+            "std_luma": 0.06465,
             "max_luma": 0.932,
-            "dark_ratio": 0.9744,
-            "bright_ratio": 0.0011,
+            "dark_ratio": 0.9687,
+            "bright_ratio": 0.0014,
             "px": 921600
           },
           "context": {
@@ -2744,19 +2736,19 @@
             "w": 1280,
             "h": 720
           },
-          "draws_delta_600ms": 308,
-          "draws_total": 10418
+          "draws_delta_600ms": 528,
+          "draws_total": 11286
         },
         "contexts": {
-          "baseline": 3,
-          "before_enter": 3,
-          "after_exit": 3,
+          "baseline": 4,
+          "before_enter": 4,
+          "after_exit": 4,
           "delta": 0,
-          "created": 16
+          "created": 17
         },
         "heap": {
-          "usedJSHeapSize": 38163697,
-          "mb": 36.4
+          "usedJSHeapSize": 40424109,
+          "mb": 38.55
         },
         "pass": true
       },
@@ -2778,22 +2770,22 @@
         },
         "surface": {
           "frame": {
-            "mean_luma": 0.153,
-            "std_luma": 0.07617,
-            "max_luma": 1.0,
-            "dark_ratio": 0.0065,
-            "bright_ratio": 0.0012,
+            "mean_luma": 0.15485,
+            "std_luma": 0.0773,
+            "max_luma": 0.9097,
+            "dark_ratio": 0.0181,
+            "bright_ratio": 0.001,
             "px": 921600
           },
           "drag": {
-            "moves_sent": 28,
+            "moves_sent": 29,
             "steps_planned": 40,
-            "duration_ms": 2070,
+            "duration_ms": 2090,
             "target_ms": 2000,
             "dx": -260,
             "dy": 90
           },
-          "post_drag_diff": 37.721,
+          "post_drag_diff": 39.117,
           "gl": {
             "unavailable": false,
             "errs": [],
@@ -2804,7 +2796,7 @@
             "h": 720
           },
           "post_capture_gl": {
-            "err": 1282,
+            "err": 0,
             "lost": false
           }
         },
@@ -2815,11 +2807,11 @@
         },
         "stage": {
           "frame_early": {
-            "mean_luma": 0.00809,
-            "std_luma": 0.06087,
+            "mean_luma": 0.0101,
+            "std_luma": 0.06472,
             "max_luma": 0.932,
-            "dark_ratio": 0.9742,
-            "bright_ratio": 0.0011,
+            "dark_ratio": 0.9686,
+            "bright_ratio": 0.0014,
             "px": 921600
           },
           "context": {
@@ -2828,19 +2820,19 @@
             "w": 1280,
             "h": 720
           },
-          "draws_delta_600ms": 352,
-          "draws_total": 11474
+          "draws_delta_600ms": 343,
+          "draws_total": 12685
         },
         "contexts": {
-          "baseline": 3,
-          "before_enter": 3,
-          "after_exit": 3,
+          "baseline": 4,
+          "before_enter": 4,
+          "after_exit": 4,
           "delta": 0,
-          "created": 17
+          "created": 18
         },
         "heap": {
-          "usedJSHeapSize": 38002658,
-          "mb": 36.24
+          "usedJSHeapSize": 40142627,
+          "mb": 38.28
         },
         "pass": true
       },
@@ -2862,22 +2854,22 @@
         },
         "surface": {
           "frame": {
-            "mean_luma": 0.161,
-            "std_luma": 0.10054,
-            "max_luma": 0.8859,
-            "dark_ratio": 0.1355,
+            "mean_luma": 0.15938,
+            "std_luma": 0.09774,
+            "max_luma": 0.8938,
+            "dark_ratio": 0.1375,
             "bright_ratio": 0.0013,
             "px": 921600
           },
           "drag": {
-            "moves_sent": 31,
+            "moves_sent": 37,
             "steps_planned": 40,
-            "duration_ms": 2083,
+            "duration_ms": 2055,
             "target_ms": 2000,
             "dx": -260,
             "dy": 90
           },
-          "post_drag_diff": 62.783,
+          "post_drag_diff": 59.061,
           "gl": {
             "unavailable": false,
             "errs": [],
@@ -2888,7 +2880,7 @@
             "h": 720
           },
           "post_capture_gl": {
-            "err": 0,
+            "err": 1282,
             "lost": false
           }
         },
@@ -2899,11 +2891,11 @@
         },
         "stage": {
           "frame_early": {
-            "mean_luma": 0.00874,
-            "std_luma": 0.06393,
+            "mean_luma": 0.00852,
+            "std_luma": 0.06335,
             "max_luma": 0.932,
-            "dark_ratio": 0.9731,
-            "bright_ratio": 0.0011,
+            "dark_ratio": 0.974,
+            "bright_ratio": 0.001,
             "px": 921600
           },
           "context": {
@@ -2912,19 +2904,19 @@
             "w": 1280,
             "h": 720
           },
-          "draws_delta_600ms": 310,
-          "draws_total": 12401
+          "draws_delta_600ms": 500,
+          "draws_total": 14135
         },
         "contexts": {
-          "baseline": 3,
-          "before_enter": 3,
-          "after_exit": 3,
+          "baseline": 4,
+          "before_enter": 4,
+          "after_exit": 4,
           "delta": 0,
-          "created": 18
+          "created": 19
         },
         "heap": {
-          "usedJSHeapSize": 38040554,
-          "mb": 36.28
+          "usedJSHeapSize": 40163355,
+          "mb": 38.3
         },
         "pass": true
       },
@@ -2946,22 +2938,22 @@
         },
         "surface": {
           "frame": {
-            "mean_luma": 0.12856,
-            "std_luma": 0.10193,
+            "mean_luma": 0.12848,
+            "std_luma": 0.10052,
             "max_luma": 0.8087,
-            "dark_ratio": 0.2304,
+            "dark_ratio": 0.2295,
             "bright_ratio": 0.0003,
             "px": 921600
           },
           "drag": {
-            "moves_sent": 32,
+            "moves_sent": 40,
             "steps_planned": 40,
-            "duration_ms": 2088,
+            "duration_ms": 2069,
             "target_ms": 2000,
             "dx": -260,
             "dy": 90
           },
-          "post_drag_diff": 31.672,
+          "post_drag_diff": 31.472,
           "gl": {
             "unavailable": false,
             "errs": [],
@@ -2983,11 +2975,11 @@
         },
         "stage": {
           "frame_early": {
-            "mean_luma": 0.00876,
-            "std_luma": 0.06432,
+            "mean_luma": 0.01076,
+            "std_luma": 0.06782,
             "max_luma": 0.932,
-            "dark_ratio": 0.9734,
-            "bright_ratio": 0.0012,
+            "dark_ratio": 0.9674,
+            "bright_ratio": 0.0014,
             "px": 921600
           },
           "context": {
@@ -2996,28 +2988,28 @@
             "w": 1280,
             "h": 720
           },
-          "draws_delta_600ms": 320,
-          "draws_total": 13801
+          "draws_delta_600ms": 958,
+          "draws_total": 16118
         },
         "contexts": {
-          "baseline": 3,
-          "before_enter": 3,
-          "after_exit": 3,
+          "baseline": 4,
+          "before_enter": 4,
+          "after_exit": 4,
           "delta": 0,
-          "created": 19
+          "created": 20
         },
         "heap": {
-          "usedJSHeapSize": 37587487,
-          "mb": 35.85
+          "usedJSHeapSize": 40488729,
+          "mb": 38.61
         },
         "pass": true
       }
     ],
-    "boot_baseline": 3,
+    "boot_baseline": 4,
     "heap": {
-      "first_bytes": 37926170,
-      "last_bytes": 37587487,
-      "delta_mb": -0.32
+      "first_bytes": 39688477,
+      "last_bytes": 40488729,
+      "delta_mb": 0.76
     }
   },
   "console_errors": [],

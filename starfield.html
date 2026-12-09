@@ -33297,6 +33297,11 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
       dockGroup.position.copy(dockBase).addScaledVector(dockNormal, Math.sin(t * 0.7) * 0.22);
     }
 
+    /* Build 213 W2: 推进海岸焦散时间 */
+    if (oceanMesh && oceanMesh.material && oceanMesh.material.userData) {
+      var cs = oceanMesh.material.userData.causticShader;
+      if (cs && cs.uniforms && cs.uniforms.uCausticTime) cs.uniforms.uCausticTime.value = t;
+    }
     if (planet) planet.update(t, 1 / 60);
     renderer.render(scene, camera);
   }
@@ -33367,6 +33372,22 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
         oceanMesh.material.metalness = 0.45;
         oceanMesh.material.clearcoat = 1.0;
         oceanMesh.material.opacity = 0.92;
+        /* Build 213 W2: 海岸焦散（复用 W1 在 PLANET_FRAG 验证过的 caustic 公式）。
+           用 onBeforeCompile 注入，不重建材质、不改地形生成链。
+           注意：下面所有 \n 都必须是 JS 转义序列，不能写成真实换行（上一版就死在这里）。 */
+        (function (mat) {
+          mat.onBeforeCompile = function (shader) {
+            shader.uniforms.uCausticTime = { value: 0 };
+            shader.vertexShader = shader.vertexShader
+              .replace('#include <common>', '#include <common>\nvarying vec3 vCausticWorld;')
+              .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvCausticWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+            shader.fragmentShader = shader.fragmentShader
+              .replace('#include <common>', '#include <common>\nuniform float uCausticTime;\nvarying vec3 vCausticWorld;')
+              .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nfloat cWave = sin(vCausticWorld.x * 26.0 + uCausticTime * 1.6) * sin(vCausticWorld.z * 24.0 - uCausticTime * 1.25);\nfloat cCaustic = pow(max(0.0, cWave), 3.0);\ngl_FragColor.rgb += vec3(0.34, 0.58, 0.74) * cCaustic * 0.38;');
+            mat.userData.causticShader = shader;
+          };
+          mat.needsUpdate = true;
+        })(oceanMesh.material);
         oceanBase = oceanMesh.geometry.attributes.position.array.slice(0);
       }
       if (planet.atmosphereMesh) planet.atmosphereMesh.visible = false;
