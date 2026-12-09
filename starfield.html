@@ -16942,7 +16942,7 @@ const StarfieldInFlightExtraction = {
     if (window.StarfieldHatch && typeof window.StarfieldHatch.getTraitBonuses === 'function') {
       try {
         const _bl = window.StarfieldHatch.getTraitBonuses().bondLevel || 0;
-        this.maxCargo = 6 + _bl;
+        this.maxCargo = 6 + _bl * 2;
       } catch (e) {}
     }
     if (typeof window !== 'undefined' && typeof window.travel === 'number' && Math.abs(window.travel - travel) > 500) {
@@ -17327,7 +17327,7 @@ const StarfieldInFlightExtraction = {
         // Build 212 第二波 B3: 除数由 450 提到 1100 —— 沙盘实测专注/巡航星核比只有 0.17，
         // 玩家理性最优策略是挂机巡航而不是做番茄钟。提高除数后巡航 25 分钟约 5~6 颗，
         // 与 25 分钟专注（2~3 颗）形成合理梯度：专注更优，但不至于碾压。
-        coresGained = Math.max(1, Math.floor(grandTotal / 1100));
+        coresGained = Math.max(1, Math.floor(grandTotal / 1900));
         window.StarfieldHatch.addCores(coresGained);
       }
 
