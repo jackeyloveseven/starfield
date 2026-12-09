@@ -10297,6 +10297,33 @@ body:has(#photo-ui.active) .sf-touch-cluster{
   // Expose globally
   root.FleetCustomizer = FleetCustomizer;
 
+// ============================================================================
+// Build 213 W4: trauma^2 三级镜头震动
+// 与旧的 WarpDrive.shake / CinematicFX.shake 并列叠加，不改写它们。
+// 设计要点（对齐 game-feel 规范）：
+//   * 三级强度 small / medium / large，调用方按事件语义选级；
+//   * 震动幅度用 trauma 的**平方**，所以衰减尾段收敛得干净；
+//   * tick 用真实 dt 线性扣减，扣到 0 后幅度精确归零（不存在残震）；
+//   * reset() 供状态切换/面板打开时强制清零。
+window.StarfieldTrauma = {
+  value: 0,
+  decay: 1.9,
+  gain: 1.0,
+  LEVELS: { small: 0.25, medium: 0.5, large: 0.85 },
+  bump: function (level) {
+    var add = this.LEVELS[level] || this.LEVELS.small;
+    this.value = Math.min(1, this.value + add * this.gain);
+    return this.value;
+  },
+  tick: function (dt) {
+    var d = (typeof dt === 'number' && isFinite(dt)) ? Math.max(0, dt) : 0;
+    if (this.value > 0) this.value = Math.max(0, this.value - this.decay * d);
+    var a = this.value * this.value;
+    return a * 0.55;
+  },
+  reset: function () { this.value = 0; return 0; }
+};
+
   // Auto-init on DOMContentLoaded if not already
   if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') {
@@ -11550,7 +11577,8 @@ function updateDirector(dt){
    baseFocal = Math.max(baseFocal, minFocalUltrawide);
  }
  camera.focal = baseFocal * fovWarp * (captureCamPose ? mix(1, captureCamPose.focal, captureCamPose.blend) : 1);
- const totalShake = (WarpDrive.shake || 0) + (window.StarfieldCinematicFX ? window.StarfieldCinematicFX.shake * 1.4 : 0);
+ const __traumaAmp = (window.StarfieldTrauma ? window.StarfieldTrauma.tick(dt) : 0);
+ const totalShake = (WarpDrive.shake || 0) + (window.StarfieldCinematicFX ? window.StarfieldCinematicFX.shake * 1.4 : 0) + __traumaAmp;
  if(totalShake > 0.05){
   camera.cx += (Math.random() - 0.5) * totalShake * 3.5;
   camera.cy += (Math.random() - 0.5) * totalShake * 2.5;
@@ -18496,6 +18524,7 @@ const StarfieldOrbitalMechanics = {
       }
     } catch (e) {}
     warp = Math.min(3.8, (warp || 0) + 2.0 * (1 + _slingB));
+    if (window.StarfieldTrauma) window.StarfieldTrauma.bump('large');
     this.slingshotGlowTimer = 4.0;
     if (typeof slingshotSurgeActive !== 'undefined') {
       slingshotSurgeActive = true;
