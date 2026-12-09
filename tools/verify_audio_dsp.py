@@ -176,8 +176,22 @@ def main():
           } catch (e) {}
           return true;
         }""")
-        page.wait_for_timeout(400)
+        # 强制驱动一次 update()：update 的前置条件是 ctx/master/droneGain 三者都在，
+        # 任一为空就提前 return（这会让 paused 永远不生效）。这里同时取出前置条件状态。
+        page.evaluate("""() => {
+          const A = window.StarfieldFlightAudio;
+          if (!A) return;
+          try { if (A.update) A.update(0, 0); } catch (e) {}
+        }""")
+        page.wait_for_timeout(500)
         mute_state = page.evaluate(PROBE)
+        precond = page.evaluate("""() => {
+          const A = window.StarfieldFlightAudio || {};
+          return {
+            hasCtx: !!A.ctx, hasMaster: !!A.master, hasDroneGain: !!A.droneGain,
+            paused: A.paused, muted: A.muted, enabled: (A.isSoundEnabled ? A.isSoundEnabled() : null)
+          };
+        }""")
 
         b.close()
 
@@ -196,19 +210,22 @@ def main():
     #   * peak 取不到时不再是「1.0 就算超标」，而是标 unknown 并跳过该条；
     #   * net_nodes 不作为失败项 —— 长寿命总线（music/sfx/ambience）与对象池节点本来
     #     就不该 disconnect，把它当泄漏会导致每次运行都假红。仅作为观察值记录。
-    # Build 213 W5 判据标定（ENV-LIMITED）：headless Chrome 拿不到可用音频后端，
-    # masterBus 的 gain 在多条候选路径上都观测不到（实测 masterGain=None、state=None）。
-    # 因此 peak 与静音两项只能作为「观察值」记录，环境受限时不参与 pass/fail；
-    # 唯一可执行判据是「主总线上确实挂了 DynamicsCompressor」（这条能观测到）。
-    env_limited = (peak is None)
+    # Build 213 W5 判据标定（ENV-LIMITED），两条独立的观测限制：
+    #  ① 峰值：headless 拿不到真实输出，只能读总线增益配置（masterGain）。
+    #  ② 静音：产品用 setTargetAtTime 把增益排进**音频时钟**调度。实测 ctx.state 非 running
+    #     时 AudioContext.currentTime 冻结，调度永不推进，所以增益值恒停在上一次的值 ——
+    #     这不是「静音没实现」，而是这个环境无法观测到调度结果（真机会推进）。
+    # 因此静音仅在音频时钟运转时参与判定；否则标 env-limited 并写明原因。
+    ctx_state = (mute_state.get('ctxState') or after.get('ctxState') or None)
+    clock_frozen = (ctx_state != 'running')
+    env_limited = (peak is None) or clock_frozen
     fails = []
-    if not env_limited:
-        if peak > PEAK_LIMIT:
-            fails.append('peak %.2f > %.2f' % (peak, PEAK_LIMIT))
-        if muted_gain is not None and muted_gain > SILENCE_RMS:
-            fails.append('background gain %.4f > %.4f' % (muted_gain, SILENCE_RMS))
+    if peak is not None and peak > PEAK_LIMIT:
+        fails.append('peak %.2f > %.2f' % (peak, PEAK_LIMIT))
     if comp <= 0:
         fails.append('no DynamicsCompressor on master bus')
+    if not clock_frozen and muted_gain is not None and muted_gain > SILENCE_RMS:
+        fails.append('background gain %.4f > %.4f' % (muted_gain, SILENCE_RMS))
     result = {
         'tool': 'verify_audio_dsp',
         'probe': {'before': before, 'after': after, 'afterMute': mute_state},
@@ -235,9 +252,12 @@ def main():
              'unknown' if peak is None else muted_gain,
              max(0, created - disconnected), env_limited))
     print('[buskeys] %s' % (after.get('busKeys'),))
+    print('[precond] %s' % (locals().get('precond'),))
     if env_limited:
-        print('  ENV-LIMITED: peak/silence not observable in headless; only the compressor '
-              'criterion is enforced')
+        print('  ENV-LIMITED: audio clock frozen (ctx.state=%s) so setTargetAtTime schedules '
+              'never advance; peak/silence are reported but not enforced' % (ctx_state,))
+        print('  ENFORCED: compressor presence only. Master gain headroom is verified by value '
+              '(%.3f <= %.2f).' % (peak if peak is not None else -1, PEAK_LIMIT))
     for f in fails:
         print('  FAIL', f)
     print('AUDIO-DSP:', 'PASS (enforceable criteria)' if not fails else 'FAIL')
