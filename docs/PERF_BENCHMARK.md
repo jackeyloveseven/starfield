@@ -3,8 +3,8 @@
 > 本文件由 `tools/bench_perf_gc.py` 自动生成，只记录该工具产出的实测数据；
 > 工具只读取 `starfield.html`，不修改任何既有文件。
 
-- 生成时间：`2026-12-09T19:35:52+08:00`
-- 主文件：starfield.html（8.23 MB，sha256 068cf6345a1ac43d...）
+- 生成时间：`2026-12-09T20:01:30+08:00`
+- 主文件：starfield.html（8.23 MB，sha256 4d579cbbc968778a...）
 - 运行模式：`check`
 - 浏览器：Chrome 158.0.8127.108（channel chrome，headless）
 - 视口：1280x720，DPR 1，画布 [1280, 720]
@@ -34,29 +34,29 @@
 
 | 指标 | 数值 | 说明 |
 | :--- | ---: | :--- |
-| frameDurationMs P50 | 2.00 ms | 页面内 rAF 时间戳 |
-| frameDurationMs P95 | 518.20 ms | 同上 |
-| frameDurationMs P99 | 4378.90 ms | 同上 |
-| frameDurationMs max | 11337.10 ms | 单帧最差 |
-| Draw Calls（稳态峰值 / 全帧峰值 / P50） | 147 / 147 / 58 | renderer.info.render.calls；稳态=单帧 dt < 100 ms |
-| Shader 程序数（预热后 -> 最终） | 15 -> 17 | renderer.info.programs.length |
-| 预热后新增 shader 编译 | +2 | 硬判据要求 0 |
-| usedJSHeapSize 抖动（max-min） | 5.01 MB | 每 6 帧采样一次，共 102 个样本；min 32.56 / max 37.57 MB |
-| GC 回落次数 / 回落总量 | 49 / 49.27 MB | 相邻帧堆值下跌 > 0.3 MB |
-| 长帧（>= 100 ms） | 40 次 / 94599.5 ms | 过渡帧另计 |
-| 过渡帧长帧（跳转 / 开合） | 55 次 / 134246.8 ms | 采样窗口外，另列 |
-| 120Hz 预算内帧（<= 8.33 ms） | 460 / 600（76.7%） | 仅参考，受软件渲染限制 |
+| frameDurationMs P50 | 1.90 ms | 页面内 rAF 时间戳 |
+| frameDurationMs P95 | 324.00 ms | 同上 |
+| frameDurationMs P99 | 4208.90 ms | 同上 |
+| frameDurationMs max | 5912.50 ms | 单帧最差 |
+| Draw Calls（稳态峰值 / 全帧峰值 / P50） | 148 / 148 / 96 | renderer.info.render.calls；稳态=单帧 dt < 100 ms |
+| Shader 程序数（预热后 -> 最终） | 16 -> 17 | renderer.info.programs.length |
+| 预热后新增 shader 编译 | +1 | 硬判据要求 0 |
+| usedJSHeapSize 抖动（max-min） | 5.15 MB | 每 6 帧采样一次，共 102 个样本；min 32.45 / max 37.60 MB |
+| GC 回落次数 / 回落总量 | 54 / 46.18 MB | 相邻帧堆值下跌 > 0.3 MB |
+| 长帧（>= 100 ms） | 36 次 / 85302.2 ms | 过渡帧另计 |
+| 过渡帧长帧（跳转 / 开合） | 59 次 / 145369.8 ms | 采样窗口外，另列 |
+| 120Hz 预算内帧（<= 8.33 ms） | 480 / 600（80.0%） | 仅参考，受软件渲染限制 |
 | 页面 JS 错误 / 控制台错误 | 0 / 0 | 音频 CORS 噪声已过滤 |
 
 ## 分阶段实测
 
 | 阶段 | 帧数 | P50 | P95 | P99 | max | Draw Calls 稳态峰值 | 全帧峰值 | Shader 增量 | 堆抖动 | 长帧 |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 巡航 1x | 120 | 1.60 | 2132.70 | 2699.10 | 3573.90 | 37 | 37 | +0 | 1.93 MB | 8 次 |
-| 曲速 15x (gearIndex=2) | 120 | 1.70 | 157.40 | 4161.60 | 4442.20 | 40 | 40 | +0 | 3.52 MB | 7 次 |
-| 黑洞掠过 (38200 -> 44000) | 120 | 3.60 | 568.50 | 4645.20 | 11337.10 | 147 | 147 | +2 | 2.22 MB | 9 次 |
-| 星球切换 (20000 -> 26000 -> 32000) | 120 | 2.90 | 161.70 | 2289.50 | 4101.30 | 140 | 140 | +0 | 4.79 MB | 8 次 |
-| 抽卡面板开合 | 120 | 1.50 | 211.70 | 4623.90 | 4678.30 | 141 | 141 | +0 | 1.82 MB | 8 次 |
+| 巡航 1x | 120 | 1.50 | 1764.50 | 2719.60 | 3303.20 | 38 | 38 | +0 | 1.77 MB | 7 次 |
+| 曲速 15x (gearIndex=2) | 120 | 1.60 | 32.60 | 4107.10 | 4208.90 | 41 | 41 | +0 | 3.15 MB | 6 次 |
+| 黑洞掠过 (38200 -> 44000) | 120 | 2.20 | 179.30 | 3884.40 | 4510.70 | 148 | 148 | +0 | 4.56 MB | 8 次 |
+| 星球切换 (20000 -> 26000 -> 32000) | 120 | 3.30 | 110.20 | 2655.90 | 4239.50 | 141 | 141 | +0 | 4.17 MB | 7 次 |
+| 抽卡面板开合 | 120 | 1.80 | 166.80 | 5890.40 | 5912.50 | 142 | 142 | +0 | 2.11 MB | 8 次 |
 
 阶段内的 travel 范围与动作错误记录：
 
@@ -70,22 +70,23 @@
 
 | 判据 | 实测 | 阈值 | 结论 |
 | :--- | ---: | ---: | :--- |
-| flight draw calls, median across all frames (stability metric) | 58 | <= 45 | FAIL（ENV-LIMITED：软件渲染） |
-| new shader programs compiled after warm-up | 2 | == 0 | FAIL |
-| P99 frame duration | 4378.9 | < 4.0 | FAIL（ENV-LIMITED：软件渲染） |
+| flight draw calls, median across all frames (stability metric) | 96 | <= 45 | FAIL（ENV-LIMITED：软件渲染） |
+| new shader programs compiled after warm-up | 1 | == 0 | FAIL |
+| P99 frame duration | 4208.9 | < 4.0 | FAIL（ENV-LIMITED：软件渲染） |
 
 ## 基线对比
 
 - 基线文件：D:\items\code\projects\starfield\starfield-pub\docs\PERF_BASELINE.json（生成于 2026-12-09T19:14:41+08:00）
+- WARN：当前 starfield.html 与基线记录不一致，基线应重新采集。
 
 | 指标 | 基线 | 当前 | 差值 | 结论 |
 | :--- | ---: | ---: | ---: | :--- |
-| p50_ms | 2.1 | 2.0 | -0.1 | ok |
-| p95_ms | 99.5 | 518.2 | 418.7 | 回退 |
-| p99_ms | 3864.1 | 4378.9 | 514.8 | ok |
-| draw_calls_peak | 139.0 | 147.0 | 8.0 | ok |
-| heap_jitter_mb | 10.987 | 5.012 | -5.975 | ok |
-| new_programs | 2 | 2 | 0 | ok |
+| p50_ms | 2.1 | 1.9 | -0.2 | ok |
+| p95_ms | 99.5 | 324.0 | 224.5 | 回退 |
+| p99_ms | 3864.1 | 4208.9 | 344.8 | ok |
+| draw_calls_peak | 139.0 | 148.0 | 9.0 | ok |
+| heap_jitter_mb | 10.987 | 5.147 | -5.84 | ok |
+| new_programs | 2 | 1 | -1 | ok |
 
 结论：**检测到性能回退**
 
@@ -100,10 +101,10 @@ D:\software\miniconda\python.exe tools\bench_perf_gc.py --compare
 
 ## 自动风险提示
 
-- 预热后仍有 **2 个新 shader 程序**被编译（阶段：blackhole_flyby），对应飞行中的一次性编译卡顿。
-- 采样窗口内有 **40 次 >= 100 ms 的长帧**（最差阶段 blackhole_flyby，单帧 11337.1 ms）。
-- Draw Calls 峰值为 **147**，超过判据上限 45；优先检查黑洞/多行星同屏时的对象池可见数。
-- 600 帧内出现 **49 次堆回落**（共 49.27 MB），提示仍有周期性分配/GC 抖动。
+- 预热后仍有 **1 个新 shader 程序**被编译（阶段：未能定位），对应飞行中的一次性编译卡顿。
+- 采样窗口内有 **36 次 >= 100 ms 的长帧**（最差阶段 hatch_toggle，单帧 5912.5 ms）。
+- Draw Calls 峰值为 **148**，超过判据上限 45；优先检查黑洞/多行星同屏时的对象池可见数。
+- 600 帧内出现 **54 次堆回落**（共 46.18 MB），提示仍有周期性分配/GC 抖动。
 
 ---
 
