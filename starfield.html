@@ -36164,7 +36164,8 @@ body #sf-hatch-list .sf-hl-tier-badge {
     '  float spec = pow(NdotH, shininess) * specMask * smoothstep(-0.04, 0.25, NdotL) * (1.0 - clouds * 0.82);',
     '  float broadSheen = isOcean ? pow(NdotH, 18.0) * 0.28 * smoothstep(0.0, 0.3, NdotL) : 0.0;',
     '  vec3 sunTint = mix(vec3(1.0, 0.97, 0.92), vec3(1.0, 0.54, 0.26), twilight * 0.65);',
-    '  vec3 lit = albedo * (vec3(0.020, 0.028, 0.046) + sunTint * day * 1.18 * (1.0 - shadowCloud * 0.52));',
+    '  // Build 213 W1-c: 51/70 组 day_night_ratio < 2.4 且在各类型上均匀分布，说明是暗面环境光偏高；压暗环境项让明暗层次出来。',
+    '  vec3 lit = albedo * (vec3(0.009, 0.013, 0.022) + sunTint * day * 1.18 * (1.0 - shadowCloud * 0.52));',
     '  lit += sunTint * (spec * 1.45 + broadSheen);',
     '  vec3 cloudColor = mix(vec3(0.95, 0.98, 1.0), vec3(1.0, 0.62, 0.38), twilight * 0.72);',
     '  float cloudLit = smoothstep(-0.18, 0.28, rawSun) * 1.12 + 0.02;',
@@ -36449,7 +36450,7 @@ body #sf-hatch-list .sf-hl-tier-badge {
         // 0.64 远超 0.35 上限，整体压暗约 28%、夜光砍半。
         deep: [0.02, 0.13, 0.24], shallow: [0.07, 0.40, 0.52],
         low: [0.13, 0.26, 0.34], high: [0.49, 0.64, 0.70],
-        atmo: [0.24, 0.66, 0.82], night: [0.12, 0.44, 0.50],
+        atmo: [0.24, 0.66, 0.82], night: [0.07, 0.26, 0.30],
         ringA: [0.48, 0.88, 1.00], ringB: [0.92, 0.80, 0.48]
       };
     }
@@ -36467,16 +36468,16 @@ body #sf-hatch-list .sf-hl-tier-badge {
         style: 3.0, manif: 5.0, sea: 0.32, cloud: 0.24,
         deep: [0.03, 0.07, 0.14], shallow: [0.06, 0.20, 0.32],
         low: [0.14, 0.17, 0.23], high: [0.32, 0.37, 0.45],
-        atmo: [0.28, 0.74, 0.98], night: [1.00, 0.74, 0.28],
+        atmo: [0.28, 0.74, 0.98], night: [0.52, 0.38, 0.16],
         ringA: [0.38, 0.78, 0.96], ringB: [0.94, 0.76, 0.38]
       };
     }
     if (tIdx === 1 || mId === 'shattered_cataclysm') {
       return {
         style: 1.0, manif: 7.0, sea: 0.0, cloud: 0.25,
-        deep: [0.07, 0.04, 0.04], shallow: [0.16, 0.06, 0.04],
-        low: [0.09, 0.07, 0.07], high: [0.28, 0.16, 0.12],
-        atmo: [1.00, 0.38, 0.14], night: [1.00, 0.35, 0.06],
+        deep: [0.055, 0.032, 0.032], shallow: [0.125, 0.048, 0.032],
+        low: [0.070, 0.055, 0.055], high: [0.215, 0.125, 0.094],
+        atmo: [0.82, 0.31, 0.115], night: [0.58, 0.21, 0.045],
         ringA: [0.62, 0.34, 0.22], ringB: [0.24, 0.14, 0.12]
       };
     }

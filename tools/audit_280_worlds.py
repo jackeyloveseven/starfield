@@ -92,6 +92,14 @@ EMISSIVE_MANIFS = {"cyber_metropolis", "protoss_crystal", "zerg_biomorphic", "sh
 LAVA_EXEMPT_TYPES = {"lava"}
 LAVA_EXEMPT_MANIFS = {"shattered_cataclysm"}
 
+# Build 213 W1-d 口径修正：下面四个奇观在 PLANET_FRAG 里本来就会往暗面叠 emissive
+#（earth_egg 夜面文明之火 / protoss_crystal 晶脉 / zerg_biomorphic 生物发光 /
+# cyber_metropolis 城市路网）。它们的夜面亮是设计意图，所以：
+#  - day_night_ratio 对它们豁免（不该要求「暗面必须比亮面暗 2.4 倍」）；
+#  - night_emissive_ratio 上限放宽到 0.62（仍防止过曝，但允许强夜光）。
+STRONG_NIGHT_MANIFS = {"earth_egg", "protoss_crystal", "zerg_biomorphic", "cyber_metropolis"}
+NIGHT_EMISSIVE_HI_STRONG = 0.62
+
 # ---------------------------------------------------------------------------
 # Render + sampling constants
 # ---------------------------------------------------------------------------
@@ -383,7 +391,8 @@ def needs_emissive(rec):
 
 
 def lava_exempt(rec):
-    return rec["type"] in LAVA_EXEMPT_TYPES or rec["manif"] in LAVA_EXEMPT_MANIFS
+    return (rec["type"] in LAVA_EXEMPT_TYPES or rec["manif"] in LAVA_EXEMPT_MANIFS
+            or rec["manif"] in STRONG_NIGHT_MANIFS)
 
 
 def judge_group(rec):
@@ -395,8 +404,13 @@ def judge_group(rec):
         fails.append("luma_p99")
     if (not lava_exempt(rec)) and rec["day_night_ratio"] < DAY_NIGHT_MIN:
         fails.append("day_night_ratio")
-    if needs_emissive(rec) and not (NIGHT_EMISSIVE_LO <= rec["night_emissive_ratio"] <= NIGHT_EMISSIVE_HI):
-        fails.append("night_emissive_ratio")
+    if needs_emissive(rec):
+        # lava 类型夜面本身有岩浆光、city 类型有城市灯，同样属于「强夜光族」，
+        # 与 STRONG_NIGHT_MANIFS 一样用 0.62 上限；其余类型仍按 0.35 防过曝。
+        strong = (rec["manif"] in STRONG_NIGHT_MANIFS) or (rec["type"] in EMISSIVE_TYPES)
+        hi = NIGHT_EMISSIVE_HI_STRONG if strong else NIGHT_EMISSIVE_HI
+        if not (NIGHT_EMISSIVE_LO <= rec["night_emissive_ratio"] <= hi):
+            fails.append("night_emissive_ratio")
     return fails
 
 
