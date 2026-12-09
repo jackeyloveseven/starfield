@@ -36222,6 +36222,35 @@ body #sf-hatch-list .sf-hl-tier-badge {
     '}'
   ].join('\n');
 
+  // Build 212 第二波 A3: 翼尖柔光光带着色器（替代原来单薄的 LineBasicMaterial 折线）
+  var TRAIL_VERT = [
+    'attribute float aAge;',
+    'uniform float uSize, uScale, uWarp;',
+    'varying float vAge;',
+    'void main() {',
+    '  vAge = aAge;',
+    '  vec4 mv = modelViewMatrix * vec4(position, 1.0);',
+    '  gl_Position = projectionMatrix * mv;',
+    '  float stretch = 1.0 + uWarp * 1.30;',
+    '  float ps = uSize * stretch * (1.0 - aAge * 0.72) * uScale / max(6.0, -mv.z);',
+    '  gl_PointSize = clamp(ps, 1.0, 42.0);',
+    '}'
+  ].join('\n');
+
+  var TRAIL_FRAG = [
+    'uniform vec3 uColor;',
+    'uniform float uOpacity;',
+    'varying float vAge;',
+    'void main() {',
+    '  vec2 p = gl_PointCoord - vec2(0.5);',
+    '  float d = length(p);',
+    '  if (d > 0.5) discard;',
+    '  float a = smoothstep(0.5, 0.02, d) * (1.0 - vAge * 0.88) * uOpacity;',
+    '  if (a < 0.004) discard;',
+    '  gl_FragColor = vec4(uColor * a, a);',
+    '}'
+  ].join('\n');
+
   var ATMO_VERT = [
     'varying vec3 vWorldNormal;',
     'varying vec3 vWorldPos;',
@@ -36912,23 +36941,37 @@ body #sf-hatch-list .sf-hl-tier-badge {
           sc.add(cm);
           this.craneMeshes.push(cm);
 
-          // Wingtip ribbon line (18 history samples per crane for smooth silk wakes)
-          var tPts = new Float32Array(18 * 3);
-          var tGeo = new THREE.BufferGeometry();
-          tGeo.setAttribute('position', new THREE.BufferAttribute(tPts, 3));
-          var tMat = new THREE.LineBasicMaterial({
-            color: isLead ? 0xf8d57e : 0x7dd3fc,
-            transparent: true,
-            opacity: isLead ? 0.72 : 0.30,
-            blending: THREE.AdditiveBlending,
-            depthWrite: false
-          });
-          var tLine = new THREE.Line(tGeo, tMat);
-          tLine.visible = false;
-          tLine.frustumCulled = false;
-          sc.add(tLine);
-          this.trailLines.push(tLine);
-          this.trailHist.push([]);
+          // Build 212 第二波 A3: 原来每只鹤只有一条 THREE.Line 中心尾迹（折线、无渐隐、看不出速度感）。
+          // 改为左右翼尖各一条柔光光带：逐点 age 缩放 + 曲速档位拉长 + 颜色跟随 FleetCustomizer。
+          for (var side = 0; side < 2; side++) {
+            var TRAIL_N = 28;
+            var tPts = new Float32Array(TRAIL_N * 3);
+            var tAge = new Float32Array(TRAIL_N);
+            for (var ai = 0; ai < TRAIL_N; ai++) tAge[ai] = 1.0;
+            var tGeo = new THREE.BufferGeometry();
+            tGeo.setAttribute('position', new THREE.BufferAttribute(tPts, 3));
+            tGeo.setAttribute('aAge', new THREE.BufferAttribute(tAge, 1));
+            var tMat = new THREE.ShaderMaterial({
+              vertexShader: TRAIL_VERT,
+              fragmentShader: TRAIL_FRAG,
+              uniforms: {
+                uSize: { value: isLead ? 1.10 : 0.82 },
+                uScale: { value: 430 },
+                uWarp: { value: 0 },
+                uColor: { value: new THREE.Color(isLead ? 0xf8d57e : 0x7dd3fc) },
+                uOpacity: { value: isLead ? 0.92 : 0.58 }
+              },
+              transparent: true,
+              depthWrite: false,
+              blending: THREE.AdditiveBlending
+            });
+            var tLine = new THREE.Points(tGeo, tMat);
+            tLine.visible = false;
+            tLine.frustumCulled = false;
+            sc.add(tLine);
+            this.trailLines.push(tLine);
+            this.trailHist.push([]);
+          }
         }
 
         for (var ei = 0; ei < 4; ei++) {
@@ -37477,16 +37520,23 @@ body #sf-hatch-list .sf-hl-tier-badge {
       var fl = env.fleet || [];
       for (var fi = 0; fi < this.craneMeshes.length; fi++) {
         var cm2 = this.craneMeshes[fi];
-        var tl2 = this.trailLines[fi];
+        var tl2 = this.trailLines[fi * 2];
+        var tl2b = this.trailLines[fi * 2 + 1];
         if (fi >= fl.length) {
-          cm2.visible = false; tl2.visible = false; continue;
+          cm2.visible = false;
+          if (tl2) tl2.visible = false;
+          if (tl2b) tl2b.visible = false;
+          continue;
         }
         var b = fl[fi];
         var cw = env.craftWorld(b);
         var dcam = Math.hypot(cw[0] - gc.eye[0], cw[1] - gc.eye[1], cw[2] - gc.eye[2]);
         var isLeadC = (fi === env.LEAD);
         if (env.cockpitBlend > 0.65 && (isLeadC || dcam < 95)) {
-          cm2.visible = false; tl2.visible = false; continue;
+          cm2.visible = false;
+          if (tl2) tl2.visible = false;
+          if (tl2b) tl2b.visible = false;
+          continue;
         }
         cm2.visible = true;
         var flap = Math.sin(t * b.frequency + b.phase) * 0.72 + Math.sin(t * 0.62 + b.phase) * 0.12;
@@ -37502,20 +37552,39 @@ body #sf-hatch-list .sf-hl-tier-badge {
         cm2.rotation.order = 'YXZ';
         cm2.rotation.set(pitch, yaw, roll);
 
-        // Update silk trail ribbon
-        var hist = this.trailHist[fi];
-        hist.unshift(cw[0], cw[1], -cw[2]);
-        if (hist.length > 18 * 3) hist.length = 18 * 3;
-        var nPts = (hist.length / 3) | 0;
-        if (nPts >= 2 && (isLeadC || fi < 8)) {
-          tl2.visible = true;
-          if (customTrailHex) tl2.material.color.set(customTrailHex);
-          var tArr = tl2.geometry.attributes.position.array;
-          for (var ti = 0; ti < hist.length; ti++) tArr[ti] = hist[ti];
-          tl2.geometry.setDrawRange(0, nPts);
-          tl2.geometry.attributes.position.needsUpdate = true;
-        } else {
-          tl2.visible = false;
+        // Build 212 第二波 A3: 双翼尖柔光光带（局部翼尖坐标经 world 矩阵变换）
+        cm2.updateMatrixWorld(true);
+        var trailWarp = (env.warp || 0) + (env.sling || 0);
+        for (var sd = 0; sd < 2; sd++) {
+          var tp = sd === 0 ? tl2 : tl2b;
+          var th = this.trailHist[fi * 2 + sd];
+          if (!tp || !th) continue;
+          var tipV = new THREE.Vector3(sd === 0 ? -34 : 34, flap * 11.5, 14);
+          cm2.localToWorld(tipV);
+          th.unshift(tipV.x, tipV.y, tipV.z);
+          var maxPts = ((14 + trailWarp * 10) | 0);
+          if (maxPts > 26) maxPts = 26;
+          if (th.length > maxPts * 3) th.length = maxPts * 3;
+          var nPts = (th.length / 3) | 0;
+          if (nPts >= 2 && (isLeadC || fi < 8)) {
+            tp.visible = true;
+            var tu = tp.material.uniforms;
+            if (customTrailHex) tu.uColor.value.set(customTrailHex);
+            tu.uWarp.value = trailWarp;
+            var tArr = tp.geometry.attributes.position.array;
+            var aArr = tp.geometry.attributes.aAge.array;
+            for (var ti = 0; ti < nPts; ti++) {
+              tArr[ti * 3] = th[ti * 3];
+              tArr[ti * 3 + 1] = th[ti * 3 + 1];
+              tArr[ti * 3 + 2] = th[ti * 3 + 2];
+              aArr[ti] = ti / 28;
+            }
+            tp.geometry.setDrawRange(0, nPts);
+            tp.geometry.attributes.position.needsUpdate = true;
+            tp.geometry.attributes.aAge.needsUpdate = true;
+          } else {
+            tp.visible = false;
+          }
         }
       }
 
