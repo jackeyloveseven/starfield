@@ -29,6 +29,7 @@ KNOWN_CONSOLE_NOISE = (
 )
 
 VIEWPORTS = [
+    ('android-small',     360, 780, 2.0, True),
     ('android-portrait',  412, 915, 2.0, True),
     ('android-landscape', 915, 412, 2.0, True),
     ('desktop',          1440, 900, 1.0, False),
@@ -76,6 +77,33 @@ STATES = [
          wait_js="() => !!document.getElementById('settings-drawer')"
                  " && document.getElementById('settings-drawer').classList.contains('open')",
          wait_ms=900),
+    # ---- Build 213 W3 追加的 7 个面板态（打开方式均已在源码中核实）----
+    dict(tag='hangar',
+         js="() => { if (window.FleetCustomizer && window.FleetCustomizer.open) { window.FleetCustomizer.open(); return true; } return false; }",
+         wait_js=None, wait_ms=1000),
+    dict(tag='codex',
+         js="() => { if (window.Codex && window.Codex.open) { window.Codex.open(); return true; } return false; }",
+         wait_js="() => { const m = document.getElementById('codex-modal'); return !!m && m.classList.contains('open'); }",
+         wait_ms=900),
+    dict(tag='upgrades',
+         js="() => { const b = document.getElementById('btn-open-upgrades'); if (b) { b.click(); return true; } return false; }",
+         wait_js="() => { const d = document.getElementById('settings-drawer'); return !!d && d.classList.contains('open'); }",
+         wait_ms=900),
+    dict(tag='photo',
+         js="() => { if (window.PhotoStudio && window.PhotoStudio.open) { window.PhotoStudio.open(); return true; } return false; }",
+         wait_js="() => !!document.getElementById('photo-exit-btn')",
+         wait_ms=900),
+    dict(tag='focus',
+         js="() => { const f = window.StarfieldFocusEngine; if (f && f.openDashboard) { f.openDashboard(); return true; } return false; }",
+         wait_js="() => !!(window.StarfieldFocusEngine && window.StarfieldFocusEngine.isDashboardOpen)",
+         wait_ms=900),
+    dict(tag='surface',
+         js="() => { const s = window.SFSurface; if (s && s.enter) { s.enter({ manif: 'earth_egg', hue: 200, name: 'W3 PROBE' }); return true; } return false; }",
+         wait_js="() => !!document.getElementById('sf-surface-canvas')",
+         wait_ms=1200),
+    dict(tag='dock',
+         js="() => (typeof window.dockAtStation === 'function')",
+         wait_js=None, wait_ms=400),
     # 深空战术抉择浮层（战役 2）：先清掉其它浮层，再强制弹出，检查它的两个按钮
     dict(tag='choice',
          js="() => { const ids = ['sf-hatch', 'sf-hatch-list', 'codex-modal', 'settings-drawer', 'photo-mode'];"
