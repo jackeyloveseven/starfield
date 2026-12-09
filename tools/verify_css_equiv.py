@@ -107,6 +107,29 @@ def snapshot(html_path, injected_css=None):
     return data
 
 
+def stable_snapshot(path, injected_css=None):
+    """同一页面采样两次，只保留两次完全一致的属性值。
+
+    动机：燃料条宽度、列表日期行宽度这类值由运行时内容决定，两次加载必然不同。
+    直接把这种值拿去跨版本对比会产生假阳性（实测踩到：fuel fill 60.9 vs 61.4px、
+    hl-date 152 vs 123px）。用「两次采样取交集」把动态属性自动剔除，
+    留下的才是真正由 CSS 决定的稳定值。
+    """
+    a = snapshot(path, injected_css)
+    b = snapshot(path, injected_css)
+    stable = {}
+    for k in a:
+        if k not in b:
+            continue
+        rec = {}
+        for prop in PROPS:
+            if a[k].get(prop) == b[k].get(prop):
+                rec[prop] = a[k][prop]
+        if rec:
+            stable[k] = rec
+    return stable
+
+
 def diff_snaps(a, b):
     keys = sorted(set(a) | set(b))
     diffs = []
@@ -116,8 +139,10 @@ def diff_snaps(a, b):
             continue
         ra, rb = a[k], b[k]
         for p in PROPS:
-            if ra.get(p) != rb.get(p):
-                diffs.append({'key': k, 'prop': p, 'old': ra.get(p), 'new': rb.get(p)})
+            if p not in ra or p not in rb:
+                continue          # 该属性在某一侧是动态值，已剔除
+            if ra[p] != rb[p]:
+                diffs.append({'key': k, 'prop': p, 'old': ra[p], 'new': rb[p]})
     return diffs
 
 
@@ -128,12 +153,12 @@ def main():
     ap.add_argument('--self-test', action='store_true')
     args = ap.parse_args()
 
-    cur = snapshot(args.html)
+    cur = stable_snapshot(args.html)
 
     if args.self_test:
         # 故意注入一条一定改变布局的样式：检测器必须报出来，否则它是聋的
         probe = '.sf-hl-name { font-size: 21px !important; letter-spacing: .5em !important; }'
-        modified = snapshot(args.html, injected_css=probe)
+        modified = stable_snapshot(args.html, injected_css=probe)
         hit = [k for k in modified if 'sf-hl-name' in k]
         print('snapshot selectors:', len(cur), 'target elements in snapshot:', len(hit))
         d = diff_snaps(cur, modified)
@@ -155,7 +180,7 @@ def main():
         return 2
     with open(tmp, 'wb') as fh:
         fh.write(blob)
-    ref = snapshot(tmp)
+    ref = stable_snapshot(tmp)
     try:
         os.remove(tmp)
     except OSError:
