@@ -1,14 +1,14 @@
 {
-  "version": "2.1.1.0",
-  "build": 212,
-  "updated_at": "2026-12-09T17:05:00+08:00",
+  "version": "2.2.0.0",
+  "build": 213,
+  "updated_at": "2026-12-09T23:40:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v2.1.1.0 (Build 212): 卡冈图雅视野重制 + 行星地表差异化 + 双翼尖光带 + 护航词条全闭环",
-  "changelog": "1. 卡冈图雅视野重制：视界半径按竖屏 FOV 反推（6800→1300），米勒水星让出中央走廊，事件视界起航第一眼可辨「黑视界 + 橙色吸积盘 + 灰白引力透镜弧」三层结构；吸积盘改用独立 uLensMode 材质渲染被引力抬起的上下薄弧；\n2. 行星地表差异化：海拔分段凹凸（0.075 低地 → 0.40 山脊）消除统一 0.24 造成的“大理石纹”，新增海岸泡沫与浅滩焦散、冰原蓝色冰裂、赛博夜面街道网格；主光源方向翻到玩家一侧，行星不再永远呈背光黑块；\n3. 折纸鹤尾迹重制：单条折线 → 左右翼尖各一条柔光光带，逐点 age 渐隐、随曲速档位拉长、配色继续跟随 FleetCustomizer 涂装；\n4. 护航词条全闭环：6 类词条全部接入主循环（跃迁节能降曲速油耗、引力弹弓提升加速与星尘、货舱淬炼、牵引提速、共振门连击、番茄钟星核），羁绊额外提供舱位；经济沙盘修正建模后专注/巡航星核比 0.17→0.40、满配爆仓 1.20→0.14；\n5. 工程护栏：新增视觉基线、计算样式回归、CSS 层叠折叠三件工具；清明文死声明 513 条 + 空规则 47 条，并把 v3 GPU 引擎与 v211 样式抽离到 src/（重建 SHA256 无损）。",
+  "title": "Starfield v2.2.0.0 (Build 213): 70 生态全达标 + 地表海岸焦散 + trauma 三级震动 + 航行结算简报 + 图鉴里程碑反哺",
+  "changelog": "1. 70 种星球生态全达标（7 类型 × 10 奇观）：消融实测定位到 5 个根本不读 uCol 调色板的光照项 —— 大气 rim 的恒定 0.16 基座、冰裂纹 0.45 夜系数、冰原环境光占其夜光 30%、熔岩裂纹 vec3(2.4) 不分昼夜、城市灯被 !isOcean 整块跳过；逐项分档后跨类型重复 106→0 对、同类型 43→1 对；\n2. 地表引擎补海岸焦散：用 onBeforeCompile 注入，不重建材质也不改地形生成链（地形本身已是 subdiv 12 二十面体 + 7 段海拔色带 + 多频噪声，无需重写）；\n3. 手感与长线正反馈：trauma² 三级镜头震动（small/medium/large，平方衰减且精确归零）、航行结算简报（撤离级收益时弹玻璃态结算卡）、图鉴里程碑永久反哺（解锁 5/12/25/45 种 → 星尘 +5%/12%/20%/35%，与词条叠乘）；\n4. 飞行积分修正：50ms dt 钳制曾在低于 20fps 的机器上按比例吞掉航程（固定步长实测 30Hz 只积分 0.75 倍时间），拆出真实帧间隔 elapsed 后三档速率差降到 0.13%；\n5. 工程护栏五件套（70 生态体检 / 地表生命周期 / 飞行物理 / 音频 DSP / 性能 GC）全部自带 --self-test；布局巡检扩到 4 视口 × 14 态 = 56 组，另加设计令牌一致性与模态互斥压测；主总线增益从 0.99994 降到 0.85 给压缩器留出余量。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 212 (v2.1.1.0): FOV-derived Gargantua framing, differentiated planetary surfaces, dual wingtip light ribbons, all six escort traits wired, plus visual-baseline and computed-style regression tooling",
-  "timestamp": "2026-12-09T09:05:00Z"
+  "description": "Build 213 (v2.2.0.0): all 70 planet ecosystems pass, coastal caustics on the surface engine, trauma-squared shake, voyage debrief, codex milestone bonuses, and a frame-rate-independent flight integration",
+  "timestamp": "2026-12-09T15:40:00Z"
 }
