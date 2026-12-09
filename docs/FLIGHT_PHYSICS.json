@@ -1,0 +1,30 @@
+{
+ "results": [
+  {
+   "fps": 30,
+   "travel": 12429.41,
+   "sim": 9.5333,
+   "nan": [],
+   "max_cam_delta": 0.2921,
+   "page_errors": []
+  },
+  {
+   "fps": 60,
+   "travel": 16800.16,
+   "sim": 9.6,
+   "nan": [],
+   "max_cam_delta": 0.4355,
+   "page_errors": []
+  },
+  {
+   "fps": 120,
+   "travel": 17269.75,
+   "sim": 9.8667,
+   "nan": [],
+   "max_cam_delta": 0.1983,
+   "page_errors": []
+  }
+ ],
+ "travel_rel": 0.3894263685886941,
+ "verdict": false
+}
