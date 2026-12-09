@@ -1,0 +1,86 @@
+{
+ "portrait/boot": {
+  "top_mean": 0.0446,
+  "bottom_mean": 0.0322,
+  "top_p99": 0.6438,
+  "bottom_p99": 0.0558,
+  "hash": 17293809042588974654
+ },
+ "portrait/flight": {
+  "top_mean": 0.0271,
+  "bottom_mean": 0.0278,
+  "top_p99": 0.9333,
+  "bottom_p99": 0.8163,
+  "hash": 828838258413735229
+ },
+ "portrait/hatch": {
+  "top_mean": 0.0454,
+  "bottom_mean": 0.0381,
+  "top_p99": 0.0569,
+  "bottom_p99": 0.0502,
+  "hash": 17351508381975834816
+ },
+ "portrait/list": {
+  "top_mean": 0.0576,
+  "bottom_mean": 0.0366,
+  "top_p99": 0.7807,
+  "bottom_p99": 0.0737,
+  "hash": 9908634141962862849
+ },
+ "landscape/boot": {
+  "top_mean": 0.0504,
+  "bottom_mean": 0.0445,
+  "top_p99": 0.932,
+  "bottom_p99": 0.3345,
+  "hash": 2143147921430773420
+ },
+ "landscape/flight": {
+  "top_mean": 0.023,
+  "bottom_mean": 0.0262,
+  "top_p99": 0.9333,
+  "bottom_p99": 0.8863,
+  "hash": 85851454635706118
+ },
+ "landscape/hatch": {
+  "top_mean": 0.0477,
+  "bottom_mean": 0.0456,
+  "top_p99": 0.1,
+  "bottom_p99": 0.2615,
+  "hash": 16208702315490767088
+ },
+ "landscape/list": {
+  "top_mean": 0.0512,
+  "bottom_mean": 0.0373,
+  "top_p99": 0.6592,
+  "bottom_p99": 0.2266,
+  "hash": 648806582175416320
+ },
+ "desktop/boot": {
+  "top_mean": 0.0367,
+  "bottom_mean": 0.0345,
+  "top_p99": 0.1558,
+  "bottom_p99": 0.0594,
+  "hash": 4034359598235024535
+ },
+ "desktop/flight": {
+  "top_mean": 0.0202,
+  "bottom_mean": 0.0164,
+  "top_p99": 0.7577,
+  "bottom_p99": 0.5698,
+  "hash": 8300416967995633969
+ },
+ "desktop/hatch": {
+  "top_mean": 0.0449,
+  "bottom_mean": 0.0393,
+  "top_p99": 0.0569,
+  "bottom_p99": 0.0536,
+  "hash": 16208711180437475560
+ },
+ "desktop/list": {
+  "top_mean": 0.0424,
+  "bottom_mean": 0.0341,
+  "top_p99": 0.3813,
+  "bottom_p99": 0.0378,
+  "hash": 81912516757684224
+ }
+}
