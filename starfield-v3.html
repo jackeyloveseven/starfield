@@ -945,25 +945,65 @@
 
     const BH_DISK_VERT = `
       varying vec3 vLocalPos;
+      varying vec3 vWorldPos;
       void main(){
         vLocalPos = position;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
       }
     `;
+    // Build 212 战役 1.3: 卡冈图雅吸积盘
+    // 旧版只有"径向变色 + 一圈光子环"，没有相对论多普勒不对称，也没有背面盘被引力抬起的效果。
+    // 新版: 轨道速度 -> 多普勒蓝移/红移不对称亮度；uLensMode=1 时渲染被引力抬到上下两端的背面弧。
     const BH_DISK_FRAG = `
       varying vec3 vLocalPos;
+      varying vec3 vWorldPos;
       uniform float uTime;
+      uniform float uLensMode;   // 0 = 赤道吸积盘, 1 = 引力透镜弧
       ${SIMPLEX_GLSL}
       void main(){
         float r = length(vLocalPos.xy);
-        if(r < 1.16 || r > 4.2) discard;
+        if (uLensMode < 0.5) { if (r < 1.16 || r > 4.2) discard; }
+        else { if (r < 1.18 || r > 2.35) discard; }
+
         float ang = atan(vLocalPos.y, vLocalPos.x);
-        float swirl = snoise(vec3(cos(ang + r * 2.1 - uTime * 1.4) * 2.2, sin(ang + r * 2.1 - uTime * 1.4) * 2.2, r * 1.8));
-        float t = (r - 1.16) / 3.04;
-        float photonRing = exp(-pow((r - 1.24) * 14.0, 2.0)) * 1.5;
-        float body = (1.0 - smoothstep(0.05, 1.0, t)) * (0.65 + 0.35 * swirl);
-        vec3 col = mix(vec3(1.0, 0.88, 0.62), vec3(0.95, 0.44, 0.14), smoothstep(0.0, 0.72, t)) * (body + photonRing);
-        float alpha = clamp((body + photonRing) * smoothstep(0.0, 0.04, t), 0.0, 0.95);
+        vec3 dir = vec3(cos(ang), sin(ang), 0.0);
+
+        // 轨道速度（盘绕局部 z 轴旋转）与视线夹角：mu=+1 正朝观察者飞来
+        vec3 vel = vec3(-dir.y, dir.x, 0.0);
+        vec3 toCam = normalize(cameraPosition - vWorldPos);
+        float mu = dot(normalize(vel), toCam);
+        float dop = clamp(1.0 + mu * 0.85, 0.34, 1.85);          // 多普勒增亮/减亮
+        vec3 coldTint = vec3(1.00, 0.44, 0.16);                  // 红移侧
+        vec3 hotTint  = vec3(0.74, 0.88, 1.00);                  // 蓝移侧
+        vec3 tint = mix(coldTint, hotTint, smoothstep(-0.95, 0.95, mu));
+
+        // 径向温度梯度 + 差速自转湍流
+        float t = clamp((r - 1.16) / 3.04, 0.0, 1.0);
+        float spin = ang * 3.0 + r * 2.4 - uTime * 1.35;
+        float turb = snoise(vec3(cos(spin) * r, sin(spin) * r, r * 1.6 + uTime * 0.35)) * 0.5 + 0.5;
+        // 外缘保留基底亮度，否则盘只剩内圈一条线，远处看不出"有巨物在发光"
+        float radialHot = 0.20 + 0.80 * pow(1.0 - t, 1.9);
+
+        // ISCO 光子环：内缘一圈极细的亮环
+        float photonRing = exp(-pow((r - 1.235) * 30.0, 2.0)) * 0.52;
+
+        float body = radialHot * (0.55 + 0.65 * turb);
+        float arc = 0.0;
+        if (uLensMode > 0.5) {
+          body *= 0.22;                                        // 弧不要和主盘同亮
+          float upDown = abs(dir.y);
+          float lens = smoothstep(0.62, 0.99, upDown);          // 只在上下两端
+          float thin = exp(-pow((r - 1.55) * 3.1, 2.0));
+          arc = lens * thin * (0.85 + 0.35 * turb);
+        }
+
+        // 径向色温：内缘白热、外缘橙红；再按多普勒做左右不对称
+        vec3 radialCol = mix(vec3(1.00, 0.70, 0.34), vec3(0.99, 0.96, 0.92), radialHot);
+        vec3 hue = mix(tint, radialCol, 0.70);
+        vec3 col = hue * (body * 0.95 + photonRing) * dop + hotTint * arc * 0.70 * dop;
+        float alpha = clamp((body * 0.95 + photonRing + arc * 0.7) * 0.92, 0.0, 0.96);
         gl_FragColor = vec4(col, alpha);
       }
     `;
@@ -1129,14 +1169,20 @@
     // Gargantua Black Hole with Equatorial Disk + Vertical Einstein Lensing Arc
     const bhGroup = new THREE.Group();
     const bhCore = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 36), new THREE.MeshBasicMaterial({ color: 0x000000 }));
-    const bhDiskUniforms = { uTime: { value: 0 } };
+    const bhDiskUniforms = { uTime: { value: 0 }, uLensMode: { value: 0.0 } };
     const bhShaderMat = new THREE.ShaderMaterial({
       vertexShader: BH_DISK_VERT, fragmentShader: BH_DISK_FRAG, uniforms: bhDiskUniforms,
       side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
     });
-    const bhDisk = new THREE.Mesh(new THREE.RingGeometry(1.16, 4.2, 96, 1), bhShaderMat);
+    const bhDisk = new THREE.Mesh(new THREE.RingGeometry(1.16, 4.2, 128, 1), bhShaderMat);
     bhDisk.rotation.x = Math.PI * 0.44;
-    const bhLensRing = new THREE.Mesh(new THREE.RingGeometry(1.16, 2.35, 96, 1), bhShaderMat);
+    // 透镜弧用独立材质：同一套 shader，靠 uLensMode 切换到"背面盘被抬起的上下薄弧"
+    const bhLensUniforms = { uTime: { value: 0 }, uLensMode: { value: 1.0 } };
+    const bhLensMat = new THREE.ShaderMaterial({
+      vertexShader: BH_DISK_VERT, fragmentShader: BH_DISK_FRAG, uniforms: bhLensUniforms,
+      side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    const bhLensRing = new THREE.Mesh(new THREE.RingGeometry(1.16, 2.35, 128, 1), bhLensMat);
     bhGroup.add(bhCore, bhDisk, bhLensRing);
     bhGroup.scale.setScalar(56);
     bhGroup.visible = false;
@@ -2044,6 +2090,7 @@
 
       if (bhGroup.visible) {
         bhDiskUniforms.uTime.value = tSec;
+        bhLensUniforms.uTime.value = tSec;
         bhLensRing.lookAt(camera.position);
         if (bhGroup.position.z > fleetGroup.position.z + 180) bhGroup.visible = false;
       }
