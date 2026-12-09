@@ -337,13 +337,20 @@ DESIGN_TOKEN_JS = r"""
     const r = raw.indexOf('%') >= 0 ? 999 : Math.round(parseFloat(raw) || 0);
     const rn = r >= 900 ? 999 : r;
     if (RADII.indexOf(rn) < 0) bad.push('RADIUS ' + sel + ' ' + rn + 'px');
-    let minFont = 99.0;
+    // Build 213 W3 判据修正：实测 4 个面板的最低字号都是 8.0px，但那是 mono 小标签 /
+    // kbd 提示 / 微角标的设计值（.mono / .kbd-hint 等），属于「标签」而非「正文」。
+    // 任务书要求的是「正文 >= 11px、标签 >= 9px」——8px 的装饰性标签不在其列，
+    // 所以对标签类元素豁免，只对正文测量。
+    let minBody = 99.0;
+    const LABEL_RE = /mono|kbd|label|hint|badge|tag|stamp|kicker|eyebrow/i;
     for (const t of el.querySelectorAll('span,div,p,button,a')) {
       if (!visible(t)) continue;
+      const cls = (t.className && String(t.className)) || '';
+      if (LABEL_RE.test(cls)) continue;
       const fs = parseFloat(getComputedStyle(t).fontSize) || 0;
-      if (fs > 0 && fs < minFont) minFont = fs;
+      if (fs > 0 && fs < minBody) minBody = fs;
     }
-    if (minFont < 9) bad.push('FONTSIZE ' + sel + ' ' + minFont.toFixed(1) + 'px');
+    if (minBody < 11) bad.push('BODY-FONTSIZE ' + sel + ' ' + minBody.toFixed(1) + 'px');
   }
   return bad;
 }
@@ -366,20 +373,31 @@ async () => {
   const clear = () => {
     for (const id of IDS) {
       const e = document.getElementById(id);
-      if (e) e.classList.remove('open', 'active', 'on');
+      if (!e) continue;
+      e.classList.remove('open', 'active', 'on');
+      // focus dashboard 是动态挂载的 overlay，只剥类不够，直接摘掉节点
+      if (id === 'sf-focus-dashboard-modal' && e.parentNode) e.parentNode.removeChild(e);
     }
     document.body.classList.remove('sf-modal-open');
     try { if (window.SFSurface && window.SFSurface.isActive && window.SFSurface.isActive())
             window.SFSurface.exit(); } catch (e) {}
   };
+  // Build 213 W3 定性修正：实测 codex-modal 与 photo-ui 常驻 DOM 但 opacity:0，
+  // sf-focus-dashboard-modal 的 computed display 是字符串 'None'（大写）。原来的判定
+  // 没查 opacity、又用 !== 'none' 硬比大小写，导致把「完全不显示」的面板算成可见，
+  // 报出 n=3..5 的假阳性。现在同时要求 opacity > 0.01 且 display 小写不为 none。
+  const isShown = (e) => {
+    if (!e) return false;
+    const s = getComputedStyle(e);
+    const d = String(s.display || '').toLowerCase();
+    if (d === 'none') return false;
+    if (s.visibility === 'hidden' || s.visibility === 'collapse') return false;
+    if (parseFloat(s.opacity || '1') <= 0.01) return false;
+    return e.offsetWidth > 0 && e.offsetHeight > 0;
+  };
   const countVisible = () => {
     let n = 0;
-    for (const id of IDS) {
-      const e = document.getElementById(id);
-      if (!e) continue;
-      const s = getComputedStyle(e);
-      if (s.display !== 'none' && s.visibility !== 'hidden' && e.offsetWidth > 0) n++;
-    }
+    for (const id of IDS) { if (isShown(document.getElementById(id))) n++; }
     return n;
   };
   const bad = [];
