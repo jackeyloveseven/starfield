@@ -29399,12 +29399,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // 老存档无需迁移）；卡片品阶决定词条强度倍率，2/3 张同系触发羁绊。
   // ==========================================================================
   const ESCORT_TRAITS = [
-    { id: 'sling',   name: '引力弹弓增幅', unit: 0.18, kind: 'pct'  },
-    { id: 'tractor', name: '牵引光束提速', unit: 0.20, kind: 'pct'  },
-    { id: 'refine',  name: '货舱淬炼倍率', unit: 0.15, kind: 'flat' },
-    { id: 'warp',    name: '跃迁节能',     unit: 0.12, kind: 'pct'  },
-    { id: 'gate',    name: '共振门连击延长', unit: 1.20, kind: 'sec' },
-    { id: 'focus',   name: '番茄钟星核掉率', unit: 1.00, kind: 'core' }
+    { id: 'sling',   name: '引力弹弓增幅',   short: '弹弓', unit: 0.18, kind: 'pct'  },
+    { id: 'tractor', name: '牵引光束提速',   short: '牵引', unit: 0.20, kind: 'pct'  },
+    { id: 'refine',  name: '货舱淬炼倍率',   short: '淬炼', unit: 0.15, kind: 'flat' },
+    { id: 'warp',    name: '跃迁节能',       short: '跃迁', unit: 0.12, kind: 'pct'  },
+    { id: 'gate',    name: '共振门连击延长', short: '连击', unit: 1.20, kind: 'sec'  },
+    { id: 'focus',   name: '番茄钟星核掉率', short: '星核', unit: 1.00, kind: 'core' }
   ];
   const TIER_TRAIT_MULT = { common: 0.6, uncommon: 0.8, rare: 1.0, epic: 1.25, legendary: 1.5 };
   const TRAIT_BY_ID = (function () {
@@ -29421,6 +29421,19 @@ document.addEventListener('DOMContentLoaded', () => {
   function traitOf(item) {
     if (!item || !item.id) return null;
     return ESCORT_TRAITS[strHash(String(item.id)) % ESCORT_TRAITS.length];
+  }
+
+  // 卡面/列表用的短标签，如 "◆ 跃迁 +12%"。字数受控，避免撑破 320px 宽的卡面。
+  function formatTrait(item) {
+    const t = traitOf(item);
+    if (!t) return '';
+    const mult = TIER_TRAIT_MULT[item.tier] || 1.0;
+    const v = t.unit * mult;
+    let num;
+    if (t.kind === 'core') num = '+' + Math.max(1, Math.round(v)) + '颗';
+    else if (t.kind === 'sec') num = '窗口+' + v.toFixed(1) + 's';
+    else num = '+' + Math.round(v * 100) + '%';
+    return '◆ ' + t.short + ' ' + num;
   }
 
   let _bondCache = null, _bondAt = 0;
@@ -29551,6 +29564,7 @@ document.addEventListener('DOMContentLoaded', () => {
     isEscorted: isEscorted,
     getTraitBonuses: getTraitBonuses,
     traitOf: traitOf,
+    formatTrait: formatTrait,
     escortTraits: ESCORT_TRAITS,
     openNextCore: openNextCore,
     // exposed for distribution probe
@@ -30201,6 +30215,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     nameEl.textContent = item.name;
     metaEl.textContent = t.cn + ' · ' + (item.minutes || 15) + ' 分钟 · ' + (item.at || '');
+
+    // Build 212 战役 2: 卡面参数行末尾展示护航词条。
+    // 刻意复用 .sf-card-specs 而不是新增一行 —— 矮屏(<=580px)卡片已经没有余量，
+    // 新增行会重现战役 4 修掉的动作按钮被裁切问题。
+    (function () {
+      var elS = specsEl || card.querySelector('.sf-card-specs');
+      if (!elS) return;
+      if (!elS.getAttribute('data-base')) elS.setAttribute('data-base', elS.textContent || '');
+      var base = elS.getAttribute('data-base');
+      var tag = (window.StarfieldHatch && window.StarfieldHatch.formatTrait)
+        ? window.StarfieldHatch.formatTrait(item) : '';
+      elS.textContent = tag ? (base + ' · ' + tag) : base;
+    })();
     tierBadgeEl.textContent = t.cn + ' · ' + (item.tier ? item.tier.toUpperCase() : 'CELESTIAL');
     tierBadgeEl.style.borderColor = t.border || t.color;
     tierBadgeEl.style.color = t.color;
@@ -30434,9 +30461,24 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    // Build 212 战役 2: 列表里标出每张卡的词条，以及该词条当前是否吃到羁绊
+    var _bondInfo = (H && H.getTraitBonuses) ? H.getTraitBonuses() : null;
+    var _bondLv = {};
+    if (_bondInfo && _bondInfo.bonds) {
+      for (var _bi = 0; _bi < _bondInfo.bonds.length; _bi++) _bondLv[_bondInfo.bonds[_bi].id] = _bondInfo.bonds[_bi].level;
+    }
     list.slice().reverse().forEach(function(it){
       var t = TIERS[it.tier] || { color: '#8ea9c4', cn: '常见' };
       var isEsc = H && H.isEscorted && H.isEscorted(it.id);
+      var _traitMark = '';
+      if (H && H.traitOf && H.formatTrait) {
+        var _tr = H.traitOf(it);
+        if (_tr) {
+          _traitMark = ' · ' + H.formatTrait(it);
+          var _lv = _bondLv[_tr.id];
+          if (_lv) _traitMark += (isEsc ? ' \u00b7 \u7f81\u7eca' : ' ') + (_lv === 2 ? '\u2161' : '\u2160');
+        }
+      }
       var d = document.createElement('div');
       d.className = 'sf-hl-item' + (isEsc ? ' escorted' : '');
       d.style.setProperty('--tier', t.color);
@@ -30452,7 +30494,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         <div class="sf-hl-meta-wrap">
           <div class="sf-hl-name">${it.name}</div>
-          <div class="sf-hl-date">${window.SFEvolution ? window.SFEvolution.shortText(it) : (it.at || '')}</div>
+          <div class="sf-hl-date">${window.SFEvolution ? window.SFEvolution.shortText(it) : (it.at || '')}${_traitMark}</div>
         </div>
       `;
       var cvs = d.querySelector('.sf-hl-canvas');
@@ -36235,6 +36277,22 @@ body #sf-hatch-list .sf-hl-tier-badge {
   #sf-deep-choice { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); gap: 4px; }
   .sf-dc-sub { display: none; }
   .sf-dc-btn { min-height: 44px; padding: 7px 9px; }
+}
+
+
+/* ============================================================================
+   Build 212 战役 2: 词条文本防溢出（卡面参数行 / 天象馆列表日期行）
+   只在原有元素内追加文本，这里保证超长时省略而不是换行撑破版式。
+   ========================================================================== */
+#sf-hatch .sf-card-specs {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.sf-hl-date {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 </style>
 
