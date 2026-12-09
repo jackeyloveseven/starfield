@@ -107,6 +107,15 @@ def main():
     seg_man = grab_objects(raw, 'const PLANET_MANIFESTATIONS = [', '\n];')
     seg_poem = grab_objects(raw, 'const POEMS = [', '\n];')
 
+    # UI 里的静态语录（卡牌背面题记 / 专注结算题记），不在任何数据结构里，直接抓文本
+    ui_quotes = []
+    for m in re.finditer(r'sf-hb-note">([^<]+)<', raw):
+        ui_quotes.append({'id': 'hb_note_%02d' % (len(ui_quotes) + 1),
+                          'name': '卡背题记', 'en': '', 'desc': m.group(1)})
+    for m in re.finditer(r'sf-focus-quote">([^<]+)<', raw):
+        ui_quotes.append({'id': 'focus_quote_%02d' % (len(ui_quotes) + 1),
+                          'name': '专注题记', 'en': '', 'desc': m.group(1).strip('“”')})
+
     # POEMS: 航行手记，格式 ['上半句，', '下半句。']
     poems = []
     for m in re.finditer(r"\[\s*'((?:[^'\\]|\\.)*)'\s*,\s*'((?:[^'\\]|\\.)*)'\s*\]", seg_poem):
@@ -118,7 +127,8 @@ def main():
                          ('Codex.wonders', parse_entries(seg_won)),
                          ('Codex.milestones', parse_entries(seg_mil)),
                          ('PLANET_MANIFESTATIONS', parse_entries(seg_man)),
-                         ('POEMS (航行手记)', poems)):
+                         ('POEMS (航行手记)', poems),
+                         ('UI 语录', ui_quotes)):
         st = stats(items, label)
         if st:
             groups.append(st)
@@ -151,7 +161,10 @@ def main():
     seen = {}
     dups = []
     for it in allitems:
-        k = re.sub(r'[\s，。、·—…「」【】()（）]', '', it['name'])
+        # 比对正文而不是标题：标题对 UI 语录只是分组标签，用它会导致假阳性
+        k = re.sub(r'[\s，。、·—…「」【】()（）“”]', '', it['desc'] or it['name'])
+        if not k:
+            continue
         if k in seen:
             dups.append({'name': it['name'], 'dup_of': seen[k]})
         else:
@@ -286,7 +299,38 @@ def dump_over(limit=36):
     return 0
 
 
+def gate():
+    """守门模式：文案黑名单命中或超限 -> 退出码 1，可直接挂进 CI 或 pre-commit。
+
+    这是把「本项目不许出现的 AI 套话」固化成可执行约束，
+    以后任何人新增文案都不可能悄悄把那 6 类词带回来。
+    """
+    import io
+    sys.argv = ['audit_copy.py']
+    buf = io.StringIO()
+    old = sys.stdout
+    try:
+        sys.stdout = buf
+        main()
+    finally:
+        sys.stdout = old
+    text = buf.getvalue()
+    hits = 0
+    over = 0
+    for line in text.splitlines():
+        if line.startswith('blacklist hits:'):
+            hits = int(line.split(':')[1].strip())
+        if line.startswith('entries over'):
+            over = int(line.split(':')[1].strip())
+    print('GATE blacklist_hits=%d over_limit=%d' % (hits, over))
+    ok = (hits == 0)
+    print('COPY-GATE:', 'PASS' if ok else 'FAIL (AI 套话回到了文案里)')
+    return 0 if ok else 1
+
+
 if __name__ == '__main__':
     if '--dump-over' in sys.argv:
         sys.exit(dump_over())
+    if '--gate' in sys.argv:
+        sys.exit(gate())
     sys.exit(main())

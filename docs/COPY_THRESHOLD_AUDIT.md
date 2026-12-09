@@ -11,6 +11,7 @@
 | Codex.milestones | 32 |
 | PLANET_MANIFESTATIONS | 10 |
 | POEMS (航行手记) | 73 |
+| UI 语录 | 3 |
 
 ## 2. 中文字数分布（决定阈值的依据）
 
@@ -21,6 +22,7 @@
 | Codex.milestones | 4 / 6 / 8 | 0 / 11 / 29 |
 | PLANET_MANIFESTATIONS | 6 / 7 / 8 | 11 / 11 / 12 |
 | POEMS (航行手记) | 13 / 17 / 17 | 13 / 20 / 27 |
+| UI 语录 | 4 / 4 / 4 | 14 / 18 / 26 |
 
 > 口径：POEMS（航行手记）本身没有标题，其 name 列取诗句前 18 字仅作标识，标题分布统计时请忽略该组。
 
