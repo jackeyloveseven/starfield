@@ -30726,7 +30726,7 @@ document.addEventListener('DOMContentLoaded', () => {
   var style = document.createElement('style');
   style.id = 'sf-contract-style';
   style.textContent = [
-    'body.sf-modal-open #sf-contract-hud{display:none !important}',
+    'body.sf-modal-open #sf-contract-hud,body:has(#sf-upgrades-modal.open) #sf-contract-hud{display:none !important}',
     '#sf-contract-hud{position:fixed;right:var(--pad,40px);top:calc(var(--pad,40px) + 34px);z-index:820;pointer-events:none;text-align:right;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;opacity:0;transform:translateY(-3px);transition:opacity .45s ease,transform .45s ease;text-shadow:0 2px 10px rgba(0,0,0,.85)}',
     '#sf-contract-hud.show{opacity:1;transform:none}',
     '#sf-contract-hud .sc-head{display:flex;align-items:baseline;justify-content:flex-end;gap:12px}',
