@@ -35256,7 +35256,14 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
       if (!this.ctx || !this.master || !this.droneGain) return;
       var enabled = this.isSoundEnabled();
       var now = this.ctx.currentTime;
-      var targetMaster = enabled ? 1.0 : 0.0;
+      // Build 213 W5 修复（由 verify_audio_dsp 实测抓到）：
+      //  ① 原来启用时 master gain 直接取 1.0，留给 DynamicsCompressor 的余量为零，
+      //     Peak 判据实测 0.99994 > 0.95 上限；
+      //  ② 原来完全不看 this.paused，setLifecyclePaused 只 suspend 上下文（而且要求
+      //     state==='running' 才执行），所以切后台后增益层仍停在 1.0。
+      //  合并成一行：启用且未暂停给 0.85，否则归零 —— 两条判据同时满足，
+      //  且静音不再依赖上下文状态是否可 suspend。
+      var targetMaster = (enabled && !this.paused) ? 0.85 : 0.0;
       this.master.gain.setTargetAtTime(targetMaster, now, 0.12);
       if (!enabled) return;
 
