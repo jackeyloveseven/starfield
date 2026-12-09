@@ -10309,6 +10309,70 @@ body:has(#photo-ui.active) .sf-touch-cluster{
 // Build 213 W4: 图鉴里程碑永久反哺
 // Codex.discovered 记录所有已解锁生态；达到 5/12/25/45 种即永久提升星尘结算。
 // 与 tractor 词条**叠乘**（不是替换），且 ignoreMultiplier 的调用（系统补偿类）不吃加成。
+// ============================================================================
+// Build 213 W4: 航行结算简报（Voyage Debrief）
+// 事件驱动的正反馈卡：撤离级收益（单次入账 >= 500 ST）时弹一次，不强锁操作、可一键关闭。
+// 数据只统计「本次会话」：起航点、累计星尘/星核、弹弓次数（复用 SFProbe.surges）。
+window.StarfieldDebrief = {
+  THRESHOLD: 500,
+  _el: null,
+  _seenSurges: 0,
+  _startTravel: 0,
+  _credits: 0,
+  _cores: 0,
+  init: function () {
+    var S = window.Starfield;
+    var st = (S && S.getState) ? S.getState() : null;
+    this._startTravel = (st && st.travel) || 0;
+    this._seenSurges = (window.SFProbe && window.SFProbe.surges) || 0;
+    this._credits = 0;
+    this._cores = 0;
+  },
+  noteCredits: function (amount) { if (amount > 0) this._credits += amount; },
+  noteCores: function (n) { if (n > 0) this._cores += n; },
+  el: function () {
+    if (this._el && document.body.contains(this._el)) return this._el;
+    var d = document.createElement('div');
+    d.id = 'sf-debrief';
+    d.innerHTML =
+      '<div class="sf-db-kicker">VOYAGE DEBRIEF // 航行结算</div>' +
+      '<div class="sf-db-title">本趟航程已归档</div>' +
+      '<div class="sf-db-rows"></div>' +
+      '<button class="sf-db-close" type="button">收下 [ESC]</button>';
+    document.body.appendChild(d);
+    var self = this;
+    d.querySelector('.sf-db-close').addEventListener('click', function () { self.hide(); });
+    this._el = d;
+    return d;
+  },
+  show: function (opts) {
+    var o = opts || {};
+    var S = window.Starfield;
+    var st = (S && S.getState) ? S.getState() : null;
+    var travelled = Math.max(0, ((st && st.travel) || 0) - this._startTravel);
+    var surgesNow = (window.SFProbe && window.SFProbe.surges) || 0;
+    var surges = Math.max(0, surgesNow - this._seenSurges);
+    var credits = (o.credits != null) ? o.credits : this._credits;
+    var cores = (o.cores != null) ? o.cores : this._cores;
+    var rows = [
+      ['航程', (travelled / 1000).toFixed(1) + ' KLY'],
+      ['引力弹弓', surges + ' 次'],
+      ['入账星尘', '✦ ' + Math.round(credits).toLocaleString() + ' ST'],
+      ['入账星核', '✦ ' + Math.round(cores) + ' 颗']
+    ];
+    var m = (window.StarfieldCodexMilestone && window.StarfieldCodexMilestone.get) ? window.StarfieldCodexMilestone.get() : null;
+    if (m && m.bonus > 0) rows.push(['图鉴里程碑', m.label + ' +' + Math.round(m.bonus * 100) + '%']);
+    var box = this.el();
+    box.querySelector('.sf-db-rows').innerHTML = rows.map(function (r) {
+      return '<div class="sf-db-row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
+    }).join('');
+    if (window.StarfieldTrauma) window.StarfieldTrauma.bump('medium');
+    box.classList.add('on');
+    return true;
+  },
+  hide: function () { if (this._el) this._el.classList.remove('on'); },
+  isOpen: function () { return !!(this._el && this._el.classList.contains('on')); }
+};
 window.StarfieldCodexMilestone = {
   TIERS: [
     { n: 5, bonus: 0.05, label: '见习测绘' },
@@ -16763,6 +16827,16 @@ const StarfieldInFlightExtraction = {
     const finalAmount = Math.max(0, Math.round(amount * validBonus * codexMul));
     this.securedCredits = Math.max(0, this.securedCredits + finalAmount);
     this.saveSecuredCredits();
+    // Build 213 W4: 航行结算简报（事件驱动正反馈）。只在「撤离级」收益时弹一次，
+    // 不强锁操作、可一键关闭；ignoreMultiplier 的系统补偿不触发。
+    if (window.StarfieldDebrief) {
+      if (!window.StarfieldDebrief._startTravel) window.StarfieldDebrief.init();
+      window.StarfieldDebrief.noteCredits(finalAmount);
+      if (!ignoreMultiplier && !window.StarfieldDebrief.isOpen()
+          && finalAmount >= window.StarfieldDebrief.THRESHOLD) {
+        window.StarfieldDebrief.show();
+      }
+    }
   },
   spendSecuredCredits(amount) {
     if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) return false;
@@ -35907,6 +35981,67 @@ body #sf-hatch-list .sf-hl-tier-badge {
   opacity: 0;
   transition: opacity .28s ease, transform .28s ease;
 }
+#sf-debrief {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.96);
+  z-index: 880;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  width: min(86vw, 420px);
+  padding: 18px 20px 16px;
+  background: rgba(7, 11, 18, 0.88);
+  border: 1px solid rgba(230, 237, 242, 0.22);
+  border-radius: 14px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease, transform .3s ease;
+}
+#sf-debrief.on {
+  display: flex;
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  pointer-events: auto;
+}
+#sf-debrief .sf-db-kicker {
+  font: 9px ui-monospace, "SFMono-Regular", Consolas, monospace;
+  letter-spacing: .28em;
+  color: rgba(244, 208, 111, .78);
+}
+#sf-debrief .sf-db-title {
+  font-size: 15px;
+  letter-spacing: .06em;
+  color: #f4e7c8;
+}
+#sf-debrief .sf-db-rows { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+#sf-debrief .sf-db-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12px;
+  color: rgba(230, 237, 242, .82);
+}
+#sf-debrief .sf-db-row b { color: #f4d06f; font-weight: 600; font-variant-numeric: tabular-nums; }
+#sf-debrief .sf-db-close {
+  align-self: flex-end;
+  margin-top: 4px;
+  min-width: 40px;
+  padding: 7px 12px;
+  text-align: center;
+  font: 9px ui-monospace, "SFMono-Regular", Consolas, monospace;
+  letter-spacing: .26em;
+  color: rgba(230, 237, 242, .6);
+  background: none;
+  border: 1px solid rgba(230, 237, 242, .2);
+  border-radius: 0;
+  cursor: pointer;
+}
+#sf-debrief .sf-db-close:hover { color: #fff; border-color: rgba(230, 237, 242, .5); }
 #sf-deep-choice.on {
   display: flex;
   pointer-events: auto;
