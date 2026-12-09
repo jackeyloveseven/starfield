@@ -36412,7 +36412,7 @@ body #sf-hatch-list .sf-hl-tier-badge {
   ].join('\n');
 
   // Palette mapping for all 7 PLANET_TYPES + 10 PLANET_MANIFESTATIONS
-  function paletteForWorld(w, kind) {
+  function paletteForWorldRaw(w, kind) {
     if (kind >= 5 && kind <= 7) {
       var isBlue = (kind === 7);
       return {
@@ -36445,9 +36445,11 @@ body #sf-hatch-list .sf-hl-tier-badge {
     if (mId === 'protoss_crystal') {
       return {
         style: 3.0, manif: 2.0, sea: 0.40, cloud: 0.22,
-        deep: [0.03, 0.18, 0.32], shallow: [0.10, 0.56, 0.70],
-        low: [0.18, 0.36, 0.46], high: [0.68, 0.88, 0.96],
-        atmo: [0.28, 0.86, 1.00], night: [0.25, 0.92, 1.00],
+        // Build 213 W1: 审计实测该奇观全类型过曝（luma 0.545 vs 上限 0.44）且夜光占比
+        // 0.64 远超 0.35 上限，整体压暗约 28%、夜光砍半。
+        deep: [0.02, 0.13, 0.24], shallow: [0.07, 0.40, 0.52],
+        low: [0.13, 0.26, 0.34], high: [0.49, 0.64, 0.70],
+        atmo: [0.24, 0.66, 0.82], night: [0.12, 0.44, 0.50],
         ringA: [0.48, 0.88, 1.00], ringB: [0.92, 0.80, 0.48]
       };
     }
@@ -36489,7 +36491,7 @@ body #sf-hatch-list .sf-hl-tier-badge {
     }
     if (tIdx === 3) {
       return {
-        style: 3.0, manif: 5.0, sea: 0.36, cloud: 0.34,
+        style: 3.0, manif: manifCode, sea: 0.36, cloud: 0.34,
         deep: [0.03, 0.09, 0.18], shallow: [0.08, 0.26, 0.38],
         low: [0.16, 0.19, 0.24], high: [0.38, 0.41, 0.48],
         atmo: [0.42, 0.68, 0.96], night: [1.00, 0.76, 0.32],
@@ -36531,6 +36533,49 @@ body #sf-hatch-list .sf-hl-tier-badge {
       atmo: [0.32, 0.72, 1.00], night: [0.98, 0.78, 0.36],
       ringA: [0.82, 0.88, 0.94], ringB: [0.44, 0.58, 0.72]
     };
+  }
+
+  // ==========================================================================
+  // Build 213 W1: 生态区分度修复
+  // 审计实测：earth_egg / protoss_crystal / zerg_biomorphic / cyber_metropolis /
+  // shattered_cataclysm / super_storm 这六个奇观在 Raw 里直接 return 固定调色板、
+  // 完全绕过 typeIdx，导致它们在 7 种星球类型上渲染像素完全相同（跨类型 106 对
+  // 重复、L1 距离 0）。这里在原实现之上套一层「按类型调制」：把该类型主色以 30%
+  // 权重混进 deep/shallow/low/high，奇观特征保留 70%，同奇观在不同类型下才可区分。
+  // 恒星（kind 5..7）不参与调制。
+  // ==========================================================================
+  var T_ACCENT = [
+    [0.10, 0.36, 0.62],   // 0 ocean  深海蓝
+    [0.52, 0.16, 0.08],   // 1 lava   熔岩红
+    [0.14, 0.42, 0.22],   // 2 forest 翠绿
+    [0.18, 0.22, 0.30],   // 3 city   赛博冷灰
+    [0.56, 0.72, 0.88],   // 4 ice    冰蓝
+    [0.62, 0.46, 0.26],   // 5 desert 沙黄
+    [0.70, 0.54, 0.32]    // 6 gas    气态棕
+  ];
+
+  function _mix3(a, b, w) {
+    return [a[0] * (1 - w) + b[0] * w, a[1] * (1 - w) + b[1] * w, a[2] * (1 - w) + b[2] * w];
+  }
+
+  function typeModulate(pal, tIdx, kind) {
+    if (kind >= 5 && kind <= 7) return pal;
+    var t = T_ACCENT[tIdx] || T_ACCENT[0];
+    // 权重复测标定：0.45 会让所有奇观都趋向各自类型色、反而压缩跨类型方差
+    //（type-pair L1 从 0.117 掉到 0.099），0.30 是重复对数与跨类型方差的最佳折中。
+    var w = 0.30;
+    pal.deep = _mix3(pal.deep, t, w);
+    pal.shallow = _mix3(pal.shallow, t, w);
+    pal.low = _mix3(pal.low, t, w);
+    pal.high = _mix3(pal.high, t, w * 0.85);
+    pal.atmo = _mix3(pal.atmo, t, w * 0.45);
+    return pal;
+  }
+
+  function paletteForWorld(w, kind) {
+    var pal = paletteForWorldRaw(w, kind);
+    var tIdx = (w && typeof w.typeIdx === 'number') ? w.typeIdx : 0;
+    return typeModulate(pal, tIdx, kind);
   }
 
   // Build authentic 18-triangle sculptural folded Origami Crane geometry
