@@ -1,0 +1,3029 @@
+{
+  "tool": "tools/verify_surface_lifecycle.py",
+  "schema": 1,
+  "generated_at": "2026-12-09T19:01:17+08:00",
+  "generated_from_cwd": "D:\\Game",
+  "target": "D:\\items\\code\\projects\\starfield\\starfield-pub\\starfield.html",
+  "verdict": "PASS",
+  "failing_checks": [],
+  "wall_time_s": 145.9,
+  "thresholds": {
+    "surface_dark_max": 0.85,
+    "surface_bright_max": 0.5,
+    "surface_gl_error_max": 0,
+    "surface_anim_diff_min": 1.0,
+    "drag_response_diff_min": 2.0,
+    "stage_luma_min": 0.004,
+    "stage_draws_delta_min": 1,
+    "context_regression_tolerance": 0,
+    "heap_growth_max_mb": 15.0,
+    "console_errors_max": 0,
+    "gl_sample_frames": 3,
+    "gl_transient_tolerance": 1,
+    "luma_dark_threshold": 0.06,
+    "luma_bright_threshold": 0.8
+  },
+  "api_contract": {
+    "global": "window.SFSurface",
+    "methods": [
+      "enter(options)",
+      "exit()",
+      "isActive()",
+      "toggle(options)"
+    ],
+    "enter_options": [
+      "manif",
+      "hue",
+      "name",
+      "ts",
+      "focusAtBirth"
+    ],
+    "return_of_enter": "true 成功进入；false 表示已 active 或 SFPlanetGL/THREE 未就绪",
+    "surface_canvas": "#sf-surface-canvas（enter 时在 #sf-surface-ui 内新建，exit 时随容器移除）",
+    "surface_container": "#sf-surface-ui",
+    "stage_canvas": "#sf-gpu-stage",
+    "entry_button": "#begin（起航页进入巡航，主舞台才开始出画）",
+    "card_entry_button": "#sf-btn-visit（卡片「前往此星」，内部调用 window.SFSurface.enter(opts)）",
+    "manifestations": [
+      "skimming_water",
+      "mothership_fleet",
+      "protoss_crystal",
+      "zerg_biomorphic",
+      "earth_egg",
+      "cyber_metropolis",
+      "dune_arrakis",
+      "shattered_cataclysm",
+      "super_storm",
+      "dark_void"
+    ],
+    "drag_api": "#sf-surface-canvas 上 pointerdown/pointermove/pointerup，无公开的 setRotation 方法",
+    "notes_zh": [
+      "SFSurface 没有暴露 rotX/rotY 之类的公开旋转接口：拖拽只监听 #sf-surface-canvas 的 pointer 事件，内部改写 userTh/userPhi 后由 rAF 帧函数消费，所以自动化必须用真实指针事件模拟拖拽。",
+      "starfield.html 内 23806 行附近存在 typeof window.SFSurface.enterSurface === 'function' 的分支，但当前 SFSurface 模块并未定义 enterSurface，该分支是死代码；直接入口一律是 enter(opts)。",
+      "surface_gl 判定是「连续 3 帧采样 + 180ms 后复采」：单次即清、复采不复现的 GL_INVALID_OPERATION 记为 transient 只写入 JSON（SwiftShader 软件光栅与 Chrome 截图读回的已知噪声），复采仍在才 FAIL；--strict-gl 允许切回「任何一次非零即 FAIL」的旧口径。",
+      "exit() 内部先 renderer.dispose() 再 forceContextLoss()，因此退出后地表上下文会立刻 isContextLost()=true，本工具的存活上下文统计按 isContextLost() 过滤，正是用这条语义验证「不泄漏」与「不残留」。"
+    ]
+  },
+  "environment": {
+    "target": "D:\\items\\code\\projects\\starfield\\starfield-pub\\starfield.html",
+    "url": "http://127.0.0.1:32495/starfield.html",
+    "viewport": [
+      1280,
+      720
+    ],
+    "device_scale_factor": 1.0,
+    "chrome_args": [
+      "--enable-unsafe-swiftshader",
+      "--use-gl=angle",
+      "--use-angle=swiftshader",
+      "--enable-precise-memory-info",
+      "--disable-background-timer-throttling",
+      "--disable-renderer-backgrounding",
+      "--disable-backgrounding-occluded-windows",
+      "--mute-audio",
+      "--hide-scrollbars",
+      "--no-first-run",
+      "--no-default-browser-check"
+    ],
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "boot_contexts": {
+      "alive": 3,
+      "lost": 1,
+      "created": 4
+    },
+    "boot": {
+      "alive_webgl_contexts": 3,
+      "by_canvas": {
+        "#anon": {
+          "alive": 2,
+          "lost": 1,
+          "draws": 4
+        },
+        "sf-gpu-stage": {
+          "alive": 1,
+          "lost": 0,
+          "draws": 4915
+        }
+      },
+      "js_heap_bytes": 33990757
+    }
+  },
+  "check_summary": [
+    {
+      "id": "surface_enter",
+      "name": "surface enter returns true with active canvas",
+      "name_zh": "SFSurface.enter() 返回 true 且 #sf-surface-canvas 存在",
+      "gating": true,
+      "pass": true,
+      "scopes_total": 10,
+      "scopes_failed": 0
+    },
+    {
+      "id": "surface_frame",
+      "name": "no black screen (dark_ratio < 0.85) and no white-out (bright_ratio < 0.50)",
+      "name_zh": "地表帧非黑屏、非纯白",
+      "gating": true,
+      "pass": true,
+      "scopes_total": 10,
+      "scopes_failed": 0
+    },
+    {
+      "id": "surface_gl",
+      "name": "surface WebGL context healthy: no persistent gl.getError() and not lost",
+      "name_zh": "地表 WebGL 上下文健康：连续 3 帧 gl.getError() 干净且未丢失",
+      "gating": true,
+      "pass": true,
+      "scopes_total": 10,
+      "scopes_failed": 0
+    },
+    {
+      "id": "surface_anim",
+      "name": "surface keeps animating (frame diff over 400 ms)",
+      "name_zh": "地表持续出帧（400ms 帧差）",
+      "gating": true,
+      "pass": true,
+      "scopes_total": 10,
+      "scopes_failed": 0
+    },
+    {
+      "id": "surface_exit",
+      "name": "SFSurface.exit() removes surface UI/canvas and reports inactive",
+      "name_zh": "exit() 后 isActive()=false 且 #sf-surface-ui / #sf-surface-canvas 已移除",
+      "gating": true,
+      "pass": true,
+      "scopes_total": 10,
+      "scopes_failed": 0
+    },
+    {
+      "id": "cycle_enter",
+      "name": "cycle 1 enter ok",
+      "name_zh": "第 1 次进入地表成功",
+      "gating": true,
+      "pass": true,
+      "scopes_total": 5,
+      "scopes_failed": 0
+    },
+    {
+      "id": "cycle_surface_gl",
+      "name": "cycle 1 surface gl ok (no persistent gl error)",
+      "name_zh": "第 1 次地表 GL 健康（连续 3 帧无 persistent 错误）",
+      "gating": true,
+      "pass": true,
+      "scopes_total": 5,
+      "scopes_failed": 0
+    },
+    {
+      "id": "drag_response",
+      "name": "cycle 1 frame changes during ~2s drag",
+      "name_zh": "第 1 次拖拽期间画面响应（帧差，参考项）",
+      "gating": false,
+      "pass": true,
+      "scopes_total": 5,
+      "scopes_failed": 0
+    },
+    {
+      "id": "cycle_exit",
+      "name": "cycle 1 exit ok",
+      "name_zh": "第 1 次退出地表成功",
+      "gating": true,
+      "pass": true,
+      "scopes_total": 5,
+      "scopes_failed": 0
+    },
+    {
+      "id": "stage_luma",
+      "name": "main stage renders non-black frame right after exit",
+      "name_zh": "退出后主舞台立即恢复非黑帧（截图亮度）",
+      "gating": true,
+      "pass": true,
+      "scopes_total": 5,
+      "scopes_failed": 0
+    },
+    {
+      "id": "stage_draws",
+      "name": "main stage keeps issuing draw calls after exit",
+      "name_zh": "退出后主舞台持续提交 draw call",
+      "gating": true,
+      "pass": true,
+      "scopes_total": 5,
+      "scopes_failed": 0
+    },
+    {
+      "id": "stage_gl",
+      "name": "main stage WebGL context healthy",
+      "name_zh": "主舞台 WebGL 上下文健康",
+      "gating": true,
+      "pass": true,
+      "scopes_total": 5,
+      "scopes_failed": 0
+    },
+    {
+      "id": "context_regression",
+      "name": "live WebGL contexts return to baseline after exit",
+      "name_zh": "退出后存活 WebGL 上下文数回归基线",
+      "gating": true,
+      "pass": true,
+      "scopes_total": 5,
+      "scopes_failed": 0
+    },
+    {
+      "id": "heap_sample",
+      "name": "Chrome JS heap readable after exit",
+      "name_zh": "exit 后可读取 performance.memory.usedJSHeapSize",
+      "gating": true,
+      "pass": true,
+      "scopes_total": 5,
+      "scopes_failed": 0
+    },
+    {
+      "id": "heap_growth",
+      "name": "JS heap growth from first to last cycle below 15 MB",
+      "name_zh": "第 N 次与第 1 次 exit 后 JS heap 增幅 < 15MB",
+      "gating": true,
+      "pass": true,
+      "scopes_total": 1,
+      "scopes_failed": 0
+    },
+    {
+      "id": "context_baseline_drift",
+      "name": "context baseline did not drift before cycle phase",
+      "name_zh": "进入 5 次循环前上下文基线未漂移",
+      "gating": true,
+      "pass": true,
+      "scopes_total": 1,
+      "scopes_failed": 0
+    },
+    {
+      "id": "console_errors",
+      "name": "no console.error / pageerror during run",
+      "name_zh": "全程 0 console.error / pageerror",
+      "gating": true,
+      "pass": true,
+      "scopes_total": 1,
+      "scopes_failed": 0
+    }
+  ],
+  "checks": [
+    {
+      "id": "surface_enter",
+      "scope": "skimming_water",
+      "name": "surface enter returns true with active canvas",
+      "name_zh": "SFSurface.enter() 返回 true 且 #sf-surface-canvas 存在",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        }
+      },
+      "threshold": {
+        "ok": true,
+        "active": true,
+        "canvas": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_frame",
+      "scope": "skimming_water",
+      "name": "no black screen (dark_ratio < 0.85) and no white-out (bright_ratio < 0.50)",
+      "name_zh": "地表帧非黑屏、非纯白",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "dark_ratio": 0.0036,
+        "bright_ratio": 0.0008,
+        "mean_luma": 0.1522
+      },
+      "threshold": {
+        "dark_ratio": "< 0.85",
+        "bright_ratio": "< 0.50"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_gl",
+      "scope": "skimming_water",
+      "name": "surface WebGL context healthy: no persistent gl.getError() and not lost",
+      "name_zh": "地表 WebGL 上下文健康：连续 3 帧 gl.getError() 干净且未丢失",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "w": 1280,
+        "h": 720,
+        "post_capture_err": 0
+      },
+      "threshold": {
+        "persistent": 0,
+        "lost": false,
+        "strict_gl": false,
+        "gl_sample_frames": 3
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_anim",
+      "scope": "skimming_water",
+      "name": "surface keeps animating (frame diff over 400 ms)",
+      "name_zh": "地表持续出帧（400ms 帧差）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "diff_400ms": 4.933
+      },
+      "threshold": {
+        "diff_400ms": "> 1.00"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_exit",
+      "scope": "skimming_water",
+      "name": "SFSurface.exit() removes surface UI/canvas and reports inactive",
+      "name_zh": "exit() 后 isActive()=false 且 #sf-surface-ui / #sf-surface-canvas 已移除",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "threshold": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_enter",
+      "scope": "mothership_fleet",
+      "name": "surface enter returns true with active canvas",
+      "name_zh": "SFSurface.enter() 返回 true 且 #sf-surface-canvas 存在",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        }
+      },
+      "threshold": {
+        "ok": true,
+        "active": true,
+        "canvas": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_frame",
+      "scope": "mothership_fleet",
+      "name": "no black screen (dark_ratio < 0.85) and no white-out (bright_ratio < 0.50)",
+      "name_zh": "地表帧非黑屏、非纯白",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "dark_ratio": 0.118,
+        "bright_ratio": 0.0014,
+        "mean_luma": 0.24565
+      },
+      "threshold": {
+        "dark_ratio": "< 0.85",
+        "bright_ratio": "< 0.50"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_gl",
+      "scope": "mothership_fleet",
+      "name": "surface WebGL context healthy: no persistent gl.getError() and not lost",
+      "name_zh": "地表 WebGL 上下文健康：连续 3 帧 gl.getError() 干净且未丢失",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "w": 1280,
+        "h": 720,
+        "post_capture_err": 0
+      },
+      "threshold": {
+        "persistent": 0,
+        "lost": false,
+        "strict_gl": false,
+        "gl_sample_frames": 3
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_anim",
+      "scope": "mothership_fleet",
+      "name": "surface keeps animating (frame diff over 400 ms)",
+      "name_zh": "地表持续出帧（400ms 帧差）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "diff_400ms": 11.527
+      },
+      "threshold": {
+        "diff_400ms": "> 1.00"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_exit",
+      "scope": "mothership_fleet",
+      "name": "SFSurface.exit() removes surface UI/canvas and reports inactive",
+      "name_zh": "exit() 后 isActive()=false 且 #sf-surface-ui / #sf-surface-canvas 已移除",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "threshold": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_enter",
+      "scope": "protoss_crystal",
+      "name": "surface enter returns true with active canvas",
+      "name_zh": "SFSurface.enter() 返回 true 且 #sf-surface-canvas 存在",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        }
+      },
+      "threshold": {
+        "ok": true,
+        "active": true,
+        "canvas": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_frame",
+      "scope": "protoss_crystal",
+      "name": "no black screen (dark_ratio < 0.85) and no white-out (bright_ratio < 0.50)",
+      "name_zh": "地表帧非黑屏、非纯白",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "dark_ratio": 0.1433,
+        "bright_ratio": 0.0015,
+        "mean_luma": 0.16717
+      },
+      "threshold": {
+        "dark_ratio": "< 0.85",
+        "bright_ratio": "< 0.50"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_gl",
+      "scope": "protoss_crystal",
+      "name": "surface WebGL context healthy: no persistent gl.getError() and not lost",
+      "name_zh": "地表 WebGL 上下文健康：连续 3 帧 gl.getError() 干净且未丢失",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "w": 1280,
+        "h": 720,
+        "post_capture_err": 0
+      },
+      "threshold": {
+        "persistent": 0,
+        "lost": false,
+        "strict_gl": false,
+        "gl_sample_frames": 3
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_anim",
+      "scope": "protoss_crystal",
+      "name": "surface keeps animating (frame diff over 400 ms)",
+      "name_zh": "地表持续出帧（400ms 帧差）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "diff_400ms": 14.324
+      },
+      "threshold": {
+        "diff_400ms": "> 1.00"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_exit",
+      "scope": "protoss_crystal",
+      "name": "SFSurface.exit() removes surface UI/canvas and reports inactive",
+      "name_zh": "exit() 后 isActive()=false 且 #sf-surface-ui / #sf-surface-canvas 已移除",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "threshold": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_enter",
+      "scope": "zerg_biomorphic",
+      "name": "surface enter returns true with active canvas",
+      "name_zh": "SFSurface.enter() 返回 true 且 #sf-surface-canvas 存在",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        }
+      },
+      "threshold": {
+        "ok": true,
+        "active": true,
+        "canvas": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_frame",
+      "scope": "zerg_biomorphic",
+      "name": "no black screen (dark_ratio < 0.85) and no white-out (bright_ratio < 0.50)",
+      "name_zh": "地表帧非黑屏、非纯白",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "dark_ratio": 0.0987,
+        "bright_ratio": 0.0014,
+        "mean_luma": 0.28115
+      },
+      "threshold": {
+        "dark_ratio": "< 0.85",
+        "bright_ratio": "< 0.50"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_gl",
+      "scope": "zerg_biomorphic",
+      "name": "surface WebGL context healthy: no persistent gl.getError() and not lost",
+      "name_zh": "地表 WebGL 上下文健康：连续 3 帧 gl.getError() 干净且未丢失",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "w": 1280,
+        "h": 720,
+        "post_capture_err": 0
+      },
+      "threshold": {
+        "persistent": 0,
+        "lost": false,
+        "strict_gl": false,
+        "gl_sample_frames": 3
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_anim",
+      "scope": "zerg_biomorphic",
+      "name": "surface keeps animating (frame diff over 400 ms)",
+      "name_zh": "地表持续出帧（400ms 帧差）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "diff_400ms": 5.858
+      },
+      "threshold": {
+        "diff_400ms": "> 1.00"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_exit",
+      "scope": "zerg_biomorphic",
+      "name": "SFSurface.exit() removes surface UI/canvas and reports inactive",
+      "name_zh": "exit() 后 isActive()=false 且 #sf-surface-ui / #sf-surface-canvas 已移除",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "threshold": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_enter",
+      "scope": "earth_egg",
+      "name": "surface enter returns true with active canvas",
+      "name_zh": "SFSurface.enter() 返回 true 且 #sf-surface-canvas 存在",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        }
+      },
+      "threshold": {
+        "ok": true,
+        "active": true,
+        "canvas": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_frame",
+      "scope": "earth_egg",
+      "name": "no black screen (dark_ratio < 0.85) and no white-out (bright_ratio < 0.50)",
+      "name_zh": "地表帧非黑屏、非纯白",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "dark_ratio": 0.0125,
+        "bright_ratio": 0.001,
+        "mean_luma": 0.20868
+      },
+      "threshold": {
+        "dark_ratio": "< 0.85",
+        "bright_ratio": "< 0.50"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_gl",
+      "scope": "earth_egg",
+      "name": "surface WebGL context healthy: no persistent gl.getError() and not lost",
+      "name_zh": "地表 WebGL 上下文健康：连续 3 帧 gl.getError() 干净且未丢失",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "w": 1280,
+        "h": 720,
+        "post_capture_err": 0
+      },
+      "threshold": {
+        "persistent": 0,
+        "lost": false,
+        "strict_gl": false,
+        "gl_sample_frames": 3
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_anim",
+      "scope": "earth_egg",
+      "name": "surface keeps animating (frame diff over 400 ms)",
+      "name_zh": "地表持续出帧（400ms 帧差）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "diff_400ms": 5.151
+      },
+      "threshold": {
+        "diff_400ms": "> 1.00"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_exit",
+      "scope": "earth_egg",
+      "name": "SFSurface.exit() removes surface UI/canvas and reports inactive",
+      "name_zh": "exit() 后 isActive()=false 且 #sf-surface-ui / #sf-surface-canvas 已移除",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "threshold": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_enter",
+      "scope": "cyber_metropolis",
+      "name": "surface enter returns true with active canvas",
+      "name_zh": "SFSurface.enter() 返回 true 且 #sf-surface-canvas 存在",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        }
+      },
+      "threshold": {
+        "ok": true,
+        "active": true,
+        "canvas": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_frame",
+      "scope": "cyber_metropolis",
+      "name": "no black screen (dark_ratio < 0.85) and no white-out (bright_ratio < 0.50)",
+      "name_zh": "地表帧非黑屏、非纯白",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "dark_ratio": 0.1162,
+        "bright_ratio": 0.002,
+        "mean_luma": 0.22835
+      },
+      "threshold": {
+        "dark_ratio": "< 0.85",
+        "bright_ratio": "< 0.50"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_gl",
+      "scope": "cyber_metropolis",
+      "name": "surface WebGL context healthy: no persistent gl.getError() and not lost",
+      "name_zh": "地表 WebGL 上下文健康：连续 3 帧 gl.getError() 干净且未丢失",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "w": 1280,
+        "h": 720,
+        "post_capture_err": 0
+      },
+      "threshold": {
+        "persistent": 0,
+        "lost": false,
+        "strict_gl": false,
+        "gl_sample_frames": 3
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_anim",
+      "scope": "cyber_metropolis",
+      "name": "surface keeps animating (frame diff over 400 ms)",
+      "name_zh": "地表持续出帧（400ms 帧差）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "diff_400ms": 15.999
+      },
+      "threshold": {
+        "diff_400ms": "> 1.00"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_exit",
+      "scope": "cyber_metropolis",
+      "name": "SFSurface.exit() removes surface UI/canvas and reports inactive",
+      "name_zh": "exit() 后 isActive()=false 且 #sf-surface-ui / #sf-surface-canvas 已移除",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "threshold": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_enter",
+      "scope": "dune_arrakis",
+      "name": "surface enter returns true with active canvas",
+      "name_zh": "SFSurface.enter() 返回 true 且 #sf-surface-canvas 存在",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        }
+      },
+      "threshold": {
+        "ok": true,
+        "active": true,
+        "canvas": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_frame",
+      "scope": "dune_arrakis",
+      "name": "no black screen (dark_ratio < 0.85) and no white-out (bright_ratio < 0.50)",
+      "name_zh": "地表帧非黑屏、非纯白",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "dark_ratio": 0.0038,
+        "bright_ratio": 0.0026,
+        "mean_luma": 0.37808
+      },
+      "threshold": {
+        "dark_ratio": "< 0.85",
+        "bright_ratio": "< 0.50"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_gl",
+      "scope": "dune_arrakis",
+      "name": "surface WebGL context healthy: no persistent gl.getError() and not lost",
+      "name_zh": "地表 WebGL 上下文健康：连续 3 帧 gl.getError() 干净且未丢失",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "w": 1280,
+        "h": 720,
+        "post_capture_err": 0
+      },
+      "threshold": {
+        "persistent": 0,
+        "lost": false,
+        "strict_gl": false,
+        "gl_sample_frames": 3
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_anim",
+      "scope": "dune_arrakis",
+      "name": "surface keeps animating (frame diff over 400 ms)",
+      "name_zh": "地表持续出帧（400ms 帧差）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "diff_400ms": 11.411
+      },
+      "threshold": {
+        "diff_400ms": "> 1.00"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_exit",
+      "scope": "dune_arrakis",
+      "name": "SFSurface.exit() removes surface UI/canvas and reports inactive",
+      "name_zh": "exit() 后 isActive()=false 且 #sf-surface-ui / #sf-surface-canvas 已移除",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "threshold": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_enter",
+      "scope": "shattered_cataclysm",
+      "name": "surface enter returns true with active canvas",
+      "name_zh": "SFSurface.enter() 返回 true 且 #sf-surface-canvas 存在",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        }
+      },
+      "threshold": {
+        "ok": true,
+        "active": true,
+        "canvas": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_frame",
+      "scope": "shattered_cataclysm",
+      "name": "no black screen (dark_ratio < 0.85) and no white-out (bright_ratio < 0.50)",
+      "name_zh": "地表帧非黑屏、非纯白",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "dark_ratio": 0.0031,
+        "bright_ratio": 0.0013,
+        "mean_luma": 0.2481
+      },
+      "threshold": {
+        "dark_ratio": "< 0.85",
+        "bright_ratio": "< 0.50"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_gl",
+      "scope": "shattered_cataclysm",
+      "name": "surface WebGL context healthy: no persistent gl.getError() and not lost",
+      "name_zh": "地表 WebGL 上下文健康：连续 3 帧 gl.getError() 干净且未丢失",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "w": 1280,
+        "h": 720,
+        "post_capture_err": 0
+      },
+      "threshold": {
+        "persistent": 0,
+        "lost": false,
+        "strict_gl": false,
+        "gl_sample_frames": 3
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_anim",
+      "scope": "shattered_cataclysm",
+      "name": "surface keeps animating (frame diff over 400 ms)",
+      "name_zh": "地表持续出帧（400ms 帧差）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "diff_400ms": 8.425
+      },
+      "threshold": {
+        "diff_400ms": "> 1.00"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_exit",
+      "scope": "shattered_cataclysm",
+      "name": "SFSurface.exit() removes surface UI/canvas and reports inactive",
+      "name_zh": "exit() 后 isActive()=false 且 #sf-surface-ui / #sf-surface-canvas 已移除",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "threshold": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_enter",
+      "scope": "super_storm",
+      "name": "surface enter returns true with active canvas",
+      "name_zh": "SFSurface.enter() 返回 true 且 #sf-surface-canvas 存在",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        }
+      },
+      "threshold": {
+        "ok": true,
+        "active": true,
+        "canvas": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_frame",
+      "scope": "super_storm",
+      "name": "no black screen (dark_ratio < 0.85) and no white-out (bright_ratio < 0.50)",
+      "name_zh": "地表帧非黑屏、非纯白",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "dark_ratio": 0.0271,
+        "bright_ratio": 0.0007,
+        "mean_luma": 0.12336
+      },
+      "threshold": {
+        "dark_ratio": "< 0.85",
+        "bright_ratio": "< 0.50"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_gl",
+      "scope": "super_storm",
+      "name": "surface WebGL context healthy: no persistent gl.getError() and not lost",
+      "name_zh": "地表 WebGL 上下文健康：连续 3 帧 gl.getError() 干净且未丢失",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "errs": [
+          1282
+        ],
+        "persistent": [],
+        "transient": [
+          1282
+        ],
+        "lost": false,
+        "w": 1280,
+        "h": 720,
+        "post_capture_err": 0
+      },
+      "threshold": {
+        "persistent": 0,
+        "lost": false,
+        "strict_gl": false,
+        "gl_sample_frames": 3
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_anim",
+      "scope": "super_storm",
+      "name": "surface keeps animating (frame diff over 400 ms)",
+      "name_zh": "地表持续出帧（400ms 帧差）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "diff_400ms": 4.187
+      },
+      "threshold": {
+        "diff_400ms": "> 1.00"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_exit",
+      "scope": "super_storm",
+      "name": "SFSurface.exit() removes surface UI/canvas and reports inactive",
+      "name_zh": "exit() 后 isActive()=false 且 #sf-surface-ui / #sf-surface-canvas 已移除",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "threshold": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_enter",
+      "scope": "dark_void",
+      "name": "surface enter returns true with active canvas",
+      "name_zh": "SFSurface.enter() 返回 true 且 #sf-surface-canvas 存在",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        }
+      },
+      "threshold": {
+        "ok": true,
+        "active": true,
+        "canvas": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_frame",
+      "scope": "dark_void",
+      "name": "no black screen (dark_ratio < 0.85) and no white-out (bright_ratio < 0.50)",
+      "name_zh": "地表帧非黑屏、非纯白",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "dark_ratio": 0.2342,
+        "bright_ratio": 0.0003,
+        "mean_luma": 0.1274
+      },
+      "threshold": {
+        "dark_ratio": "< 0.85",
+        "bright_ratio": "< 0.50"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_gl",
+      "scope": "dark_void",
+      "name": "surface WebGL context healthy: no persistent gl.getError() and not lost",
+      "name_zh": "地表 WebGL 上下文健康：连续 3 帧 gl.getError() 干净且未丢失",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "w": 1280,
+        "h": 720,
+        "post_capture_err": 0
+      },
+      "threshold": {
+        "persistent": 0,
+        "lost": false,
+        "strict_gl": false,
+        "gl_sample_frames": 3
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_anim",
+      "scope": "dark_void",
+      "name": "surface keeps animating (frame diff over 400 ms)",
+      "name_zh": "地表持续出帧（400ms 帧差）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "diff_400ms": 6.516
+      },
+      "threshold": {
+        "diff_400ms": "> 1.00"
+      },
+      "detail": ""
+    },
+    {
+      "id": "surface_exit",
+      "scope": "dark_void",
+      "name": "SFSurface.exit() removes surface UI/canvas and reports inactive",
+      "name_zh": "exit() 后 isActive()=false 且 #sf-surface-ui / #sf-surface-canvas 已移除",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "threshold": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "cycle_enter",
+      "scope": "cycle-1",
+      "name": "cycle 1 enter ok",
+      "name_zh": "第 1 次进入地表成功",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "ui": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        },
+        "title": "QCSCAN / earth_egg",
+        "env": "类地文明 · SURFACE FLIGHT"
+      },
+      "threshold": {
+        "ok": true,
+        "active": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "cycle_surface_gl",
+      "scope": "cycle-1",
+      "name": "cycle 1 surface gl ok (no persistent gl error)",
+      "name_zh": "第 1 次地表 GL 健康（连续 3 帧无 persistent 错误）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "post_capture_err": 0
+      },
+      "threshold": {
+        "persistent": 0,
+        "strict_gl": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "drag_response",
+      "scope": "cycle-1",
+      "name": "cycle 1 frame changes during ~2s drag",
+      "name_zh": "第 1 次拖拽期间画面响应（帧差，参考项）",
+      "pass": true,
+      "gating": false,
+      "measured": {
+        "diff": 57.555
+      },
+      "threshold": {
+        "diff": "> 2.00"
+      },
+      "detail": ""
+    },
+    {
+      "id": "cycle_exit",
+      "scope": "cycle-1",
+      "name": "cycle 1 exit ok",
+      "name_zh": "第 1 次退出地表成功",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "threshold": {
+        "active": false,
+        "canvas": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "stage_luma",
+      "scope": "cycle-1",
+      "name": "main stage renders non-black frame right after exit",
+      "name_zh": "退出后主舞台立即恢复非黑帧（截图亮度）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "mean_luma": 0.008,
+        "dark_ratio": 0.9744,
+        "ms_after_exit": 400
+      },
+      "threshold": {
+        "mean_luma": "> 0.004"
+      },
+      "detail": ""
+    },
+    {
+      "id": "stage_draws",
+      "scope": "cycle-1",
+      "name": "main stage keeps issuing draw calls after exit",
+      "name_zh": "退出后主舞台持续提交 draw call",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "draws_delta": 347
+      },
+      "threshold": {
+        "draws_delta": ">= 1"
+      },
+      "detail": ""
+    },
+    {
+      "id": "stage_gl",
+      "scope": "cycle-1",
+      "name": "main stage WebGL context healthy",
+      "name_zh": "主舞台 WebGL 上下文健康",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "lost": false,
+        "err": 0
+      },
+      "threshold": {
+        "lost": false,
+        "err": 0
+      },
+      "detail": ""
+    },
+    {
+      "id": "context_regression",
+      "scope": "cycle-1",
+      "name": "live WebGL contexts return to baseline after exit",
+      "name_zh": "退出后存活 WebGL 上下文数回归基线",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "baseline": 3,
+        "before_enter": 3,
+        "after_exit": 3,
+        "delta": 0,
+        "created": 15
+      },
+      "threshold": {
+        "after_exit": "<= baseline + 0"
+      },
+      "detail": ""
+    },
+    {
+      "id": "heap_sample",
+      "scope": "cycle-1",
+      "name": "Chrome JS heap readable after exit",
+      "name_zh": "exit 后可读取 performance.memory.usedJSHeapSize",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "usedJSHeapSize": 37926170
+      },
+      "threshold": {
+        "available": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "cycle_enter",
+      "scope": "cycle-2",
+      "name": "cycle 2 enter ok",
+      "name_zh": "第 2 次进入地表成功",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "ui": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        },
+        "title": "QCSCAN / cyber_metropolis",
+        "env": "发达城市 · SURFACE FLIGHT"
+      },
+      "threshold": {
+        "ok": true,
+        "active": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "cycle_surface_gl",
+      "scope": "cycle-2",
+      "name": "cycle 2 surface gl ok (no persistent gl error)",
+      "name_zh": "第 2 次地表 GL 健康（连续 3 帧无 persistent 错误）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "post_capture_err": 0
+      },
+      "threshold": {
+        "persistent": 0,
+        "strict_gl": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "drag_response",
+      "scope": "cycle-2",
+      "name": "cycle 2 frame changes during ~2s drag",
+      "name_zh": "第 2 次拖拽期间画面响应（帧差，参考项）",
+      "pass": true,
+      "gating": false,
+      "measured": {
+        "diff": 51.91
+      },
+      "threshold": {
+        "diff": "> 2.00"
+      },
+      "detail": ""
+    },
+    {
+      "id": "cycle_exit",
+      "scope": "cycle-2",
+      "name": "cycle 2 exit ok",
+      "name_zh": "第 2 次退出地表成功",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "threshold": {
+        "active": false,
+        "canvas": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "stage_luma",
+      "scope": "cycle-2",
+      "name": "main stage renders non-black frame right after exit",
+      "name_zh": "退出后主舞台立即恢复非黑帧（截图亮度）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "mean_luma": 0.00806,
+        "dark_ratio": 0.9744,
+        "ms_after_exit": 400
+      },
+      "threshold": {
+        "mean_luma": "> 0.004"
+      },
+      "detail": ""
+    },
+    {
+      "id": "stage_draws",
+      "scope": "cycle-2",
+      "name": "main stage keeps issuing draw calls after exit",
+      "name_zh": "退出后主舞台持续提交 draw call",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "draws_delta": 308
+      },
+      "threshold": {
+        "draws_delta": ">= 1"
+      },
+      "detail": ""
+    },
+    {
+      "id": "stage_gl",
+      "scope": "cycle-2",
+      "name": "main stage WebGL context healthy",
+      "name_zh": "主舞台 WebGL 上下文健康",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "lost": false,
+        "err": 0
+      },
+      "threshold": {
+        "lost": false,
+        "err": 0
+      },
+      "detail": ""
+    },
+    {
+      "id": "context_regression",
+      "scope": "cycle-2",
+      "name": "live WebGL contexts return to baseline after exit",
+      "name_zh": "退出后存活 WebGL 上下文数回归基线",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "baseline": 3,
+        "before_enter": 3,
+        "after_exit": 3,
+        "delta": 0,
+        "created": 16
+      },
+      "threshold": {
+        "after_exit": "<= baseline + 0"
+      },
+      "detail": ""
+    },
+    {
+      "id": "heap_sample",
+      "scope": "cycle-2",
+      "name": "Chrome JS heap readable after exit",
+      "name_zh": "exit 后可读取 performance.memory.usedJSHeapSize",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "usedJSHeapSize": 38163697
+      },
+      "threshold": {
+        "available": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "cycle_enter",
+      "scope": "cycle-3",
+      "name": "cycle 3 enter ok",
+      "name_zh": "第 3 次进入地表成功",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "ui": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        },
+        "title": "QCSCAN / skimming_water",
+        "env": "水世界浅滩 · SURFACE FLIGHT"
+      },
+      "threshold": {
+        "ok": true,
+        "active": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "cycle_surface_gl",
+      "scope": "cycle-3",
+      "name": "cycle 3 surface gl ok (no persistent gl error)",
+      "name_zh": "第 3 次地表 GL 健康（连续 3 帧无 persistent 错误）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "post_capture_err": 1282
+      },
+      "threshold": {
+        "persistent": 0,
+        "strict_gl": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "drag_response",
+      "scope": "cycle-3",
+      "name": "cycle 3 frame changes during ~2s drag",
+      "name_zh": "第 3 次拖拽期间画面响应（帧差，参考项）",
+      "pass": true,
+      "gating": false,
+      "measured": {
+        "diff": 37.721
+      },
+      "threshold": {
+        "diff": "> 2.00"
+      },
+      "detail": ""
+    },
+    {
+      "id": "cycle_exit",
+      "scope": "cycle-3",
+      "name": "cycle 3 exit ok",
+      "name_zh": "第 3 次退出地表成功",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "threshold": {
+        "active": false,
+        "canvas": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "stage_luma",
+      "scope": "cycle-3",
+      "name": "main stage renders non-black frame right after exit",
+      "name_zh": "退出后主舞台立即恢复非黑帧（截图亮度）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "mean_luma": 0.00809,
+        "dark_ratio": 0.9742,
+        "ms_after_exit": 400
+      },
+      "threshold": {
+        "mean_luma": "> 0.004"
+      },
+      "detail": ""
+    },
+    {
+      "id": "stage_draws",
+      "scope": "cycle-3",
+      "name": "main stage keeps issuing draw calls after exit",
+      "name_zh": "退出后主舞台持续提交 draw call",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "draws_delta": 352
+      },
+      "threshold": {
+        "draws_delta": ">= 1"
+      },
+      "detail": ""
+    },
+    {
+      "id": "stage_gl",
+      "scope": "cycle-3",
+      "name": "main stage WebGL context healthy",
+      "name_zh": "主舞台 WebGL 上下文健康",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "lost": false,
+        "err": 0
+      },
+      "threshold": {
+        "lost": false,
+        "err": 0
+      },
+      "detail": ""
+    },
+    {
+      "id": "context_regression",
+      "scope": "cycle-3",
+      "name": "live WebGL contexts return to baseline after exit",
+      "name_zh": "退出后存活 WebGL 上下文数回归基线",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "baseline": 3,
+        "before_enter": 3,
+        "after_exit": 3,
+        "delta": 0,
+        "created": 17
+      },
+      "threshold": {
+        "after_exit": "<= baseline + 0"
+      },
+      "detail": ""
+    },
+    {
+      "id": "heap_sample",
+      "scope": "cycle-3",
+      "name": "Chrome JS heap readable after exit",
+      "name_zh": "exit 后可读取 performance.memory.usedJSHeapSize",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "usedJSHeapSize": 38002658
+      },
+      "threshold": {
+        "available": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "cycle_enter",
+      "scope": "cycle-4",
+      "name": "cycle 4 enter ok",
+      "name_zh": "第 4 次进入地表成功",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "ui": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        },
+        "title": "QCSCAN / protoss_crystal",
+        "env": "未来科技 · SURFACE FLIGHT"
+      },
+      "threshold": {
+        "ok": true,
+        "active": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "cycle_surface_gl",
+      "scope": "cycle-4",
+      "name": "cycle 4 surface gl ok (no persistent gl error)",
+      "name_zh": "第 4 次地表 GL 健康（连续 3 帧无 persistent 错误）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "post_capture_err": 0
+      },
+      "threshold": {
+        "persistent": 0,
+        "strict_gl": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "drag_response",
+      "scope": "cycle-4",
+      "name": "cycle 4 frame changes during ~2s drag",
+      "name_zh": "第 4 次拖拽期间画面响应（帧差，参考项）",
+      "pass": true,
+      "gating": false,
+      "measured": {
+        "diff": 62.783
+      },
+      "threshold": {
+        "diff": "> 2.00"
+      },
+      "detail": ""
+    },
+    {
+      "id": "cycle_exit",
+      "scope": "cycle-4",
+      "name": "cycle 4 exit ok",
+      "name_zh": "第 4 次退出地表成功",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "threshold": {
+        "active": false,
+        "canvas": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "stage_luma",
+      "scope": "cycle-4",
+      "name": "main stage renders non-black frame right after exit",
+      "name_zh": "退出后主舞台立即恢复非黑帧（截图亮度）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "mean_luma": 0.00874,
+        "dark_ratio": 0.9731,
+        "ms_after_exit": 400
+      },
+      "threshold": {
+        "mean_luma": "> 0.004"
+      },
+      "detail": ""
+    },
+    {
+      "id": "stage_draws",
+      "scope": "cycle-4",
+      "name": "main stage keeps issuing draw calls after exit",
+      "name_zh": "退出后主舞台持续提交 draw call",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "draws_delta": 310
+      },
+      "threshold": {
+        "draws_delta": ">= 1"
+      },
+      "detail": ""
+    },
+    {
+      "id": "stage_gl",
+      "scope": "cycle-4",
+      "name": "main stage WebGL context healthy",
+      "name_zh": "主舞台 WebGL 上下文健康",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "lost": false,
+        "err": 0
+      },
+      "threshold": {
+        "lost": false,
+        "err": 0
+      },
+      "detail": ""
+    },
+    {
+      "id": "context_regression",
+      "scope": "cycle-4",
+      "name": "live WebGL contexts return to baseline after exit",
+      "name_zh": "退出后存活 WebGL 上下文数回归基线",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "baseline": 3,
+        "before_enter": 3,
+        "after_exit": 3,
+        "delta": 0,
+        "created": 18
+      },
+      "threshold": {
+        "after_exit": "<= baseline + 0"
+      },
+      "detail": ""
+    },
+    {
+      "id": "heap_sample",
+      "scope": "cycle-4",
+      "name": "Chrome JS heap readable after exit",
+      "name_zh": "exit 后可读取 performance.memory.usedJSHeapSize",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "usedJSHeapSize": 38040554
+      },
+      "threshold": {
+        "available": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "cycle_enter",
+      "scope": "cycle-5",
+      "name": "cycle 5 enter ok",
+      "name_zh": "第 5 次进入地表成功",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "ui": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        },
+        "title": "QCSCAN / dark_void",
+        "env": "幽冥虚空 · SURFACE FLIGHT"
+      },
+      "threshold": {
+        "ok": true,
+        "active": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "cycle_surface_gl",
+      "scope": "cycle-5",
+      "name": "cycle 5 surface gl ok (no persistent gl error)",
+      "name_zh": "第 5 次地表 GL 健康（连续 3 帧无 persistent 错误）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "post_capture_err": 0
+      },
+      "threshold": {
+        "persistent": 0,
+        "strict_gl": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "drag_response",
+      "scope": "cycle-5",
+      "name": "cycle 5 frame changes during ~2s drag",
+      "name_zh": "第 5 次拖拽期间画面响应（帧差，参考项）",
+      "pass": true,
+      "gating": false,
+      "measured": {
+        "diff": 31.672
+      },
+      "threshold": {
+        "diff": "> 2.00"
+      },
+      "detail": ""
+    },
+    {
+      "id": "cycle_exit",
+      "scope": "cycle-5",
+      "name": "cycle 5 exit ok",
+      "name_zh": "第 5 次退出地表成功",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "threshold": {
+        "active": false,
+        "canvas": false
+      },
+      "detail": ""
+    },
+    {
+      "id": "stage_luma",
+      "scope": "cycle-5",
+      "name": "main stage renders non-black frame right after exit",
+      "name_zh": "退出后主舞台立即恢复非黑帧（截图亮度）",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "mean_luma": 0.00876,
+        "dark_ratio": 0.9734,
+        "ms_after_exit": 400
+      },
+      "threshold": {
+        "mean_luma": "> 0.004"
+      },
+      "detail": ""
+    },
+    {
+      "id": "stage_draws",
+      "scope": "cycle-5",
+      "name": "main stage keeps issuing draw calls after exit",
+      "name_zh": "退出后主舞台持续提交 draw call",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "draws_delta": 320
+      },
+      "threshold": {
+        "draws_delta": ">= 1"
+      },
+      "detail": ""
+    },
+    {
+      "id": "stage_gl",
+      "scope": "cycle-5",
+      "name": "main stage WebGL context healthy",
+      "name_zh": "主舞台 WebGL 上下文健康",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "lost": false,
+        "err": 0
+      },
+      "threshold": {
+        "lost": false,
+        "err": 0
+      },
+      "detail": ""
+    },
+    {
+      "id": "context_regression",
+      "scope": "cycle-5",
+      "name": "live WebGL contexts return to baseline after exit",
+      "name_zh": "退出后存活 WebGL 上下文数回归基线",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "baseline": 3,
+        "before_enter": 3,
+        "after_exit": 3,
+        "delta": 0,
+        "created": 19
+      },
+      "threshold": {
+        "after_exit": "<= baseline + 0"
+      },
+      "detail": ""
+    },
+    {
+      "id": "heap_sample",
+      "scope": "cycle-5",
+      "name": "Chrome JS heap readable after exit",
+      "name_zh": "exit 后可读取 performance.memory.usedJSHeapSize",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "usedJSHeapSize": 37587487
+      },
+      "threshold": {
+        "available": true
+      },
+      "detail": ""
+    },
+    {
+      "id": "heap_growth",
+      "scope": "cycles",
+      "name": "JS heap growth from first to last cycle below 15 MB",
+      "name_zh": "第 N 次与第 1 次 exit 后 JS heap 增幅 < 15MB",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "delta_mb": -0.32,
+        "first_bytes": 37926170,
+        "last_bytes": 37587487
+      },
+      "threshold": {
+        "delta_mb": "< 15.0"
+      },
+      "detail": ""
+    },
+    {
+      "id": "context_baseline_drift",
+      "scope": "cycles",
+      "name": "context baseline did not drift before cycle phase",
+      "name_zh": "进入 5 次循环前上下文基线未漂移",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "boot_baseline": 3,
+        "cycle_baseline": 3
+      },
+      "threshold": {
+        "cycle_baseline": "<= boot_baseline"
+      },
+      "detail": ""
+    },
+    {
+      "id": "console_errors",
+      "scope": "session",
+      "name": "no console.error / pageerror during run",
+      "name_zh": "全程 0 console.error / pageerror",
+      "pass": true,
+      "gating": true,
+      "measured": {
+        "count": 0,
+        "items": []
+      },
+      "threshold": {
+        "count": "<= 0"
+      },
+      "detail": ""
+    }
+  ],
+  "manifestations": [
+    {
+      "index": 1,
+      "manif": "skimming_water",
+      "label_zh": "水世界浅滩",
+      "enter": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "ui": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        },
+        "title": "QCSCAN / skimming_water",
+        "env": "水世界浅滩 · SURFACE FLIGHT"
+      },
+      "frame": {
+        "mean_luma": 0.1522,
+        "std_luma": 0.07455,
+        "max_luma": 0.9471,
+        "dark_ratio": 0.0036,
+        "bright_ratio": 0.0008,
+        "px": 921600
+      },
+      "anim_diff": 4.933,
+      "gl": {
+        "unavailable": false,
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "w": 1280,
+        "h": 720
+      },
+      "post_capture_gl": {
+        "err": 0,
+        "lost": false
+      },
+      "exit": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "pass": true
+    },
+    {
+      "index": 2,
+      "manif": "mothership_fleet",
+      "label_zh": "工业船坞",
+      "enter": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "ui": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        },
+        "title": "QCSCAN / mothership_fleet",
+        "env": "工业船坞 · SURFACE FLIGHT"
+      },
+      "frame": {
+        "mean_luma": 0.24565,
+        "std_luma": 0.11847,
+        "max_luma": 0.9616,
+        "dark_ratio": 0.118,
+        "bright_ratio": 0.0014,
+        "px": 921600
+      },
+      "anim_diff": 11.527,
+      "gl": {
+        "unavailable": false,
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "w": 1280,
+        "h": 720
+      },
+      "post_capture_gl": {
+        "err": 0,
+        "lost": false
+      },
+      "exit": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "pass": true
+    },
+    {
+      "index": 3,
+      "manif": "protoss_crystal",
+      "label_zh": "未来科技·水晶",
+      "enter": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "ui": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        },
+        "title": "QCSCAN / protoss_crystal",
+        "env": "未来科技 · SURFACE FLIGHT"
+      },
+      "frame": {
+        "mean_luma": 0.16717,
+        "std_luma": 0.11196,
+        "max_luma": 0.9157,
+        "dark_ratio": 0.1433,
+        "bright_ratio": 0.0015,
+        "px": 921600
+      },
+      "anim_diff": 14.324,
+      "gl": {
+        "unavailable": false,
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "w": 1280,
+        "h": 720
+      },
+      "post_capture_gl": {
+        "err": 0,
+        "lost": false
+      },
+      "exit": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "pass": true
+    },
+    {
+      "index": 4,
+      "manif": "zerg_biomorphic",
+      "label_zh": "原始有机",
+      "enter": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "ui": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        },
+        "title": "QCSCAN / zerg_biomorphic",
+        "env": "原始有机 · SURFACE FLIGHT"
+      },
+      "frame": {
+        "mean_luma": 0.28115,
+        "std_luma": 0.10042,
+        "max_luma": 0.9944,
+        "dark_ratio": 0.0987,
+        "bright_ratio": 0.0014,
+        "px": 921600
+      },
+      "anim_diff": 5.858,
+      "gl": {
+        "unavailable": false,
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "w": 1280,
+        "h": 720
+      },
+      "post_capture_gl": {
+        "err": 0,
+        "lost": false
+      },
+      "exit": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "pass": true
+    },
+    {
+      "index": 5,
+      "manif": "earth_egg",
+      "label_zh": "类地文明",
+      "enter": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "ui": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        },
+        "title": "QCSCAN / earth_egg",
+        "env": "类地文明 · SURFACE FLIGHT"
+      },
+      "frame": {
+        "mean_luma": 0.20868,
+        "std_luma": 0.10296,
+        "max_luma": 0.8993,
+        "dark_ratio": 0.0125,
+        "bright_ratio": 0.001,
+        "px": 921600
+      },
+      "anim_diff": 5.151,
+      "gl": {
+        "unavailable": false,
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "w": 1280,
+        "h": 720
+      },
+      "post_capture_gl": {
+        "err": 0,
+        "lost": false
+      },
+      "exit": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "pass": true
+    },
+    {
+      "index": 6,
+      "manif": "cyber_metropolis",
+      "label_zh": "发达城市",
+      "enter": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "ui": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        },
+        "title": "QCSCAN / cyber_metropolis",
+        "env": "发达城市 · SURFACE FLIGHT"
+      },
+      "frame": {
+        "mean_luma": 0.22835,
+        "std_luma": 0.13099,
+        "max_luma": 0.9633,
+        "dark_ratio": 0.1162,
+        "bright_ratio": 0.002,
+        "px": 921600
+      },
+      "anim_diff": 15.999,
+      "gl": {
+        "unavailable": false,
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "w": 1280,
+        "h": 720
+      },
+      "post_capture_gl": {
+        "err": 0,
+        "lost": false
+      },
+      "exit": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "pass": true
+    },
+    {
+      "index": 7,
+      "manif": "dune_arrakis",
+      "label_zh": "荒漠戈壁",
+      "enter": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "ui": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        },
+        "title": "QCSCAN / dune_arrakis",
+        "env": "荒漠戈壁 · SURFACE FLIGHT"
+      },
+      "frame": {
+        "mean_luma": 0.37808,
+        "std_luma": 0.13854,
+        "max_luma": 0.9678,
+        "dark_ratio": 0.0038,
+        "bright_ratio": 0.0026,
+        "px": 921600
+      },
+      "anim_diff": 11.411,
+      "gl": {
+        "unavailable": false,
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "w": 1280,
+        "h": 720
+      },
+      "post_capture_gl": {
+        "err": 0,
+        "lost": false
+      },
+      "exit": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "pass": true
+    },
+    {
+      "index": 8,
+      "manif": "shattered_cataclysm",
+      "label_zh": "灾变废墟",
+      "enter": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "ui": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        },
+        "title": "QCSCAN / shattered_cataclysm",
+        "env": "灾变废墟 · SURFACE FLIGHT"
+      },
+      "frame": {
+        "mean_luma": 0.2481,
+        "std_luma": 0.1095,
+        "max_luma": 0.8751,
+        "dark_ratio": 0.0031,
+        "bright_ratio": 0.0013,
+        "px": 921600
+      },
+      "anim_diff": 8.425,
+      "gl": {
+        "unavailable": false,
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "w": 1280,
+        "h": 720
+      },
+      "post_capture_gl": {
+        "err": 0,
+        "lost": false
+      },
+      "exit": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "pass": true
+    },
+    {
+      "index": 9,
+      "manif": "super_storm",
+      "label_zh": "雷暴云海外",
+      "enter": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "ui": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        },
+        "title": "QCSCAN / super_storm",
+        "env": "雷暴云海外 · SURFACE FLIGHT"
+      },
+      "frame": {
+        "mean_luma": 0.12336,
+        "std_luma": 0.06082,
+        "max_luma": 0.874,
+        "dark_ratio": 0.0271,
+        "bright_ratio": 0.0007,
+        "px": 921600
+      },
+      "anim_diff": 4.187,
+      "gl": {
+        "unavailable": false,
+        "errs": [
+          1282
+        ],
+        "persistent": [],
+        "transient": [
+          1282
+        ],
+        "lost": false,
+        "w": 1280,
+        "h": 720
+      },
+      "post_capture_gl": {
+        "err": 0,
+        "lost": false
+      },
+      "exit": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "pass": true
+    },
+    {
+      "index": 10,
+      "manif": "dark_void",
+      "label_zh": "幽冥虚空",
+      "enter": {
+        "ok": true,
+        "active": true,
+        "canvas": true,
+        "ui": true,
+        "buffer": {
+          "w": 1280,
+          "h": 720
+        },
+        "title": "QCSCAN / dark_void",
+        "env": "幽冥虚空 · SURFACE FLIGHT"
+      },
+      "frame": {
+        "mean_luma": 0.1274,
+        "std_luma": 0.10682,
+        "max_luma": 0.8087,
+        "dark_ratio": 0.2342,
+        "bright_ratio": 0.0003,
+        "px": 921600
+      },
+      "anim_diff": 6.516,
+      "gl": {
+        "unavailable": false,
+        "errs": [],
+        "persistent": [],
+        "transient": [],
+        "lost": false,
+        "w": 1280,
+        "h": 720
+      },
+      "post_capture_gl": {
+        "err": 0,
+        "lost": false
+      },
+      "exit": {
+        "active": false,
+        "canvas": false,
+        "ui": false
+      },
+      "pass": true
+    }
+  ],
+  "cycles": {
+    "baseline": {
+      "alive_webgl_contexts": 3,
+      "created": 14,
+      "by_canvas": {
+        "#anon": {
+          "alive": 2,
+          "lost": 1,
+          "draws": 4
+        },
+        "sf-gpu-stage": {
+          "alive": 1,
+          "lost": 0,
+          "draws": 8151
+        },
+        "sf-surface-canvas": {
+          "alive": 0,
+          "lost": 10,
+          "draws": 30477
+        }
+      }
+    },
+    "items": [
+      {
+        "index": 1,
+        "manif": "earth_egg",
+        "label_zh": "类地文明",
+        "enter": {
+          "ok": true,
+          "active": true,
+          "canvas": true,
+          "ui": true,
+          "buffer": {
+            "w": 1280,
+            "h": 720
+          },
+          "title": "QCSCAN / earth_egg",
+          "env": "类地文明 · SURFACE FLIGHT"
+        },
+        "surface": {
+          "frame": {
+            "mean_luma": 0.21172,
+            "std_luma": 0.10323,
+            "max_luma": 0.9858,
+            "dark_ratio": 0.0,
+            "bright_ratio": 0.0012,
+            "px": 921600
+          },
+          "drag": {
+            "moves_sent": 23,
+            "steps_planned": 40,
+            "duration_ms": 2091,
+            "target_ms": 2000,
+            "dx": -260,
+            "dy": 90
+          },
+          "post_drag_diff": 57.555,
+          "gl": {
+            "unavailable": false,
+            "errs": [],
+            "persistent": [],
+            "transient": [],
+            "lost": false,
+            "w": 1280,
+            "h": 720
+          },
+          "post_capture_gl": {
+            "err": 0,
+            "lost": false
+          }
+        },
+        "exit": {
+          "active": false,
+          "canvas": false,
+          "ui": false
+        },
+        "stage": {
+          "frame_early": {
+            "mean_luma": 0.008,
+            "std_luma": 0.06044,
+            "max_luma": 0.932,
+            "dark_ratio": 0.9744,
+            "bright_ratio": 0.0011,
+            "px": 921600
+          },
+          "context": {
+            "lost": false,
+            "err": 0,
+            "w": 1280,
+            "h": 720
+          },
+          "draws_delta_600ms": 347,
+          "draws_total": 9186
+        },
+        "contexts": {
+          "baseline": 3,
+          "before_enter": 3,
+          "after_exit": 3,
+          "delta": 0,
+          "created": 15
+        },
+        "heap": {
+          "usedJSHeapSize": 37926170,
+          "mb": 36.17
+        },
+        "pass": true
+      },
+      {
+        "index": 2,
+        "manif": "cyber_metropolis",
+        "label_zh": "发达城市",
+        "enter": {
+          "ok": true,
+          "active": true,
+          "canvas": true,
+          "ui": true,
+          "buffer": {
+            "w": 1280,
+            "h": 720
+          },
+          "title": "QCSCAN / cyber_metropolis",
+          "env": "发达城市 · SURFACE FLIGHT"
+        },
+        "surface": {
+          "frame": {
+            "mean_luma": 0.23772,
+            "std_luma": 0.1285,
+            "max_luma": 0.9547,
+            "dark_ratio": 0.1214,
+            "bright_ratio": 0.0015,
+            "px": 921600
+          },
+          "drag": {
+            "moves_sent": 28,
+            "steps_planned": 40,
+            "duration_ms": 2070,
+            "target_ms": 2000,
+            "dx": -260,
+            "dy": 90
+          },
+          "post_drag_diff": 51.91,
+          "gl": {
+            "unavailable": false,
+            "errs": [],
+            "persistent": [],
+            "transient": [],
+            "lost": false,
+            "w": 1280,
+            "h": 720
+          },
+          "post_capture_gl": {
+            "err": 0,
+            "lost": false
+          }
+        },
+        "exit": {
+          "active": false,
+          "canvas": false,
+          "ui": false
+        },
+        "stage": {
+          "frame_early": {
+            "mean_luma": 0.00806,
+            "std_luma": 0.06081,
+            "max_luma": 0.932,
+            "dark_ratio": 0.9744,
+            "bright_ratio": 0.0011,
+            "px": 921600
+          },
+          "context": {
+            "lost": false,
+            "err": 0,
+            "w": 1280,
+            "h": 720
+          },
+          "draws_delta_600ms": 308,
+          "draws_total": 10418
+        },
+        "contexts": {
+          "baseline": 3,
+          "before_enter": 3,
+          "after_exit": 3,
+          "delta": 0,
+          "created": 16
+        },
+        "heap": {
+          "usedJSHeapSize": 38163697,
+          "mb": 36.4
+        },
+        "pass": true
+      },
+      {
+        "index": 3,
+        "manif": "skimming_water",
+        "label_zh": "水世界浅滩",
+        "enter": {
+          "ok": true,
+          "active": true,
+          "canvas": true,
+          "ui": true,
+          "buffer": {
+            "w": 1280,
+            "h": 720
+          },
+          "title": "QCSCAN / skimming_water",
+          "env": "水世界浅滩 · SURFACE FLIGHT"
+        },
+        "surface": {
+          "frame": {
+            "mean_luma": 0.153,
+            "std_luma": 0.07617,
+            "max_luma": 1.0,
+            "dark_ratio": 0.0065,
+            "bright_ratio": 0.0012,
+            "px": 921600
+          },
+          "drag": {
+            "moves_sent": 28,
+            "steps_planned": 40,
+            "duration_ms": 2070,
+            "target_ms": 2000,
+            "dx": -260,
+            "dy": 90
+          },
+          "post_drag_diff": 37.721,
+          "gl": {
+            "unavailable": false,
+            "errs": [],
+            "persistent": [],
+            "transient": [],
+            "lost": false,
+            "w": 1280,
+            "h": 720
+          },
+          "post_capture_gl": {
+            "err": 1282,
+            "lost": false
+          }
+        },
+        "exit": {
+          "active": false,
+          "canvas": false,
+          "ui": false
+        },
+        "stage": {
+          "frame_early": {
+            "mean_luma": 0.00809,
+            "std_luma": 0.06087,
+            "max_luma": 0.932,
+            "dark_ratio": 0.9742,
+            "bright_ratio": 0.0011,
+            "px": 921600
+          },
+          "context": {
+            "lost": false,
+            "err": 0,
+            "w": 1280,
+            "h": 720
+          },
+          "draws_delta_600ms": 352,
+          "draws_total": 11474
+        },
+        "contexts": {
+          "baseline": 3,
+          "before_enter": 3,
+          "after_exit": 3,
+          "delta": 0,
+          "created": 17
+        },
+        "heap": {
+          "usedJSHeapSize": 38002658,
+          "mb": 36.24
+        },
+        "pass": true
+      },
+      {
+        "index": 4,
+        "manif": "protoss_crystal",
+        "label_zh": "未来科技·水晶",
+        "enter": {
+          "ok": true,
+          "active": true,
+          "canvas": true,
+          "ui": true,
+          "buffer": {
+            "w": 1280,
+            "h": 720
+          },
+          "title": "QCSCAN / protoss_crystal",
+          "env": "未来科技 · SURFACE FLIGHT"
+        },
+        "surface": {
+          "frame": {
+            "mean_luma": 0.161,
+            "std_luma": 0.10054,
+            "max_luma": 0.8859,
+            "dark_ratio": 0.1355,
+            "bright_ratio": 0.0013,
+            "px": 921600
+          },
+          "drag": {
+            "moves_sent": 31,
+            "steps_planned": 40,
+            "duration_ms": 2083,
+            "target_ms": 2000,
+            "dx": -260,
+            "dy": 90
+          },
+          "post_drag_diff": 62.783,
+          "gl": {
+            "unavailable": false,
+            "errs": [],
+            "persistent": [],
+            "transient": [],
+            "lost": false,
+            "w": 1280,
+            "h": 720
+          },
+          "post_capture_gl": {
+            "err": 0,
+            "lost": false
+          }
+        },
+        "exit": {
+          "active": false,
+          "canvas": false,
+          "ui": false
+        },
+        "stage": {
+          "frame_early": {
+            "mean_luma": 0.00874,
+            "std_luma": 0.06393,
+            "max_luma": 0.932,
+            "dark_ratio": 0.9731,
+            "bright_ratio": 0.0011,
+            "px": 921600
+          },
+          "context": {
+            "lost": false,
+            "err": 0,
+            "w": 1280,
+            "h": 720
+          },
+          "draws_delta_600ms": 310,
+          "draws_total": 12401
+        },
+        "contexts": {
+          "baseline": 3,
+          "before_enter": 3,
+          "after_exit": 3,
+          "delta": 0,
+          "created": 18
+        },
+        "heap": {
+          "usedJSHeapSize": 38040554,
+          "mb": 36.28
+        },
+        "pass": true
+      },
+      {
+        "index": 5,
+        "manif": "dark_void",
+        "label_zh": "幽冥虚空",
+        "enter": {
+          "ok": true,
+          "active": true,
+          "canvas": true,
+          "ui": true,
+          "buffer": {
+            "w": 1280,
+            "h": 720
+          },
+          "title": "QCSCAN / dark_void",
+          "env": "幽冥虚空 · SURFACE FLIGHT"
+        },
+        "surface": {
+          "frame": {
+            "mean_luma": 0.12856,
+            "std_luma": 0.10193,
+            "max_luma": 0.8087,
+            "dark_ratio": 0.2304,
+            "bright_ratio": 0.0003,
+            "px": 921600
+          },
+          "drag": {
+            "moves_sent": 32,
+            "steps_planned": 40,
+            "duration_ms": 2088,
+            "target_ms": 2000,
+            "dx": -260,
+            "dy": 90
+          },
+          "post_drag_diff": 31.672,
+          "gl": {
+            "unavailable": false,
+            "errs": [],
+            "persistent": [],
+            "transient": [],
+            "lost": false,
+            "w": 1280,
+            "h": 720
+          },
+          "post_capture_gl": {
+            "err": 0,
+            "lost": false
+          }
+        },
+        "exit": {
+          "active": false,
+          "canvas": false,
+          "ui": false
+        },
+        "stage": {
+          "frame_early": {
+            "mean_luma": 0.00876,
+            "std_luma": 0.06432,
+            "max_luma": 0.932,
+            "dark_ratio": 0.9734,
+            "bright_ratio": 0.0012,
+            "px": 921600
+          },
+          "context": {
+            "lost": false,
+            "err": 0,
+            "w": 1280,
+            "h": 720
+          },
+          "draws_delta_600ms": 320,
+          "draws_total": 13801
+        },
+        "contexts": {
+          "baseline": 3,
+          "before_enter": 3,
+          "after_exit": 3,
+          "delta": 0,
+          "created": 19
+        },
+        "heap": {
+          "usedJSHeapSize": 37587487,
+          "mb": 35.85
+        },
+        "pass": true
+      }
+    ],
+    "boot_baseline": 3,
+    "heap": {
+      "first_bytes": 37926170,
+      "last_bytes": 37587487,
+      "delta_mb": -0.32
+    }
+  },
+  "console_errors": [],
+  "screenshots": {
+    "saved": false,
+    "dir": null,
+    "files": []
+  }
+}
