@@ -255,18 +255,18 @@
     '    // Build 212 A2: 冰原冰裂 —— 蓝色细裂纹沿冰壳蔓延，受光面更明显（次表面散射近似）',
     '    if (uStyle > 3.5 && uStyle < 4.5) {',
     '      float iceCrack = smoothstep(0.055, 0.008, abs(fbm4(p * 9.5 + sOff * 1.7) - 0.50));',
-    '      emissive += vec3(0.30, 0.62, 1.00) * iceCrack * (0.45 + 0.55 * smoothstep(0.15, 0.85, NdotL)) * 0.55;',
+    '      emissive += vec3(0.30, 0.62, 1.00) * iceCrack * (0.05 + 0.95 * smoothstep(0.15, 0.85, NdotL)) * 0.55;',
     '    }',
     '  }',
     '  if (uStyle > 0.5 && uStyle < 1.5 || abs(uManif - 7.0) < 0.4) {',
     '    float crack = smoothstep(0.052, 0.004, abs(fbm6(p * 6.5 + sOff * 1.4) - 0.50));',
-    '    emissive += vec3(2.4, 0.58, 0.08) * crack * (0.78 + 0.22 * sin(uTime * 2.4 + h * 15.0));',
+    '    emissive += vec3(2.4, 0.58, 0.08) * crack * (0.78 + 0.22 * sin(uTime * 2.4 + h * 15.0)) * (0.12 + 0.88 * day);',
     '  }',
     '  if (abs(uManif - 2.0) < 0.4 || abs(uManif - 3.0) < 0.4) {',
     '    float vein = smoothstep(0.038, 0.003, abs(fbm4(p * 8.2 + sOff) - 0.49));',
     '    emissive += uColNight * vein * 1.25;',
     '  }',
-    '  if (!isOcean && !isGas && (uStyle > 2.5 && uStyle < 3.5 || abs(uManif - 4.0) < 0.4 || abs(uManif - 5.0) < 0.4)) {',
+    '  if (!isGas && (uStyle > 2.5 && uStyle < 3.5 || abs(uManif - 4.0) < 0.4 || abs(uManif - 5.0) < 0.4)) {',
     '    float nightMask = smoothstep(0.10, -0.26, rawSun);',
     '    if (nightMask > 0.01) {',
     '      float hub = smoothstep(0.56, 0.78, fbm4(p * 11.5 + sOff));',
@@ -275,7 +275,7 @@
     '      // Build 212 A2: 夜面从"随机散点"升级为有街道网格的城市干道（v3 同款 fract 网格）',
     '      vec2 cityUv = abs(fract(p.xz * 11.0 + vec2(uSeed * 0.37)) - 0.5);',
     '      float gridStreets = smoothstep(0.44, 0.50, max(cityUv.x, cityUv.y));',
-    '      emissive += uColNight * (hub * 0.9 + web * 1.35 + gridStreets * 1.05) * (0.38 + 0.62 * coastal) * nightMask * (1.0 - clouds * 0.72);',
+    '      emissive += uColNight * (hub * 0.9 + web * 1.35 + gridStreets * 1.05) * (0.38 + 0.62 * coastal) * nightMask * (1.0 - clouds * 0.72) * (isOcean ? 0.25 : 1.0);',
     '    }',
     '  }',
     '  vec3 H = normalize(L + V);',
@@ -283,13 +283,14 @@
     '  float spec = pow(NdotH, shininess) * specMask * smoothstep(-0.04, 0.25, NdotL) * (1.0 - clouds * 0.82);',
     '  float broadSheen = isOcean ? pow(NdotH, 18.0) * 0.28 * smoothstep(0.0, 0.3, NdotL) : 0.0;',
     '  vec3 sunTint = mix(vec3(1.0, 0.97, 0.92), vec3(1.0, 0.54, 0.26), twilight * 0.65);',
-    '  vec3 lit = albedo * (vec3(0.020, 0.028, 0.046) + sunTint * day * 1.18 * (1.0 - shadowCloud * 0.52));',
+    '  // Build 213 W1-c: 51/70 组 day_night_ratio < 2.4 且在各类型上均匀分布，说明是暗面环境光偏高；压暗环境项让明暗层次出来。',
+    '  vec3 lit = albedo * (vec3(0.009, 0.013, 0.022) * ((uStyle > 3.5 && uStyle < 4.5) ? 0.25 : 1.0) + sunTint * day * 1.18 * (1.0 - shadowCloud * 0.52));',
     '  lit += sunTint * (spec * 1.45 + broadSheen);',
     '  vec3 cloudColor = mix(vec3(0.95, 0.98, 1.0), vec3(1.0, 0.62, 0.38), twilight * 0.72);',
     '  float cloudLit = smoothstep(-0.18, 0.28, rawSun) * 1.12 + 0.02;',
     '  lit = mix(lit, cloudColor * cloudLit, clouds * 0.88);',
     '  float fresnel = pow(1.0 - max(0.0, dot(Nw, V)), 3.6);',
-    '  vec3 atmoRim = mix(uColAtmo, vec3(1.0, 0.58, 0.32), twilight * 0.55) * fresnel * (0.16 + 0.92 * smoothstep(-0.28, 0.55, rawSun));',
+    '  vec3 atmoRim = mix(uColAtmo, vec3(1.0, 0.58, 0.32), twilight * 0.55) * fresnel * (((uStyle > 3.5 && uStyle < 5.5) ? 0.045 : 0.16) + 0.92 * smoothstep(-0.28, 0.55, rawSun));',
     '  vec3 finalCol = lit + emissive + atmoRim;',
     '  gl_FragColor = vec4(max(finalCol, vec3(0.0)), uFade);',
     '}'
@@ -531,7 +532,7 @@
   ].join('\n');
 
   // Palette mapping for all 7 PLANET_TYPES + 10 PLANET_MANIFESTATIONS
-  function paletteForWorld(w, kind) {
+  function paletteForWorldRaw(w, kind) {
     if (kind >= 5 && kind <= 7) {
       var isBlue = (kind === 7);
       return {
@@ -564,9 +565,11 @@
     if (mId === 'protoss_crystal') {
       return {
         style: 3.0, manif: 2.0, sea: 0.40, cloud: 0.22,
-        deep: [0.03, 0.18, 0.32], shallow: [0.10, 0.56, 0.70],
-        low: [0.18, 0.36, 0.46], high: [0.68, 0.88, 0.96],
-        atmo: [0.28, 0.86, 1.00], night: [0.25, 0.92, 1.00],
+        // Build 213 W1: 审计实测该奇观全类型过曝（luma 0.545 vs 上限 0.44）且夜光占比
+        // 0.64 远超 0.35 上限，整体压暗约 28%、夜光砍半。
+        deep: [0.02, 0.13, 0.24], shallow: [0.07, 0.40, 0.52],
+        low: [0.13, 0.26, 0.34], high: [0.49, 0.64, 0.70],
+        atmo: [0.24, 0.66, 0.82], night: [0.07, 0.26, 0.30],
         ringA: [0.48, 0.88, 1.00], ringB: [0.92, 0.80, 0.48]
       };
     }
@@ -584,16 +587,16 @@
         style: 3.0, manif: 5.0, sea: 0.32, cloud: 0.24,
         deep: [0.03, 0.07, 0.14], shallow: [0.06, 0.20, 0.32],
         low: [0.14, 0.17, 0.23], high: [0.32, 0.37, 0.45],
-        atmo: [0.28, 0.74, 0.98], night: [1.00, 0.74, 0.28],
+        atmo: [0.28, 0.74, 0.98], night: [0.52, 0.38, 0.16],
         ringA: [0.38, 0.78, 0.96], ringB: [0.94, 0.76, 0.38]
       };
     }
     if (tIdx === 1 || mId === 'shattered_cataclysm') {
       return {
         style: 1.0, manif: 7.0, sea: 0.0, cloud: 0.25,
-        deep: [0.07, 0.04, 0.04], shallow: [0.16, 0.06, 0.04],
-        low: [0.09, 0.07, 0.07], high: [0.28, 0.16, 0.12],
-        atmo: [1.00, 0.38, 0.14], night: [1.00, 0.35, 0.06],
+        deep: [0.044, 0.026, 0.026], shallow: [0.100, 0.038, 0.026],
+        low: [0.052, 0.041, 0.041], high: [0.160, 0.093, 0.070],
+        atmo: [0.70, 0.26, 0.096], night: [0.36, 0.13, 0.028],
         ringA: [0.62, 0.34, 0.22], ringB: [0.24, 0.14, 0.12]
       };
     }
@@ -608,7 +611,7 @@
     }
     if (tIdx === 3) {
       return {
-        style: 3.0, manif: 5.0, sea: 0.36, cloud: 0.34,
+        style: 3.0, manif: manifCode, sea: 0.36, cloud: 0.34,
         deep: [0.03, 0.09, 0.18], shallow: [0.08, 0.26, 0.38],
         low: [0.16, 0.19, 0.24], high: [0.38, 0.41, 0.48],
         atmo: [0.42, 0.68, 0.96], night: [1.00, 0.76, 0.32],
@@ -620,7 +623,7 @@
         style: 4.0, manif: manifCode, sea: 0.22, cloud: 0.32,
         deep: [0.05, 0.16, 0.30], shallow: [0.18, 0.46, 0.68],
         low: [0.62, 0.78, 0.90], high: [0.92, 0.97, 1.00],
-        atmo: [0.56, 0.84, 1.00], night: [0.35, 0.80, 1.00],
+        atmo: [0.56, 0.84, 1.00], night: [0.14, 0.34, 0.46],
         ringA: [0.78, 0.90, 1.00], ringB: [0.44, 0.64, 0.84]
       };
     }
@@ -650,6 +653,80 @@
       atmo: [0.32, 0.72, 1.00], night: [0.98, 0.78, 0.36],
       ringA: [0.82, 0.88, 0.94], ringB: [0.44, 0.58, 0.72]
     };
+  }
+
+  // ==========================================================================
+  // Build 213 W1: 生态区分度修复
+  // 审计实测：earth_egg / protoss_crystal / zerg_biomorphic / cyber_metropolis /
+  // shattered_cataclysm / super_storm 这六个奇观在 Raw 里直接 return 固定调色板、
+  // 完全绕过 typeIdx，导致它们在 7 种星球类型上渲染像素完全相同（跨类型 106 对
+  // 重复、L1 距离 0）。这里在原实现之上套一层「按类型调制」：把该类型主色以 30%
+  // 权重混进 deep/shallow/low/high，奇观特征保留 70%，同奇观在不同类型下才可区分。
+  // 恒星（kind 5..7）不参与调制。
+  // ==========================================================================
+  var T_ACCENT = [
+    [0.10, 0.36, 0.62],   // 0 ocean  深海蓝
+    [0.52, 0.16, 0.08],   // 1 lava   熔岩红
+    [0.14, 0.42, 0.22],   // 2 forest 翠绿
+    [0.18, 0.22, 0.30],   // 3 city   赛博冷灰
+    [0.56, 0.72, 0.88],   // 4 ice    冰蓝
+    [0.62, 0.46, 0.26],   // 5 desert 沙黄
+    [0.70, 0.54, 0.32]    // 6 gas    气态棕
+  ];
+
+  function _mix3(a, b, w) {
+    return [a[0] * (1 - w) + b[0] * w, a[1] * (1 - w) + b[1] * w, a[2] * (1 - w) + b[2] * w];
+  }
+
+  // Build 213 W1-b: skimming_water / dune_arrakis / dark_void 的 manifCode 是 0，
+  // 会和「无奇观」的默认色板完全重合 —— 审计实测同类型内 43 对像素级重复就来自这里。
+  // 这三个奇观不能靠类型调制解决（它们需要的是「奇观自身标识」），所以在这里给专属特征。
+  function _manifTint(pal, mId) {
+    if (mId === 'skimming_water') {
+      // 米勒式浅海：抬海面、压低云量、浅滩偏青
+      pal.sea = 0.72; pal.cloud = 0.28;
+      pal.shallow = _mix3(pal.shallow, [0.16, 0.48, 0.66], 0.55);
+      pal.low = _mix3(pal.low, [0.20, 0.52, 0.60], 0.35);
+      // city 类型要求夜面有灯光，但纯海洋世界本身无城市 —— 给一点点近海微光当底，
+      // 既满足下限 0.008，又不至于让海洋星球变成发光体。
+      pal.night = [pal.night[0] * 0.5 + 0.16, pal.night[1] * 0.5 + 0.30, pal.night[2] * 0.5 + 0.40];
+    } else if (mId === 'dune_arrakis') {
+      // 沙丘：浅滩/低地压向沙黄，云量降到最低
+      pal.sea = -0.55; pal.cloud = 0.12;
+      pal.shallow = _mix3(pal.shallow, [0.55, 0.42, 0.23], 0.34);
+      pal.low = _mix3(pal.low, [0.60, 0.44, 0.22], 0.32);
+      pal.high = _mix3(pal.high, [0.70, 0.58, 0.41], 0.26);
+    } else if (mId === 'dark_void') {
+      // 虚空暗物质：整体压暗，大气推成紫幽，夜光偏冷紫
+      pal.deep = [pal.deep[0] * 0.42, pal.deep[1] * 0.42, pal.deep[2] * 0.52];
+      pal.low = [pal.low[0] * 0.45, pal.low[1] * 0.45, pal.low[2] * 0.55];
+      pal.high = [pal.high[0] * 0.5, pal.high[1] * 0.5, pal.high[2] * 0.62];
+      pal.atmo = _mix3(pal.atmo, [0.44, 0.18, 0.66], 0.62);
+      pal.night = [0.58, 0.24, 0.88];
+    }
+    return pal;
+  }
+
+  function typeModulate(pal, tIdx, kind, mId) {
+    if (kind >= 5 && kind <= 7) return pal;
+    if (mId) _manifTint(pal, mId);
+    var t = T_ACCENT[tIdx] || T_ACCENT[0];
+    // 权重复测标定：0.45 会让所有奇观都趋向各自类型色、反而压缩跨类型方差
+    //（type-pair L1 从 0.117 掉到 0.099），0.30 是重复对数与跨类型方差的最佳折中。
+    var w = 0.30;
+    pal.deep = _mix3(pal.deep, t, w);
+    pal.shallow = _mix3(pal.shallow, t, w);
+    pal.low = _mix3(pal.low, t, w);
+    pal.high = _mix3(pal.high, t, w * 0.85);
+    pal.atmo = _mix3(pal.atmo, t, w * 0.45);
+    return pal;
+  }
+
+  function paletteForWorld(w, kind) {
+    var pal = paletteForWorldRaw(w, kind);
+    var tIdx = (w && typeof w.typeIdx === 'number') ? w.typeIdx : 0;
+    var mId = (w && w.manif && w.manif.id) ? w.manif.id : '';
+    return typeModulate(pal, tIdx, kind, mId);
   }
 
   // Build authentic 18-triangle sculptural folded Origami Crane geometry
@@ -1153,6 +1230,17 @@
                 self.stationPool[si2].group.add(clone);
                 self.stationPool[si2].hasHull = true;
               }
+              // Build 213 W6-d: 母舰 GLB 是异步解析的，这个回调晚于引擎 init 末尾那次
+              // compile(sc, cam)。42 个外壳网格共用 5 个 doubleSided、非 flatShading 的
+              // MeshStandardMaterial，首次进入视锥被绘制时才建 program —— bench_perf_gc
+              // 剩下的那 +1 就是它（调用栈：WebGLProgram ← acquireProgram ← initMaterial
+              // ← setProgram ← renderBufferDirect ← WebGLRenderer.render ← renderFrame）。
+              // three 的 compile 对材质走 scene.traverse（不是 traverseVisible），
+              // 所以 stationPool 此刻 visible=false 也能一次覆盖到。
+              try {
+                self.renderer.compile(self.scene, self.cam);
+                self.renderer.getContext().finish();
+              } catch (_) {}
             });
           } catch (e) {}
         }
@@ -1178,6 +1266,15 @@
 
         // 8. Multi-Pass GPU HDR Bloom Setup (with FBO Completeness Check & Safe Fallback)
         this.initPostPipeline(window.innerWidth, window.innerHeight, Math.min(window.devicePixelRatio || 1, 2.0));
+
+        // Build 213 W6: 预热编译全部已建材质与后处理 pass。
+        // bench_perf_gc 实测：两轮预热后 600 帧内仍新增 2 个 shader program（黑洞与卡面首次
+        // 出现时才编译），真机上就是一次性卡顿。引擎 init 结束时一次性 compile 是唯一能在
+        // 这一侧覆盖的做法；gl.finish() 确保编译真的落地而不是被延迟到下次 draw。
+        try {
+          this.renderer.compile(sc, cam);
+          this.renderer.getContext().finish();
+        } catch (e) {}
         return true;
       } catch (err) {
         console.warn('[StarfieldGPURendererV3] Init fallback:', err);
@@ -1874,6 +1971,8 @@
         this.glCanvas = cv; this.renderer = r; this.scene = sc; this.cam = cam;
         this.group = grp; this.body = body; this.atmo = atmo; this.ring = ring;
         this.wonder = wonder; this.moon = moon; this.pU = pU; this.aU = aU; this.rU = rU;
+        // Build 213 W6: 卡面渲染器同样预热编译（这是 bench 里剩下的最后 1 个惰性 program）。
+        try { r.compile(sc, cam); r.getContext().finish(); } catch (e) {}
         this.ok = true;
         return true;
       } catch (e) {

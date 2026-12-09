@@ -37148,6 +37148,17 @@ body #sf-hatch-list .sf-hl-tier-badge {
                 self.stationPool[si2].group.add(clone);
                 self.stationPool[si2].hasHull = true;
               }
+              // Build 213 W6-d: 母舰 GLB 是异步解析的，这个回调晚于引擎 init 末尾那次
+              // compile(sc, cam)。42 个外壳网格共用 5 个 doubleSided、非 flatShading 的
+              // MeshStandardMaterial，首次进入视锥被绘制时才建 program —— bench_perf_gc
+              // 剩下的那 +1 就是它（调用栈：WebGLProgram ← acquireProgram ← initMaterial
+              // ← setProgram ← renderBufferDirect ← WebGLRenderer.render ← renderFrame）。
+              // three 的 compile 对材质走 scene.traverse（不是 traverseVisible），
+              // 所以 stationPool 此刻 visible=false 也能一次覆盖到。
+              try {
+                self.renderer.compile(self.scene, self.cam);
+                self.renderer.getContext().finish();
+              } catch (_) {}
             });
           } catch (e) {}
         }
