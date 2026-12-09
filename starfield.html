@@ -13372,15 +13372,17 @@ function chunk(k){
 
  if(horizon){
   // Gargantua Supermassive Black Hole — framed majestically right ahead of Departure 4 (z=38700 -> z=46400)
-  // Build 212 第二波 A1: 原来 r=6800，而起航点 (travel=38700) 距此仅 7700，视界张角约 83°，
-  // 直接把屏幕糊成纯黑 —— 玩家第一眼什么都看不到（实测整屏 #000）。收到 1900 后视界张角约 28°，
-  // 吸积盘外环 (4.6r≈8740) 仍横贯画面，既有巨物压迫感又能看清光子环与爱因斯坦透镜弧。
-  // 方位也从 +6400 收到 +2100，让黑洞落在侧前方而不是画面边缘外。
+  // Build 212 第二波 A1: 原来 r=6800，而起航点 (travel=38700) 距黑洞仅约 7700，
+  // 视界张角 2*atan(6800/7700)≈83°，比竖屏水平 FOV(≈25.8°) 宽三倍，第一帧就是整屏纯黑。
+  // 按 FOV 反推：距离 6844 处水平半视野约 1571，要「视界完整入画」需 atan(r/d) < 12.9°
+  // => r < 1568，取 1300（视界张角 21.6°，留出边缘）；吸积盘外环 4.6r≈5980 => 张角 82°，
+  // 正好横贯画面，是卡冈图雅该有的构图。横向偏移也从 +2100 收到 +600（中心角 5°），
+  // 否则黑洞整个落在右边缘之外（实测 +2100 时不可见）。
   const z = z0 + CHUNK * .5;
-  const sx = baseRouteX(z) + 2100;
+  const sx = baseRouteX(z) + 600;
   const y = courseY(z) + 480;
   masses.push({
-   x: sx, y, z, kind: 4, r: 1900, axis: [0, 1, 0], phase: 0,
+   x: sx, y, z, kind: 4, r: 1300, axis: [0, 1, 0], phase: 0,
    captured: false, passed: false,
    isBlackHole: true
   });
