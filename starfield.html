@@ -36475,9 +36475,9 @@ body #sf-hatch-list .sf-hl-tier-badge {
     if (tIdx === 1 || mId === 'shattered_cataclysm') {
       return {
         style: 1.0, manif: 7.0, sea: 0.0, cloud: 0.25,
-        deep: [0.055, 0.032, 0.032], shallow: [0.125, 0.048, 0.032],
-        low: [0.070, 0.055, 0.055], high: [0.215, 0.125, 0.094],
-        atmo: [0.82, 0.31, 0.115], night: [0.58, 0.21, 0.045],
+        deep: [0.044, 0.026, 0.026], shallow: [0.100, 0.038, 0.026],
+        low: [0.056, 0.044, 0.044], high: [0.172, 0.100, 0.075],
+        atmo: [0.70, 0.26, 0.096], night: [0.36, 0.13, 0.028],
         ringA: [0.62, 0.34, 0.22], ringB: [0.24, 0.14, 0.12]
       };
     }
@@ -36571,9 +36571,9 @@ body #sf-hatch-list .sf-hl-tier-badge {
     } else if (mId === 'dune_arrakis') {
       // 沙丘：浅滩/低地压向沙黄，云量降到最低
       pal.sea = -0.55; pal.cloud = 0.12;
-      pal.shallow = _mix3(pal.shallow, [0.70, 0.54, 0.30], 0.55);
-      pal.low = _mix3(pal.low, [0.78, 0.56, 0.28], 0.50);
-      pal.high = _mix3(pal.high, [0.88, 0.74, 0.52], 0.40);
+      pal.shallow = _mix3(pal.shallow, [0.62, 0.47, 0.26], 0.42);
+      pal.low = _mix3(pal.low, [0.68, 0.49, 0.25], 0.40);
+      pal.high = _mix3(pal.high, [0.78, 0.65, 0.46], 0.32);
     } else if (mId === 'dark_void') {
       // 虚空暗物质：整体压暗，大气推成紫幽，夜光偏冷紫
       pal.deep = [pal.deep[0] * 0.42, pal.deep[1] * 0.42, pal.deep[2] * 0.52];
