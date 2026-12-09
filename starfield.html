@@ -16937,6 +16937,14 @@ const StarfieldInFlightExtraction = {
 
   update(dt) {
     if (!this._inited) this.init();
+    // Build 212 第二波 B3: 满配词条下货舱频繁爆仓（沙盘实测 1.20 次/局）——把羁绊等级直接
+    // 换算成舱位（羁绊 I +1、羁绊 II +2），让「构筑同系」这件事同时解决容量问题。
+    if (window.StarfieldHatch && typeof window.StarfieldHatch.getTraitBonuses === 'function') {
+      try {
+        const _bl = window.StarfieldHatch.getTraitBonuses().bondLevel || 0;
+        this.maxCargo = 6 + _bl;
+      } catch (e) {}
+    }
     if (typeof window !== 'undefined' && typeof window.travel === 'number' && Math.abs(window.travel - travel) > 500) {
       travel = window.travel;
     }
@@ -17316,7 +17324,10 @@ const StarfieldInFlightExtraction = {
 
       let coresGained = 0;
       if (window.StarfieldHatch && typeof window.StarfieldHatch.addCores === 'function') {
-        coresGained = Math.max(1, Math.floor(grandTotal / 450));
+        // Build 212 第二波 B3: 除数由 450 提到 1100 —— 沙盘实测专注/巡航星核比只有 0.17，
+        // 玩家理性最优策略是挂机巡航而不是做番茄钟。提高除数后巡航 25 分钟约 5~6 颗，
+        // 与 25 分钟专注（2~3 颗）形成合理梯度：专注更优，但不至于碾压。
+        coresGained = Math.max(1, Math.floor(grandTotal / 1100));
         window.StarfieldHatch.addCores(coresGained);
       }
 
@@ -17790,7 +17801,17 @@ const StarfieldFuelEngine = {
           Narrator.speak('警告：主推进能源耗尽，已自动切入太阳能微能漂流航线。', { id: 'fuel_depleted', priority: 1 });
         }
       } else {
-        const burn = isWarping ? (this.warpBurnMultiplier * this.burnEfficiency) : (this.baseCruiseBurn * this.burnEfficiency);
+        // Build 212 第二波 B1: 「跃迁节能」词条降低曲速油耗（只作用于曲速段，亚光速巡航不受影响，
+        // 否则词条会变成"全局省油"，与"跃迁节能"的语义不符）。下限 0.35 防止叠满后油耗归零。
+        var _warpSave = 0;
+        try {
+          if (window.StarfieldHatch && typeof window.StarfieldHatch.getTraitBonuses === 'function') {
+            _warpSave = window.StarfieldHatch.getTraitBonuses().bonus.warp || 0;
+          }
+        } catch (e) {}
+        const burn = isWarping
+          ? (this.warpBurnMultiplier * this.burnEfficiency) * Math.max(0.35, 1 - _warpSave)
+          : (this.baseCruiseBurn * this.burnEfficiency);
         this.fuel = Math.max(0, this.fuel - dt * burn + dt * this.solarTrickle);
       }
     }
@@ -18516,7 +18537,14 @@ const StarfieldOrbitalMechanics = {
   },
 
   triggerSlingshotBoost(pm) {
-    warp = Math.min(3.8, (warp || 0) + 2.0);
+    // Build 212 第二波 B2: 「引力弹弓增幅」词条同时提升弹弓加速倍率、星尘奖励与货舱淬炼加成
+    var _slingB = 0;
+    try {
+      if (window.StarfieldHatch && typeof window.StarfieldHatch.getTraitBonuses === 'function') {
+        _slingB = window.StarfieldHatch.getTraitBonuses().bonus.sling || 0;
+      }
+    } catch (e) {}
+    warp = Math.min(3.8, (warp || 0) + 2.0 * (1 + _slingB));
     this.slingshotGlowTimer = 4.0;
     if (typeof slingshotSurgeActive !== 'undefined') {
       slingshotSurgeActive = true;
@@ -18539,10 +18567,10 @@ const StarfieldOrbitalMechanics = {
     let gainVal = 0;
     if (window.StarfieldInFlightExtraction) {
       if (typeof window.StarfieldInFlightExtraction.addSecuredCredits === 'function') {
-        window.StarfieldInFlightExtraction.addSecuredCredits(280);
+        window.StarfieldInFlightExtraction.addSecuredCredits(Math.round(280 * (1 + _slingB)));
       }
       if (typeof window.StarfieldInFlightExtraction.enrichCargoBySlingshot === 'function') {
-        gainVal = window.StarfieldInFlightExtraction.enrichCargoBySlingshot(0.15);
+        gainVal = window.StarfieldInFlightExtraction.enrichCargoBySlingshot(0.15 * (1 + _slingB));
       }
     }
     if (window.StarfieldCinematicFX) window.StarfieldCinematicFX.triggerBurst(0.85, '143,216,192');
