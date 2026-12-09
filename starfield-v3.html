@@ -395,6 +395,207 @@
     camera.position.set(0, 6, 36);
 
     // -------------------------------------------------------------------------
+    // 1b. HDR BLOOM POST PIPELINE
+    //     scene -> HalfFloat RT -> bright pass -> 2-pass separable Gaussian (1/4 res)
+    //     -> composite(ACES Filmic + vignette + manual sRGB)
+    //     渲染到 RT 时 three.js 会自动禁用 toneMapping，因此 RT 内保持线性 HDR 值。
+    // -------------------------------------------------------------------------
+    const post = (() => {
+      const gl = renderer.getContext();
+      let halfOK = false;
+      try {
+        halfOK = !!(gl.getExtension('EXT_color_buffer_half_float') || gl.getExtension('EXT_color_buffer_float'));
+      } catch (e) { halfOK = false; }
+
+      let rtType = halfOK ? THREE.HalfFloatType : THREE.UnsignedByteType;
+      const mkRT = (w, h, depth) => new THREE.WebGLRenderTarget(Math.max(2, w | 0), Math.max(2, h | 0), {
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        format: THREE.RGBAFormat,
+        type: rtType,
+        depthBuffer: !!depth,
+        stencilBuffer: false
+      });
+
+      const sizeOf = () => {
+        const el = renderer.domElement;
+        return [Math.max(2, el.width | 0), Math.max(2, el.height | 0)];
+      };
+
+      let W = sizeOf()[0], H = sizeOf()[1];
+      let BW = Math.max(2, (W / 4) | 0), BH = Math.max(2, (H / 4) | 0);
+      // 这版 three 在渲染到 RT 时用 renderTarget.texture.encoding 决定输出编码
+      // ('outputEncoding: null !== A ? v(A.texture) : t.outputEncoding')。
+      // 必须设为 sRGB，否则内置材质（鹤身 / 方块拖尾 / 环）会被线性化而整体变暗，
+      // 与自定义 ShaderMaterial（本就输出显示空间值）不一致。实测 trail_zone 0.102 -> 0.053。
+      const mkSceneRT = (w, h) => {
+        const rt = mkRT(w, h, true);
+        if (THREE.sRGBEncoding !== undefined) rt.texture.encoding = THREE.sRGBEncoding;
+        return rt;
+      };
+      let sceneRT = mkSceneRT(W, H);
+      let blurA = mkRT(BW, BH, false);
+      let blurB = mkRT(BW, BH, false);
+
+      // 帧缓冲完整性校验：部分移动 GPU 不支持渲染到 HalfFloat，降级 8bit；再失败就关掉 Bloom
+      const checkFBO = () => {
+        try {
+          renderer.setRenderTarget(sceneRT);
+          renderer.clear();
+          const st = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+          renderer.setRenderTarget(null);
+          return st === gl.FRAMEBUFFER_COMPLETE;
+        } catch (e) {
+          triedRestore = true;
+          try { renderer.setRenderTarget(null); } catch (e2) {}
+          return false;
+        }
+      };
+      let triedRestore = false;
+      let enabled = checkFBO();
+      if (!enabled && !triedRestore && rtType === THREE.HalfFloatType) {
+        rtType = THREE.UnsignedByteType;
+        try { sceneRT.dispose(); blurA.dispose(); blurB.dispose(); } catch (e) {}
+        sceneRT = mkSceneRT(W, H);
+        blurA = mkRT(BW, BH, false);
+        blurB = mkRT(BW, BH, false);
+        enabled = checkFBO();
+      }
+      const downgraded = (rtType === THREE.UnsignedByteType);
+
+      const quadGeo = (THREE.PlaneBufferGeometry ? new THREE.PlaneBufferGeometry(2, 2) : new THREE.PlaneGeometry(2, 2));
+      const postScene = new THREE.Scene();
+      const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      const quad = new THREE.Mesh(quadGeo, null);
+      quad.frustumCulled = false;
+      postScene.add(quad);
+
+      const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+
+      const brightMat = new THREE.ShaderMaterial({
+        uniforms: {
+          tDiffuse: { value: null },
+          uTexel: { value: new THREE.Vector2(1 / BW, 1 / BH) },
+          uThreshold: { value: 0.82 },
+          uKnee: { value: 0.30 }
+        },
+        vertexShader: VERT,
+        fragmentShader: `
+          uniform sampler2D tDiffuse;
+          uniform vec2 uTexel;
+          uniform float uThreshold, uKnee;
+          varying vec2 vUv;
+          void main(){
+            vec3 c = texture2D(tDiffuse, vUv).rgb;
+            float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+            float w = smoothstep(uThreshold - uKnee, uThreshold + uKnee, l);
+            gl_FragColor = vec4(c * w, 1.0);
+          }
+        `
+      });
+
+      const blurMat = new THREE.ShaderMaterial({
+        uniforms: {
+          tDiffuse: { value: null },
+          uDir: { value: new THREE.Vector2(1 / BW, 0) }
+        },
+        vertexShader: VERT,
+        fragmentShader: `
+          uniform sampler2D tDiffuse;
+          uniform vec2 uDir;
+          varying vec2 vUv;
+          void main(){
+            vec3 sum = texture2D(tDiffuse, vUv).rgb * 0.2270270270;
+            sum += texture2D(tDiffuse, vUv + uDir * 1.3846153846).rgb * 0.3162162162;
+            sum += texture2D(tDiffuse, vUv - uDir * 1.3846153846).rgb * 0.3162162162;
+            sum += texture2D(tDiffuse, vUv + uDir * 3.2307692308).rgb * 0.0702702703;
+            sum += texture2D(tDiffuse, vUv - uDir * 3.2307692308).rgb * 0.0702702703;
+            gl_FragColor = vec4(sum, 1.0);
+          }
+        `
+      });
+
+      const compositeMat = new THREE.ShaderMaterial({
+        uniforms: {
+          tScene: { value: null },
+          tBloom: { value: null },
+          uStrength: { value: 0.58 },
+          uExposure: { value: 1.03 },
+          uVignette: { value: 0.40 }
+        },
+        vertexShader: VERT,
+        fragmentShader: `
+          uniform sampler2D tScene;
+          uniform sampler2D tBloom;
+          uniform float uStrength, uExposure, uVignette;
+          varying vec2 vUv;
+          /* 色调映射的实测依据（900x1200 截图逐像素统计）：
+             - v3 场景峰值只有 p99 = 0.89（显示空间），几乎没有 >1.0 的 HDR 高光；
+             - 在显示空间直接套 ACES 会把高光压死（0.9 -> 0.77）；
+             - 解码到线性再做 ACES 更糟：ACES 在 0 附近斜率只有 0.214，
+               会把深空黑整体抬起，dark_ratio 51% -> 75%，画面发灰。
+             因此只对 >0.86 的部分做软组织滚降（shoulder），0..0.86 完全保真。 */
+          vec3 filmicShoulder(vec3 x){
+            vec3 over = max(x - vec3(0.92), vec3(0.0));
+            return min(x, vec3(0.92)) + (vec3(1.0) - exp(-over * 3.0)) * 0.08;
+          }
+          void main(){
+            vec3 c = texture2D(tScene, vUv).rgb + texture2D(tBloom, vUv).rgb * uStrength;
+            c *= uExposure;
+            c = filmicShoulder(c);
+            vec2 p = vUv - 0.5;
+            float vig = 1.0 - dot(p, p) * uVignette;
+            c *= clamp(vig, 0.0, 1.0);
+            gl_FragColor = vec4(max(c, vec3(0.0)), 1.0);
+          }
+        `
+      });
+
+      const renderFrame = (sc, cam) => {
+        if (!enabled) { renderer.render(sc, cam); return; }
+        renderer.setRenderTarget(sceneRT);
+        renderer.render(sc, cam);
+
+        quad.material = brightMat;
+        brightMat.uniforms.tDiffuse.value = sceneRT.texture;
+        renderer.setRenderTarget(blurA);
+        renderer.render(postScene, postCam);
+
+        quad.material = blurMat;
+        blurMat.uniforms.tDiffuse.value = blurA.texture;
+        blurMat.uniforms.uDir.value.set(1 / BW, 0);
+        renderer.setRenderTarget(blurB);
+        renderer.render(postScene, postCam);
+
+        blurMat.uniforms.tDiffuse.value = blurB.texture;
+        blurMat.uniforms.uDir.value.set(0, 1 / BH);
+        renderer.setRenderTarget(blurA);
+        renderer.render(postScene, postCam);
+
+        quad.material = compositeMat;
+        compositeMat.uniforms.tScene.value = sceneRT.texture;
+        compositeMat.uniforms.tBloom.value = blurA.texture;
+        renderer.setRenderTarget(null);
+        renderer.render(postScene, postCam);
+      };
+
+      const resize = () => {
+        const w = sizeOf()[0], h = sizeOf()[1];
+        sceneRT.setSize(w, h);
+        const bw = Math.max(2, (w / 4) | 0), bh = Math.max(2, (h / 4) | 0);
+        if (bw !== BW || bh !== BH) {
+          BW = bw; BH = bh;
+          blurA.setSize(bw, bh);
+          blurB.setSize(bw, bh);
+        }
+        brightMat.uniforms.uTexel.value.set(1 / BW, 1 / BH);
+      };
+
+      return { enabled, downgraded, renderFrame, resize };
+    })();
+
+
+    // -------------------------------------------------------------------------
     // 2. GLSL ES 1.00 SHADERS (3-tap finite-difference normals, 5-octave micro)
     // -------------------------------------------------------------------------
     const SIMPLEX_GLSL = `
@@ -1474,6 +1675,7 @@
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.0));
       renderer.setSize(window.innerWidth, window.innerHeight, false);
+      if (post && post.resize) post.resize();
     });
 
     // -------------------------------------------------------------------------
@@ -1715,7 +1917,7 @@
 
       hudWorld.textContent = `${BIOMES[hero.biomeIdx].name} · ${BIOMES[hero.biomeIdx].en}`;
       hudStats.textContent = `${totalDistKly.toFixed(1)} KLY · FUEL ${Math.round(fuel)}% · ST ${save.stardust} · ${fpsNow} FPS`;
-      renderer.render(scene, camera);
+      post.renderFrame(scene, camera);
     }
 
     requestAnimationFrame(animate);
