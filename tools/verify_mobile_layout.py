@@ -76,6 +76,15 @@ STATES = [
          wait_js="() => !!document.getElementById('settings-drawer')"
                  " && document.getElementById('settings-drawer').classList.contains('open')",
          wait_ms=900),
+    # 深空战术抉择浮层（战役 2）：先清掉其它浮层，再强制弹出，检查它的两个按钮
+    dict(tag='choice',
+         js="() => { const ids = ['sf-hatch', 'sf-hatch-list', 'codex-modal', 'settings-drawer', 'photo-mode'];"
+            " for (const i of ids) { const e = document.getElementById(i); if (e) e.classList.remove('on', 'open'); }"
+            " if (!(window.__sfDeepChoice && window.__sfDeepChoice.show)) return false;"
+            " window.__sfDeepChoice.show(); return true; }",
+         wait_js="() => { const e = document.getElementById('sf-deep-choice');"
+                 " return !!e && e.classList.contains('on'); }",
+         wait_ms=700),
 ]
 
 # 需要做“热区不大也不算事故”的白名单: 状态胶囊类只读信息

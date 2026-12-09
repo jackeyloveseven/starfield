@@ -17130,7 +17130,10 @@ const StarfieldInFlightExtraction = {
     // Build 212 战役 2: 「货舱淬炼倍率」词条直接加在撤离倍率上
     const _refineBonus = (window.StarfieldHatch && typeof window.StarfieldHatch.getTraitBonuses === 'function')
       ? (window.StarfieldHatch.getTraitBonuses().bonus.refine || 0) : 0;
-    const holdMult = 1 + Math.min(1.5, this.cargo.length * 0.18) + _refineBonus;
+    // Build 212 战役 2: 深空抉择「切入近轨淬炼」的一次性 ×2.0 倍率
+    let _deepMult = 1.0;
+    if (window.__sfDeepRefine) { _deepMult = window.__sfDeepRefine; window.__sfDeepRefine = 0; }
+    const holdMult = (1 + Math.min(1.5, this.cargo.length * 0.18) + _refineBonus) * _deepMult;
     const finalVal = Math.max(0, Math.round(rawVal * holdMult * (bonusMult || 1.0)));
     this.addSecuredCredits(finalVal, false);
     const count = this.cargo.length;
@@ -36151,6 +36154,88 @@ body #sf-hatch-list .sf-hl-tier-badge {
     height: auto !important;
   }
 }
+
+
+/* ============================================================================
+   Build 212 战役 2: 深空战术抉择（2 选 1 胶囊，5 秒无操作自动安全绕飞）
+   独立浮层，不进入 .sf-touch-primary-row / #sf-touch-more-tray，避免踩 CI 选择器契约。
+   ========================================================================== */
+#sf-deep-choice {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 132px);
+  transform: translateX(-50%) translateY(14px);
+  z-index: 870;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(86vw, 420px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .28s ease, transform .28s ease;
+}
+#sf-deep-choice.on {
+  display: flex;
+  pointer-events: auto;
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.sf-dc-head {
+  font: 9px ui-monospace, "SFMono-Regular", Consolas, monospace;
+  letter-spacing: .34em;
+  color: rgba(230, 237, 242, .42);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .92);
+}
+.sf-dc-sub {
+  font: 8px ui-monospace, "SFMono-Regular", Consolas, monospace;
+  letter-spacing: .16em;
+  color: rgba(244, 208, 111, .74);
+  margin-bottom: 2px;
+}
+.sf-dc-row { display: flex; gap: 8px; width: 100%; }
+.sf-dc-btn {
+  flex: 1 1 0;
+  min-height: 52px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  background: rgba(7, 11, 18, .84);
+  border: 1px solid rgba(230, 237, 242, .24);
+  border-radius: 0;
+  color: rgba(230, 237, 242, .92);
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: border-color .2s ease, background .2s ease;
+}
+.sf-dc-btn:active { background: rgba(230, 237, 242, .12); }
+.sf-dc-btn b {
+  font: 11px/1.1 "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", monospace;
+  letter-spacing: .08em;
+  font-weight: 600;
+}
+.sf-dc-btn small {
+  font: 8px/1.25 ui-monospace, "SFMono-Regular", Consolas, monospace;
+  letter-spacing: .06em;
+  color: rgba(230, 237, 242, .5);
+}
+.sf-dc-risk { border-color: rgba(244, 140, 90, .52); }
+.sf-dc-risk b { color: #f4a06f; }
+.sf-dc-safe b { color: rgba(143, 216, 192, .96); }
+.sf-dc-timer { width: 100%; height: 2px; background: rgba(230, 237, 242, .14); overflow: hidden; }
+.sf-dc-timer i {
+  display: block; height: 100%; width: 100%;
+  background: linear-gradient(90deg, rgba(244, 208, 111, .9), rgba(244, 140, 90, .9));
+  transform-origin: left center;
+}
+@media (max-height: 580px) {
+  #sf-deep-choice { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); gap: 4px; }
+  .sf-dc-sub { display: none; }
+  .sf-dc-btn { min-height: 44px; padding: 7px 9px; }
+}
 </style>
 
 <script id="sf-gpu-v3-native-engine">
@@ -37989,6 +38074,116 @@ body #sf-hatch-list .sf-hl-tier-badge {
 })();
 </script>
 
+
+
+<!-- Build 212 战役 2: 深空战术抉择（2 选 1，5 秒自动安全绕飞） -->
+<div id="sf-deep-choice" aria-hidden="true">
+  <div class="sf-dc-head">DEEP SPACE DECISION</div>
+  <div class="sf-dc-sub">前方巨行星引力井 · 战术抉择</div>
+  <div class="sf-dc-row">
+    <button class="sf-dc-btn sf-dc-risk" id="sf-dc-risk" type="button">
+      <b>切入近轨淬炼</b><small>撤离倍率 ×2.0 · 引来追击</small>
+    </button>
+    <button class="sf-dc-btn sf-dc-safe" id="sf-dc-safe" type="button">
+      <b>安全绕飞回能</b><small>+180 星尘 · 无风险</small>
+    </button>
+  </div>
+  <div class="sf-dc-timer"><i id="sf-dc-bar"></i></div>
+</div>
+
+<script>
+/* Build 212 战役 2: 深空战术抉择控制（独立作用域，只依赖 window 上的公开 API） */
+(function () {
+  var wrap = document.getElementById('sf-deep-choice');
+  if (!wrap) return;
+  var bar = document.getElementById('sf-dc-bar');
+  var btnRisk = document.getElementById('sf-dc-risk');
+  var btnSafe = document.getElementById('sf-dc-safe');
+  if (!btnRisk || !btnSafe) return;
+
+  var DURATION = 5000;
+  var TRIGGER_STEP = 12000;   // 每跨 12000 航程单位弹一次
+  var COOLDOWN = 60000;
+  var timerId = null, deadline = 0, lastCheck = 0, lastTravel = 0, cdUntil = 0, shots = 0;
+
+  function hide() {
+    wrap.classList.remove('on');
+    wrap.setAttribute('aria-hidden', 'true');
+    if (timerId) { clearInterval(timerId); timerId = null; }
+  }
+
+  function tick() {
+    var left = Math.max(0, deadline - Date.now());
+    if (bar) bar.style.transform = 'scaleX(' + (left / DURATION).toFixed(3) + ')';
+    if (left <= 0) resolve('safe', true);
+  }
+
+  function show() {
+    if (wrap.classList.contains('on')) return;
+    wrap.classList.add('on');
+    wrap.setAttribute('aria-hidden', 'false');
+    deadline = Date.now() + DURATION;
+    if (bar) bar.style.transform = 'scaleX(1)';
+    if (timerId) clearInterval(timerId);
+    timerId = setInterval(tick, 80);
+    if (typeof showToast === 'function') showToast('✦ 前方巨行星引力井 · 战术抉择 ✦', 2);
+  }
+
+  function resolve(kind, auto) {
+    if (!wrap.classList.contains('on')) return;
+    hide();
+    cdUntil = Date.now() + COOLDOWN;
+    shots += 1;
+    var ext = window.StarfieldInFlightExtraction;
+    if (kind === 'risk') {
+      window.__sfDeepRefine = 2.0;
+      try {
+        if (ext && typeof ext.spawnPiratePatrol === 'function') {
+          var st = window.Starfield && window.Starfield.getState ? window.Starfield.getState() : null;
+          var tz = st && st.travel ? st.travel : 0;
+          ext.spawnPiratePatrol([0, 0, tz], 2);
+        }
+      } catch (e) {}
+      if (typeof showToast === 'function') showToast('✦ 切入近轨：下次撤离倍率 ×2.0 · 追击警报已触发 ✦', 3.5);
+    } else {
+      try {
+        if (ext && typeof ext.addSecuredCredits === 'function') ext.addSecuredCredits(180, true);
+      } catch (e) {}
+      if (typeof showToast === 'function') {
+        showToast(auto ? '✦ 未操作 · 已自动安全绕飞 · +180 星尘 ✦' : '✦ 安全绕飞 · +180 星尘 ✦', 6);
+      }
+    }
+    if (window.__sfDeepChoiceStats) { window.__sfDeepChoiceStats.picks[kind] = (window.__sfDeepChoiceStats.picks[kind] || 0) + 1; }
+  }
+
+  btnRisk.addEventListener('click', function () { resolve('risk', false); });
+  btnSafe.addEventListener('click', function () { resolve('safe', false); });
+
+  window.__sfDeepChoice = {
+    show: show,
+    resolve: resolve,
+    stats: function () { return { shown: shots, open: wrap.classList.contains('on') }; }
+  };
+  window.__sfDeepChoiceStats = { picks: {} };
+
+  function loop() {
+    requestAnimationFrame(loop);
+    var now = Date.now();
+    if (now - lastCheck < 400) return;
+    lastCheck = now;
+    if (now < cdUntil) return;
+    var st = (window.Starfield && window.Starfield.getState) ? window.Starfield.getState() : null;
+    if (!st || !st.started) return;
+    var t = st.travel || 0;
+    if (!lastTravel) { lastTravel = t; return; }
+    if (t - lastTravel >= TRIGGER_STEP) {
+      lastTravel = t;
+      show();
+    }
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
 </body>
 
 </html>
