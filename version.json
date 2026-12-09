@@ -1,14 +1,14 @@
 {
-  "version": "2.1.0.0",
-  "build": 211,
-  "updated_at": "2026-11-27T19:40:00+08:00",
+  "version": "2.1.1.0",
+  "build": 212,
+  "updated_at": "2026-12-09T17:05:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v2.1.0.0 (Build 211): 主入口原生全屏 2K GPU HDR 光追级引擎 + 3D 全息收藏卡牌重构",
-  "changelog": "1. 主入口 starfield.html 直接搭载全屏原生 2K GPU HDR 光追级管线（StarfieldGPURendererV3）：单 WebGL 上下文 + 多通道 HalfFloat HDR Bloom 泛光 + ACES 电影色调映射，彻底淘汰旧版 384px 离屏贴图与 CPU Simplex 网格卡顿；\n2. 6 阶域扭曲（Domain-Warped）GLSL 活体行星着色器：世界空间三向有限差分凹凸法线、云层投射阴影、海洋清漆镜面高光、暗面金色城市路网、熔岩裂谷、3D 日食星环与卡冈图雅黑洞；\n3. 重构开局星球空间节奏（k=1 即刻邂逅地球环星 + 竖屏黄金比例防裁切构图）并修复 GitHub Pages / APK 外置旁白与圣·桑古典乐 404；\n4. 彻底修复卡牌按钮右移出屏（left:50%+transform:none）、翻面失效与文字遮挡 Bug，升级为真 3D 视差全息收藏卡与 2K GLSL 球体检视。",
+  "title": "Starfield v2.1.1.0 (Build 212): 卡冈图雅视野重制 + 行星地表差异化 + 双翼尖光带 + 护航词条全闭环",
+  "changelog": "1. 卡冈图雅视野重制：视界半径按竖屏 FOV 反推（6800→1300），米勒水星让出中央走廊，事件视界起航第一眼可辨「黑视界 + 橙色吸积盘 + 灰白引力透镜弧」三层结构；吸积盘改用独立 uLensMode 材质渲染被引力抬起的上下薄弧；\n2. 行星地表差异化：海拔分段凹凸（0.075 低地 → 0.40 山脊）消除统一 0.24 造成的“大理石纹”，新增海岸泡沫与浅滩焦散、冰原蓝色冰裂、赛博夜面街道网格；主光源方向翻到玩家一侧，行星不再永远呈背光黑块；\n3. 折纸鹤尾迹重制：单条折线 → 左右翼尖各一条柔光光带，逐点 age 渐隐、随曲速档位拉长、配色继续跟随 FleetCustomizer 涂装；\n4. 护航词条全闭环：6 类词条全部接入主循环（跃迁节能降曲速油耗、引力弹弓提升加速与星尘、货舱淬炼、牵引提速、共振门连击、番茄钟星核），羁绊额外提供舱位；经济沙盘修正建模后专注/巡航星核比 0.17→0.40、满配爆仓 1.20→0.14；\n5. 工程护栏：新增视觉基线、计算样式回归、CSS 层叠折叠三件工具；清明文死声明 513 条 + 空规则 47 条，并把 v3 GPU 引擎与 v211 样式抽离到 src/（重建 SHA256 无损）。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 211 (v2.1.0.0): Native full-screen 2K GPU HDR Bloom engine embedded directly into starfield.html, 3D holographic card overhaul, portrait framing & audio CDN fix",
-  "timestamp": "2026-11-27T11:40:00Z"
+  "description": "Build 212 (v2.1.1.0): FOV-derived Gargantua framing, differentiated planetary surfaces, dual wingtip light ribbons, all six escort traits wired, plus visual-baseline and computed-style regression tooling",
+  "timestamp": "2026-12-09T09:05:00Z"
 }
