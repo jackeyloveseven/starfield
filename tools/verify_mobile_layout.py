@@ -102,10 +102,18 @@ STATES = [
          js="() => { if (window.Codex && window.Codex.open) { window.Codex.open(); return true; } return false; }",
          wait_js="() => { const m = document.getElementById('codex-modal'); return !!m && m.classList.contains('open'); }",
          wait_ms=900),
+    # Build 213 W3: #btn-open-upgrades 本身在 settings-drawer 内部，抽屉没打开时点不到它，
+    # 所以必须先 GameSettings.open() 再点，否则 wait_js 必然超时（上一版就错在这里）。
     dict(tag='upgrades',
-         js="() => { const b = document.getElementById('btn-open-upgrades'); if (b) { b.click(); return true; } return false; }",
+         # GameSettings 是模块内 const，没有挂到 window，所以不能调 open()；
+         # 直接操作 drawer 的 open 类，再点抽屉里的升级按钮。
+         js="() => { const d = document.getElementById('settings-drawer'); if (!d) return false;"
+            " d.classList.add('open');"
+            " document.body.classList.add('sf-modal-open');"
+            " setTimeout(() => { const b = document.getElementById('btn-open-upgrades'); if (b) b.click(); }, 350);"
+            " return true; }",
          wait_js="() => { const d = document.getElementById('settings-drawer'); return !!d && d.classList.contains('open'); }",
-         wait_ms=900),
+         wait_ms=1100),
     dict(tag='photo',
          js="() => { if (window.PhotoStudio && window.PhotoStudio.open) { window.PhotoStudio.open(); return true; } return false; }",
          wait_js="() => !!document.getElementById('photo-exit-btn')",

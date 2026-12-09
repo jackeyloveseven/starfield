@@ -6975,6 +6975,9 @@ input.range-slider::-moz-range-thumb{
   font-family:var(--ui-mono) !important;
   font-size:9px !important;letter-spacing:.26em !important;
   padding:9px 0 !important;
+  /* Build 213 W3: 巡检实测宽度只有 23px（横向 padding 为 0，仅文字宽度），
+     低于 36x36 触控标准；加 min-width 与居中，不改变极简下划线的视觉语言。 */
+  min-width:40px !important;text-align:center !important;
   white-space:nowrap !important;
 }
 #codex-modal .codex-close:hover{color:#fff !important;border-bottom-color:rgba(230,237,242,.6) !important}
@@ -7332,6 +7335,9 @@ body:has(#photo-ui.active) #edition-seed{
   font-family:var(--ui-mono) !important;
   font-size:9px !important;letter-spacing:.26em !important;
   padding:9px 0 !important;
+  /* Build 213 W3: 巡检实测宽度只有 23px（横向 padding 为 0，仅文字宽度），
+     低于 36x36 触控标准；加 min-width 与居中，不改变极简下划线的视觉语言。 */
+  min-width:40px !important;text-align:center !important;
   white-space:nowrap !important;
 }
 #hangar-modal .hangar-close-btn:hover{color:#fff !important;border-bottom-color:rgba(230,237,242,.6) !important}
