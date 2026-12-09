@@ -101,7 +101,7 @@ def parse_decls(text, lo, hi):
     return out
 
 
-def analyze(sel_filter=None):
+def analyze(sel_filters=None):
     with open(MAIN, 'rb') as fh:
         raw = fh.read()
     text = raw.decode('utf-8', 'surrogateescape')
@@ -109,7 +109,7 @@ def analyze(sel_filter=None):
     groups = {}
     for bidx, (bid, lo, hi) in enumerate(blocks):
         for rorder, (sel, bs, be, ctx) in enumerate(parse_rules(text, lo, hi)):
-            if sel_filter and sel_filter not in sel:
+            if sel_filters and not any(s in sel for s in sel_filters):
                 continue
             decls = parse_decls(text, bs, be)
             for dorder, d in enumerate(decls):
@@ -139,10 +139,11 @@ def analyze(sel_filter=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--apply', action='store_true')
-    ap.add_argument('--sel', default=None)
+    ap.add_argument('--sel', default=None, help='逗号分隔，匹配选择器子串')
     ap.add_argument('--limit-group', type=int, default=0, help='只处理死亡声明数 >= 该值的组')
     args = ap.parse_args()
-    raw, text, dead, kept = analyze(args.sel)
+    sels = [s.strip() for s in (args.sel or '').split(',') if s.strip()]
+    raw, text, dead, kept = analyze(sels)
     print('kept declarations :', len(kept))
     print('dead declarations :', len(dead))
     by_sel = {}
