@@ -314,6 +314,95 @@ def check_state(tag, snap, vw, vh, is_mobile, skip_text_overlap):
     return fails, warns
 
 
+
+# ===========================================================================
+# Build 213 W3: 设计令牌审计 + 模态互斥压测
+# ===========================================================================
+DESIGN_TOKEN_JS = r"""
+() => {
+  const RADII = [0, 6, 10, 14, 18, 999];
+  const PANELS = ['#settings-drawer', '#codex-modal', '#sf-upgrades-modal',
+                  '#photo-ui', '#hangar-modal', '#sf-feature-sheet', '#sf-deep-choice'];
+  const bad = [];
+  const visible = (el) => {
+    const s = getComputedStyle(el);
+    return s.display !== 'none' && s.visibility !== 'hidden' &&
+           el.offsetWidth > 0 && el.offsetHeight > 0;
+  };
+  for (const sel of PANELS) {
+    const el = document.querySelector(sel);
+    if (!el || !visible(el)) continue;
+    const s = getComputedStyle(el);
+    const raw = s.borderTopLeftRadius || '0px';
+    const r = raw.indexOf('%') >= 0 ? 999 : Math.round(parseFloat(raw) || 0);
+    const rn = r >= 900 ? 999 : r;
+    if (RADII.indexOf(rn) < 0) bad.push('RADIUS ' + sel + ' ' + rn + 'px');
+    let minFont = 99.0;
+    for (const t of el.querySelectorAll('span,div,p,button,a')) {
+      if (!visible(t)) continue;
+      const fs = parseFloat(getComputedStyle(t).fontSize) || 0;
+      if (fs > 0 && fs < minFont) minFont = fs;
+    }
+    if (minFont < 9) bad.push('FONTSIZE ' + sel + ' ' + minFont.toFixed(1) + 'px');
+  }
+  return bad;
+}
+"""
+
+MODAL_EXCLUSION_JS = r"""
+async () => {
+  const IDS = ['settings-drawer', 'codex-modal', 'sf-upgrades-modal', 'photo-ui',
+               'sf-focus-dashboard-modal', 'sf-deep-choice'];
+  const OPENERS = [
+    () => { const d = document.getElementById('settings-drawer');
+            if (d) { d.classList.add('open'); document.body.classList.add('sf-modal-open'); } },
+    () => { if (window.Codex && window.Codex.open) window.Codex.open(); },
+    () => { const b = document.getElementById('btn-open-upgrades'); if (b) b.click(); },
+    () => { if (window.PhotoStudio && window.PhotoStudio.open) window.PhotoStudio.open(); },
+    () => { const f = window.StarfieldFocusEngine;
+            if (f && f.openDashboard) f.openDashboard(); },
+    () => { if (window.FleetCustomizer && window.FleetCustomizer.open) window.FleetCustomizer.open(); }
+  ];
+  const clear = () => {
+    for (const id of IDS) {
+      const e = document.getElementById(id);
+      if (e) e.classList.remove('open', 'active', 'on');
+    }
+    document.body.classList.remove('sf-modal-open');
+    try { if (window.SFSurface && window.SFSurface.isActive && window.SFSurface.isActive())
+            window.SFSurface.exit(); } catch (e) {}
+  };
+  const countVisible = () => {
+    let n = 0;
+    for (const id of IDS) {
+      const e = document.getElementById(id);
+      if (!e) continue;
+      const s = getComputedStyle(e);
+      if (s.display !== 'none' && s.visibility !== 'hidden' && e.offsetWidth > 0) n++;
+    }
+    return n;
+  };
+  const bad = [];
+  let maxSeen = 0;
+  for (let i = 0; i < 20; i++) {
+    clear();
+    await new Promise(r => setTimeout(r, 70));
+    const pick = Math.floor(Math.random() * OPENERS.length);
+    try { OPENERS[pick](); } catch (e) {}
+    await new Promise(r => setTimeout(r, 240));
+    const n = countVisible();
+    if (n > maxSeen) maxSeen = n;
+    if (n > 1) bad.push('MULTI-MODAL n=' + n + ' after opener #' + pick);
+  }
+  clear();
+  await new Promise(r => setTimeout(r, 220));
+  const tail = countVisible();
+  if (tail > 0) bad.push('RESIDUAL n=' + tail + ' after teardown');
+  return { bad: bad, maxSeen: maxSeen };
+}
+"""
+
+
 def run(html, only_portrait):
     html_abs = os.path.abspath(html)
     url = 'file:///' + html_abs.replace(os.sep, '/')
@@ -364,6 +453,23 @@ def run(html, only_portrait):
             if real_errors:
                 total_fail.extend('[%s] CONSOLE-ERROR %s' % (name, e) for e in real_errors[:6])
             print('  console errors: real=%d ignored=%d' % (len(real_errors), len(errors) - len(real_errors)))
+            # Build 213 W3: 设计令牌审计
+            try:
+                tok_bad = page.evaluate(DESIGN_TOKEN_JS)
+                for b in tok_bad:
+                    total_fail.append('[%s] DESIGN-TOKEN %s' % (name, b))
+                print('  design-tokens: %d violations' % len(tok_bad))
+            except Exception as e:
+                total_fail.append('[%s] DESIGN-TOKEN probe error: %s' % (name, e))
+            # Build 213 W3: 模态互斥压测
+            try:
+                mx = page.evaluate(MODAL_EXCLUSION_JS)
+                for b in mx.get('bad', []):
+                    total_fail.append('[%s] MODAL-EXCLUSION %s' % (name, b))
+                print('  modal-exclusion: 20 switches, max concurrent modals=%s, issues=%d'
+                      % (mx.get('maxSeen'), len(mx.get('bad', []))))
+            except Exception as e:
+                total_fail.append('[%s] MODAL-EXCLUSION probe error: %s' % (name, e))
             ctx.close()
         browser.close()
 
