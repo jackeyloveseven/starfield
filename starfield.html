@@ -10305,6 +10305,41 @@ body:has(#photo-ui.active) .sf-touch-cluster{
 //   * 震动幅度用 trauma 的**平方**，所以衰减尾段收敛得干净；
 //   * tick 用真实 dt 线性扣减，扣到 0 后幅度精确归零（不存在残震）；
 //   * reset() 供状态切换/面板打开时强制清零。
+// ============================================================================
+// Build 213 W4: 图鉴里程碑永久反哺
+// Codex.discovered 记录所有已解锁生态；达到 5/12/25/45 种即永久提升星尘结算。
+// 与 tractor 词条**叠乘**（不是替换），且 ignoreMultiplier 的调用（系统补偿类）不吃加成。
+window.StarfieldCodexMilestone = {
+  TIERS: [
+    { n: 5, bonus: 0.05, label: '见习测绘' },
+    { n: 12, bonus: 0.12, label: '远航测绘' },
+    { n: 25, bonus: 0.20, label: '深空测绘' },
+    { n: 45, bonus: 0.35, label: '全知测绘' }
+  ],
+  count: function () {
+    try {
+      if (window.Codex && window.Codex.discovered) return Object.keys(window.Codex.discovered).length;
+      var raw = localStorage.getItem('starfield_codex_v1');
+      if (raw) { var o = JSON.parse(raw); if (o && typeof o === 'object') return Object.keys(o).length; }
+    } catch (e) {}
+    return 0;
+  },
+  get: function () {
+    var n = this.count(), hit = null, next = null;
+    for (var i = 0; i < this.TIERS.length; i++) {
+      if (n >= this.TIERS[i].n) hit = this.TIERS[i];
+      else if (!next) next = this.TIERS[i];
+    }
+    return {
+      count: n,
+      bonus: hit ? hit.bonus : 0,
+      label: hit ? hit.label : null,
+      nextAt: next ? next.n : null,
+      nextLabel: next ? next.label : null,
+      progress: next ? Math.min(1, n / next.n) : 1
+    };
+  }
+};
 window.StarfieldTrauma = {
   value: 0,
   decay: 1.9,
@@ -16718,7 +16753,14 @@ const StarfieldInFlightExtraction = {
       ? window.StarfieldShipUpgrades.getTractorMultiplier()
       : 1.0;
     const validBonus = (Number.isFinite(bonus) && bonus >= 1.0) ? bonus : 1.0;
-    const finalAmount = Math.max(0, Math.round(amount * validBonus));
+    // Build 213 W4: 图鉴里程碑永久反哺，与 tractor 倍率叠乘；
+    // ignoreMultiplier 的系统补偿（如弹弓固定返还）不享受加成。
+    let codexMul = 1.0;
+    if (!ignoreMultiplier && window.StarfieldCodexMilestone) {
+      const _m = window.StarfieldCodexMilestone.get();
+      if (_m && Number.isFinite(_m.bonus) && _m.bonus > 0) codexMul = 1 + _m.bonus;
+    }
+    const finalAmount = Math.max(0, Math.round(amount * validBonus * codexMul));
     this.securedCredits = Math.max(0, this.securedCredits + finalAmount);
     this.saveSecuredCredits();
   },
