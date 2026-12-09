@@ -1090,13 +1090,64 @@
     // -------------------------------------------------------------------------
     // 4. 3D ORIGAMI CRANE FLEET + WINGTIP TRAILS + WARP STREAK TUNNEL
     // -------------------------------------------------------------------------
+    // 18 三角面折纸鹤（Build 212）: 身体 6 + 颈头喙 4 + 左右翼各 3 + 尾 2。
+    // 旧版只有 5 面（头 + 两身 + 两翼），在屏幕上就是一枚白色三角箭头。
     function createOrigamiCraneGeo() {
       const verts = new Float32Array([
-        0, 0.08, -0.75,   -0.14, 0.0, 0.05,   0, -0.10, 0.15,
-        0, 0.08, -0.75,    0, -0.10, 0.15,    0.14, 0.0, 0.05,
-        -0.14, 0.0, 0.05, -0.95, 0.18, 0.30,  0, 0.02, 0.35,
-        0.14, 0.0, 0.05,   0, 0.02, 0.35,     0.95, 0.18, 0.30,
-        0, -0.10, 0.15,    0, 0.02, 0.35,     0, 0.34, 0.68
+        -0.080, 0.020, -0.300,
+        0.080, 0.020, -0.300,
+        0.000, 0.160, -0.520,
+        -0.080, 0.020, -0.300,
+        0.000, -0.100, -0.340,
+        0.080, 0.020, -0.300,
+        -0.100, 0.040, 0.100,
+        0.100, 0.040, 0.100,
+        0.000, 0.140, -0.300,
+        -0.100, 0.040, 0.100,
+        0.000, -0.080, -0.100,
+        0.100, 0.040, 0.100,
+        -0.100, 0.040, 0.100,
+        0.000, 0.100, 0.300,
+        0.100, 0.040, 0.100,
+        -0.100, 0.040, 0.100,
+        0.100, 0.040, 0.100,
+        0.000, -0.060, 0.340,
+        -0.060, 0.100, -0.520,
+        0.060, 0.100, -0.520,
+        0.000, 0.170, -0.680,
+        -0.060, 0.100, -0.520,
+        0.000, 0.170, -0.680,
+        0.000, 0.050, -0.620,
+        -0.030, 0.110, -0.680,
+        0.030, 0.110, -0.680,
+        0.000, 0.080, -0.920,
+        -0.030, 0.110, -0.680,
+        0.000, 0.080, -0.920,
+        0.000, 0.040, -0.840,
+        -0.100, 0.060, 0.020,
+        -0.700, 0.180, -0.100,
+        -0.300, 0.050, 0.140,
+        -0.700, 0.180, -0.100,
+        -0.980, 0.120, 0.120,
+        -0.300, 0.050, 0.140,
+        -0.100, 0.020, 0.060,
+        -0.520, 0.020, 0.220,
+        -0.700, 0.180, -0.100,
+        0.100, 0.060, 0.020,
+        0.300, 0.050, 0.140,
+        0.700, 0.180, -0.100,
+        0.700, 0.180, -0.100,
+        0.300, 0.050, 0.140,
+        0.980, 0.120, 0.120,
+        0.100, 0.020, 0.060,
+        0.700, 0.180, -0.100,
+        0.520, 0.020, 0.220,
+        -0.080, 0.040, 0.300,
+        0.080, 0.040, 0.300,
+        0.000, 0.080, 0.640,
+        -0.080, 0.040, 0.300,
+        0.000, 0.000, 0.580,
+        0.080, 0.040, 0.300
       ]);
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
@@ -1135,20 +1186,59 @@
     }
 
     // 420-particle zero-GC Wingtip Trail Buffer
-    const TRAIL_MAX = 420;
+    // 1400-point zero-GC Wingtip Trail Buffer
+    // Build 212: 旧版 PointsMaterial + 无贴图 => 每个粒子是硬方块（截图里就是一串方格子）。
+    // 改为自定义 Points 着色器: 径向柔光 + 逐粒子 age 缩放 + 曲速档位拉伸。
+    const TRAIL_MAX = 2800;
     const trailPos = new Float32Array(TRAIL_MAX * 3);
     const trailCol = new Float32Array(TRAIL_MAX * 3);
     const trailAge = new Float32Array(TRAIL_MAX);
     for (let i = 0; i < TRAIL_MAX; i++) trailAge[i] = 1.0;
     const trailGeo = new THREE.BufferGeometry();
     trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
-    trailGeo.setAttribute('color', new THREE.BufferAttribute(trailCol, 3));
-    const trailMat = new THREE.PointsMaterial({
-      size: 0.48, vertexColors: true, transparent: true, opacity: 0.82,
-      blending: THREE.AdditiveBlending, depthWrite: false
+    trailGeo.setAttribute('aColor', new THREE.BufferAttribute(trailCol, 3));
+    trailGeo.setAttribute('aAge', new THREE.BufferAttribute(trailAge, 1));
+    const trailMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uSize: { value: 0.78 },
+        uScale: { value: Math.max(240, renderer.domElement.height * 0.5) },
+        uWarp: { value: 0.0 }
+      },
+      vertexShader: `
+        attribute vec3 aColor;
+        attribute float aAge;
+        uniform float uSize, uScale, uWarp;
+        varying vec3 vColor;
+        varying float vAge;
+        void main(){
+          vColor = aColor;
+          vAge = aAge;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * mv;
+          float stretch = 1.0 + uWarp * 1.30;
+          float ps = uSize * stretch * (1.0 - aAge * 0.72) * uScale / max(4.0, -mv.z);
+          gl_PointSize = clamp(ps, 1.0, 46.0);
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vColor;
+        varying float vAge;
+        void main(){
+          vec2 p = gl_PointCoord - vec2(0.5);
+          float d = length(p);
+          if (d > 0.5) discard;
+          float a = smoothstep(0.5, 0.02, d) * (1.0 - vAge * 0.88);
+          if (a < 0.004) discard;
+          gl_FragColor = vec4(vColor * a, a);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
     });
     scene.add(new THREE.Points(trailGeo, trailMat));
     let trailHead = 0;
+    const lastEmit = cranes.map(() => [0, 0, 0]);
 
     // 180-line GPU Warp Streak Tunnel
     const STREAK_N = 180;
@@ -1728,16 +1818,25 @@
         c.mesh.rotation.z = Math.sin(tSec * 2.4 + c.phase) * 0.08;
       }
 
-      // Emit Wingtip Trails behind lead & wingmen
-      const emitCranes = [0, 1, 2, 5, 6];
-      for (let ei = 0; ei < emitCranes.length; ei++) {
-        const cm = cranes[emitCranes[ei]].mesh;
-        const idx3 = trailHead * 3;
-        trailPos[idx3] = fleetGroup.position.x + cm.position.x;
-        trailPos[idx3 + 1] = fleetGroup.position.y + cm.position.y;
-        trailPos[idx3 + 2] = fleetGroup.position.z + cm.position.z + 0.65;
-        trailAge[trailHead] = 0.0;
-        trailHead = (trailHead + 1) % TRAIL_MAX;
+      // Emit Wingtip Trails behind every crane in the formation.
+      // 每只鹤每帧发 3 个采样点（在当前位与上一帧位之间插值），
+      // 否则高速下列表看起来是一串断开的点而不是连续光带。
+      for (let ci = 0; ci < cranes.length; ci++) {
+        const cm = cranes[ci].mesh;
+        const px = fleetGroup.position.x + cm.position.x;
+        const py = fleetGroup.position.y + cm.position.y;
+        const pz = fleetGroup.position.z + cm.position.z + 0.65;
+        const lp = lastEmit[ci];
+        for (let k = 0; k < 3; k++) {
+          const tt = k / 3;
+          const idx3 = trailHead * 3;
+          trailPos[idx3] = px + (lp[0] - px) * tt;
+          trailPos[idx3 + 1] = py + (lp[1] - py) * tt;
+          trailPos[idx3 + 2] = pz + (lp[2] - pz) * tt;
+          trailAge[trailHead] = 0.10 * tt;
+          trailHead = (trailHead + 1) % TRAIL_MAX;
+        }
+        lp[0] = px; lp[1] = py; lp[2] = pz;
       }
       for (let i = 0; i < TRAIL_MAX; i++) {
         trailAge[i] = Math.min(1.0, trailAge[i] + dt * 0.95);
@@ -1747,7 +1846,10 @@
         trailCol[i * 3 + 2] = 0.78 * fade;
       }
       trailGeo.attributes.position.needsUpdate = true;
-      trailGeo.attributes.color.needsUpdate = true;
+      trailGeo.attributes.aColor.needsUpdate = true;
+      trailGeo.attributes.aAge.needsUpdate = true;
+      trailMat.uniforms.uWarp.value = Math.min(1.0, effWarp);
+      trailMat.uniforms.uScale.value = Math.max(240, renderer.domElement.height * 0.5);
 
       // Warp Streak Tunnel
       streakMat.opacity = Math.min(0.65, effWarp * 0.28);
