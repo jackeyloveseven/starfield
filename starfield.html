@@ -17127,7 +17127,10 @@ const StarfieldInFlightExtraction = {
     if (!this.cargo.length) return { count: 0, totalValue: 0, coreAwarded: 0, holdMult: 1.0 };
     let rawVal = 0;
     for (let i = 0; i < this.cargo.length; i++) rawVal += (this.cargo[i].value || 0);
-    const holdMult = 1 + Math.min(1.5, this.cargo.length * 0.18);
+    // Build 212 战役 2: 「货舱淬炼倍率」词条直接加在撤离倍率上
+    const _refineBonus = (window.StarfieldHatch && typeof window.StarfieldHatch.getTraitBonuses === 'function')
+      ? (window.StarfieldHatch.getTraitBonuses().bonus.refine || 0) : 0;
+    const holdMult = 1 + Math.min(1.5, this.cargo.length * 0.18) + _refineBonus;
     const finalVal = Math.max(0, Math.round(rawVal * holdMult * (bonusMult || 1.0)));
     this.addSecuredCredits(finalVal, false);
     const count = this.cargo.length;
@@ -17400,7 +17403,10 @@ const StarfieldInFlightExtraction = {
     this.salvageTarget = (minDist < 2600) ? nearest : null;
 
     if (this.salvageTarget) {
-      this.salvageProgress = Math.min(1.0, this.salvageProgress + dt * 0.48);
+      // Build 212 战役 2: 「牵引光束提速」词条加快打捞（getTraitBonuses 自带 500ms 缓存，可每帧调用）
+      const _tractorBonus = (window.StarfieldHatch && typeof window.StarfieldHatch.getTraitBonuses === 'function')
+        ? (window.StarfieldHatch.getTraitBonuses().bonus.tractor || 0) : 0;
+      this.salvageProgress = Math.min(1.0, this.salvageProgress + dt * 0.48 * (1 + _tractorBonus));
       this.tractorPulse = (this.tractorPulse + dt * 5.0) % 1.0;
       if (this.salvageProgress >= 1.0) {
         this.fastLoot();
@@ -28928,7 +28934,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const rewardsEarned = [];
       // Organic Pomodoro Focus Rewards: Award Unopened Planetary Cores, Stardust & Safe Cargo Extraction
-      const earnedCores = Math.max(1, Math.min(3, Math.floor(focusedMinutes / 20) || 1));
+      // Build 212 战役 2: 提案公式 floor(min/12) —— 旧公式 floor(min/20) 让 25 分钟只给 1 颗，
+      // 与设计目标（2~3 颗）差 2~3 倍。再叠加护航卡「番茄钟星核掉率」词条与羁绊加成。
+      const _tbFocus = (window.StarfieldHatch && typeof window.StarfieldHatch.getTraitBonuses === 'function')
+        ? (window.StarfieldHatch.getTraitBonuses().bonus.focus || 0) : 0;
+      const earnedCores = Math.max(1, Math.min(4, Math.floor(focusedMinutes / 12) || 1)) + Math.round(_tbFocus);
       if (window.StarfieldHatch && typeof window.StarfieldHatch.addCores === 'function') {
         window.StarfieldHatch.addCores(earnedCores);
       }
@@ -29380,6 +29390,75 @@ document.addEventListener('DOMContentLoaded', () => {
   const CORE_KEY = 'sf_unopened_cores_v1';
   const ESCORT_KEY = 'sf_escorts_v1';
 
+  // ==========================================================================
+  // 随行护航词条与羁绊（Build 212 战役 2）
+  // 词条由卡片 id 确定性派生（同一张卡永远是同一个词条，不写入 localStorage，
+  // 老存档无需迁移）；卡片品阶决定词条强度倍率，2/3 张同系触发羁绊。
+  // ==========================================================================
+  const ESCORT_TRAITS = [
+    { id: 'sling',   name: '引力弹弓增幅', unit: 0.18, kind: 'pct'  },
+    { id: 'tractor', name: '牵引光束提速', unit: 0.20, kind: 'pct'  },
+    { id: 'refine',  name: '货舱淬炼倍率', unit: 0.15, kind: 'flat' },
+    { id: 'warp',    name: '跃迁节能',     unit: 0.12, kind: 'pct'  },
+    { id: 'gate',    name: '共振门连击延长', unit: 1.20, kind: 'sec' },
+    { id: 'focus',   name: '番茄钟星核掉率', unit: 1.00, kind: 'core' }
+  ];
+  const TIER_TRAIT_MULT = { common: 0.6, uncommon: 0.8, rare: 1.0, epic: 1.25, legendary: 1.5 };
+  const TRAIT_BY_ID = (function () {
+    const m = {};
+    for (let i = 0; i < ESCORT_TRAITS.length; i++) m[ESCORT_TRAITS[i].id] = ESCORT_TRAITS[i];
+    return m;
+  })();
+
+  function strHash(s) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function traitOf(item) {
+    if (!item || !item.id) return null;
+    return ESCORT_TRAITS[strHash(String(item.id)) % ESCORT_TRAITS.length];
+  }
+
+  let _bondCache = null, _bondAt = 0;
+  function getTraitBonuses() {
+    const now = Date.now();
+    // 500ms 刷新窗：打捞进度这类每帧调用的地方不会反复读 localStorage
+    if (_bondCache && (now - _bondAt) < 500) return _bondCache;
+    const ids = getEscorts();
+    const bonus = { sling: 0, tractor: 0, refine: 0, warp: 0, gate: 0, focus: 0 };
+    const counts = {};
+    const picked = [];
+    const col = read();
+    const byId = {};
+    for (let i = 0; i < col.length; i++) if (col[i] && col[i].id) byId[col[i].id] = col[i];
+    for (let i = 0; i < ids.length; i++) {
+      const it = byId[ids[i]];
+      if (!it) continue;
+      const t = traitOf(it);
+      if (!t) continue;
+      const mult = TIER_TRAIT_MULT[it.tier] || 1.0;
+      bonus[t.id] += t.unit * mult;
+      counts[t.id] = (counts[t.id] || 0) + 1;
+      picked.push({ trait: t.id, name: t.name, value: t.unit * mult,
+                    itemId: it.id, itemName: it.name, tier: it.tier });
+    }
+    const bonds = [];
+    let bondLevel = 0;
+    for (const tid in counts) {
+      if (counts[tid] >= 2) {
+        const lv = counts[tid] >= 3 ? 2 : 1;
+        bonus[tid] *= (lv === 2 ? 1.6 : 1.25);
+        if (lv > bondLevel) bondLevel = lv;
+        bonds.push({ id: tid, name: TRAIT_BY_ID[tid] ? TRAIT_BY_ID[tid].name : tid,
+                     count: counts[tid], level: lv });
+      }
+    }
+    _bondAt = now;
+    _bondCache = { bonus: bonus, counts: counts, bonds: bonds, bondLevel: bondLevel, picked: picked };
+    return _bondCache;
+  }
+
   function getUnopenedCores() {
     try {
       const stored = localStorage.getItem(CORE_KEY);
@@ -29467,6 +29546,9 @@ document.addEventListener('DOMContentLoaded', () => {
     setEscorts: setEscorts,
     toggleEscort: toggleEscort,
     isEscorted: isEscorted,
+    getTraitBonuses: getTraitBonuses,
+    traitOf: traitOf,
+    escortTraits: ESCORT_TRAITS,
     openNextCore: openNextCore,
     // exposed for distribution probe
     _pick: function (minutes, u) { return pick(minutes, u); }
@@ -35596,7 +35678,9 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
           if (Math.hypot(dx, dy) < g.r + 125) {
             g.passed = true;
             this.combo = Math.min(12, this.combo + 1);
-            this.comboTimer = 9.0;
+            var _gateBonus = (window.StarfieldHatch && typeof window.StarfieldHatch.getTraitBonuses === 'function')
+              ? (window.StarfieldHatch.getTraitBonuses().bonus.gate || 0) : 0;
+            this.comboTimer = 9.0 + _gateBonus;
             this.totalCleared++;
             if (typeof window.__sfOnGateResonance === 'function') {
               window.__sfOnGateResonance(this.combo, g.gold);
