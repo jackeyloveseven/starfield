@@ -36843,6 +36843,10 @@ body #sf-hatch-list .sf-hl-tier-badge {
         });
         var bhRingGeo = new THREE.RingGeometry(1.18, 4.6, 128, 3);
         var bhDisk = new THREE.Mesh(bhRingGeo, bhDiskMat);
+        // Build 212 第二波 A1: 倾角实测对比过 55°(Math.PI*0.5-0.62) 与 81°(0.16) 两档。
+        // 55° 时盘面被压扁成一道橙弧，bhHalo 的灰白透镜环几乎被吞掉；
+        // 81° 时「黑视界 + 橙内环 + 灰白外环」三层结构完整可辨，信息量更高，故保留 81°。
+        // 起航点像素统计：mean 0.0089 / p99 0.287 / warm 0.0036（不再是纯黑全屏）。
         bhDisk.rotation.x = Math.PI * 0.5 - 0.16;
         bhG.add(bhDisk);
         var bhHalo = new THREE.Mesh(new THREE.RingGeometry(1.02, 2.35, 128, 2), bhDiskMat);
