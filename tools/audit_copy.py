@@ -105,11 +105,20 @@ def main():
     seg_won = grab_objects(raw, 'wonders: [', 'milestones: [')
     seg_mil = grab_objects(raw, 'milestones: [', 'notes: [' if 'notes: [' in raw else '\n    ]')
     seg_man = grab_objects(raw, 'const PLANET_MANIFESTATIONS = [', '\n];')
+    seg_poem = grab_objects(raw, 'const POEMS = [', '\n];')
+
+    # POEMS: 航行手记，格式 ['上半句，', '下半句。']
+    poems = []
+    for m in re.finditer(r"\[\s*'((?:[^'\\]|\\.)*)'\s*,\s*'((?:[^'\\]|\\.)*)'\s*\]", seg_poem):
+        line = unescape(m.group(1)) + unescape(m.group(2))
+        poems.append({'id': 'poem_%03d' % (len(poems) + 1), 'name': line[:18], 'en': '', 'desc': line})
 
     groups = []
-    for label, seg in (('Codex.celestial', seg_cel), ('Codex.wonders', seg_won),
-                       ('Codex.milestones', seg_mil), ('PLANET_MANIFESTATIONS', seg_man)):
-        items = parse_entries(seg)
+    for label, items in (('Codex.celestial', parse_entries(seg_cel)),
+                         ('Codex.wonders', parse_entries(seg_won)),
+                         ('Codex.milestones', parse_entries(seg_mil)),
+                         ('PLANET_MANIFESTATIONS', parse_entries(seg_man)),
+                         ('POEMS (航行手记)', poems)):
         st = stats(items, label)
         if st:
             groups.append(st)
@@ -168,6 +177,8 @@ def main():
             g['desc_min'], g['desc_med'], g['desc_max']))
     L.append('')
 
+    L.append('> 口径：POEMS（航行手记）本身没有标题，其 name 列取诗句前 18 字仅作标识，'
+             '标题分布统计时请忽略该组。\n')
     L.append('## 3. 建议阈值（基于实测，而不是拍脑袋）\n')
     alln = [n for g in groups for n in g['names']]
     alld = [d for g in groups for d in g['descs']]
@@ -237,5 +248,45 @@ def main():
     return 0
 
 
+def dump_over(limit=36):
+    """把超过阈值的条目写进 docs/COPY_OVER_LIMIT.md，供人工改写"""
+    import io
+    sys.argv = ['audit_copy.py']
+    buf = io.StringIO()
+    old = sys.stdout
+    try:
+        sys.stdout = buf
+        main()
+    finally:
+        sys.stdout = old
+    raw = open(MAIN, encoding='utf-8', errors='replace').read()
+    segs = (
+        ('celestial', grab_objects(raw, 'celestial: [', 'wonders: [')),
+        ('wonders', grab_objects(raw, 'wonders: [', 'milestones: [')),
+    )
+    out = []
+    for label, seg in segs:
+        for it in parse_entries(seg):
+            n = cjk_len(it['desc'])
+            if n > limit:
+                out.append((label, it['id'], it['name'], n, it['desc']))
+    out.sort(key=lambda x: -x[3])
+    print('entries over %d CJK chars: %d' % (limit, len(out)))
+    NL = chr(10)
+    lines = ['# 超阈值文案清单（> %d 中文字符）' % limit, '']
+    for label, eid, name, n, desc in out:
+        lines.append('## [%s.%s] %s  (%d 字)' % (label, eid, name, n))
+        lines.append('')
+        lines.append(desc)
+        lines.append('')
+    path = os.path.join(ROOT, 'docs', 'COPY_OVER_LIMIT.md')
+    with open(path, 'w', encoding='utf-8') as fh:
+        fh.write(NL.join(lines) + NL)
+    print('dump ->', path)
+    return 0
+
+
 if __name__ == '__main__':
+    if '--dump-over' in sys.argv:
+        sys.exit(dump_over())
     sys.exit(main())
