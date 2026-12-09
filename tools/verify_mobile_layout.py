@@ -242,11 +242,11 @@ def check_state(tag, snap, vw, vh, is_mobile, skip_text_overlap):
         ids = [x['id'] for x in alive if x['id']]
         if ids.count('sf-gpu-stage') != 1:
             fails.append('MAIN-CONTEXT-NOT-UNIQUE alive=%s ids=%s' % (len(alive), ids))
-        if len(alive) > 3:
-            fails.append('WEBGL-CONTEXT-LEAK alive=%d (基线 3: 主舞台 + 黑洞 + 星空点) %s'
-                         % (len(alive), alive))
-        elif len(alive) < 3:
-            warns.append('alive gl ctx 少于基线 3（可能有辅助层未初始化）: %s' % (alive,))
+        # 基线: 移动端 3 个（主舞台 + 黑洞 holeGL + 星空点 starfieldGL），
+        #       桌面端 4 个（多一个卡片/地表 GL 层）。超过即视为新增未回收的上下文。
+        cap = 3 if is_mobile else 4
+        if len(alive) > cap:
+            fails.append('WEBGL-CONTEXT-LEAK alive=%d cap=%d %s' % (len(alive), cap, alive))
         if not any(c['w'] > 100 and c['h'] > 100 for c in snap['canv']):
             warns.append('no large canvas visible: %s' % (snap['canv'],))
     return fails, warns
