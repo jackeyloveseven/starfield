@@ -42,6 +42,23 @@ CLOSE_ALL = ("() => {"
              " for (const i of ids) { const e = document.getElementById(i); if (e) e.classList.remove('on', 'open'); }"
              " return true; }")
 
+# Build 213 W3: 每态执行前的统一 teardown。原来的状态机是累积式的，打开机库面板后
+# 不关闭，导致后面 4 个状态测的其实是「机库还开着」的复合态，并误报出 316px2 遮挡。
+TEARDOWN_JS = ("() => {"
+    " const ids = ['sf-hatch','sf-hatch-list','codex-modal','settings-drawer','photo-mode',"
+    "'sf-surface-ui','sf-deep-choice','fleet-customizer','hangar-sheet'];"
+    " for (const i of ids) { const e = document.getElementById(i); if (e) e.classList.remove('on','open'); }"
+    " for (const c of ['.fc-root','.fc-overlay','.codex-container','.photo-dock']) {"
+    "   for (const e of document.querySelectorAll(c)) e.classList.remove('on','open'); }"
+    " try { if (window.SFSurface && window.SFSurface.isActive && window.SFSurface.isActive()) window.SFSurface.exit(); } catch (e) {}"
+    " try { if (window.FleetCustomizer && window.FleetCustomizer.close) window.FleetCustomizer.close(); } catch (e) {}"
+    " try { if (window.Codex && window.Codex.close) window.Codex.close(); } catch (e) {}"
+    " try { if (window.PhotoStudio && window.PhotoStudio.close) window.PhotoStudio.close(); } catch (e) {}"
+    " try { if (window.StarfieldFocusEngine && window.StarfieldFocusEngine.isDashboardOpen)"
+    "   window.StarfieldFocusEngine.closeDashboard(); } catch (e) {}"
+    " return true; }")
+
+
 STATES = [
     dict(tag='boot', js=None, wait_js=None, wait_ms=700),
     dict(tag='flight',
@@ -310,6 +327,12 @@ def run(html, only_portrait):
             page.wait_for_timeout(3000)
             print('\n===== viewport %s (%dx%d dpr=%s) =====' % (name, w, h, dpr))
             for st in STATES:
+                # 每态先 teardown，确保测的是单一状态
+                try:
+                    page.evaluate(TEARDOWN_JS)
+                    page.wait_for_timeout(260)
+                except Exception:
+                    pass
                 tag = st['tag']
                 if st['js']:
                     try:
