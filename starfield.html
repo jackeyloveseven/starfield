@@ -37198,10 +37198,13 @@ body #sf-hatch-list .sf-hl-tier-badge {
 
       var t = env.time || 0;
       // Gently sweeping key sunlight so every planet displays a dramatic crescent + specular ocean glint
+      // Build 212 A2b: z 原来是 +0.56，也就是光源在玩家身后那一侧 —— 玩家朝 -z 看，看到的永远是
+      // 行星的背光面（只剩 0.020 环境光），于是「环能看见、球体是黑块」。改成 -0.52 让光从
+      // 玩家前方斜上方打过来，行星近侧受光，弯月面与海洋高光才真的出现。
       this.sunDir.set(
         Math.cos(t * 0.014) * 0.72 + 0.22,
         0.34 + Math.sin(t * 0.009) * 0.12,
-        0.56
+        -0.52
       ).normalize();
 
       // 2. Sky Dome & Starfield sync
