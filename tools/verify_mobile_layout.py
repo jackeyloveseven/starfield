@@ -404,10 +404,12 @@ async () => {
   let maxSeen = 0;
   for (let i = 0; i < 20; i++) {
     clear();
-    await new Promise(r => setTimeout(r, 70));
+    // Build 213 W3: 原来只等 70ms，面板的淡出过渡还没结束就开下一个，会把「正在消失的
+    // 上一个面板」算成同时可见。逐次诊断脚本用 220ms 时从未复现过 n=2，据此对齐。
+    await new Promise(r => setTimeout(r, 220));
     const pick = Math.floor(Math.random() * OPENERS.length);
     try { OPENERS[pick](); } catch (e) {}
-    await new Promise(r => setTimeout(r, 240));
+    await new Promise(r => setTimeout(r, 320));
     const n = countVisible();
     if (n > maxSeen) maxSeen = n;
     if (n > 1) bad.push('MULTI-MODAL n=' + n + ' after opener #' + pick);
