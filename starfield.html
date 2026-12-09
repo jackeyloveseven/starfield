@@ -23104,7 +23104,12 @@ function frame(now){
  const tFrameStart = performance.now();
  if (typeof resetFramePools === 'function') resetFramePools();
  if (typeof updateTouchInSituBadges === 'function' && ((frameCount || 0) % 15 === 0)) updateTouchInSituBadges();
- const rawDt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;
+ // Build 213 W4: 原写法把 50ms 以上的帧间隔直接截断丢弃（last=now 发生在钳制之后），
+ // 于是任何帧时间 >50ms（<20fps）的机器都会按比例少走航程。固定步长实测：30Hz 档
+ // 只积分了 0.75 倍时间，而 travel/积分秒三档差 <1% —— 速度公式本身没问题，丢的是时间。
+ // 现在把真实帧间隔 elapsed 与视觉用钳制值 rawDt 分开：航程与飞行时钟用 elapsed。
+ const elapsed=Math.max(.001,(now-last)/1000);
+ const rawDt=Math.min(.05,elapsed);last=now;
  window._smoothDt=(window._smoothDt===undefined||rawDt>0.042)?rawDt:(window._smoothDt*0.80+rawDt*0.20);
  const realDt=window._smoothDt;
  stepDeparture(realDt);
@@ -23112,23 +23117,24 @@ function frame(now){
  {const _S=window.Starfield;const _mo=!!(_S&&_S.isModalOpen&&_S.isModalOpen());
   window._frameModalOpen=_mo;
   if(_mo!==__modalOpen){__modalOpen=_mo;document.body.classList.toggle('modal-open',_mo);}}
- const dt=paused?0:realDt;
- if(dt){time+=dt;if(started){WarpDrive.update(dt);
+ const dt=paused?0:realDt;   // 视觉/子系统：平滑 + <=50ms
+ const simDt=paused?0:elapsed; // 航程/飞行时钟：按墙钟积分，不丢毫秒
+ if(dt){time+=dt;if(started){WarpDrive.update(simDt);
    const effWarp = Math.max(warp, WarpDrive.currentWarp);
    const surgeBonus = (typeof slingshotSurgeActive !== 'undefined' && slingshotSurgeActive) ? 0.5 : 0;
    const upgradeSpdMul = (window.StarfieldShipUpgrades && window.StarfieldShipUpgrades.getSpeedMultiplier) ? window.StarfieldShipUpgrades.getSpeedMultiplier() : 1.0;
    const validSpdMul = (Number.isFinite(upgradeSpdMul) && upgradeSpdMul >= 0.5) ? upgradeSpdMul : 1.0;
    const isDrifting = window.StarfieldFuelEngine && window.StarfieldFuelEngine.isDrifting;
    if (isDrifting) {
-     travel += SPEED * dt * (0.22 + (1.1 + surgeBonus) * (sling || 0) + (capturePhase > 0 ? (warp || 0) : 0));
+     travel += SPEED * simDt * (0.22 + (1.1 + surgeBonus) * (sling || 0) + (capturePhase > 0 ? (warp || 0) : 0));
    } else {
-     travel += SPEED * dt * (1 + (1.1 + surgeBonus) * (sling || 0) + effWarp) * validSpdMul;
+     travel += SPEED * simDt * (1 + (1.1 + surgeBonus) * (sling || 0) + effWarp) * validSpdMul;
    }
-   if (typeof updateSlingshotMechanic !== 'undefined') updateSlingshotMechanic(dt);
-   flightTime += dt;}else{previewTime+=dt;travel+=SPEED*.15*dt;}}
+   if (typeof updateSlingshotMechanic !== 'undefined') updateSlingshotMechanic(simDt);
+   flightTime += simDt;}else{previewTime+=simDt;travel+=SPEED*.15*simDt;}}
  updateDirector(realDt);
  currentPalette=region(routeX(travel),travel);
- if(dt){updateWind(dt);updateGravity();updateBirds(dt);updateGate(dt);updateCapture(dt);updateSling(dt);updateParticles(dt);updatePoem(dt);Narrator.update(dt);if(typeof StarfieldSonar!=='undefined')StarfieldSonar.update(dt);if(typeof StarfieldInFlightExtraction!=='undefined')StarfieldInFlightExtraction.update(dt);if(window.StarfieldCinematicFX)window.StarfieldCinematicFX.update(realDt);if(window.StarfieldResonanceGates&&fleet&&fleet[LEAD]){window.__sfOnGateResonance=window.__sfOnGateResonance||function(combo,gold){warp=Math.min(4.0,(warp||0)+Math.min(0.65,0.30+combo*0.06));if(window.StarfieldCinematicFX)window.StarfieldCinematicFX.triggerBurst(gold?1.0:0.65,gold?'244,208,111':'143,216,192');if(window.StarfieldFlightAudio)window.StarfieldFlightAudio.playGateChime(combo);if(window.StarfieldAppShell)window.StarfieldAppShell.haptic('medium');if(window.StarfieldExpedition)window.StarfieldExpedition.recordAction('gate_resonance',{stardust:80+combo*25,creditNow:true});};window.StarfieldResonanceGates.update(dt,craftWorld(fleet[LEAD]),travel,routeX,courseY);}if(window.StarfieldFlightAudio)window.StarfieldFlightAudio.update(Math.max(warp,WarpDrive.currentWarp),sling);
+ if(dt){updateWind(dt);updateGravity();updateBirds(dt);updateGate(dt);updateCapture(dt);updateSling(simDt);updateParticles(dt);updatePoem(dt);Narrator.update(dt);if(typeof StarfieldSonar!=='undefined')StarfieldSonar.update(dt);if(typeof StarfieldInFlightExtraction!=='undefined')StarfieldInFlightExtraction.update(dt);if(window.StarfieldCinematicFX)window.StarfieldCinematicFX.update(realDt);if(window.StarfieldResonanceGates&&fleet&&fleet[LEAD]){window.__sfOnGateResonance=window.__sfOnGateResonance||function(combo,gold){warp=Math.min(4.0,(warp||0)+Math.min(0.65,0.30+combo*0.06));if(window.StarfieldCinematicFX)window.StarfieldCinematicFX.triggerBurst(gold?1.0:0.65,gold?'244,208,111':'143,216,192');if(window.StarfieldFlightAudio)window.StarfieldFlightAudio.playGateChime(combo);if(window.StarfieldAppShell)window.StarfieldAppShell.haptic('medium');if(window.StarfieldExpedition)window.StarfieldExpedition.recordAction('gate_resonance',{stardust:80+combo*25,creditNow:true});};window.StarfieldResonanceGates.update(dt,craftWorld(fleet[LEAD]),travel,routeX,courseY);}if(window.StarfieldFlightAudio)window.StarfieldFlightAudio.update(Math.max(warp,WarpDrive.currentWarp),sling);
     const isEngineWarp = (typeof WarpDrive !== 'undefined') && (WarpDrive.currentWarp > 0.1 || WarpDrive.gearIndex > 0 || WarpDrive.isHolding);
     if(window.StarfieldFuelEngine) window.StarfieldFuelEngine.update(dt, isEngineWarp, false);
     {
@@ -36167,18 +36173,18 @@ body #sf-hatch-list .sf-hl-tier-badge {
     '    // Build 212 A2: 冰原冰裂 —— 蓝色细裂纹沿冰壳蔓延，受光面更明显（次表面散射近似）',
     '    if (uStyle > 3.5 && uStyle < 4.5) {',
     '      float iceCrack = smoothstep(0.055, 0.008, abs(fbm4(p * 9.5 + sOff * 1.7) - 0.50));',
-    '      emissive += vec3(0.30, 0.62, 1.00) * iceCrack * (0.45 + 0.55 * smoothstep(0.15, 0.85, NdotL)) * 0.55;',
+    '      emissive += vec3(0.30, 0.62, 1.00) * iceCrack * (0.05 + 0.95 * smoothstep(0.15, 0.85, NdotL)) * 0.55;',
     '    }',
     '  }',
     '  if (uStyle > 0.5 && uStyle < 1.5 || abs(uManif - 7.0) < 0.4) {',
     '    float crack = smoothstep(0.052, 0.004, abs(fbm6(p * 6.5 + sOff * 1.4) - 0.50));',
-    '    emissive += vec3(2.4, 0.58, 0.08) * crack * (0.78 + 0.22 * sin(uTime * 2.4 + h * 15.0));',
+    '    emissive += vec3(2.4, 0.58, 0.08) * crack * (0.78 + 0.22 * sin(uTime * 2.4 + h * 15.0)) * (0.12 + 0.88 * day);',
     '  }',
     '  if (abs(uManif - 2.0) < 0.4 || abs(uManif - 3.0) < 0.4) {',
     '    float vein = smoothstep(0.038, 0.003, abs(fbm4(p * 8.2 + sOff) - 0.49));',
     '    emissive += uColNight * vein * 1.25;',
     '  }',
-    '  if (!isOcean && !isGas && (uStyle > 2.5 && uStyle < 3.5 || abs(uManif - 4.0) < 0.4 || abs(uManif - 5.0) < 0.4)) {',
+    '  if (!isGas && (uStyle > 2.5 && uStyle < 3.5 || abs(uManif - 4.0) < 0.4 || abs(uManif - 5.0) < 0.4)) {',
     '    float nightMask = smoothstep(0.10, -0.26, rawSun);',
     '    if (nightMask > 0.01) {',
     '      float hub = smoothstep(0.56, 0.78, fbm4(p * 11.5 + sOff));',
@@ -36187,7 +36193,7 @@ body #sf-hatch-list .sf-hl-tier-badge {
     '      // Build 212 A2: 夜面从"随机散点"升级为有街道网格的城市干道（v3 同款 fract 网格）',
     '      vec2 cityUv = abs(fract(p.xz * 11.0 + vec2(uSeed * 0.37)) - 0.5);',
     '      float gridStreets = smoothstep(0.44, 0.50, max(cityUv.x, cityUv.y));',
-    '      emissive += uColNight * (hub * 0.9 + web * 1.35 + gridStreets * 1.05) * (0.38 + 0.62 * coastal) * nightMask * (1.0 - clouds * 0.72);',
+    '      emissive += uColNight * (hub * 0.9 + web * 1.35 + gridStreets * 1.05) * (0.38 + 0.62 * coastal) * nightMask * (1.0 - clouds * 0.72) * (isOcean ? 0.25 : 1.0);',
     '    }',
     '  }',
     '  vec3 H = normalize(L + V);',
@@ -36196,13 +36202,13 @@ body #sf-hatch-list .sf-hl-tier-badge {
     '  float broadSheen = isOcean ? pow(NdotH, 18.0) * 0.28 * smoothstep(0.0, 0.3, NdotL) : 0.0;',
     '  vec3 sunTint = mix(vec3(1.0, 0.97, 0.92), vec3(1.0, 0.54, 0.26), twilight * 0.65);',
     '  // Build 213 W1-c: 51/70 组 day_night_ratio < 2.4 且在各类型上均匀分布，说明是暗面环境光偏高；压暗环境项让明暗层次出来。',
-    '  vec3 lit = albedo * (vec3(0.009, 0.013, 0.022) + sunTint * day * 1.18 * (1.0 - shadowCloud * 0.52));',
+    '  vec3 lit = albedo * (vec3(0.009, 0.013, 0.022) * ((uStyle > 3.5 && uStyle < 4.5) ? 0.25 : 1.0) + sunTint * day * 1.18 * (1.0 - shadowCloud * 0.52));',
     '  lit += sunTint * (spec * 1.45 + broadSheen);',
     '  vec3 cloudColor = mix(vec3(0.95, 0.98, 1.0), vec3(1.0, 0.62, 0.38), twilight * 0.72);',
     '  float cloudLit = smoothstep(-0.18, 0.28, rawSun) * 1.12 + 0.02;',
     '  lit = mix(lit, cloudColor * cloudLit, clouds * 0.88);',
     '  float fresnel = pow(1.0 - max(0.0, dot(Nw, V)), 3.6);',
-    '  vec3 atmoRim = mix(uColAtmo, vec3(1.0, 0.58, 0.32), twilight * 0.55) * fresnel * (0.16 + 0.92 * smoothstep(-0.28, 0.55, rawSun));',
+    '  vec3 atmoRim = mix(uColAtmo, vec3(1.0, 0.58, 0.32), twilight * 0.55) * fresnel * (((uStyle > 3.5 && uStyle < 5.5) ? 0.045 : 0.16) + 0.92 * smoothstep(-0.28, 0.55, rawSun));',
     '  vec3 finalCol = lit + emissive + atmoRim;',
     '  gl_FragColor = vec4(max(finalCol, vec3(0.0)), uFade);',
     '}'
