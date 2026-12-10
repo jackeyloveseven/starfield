@@ -47,11 +47,11 @@
     "setLifecyclePaused",
     "update"
    ],
-   "masterGain": 0.8499473929405212,
+   "masterGain": 0.8499473333358765,
    "compressorCount": 1,
    "nodesCreated": 100,
    "nodesDisconnected": 2,
-   "peakProxy": 0.8499473929405212,
+   "peakProxy": 0.8499473333358765,
    "mutedFlag": false,
    "ctxState": "running"
   },
@@ -74,11 +74,11 @@
     "setLifecyclePaused",
     "update"
    ],
-   "masterGain": 0.8499473929405212,
+   "masterGain": 0.8499473333358765,
    "compressorCount": 1,
    "nodesCreated": 100,
    "nodesDisconnected": 2,
-   "peakProxy": 0.8499473929405212,
+   "peakProxy": 0.8499473333358765,
    "mutedFlag": false,
    "ctxState": "suspended"
   }
@@ -88,9 +88,9 @@
   "disconnected": 0
  },
  "checks": {
-  "peak_proxy": 0.8499473929405212,
+  "peak_proxy": 0.8499473333358765,
   "compressor_count": 1,
-  "muted_gain": 0.8499473929405212,
+  "muted_gain": 0.8499473333358765,
   "net_nodes": 64
  },
  "fails": [],

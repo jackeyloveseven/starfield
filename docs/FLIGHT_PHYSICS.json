@@ -2,29 +2,29 @@
  "results": [
   {
    "fps": 30,
-   "travel": 13990.81,
-   "sim": 8,
+   "travel": 13151.74,
+   "sim": 7.5333,
    "nan": [],
-   "max_cam_delta": 0.1309,
+   "max_cam_delta": 0.3149,
    "page_errors": []
   },
   {
    "fps": 60,
-   "travel": 17757.66,
-   "sim": 10.1333,
+   "travel": 12183.86,
+   "sim": 7.0333,
    "nan": [],
-   "max_cam_delta": 0.2683,
+   "max_cam_delta": 0.188,
    "page_errors": []
   },
   {
    "fps": 120,
-   "travel": 17029.77,
-   "sim": 9.75,
+   "travel": 14512.57,
+   "sim": 8.35,
    "nan": [],
-   "max_cam_delta": 0.3205,
+   "max_cam_delta": 0.2493,
    "page_errors": []
   }
  ],
- "travel_rel": 0.0012626420211112887,
+ "travel_rel": 0.004457281566049256,
  "verdict": true
 }
