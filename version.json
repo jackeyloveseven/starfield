@@ -1,14 +1,14 @@
 {
-  "version": "2.2.0.0",
-  "build": 213,
-  "updated_at": "2026-12-09T23:40:00+08:00",
+  "version": "2.3.0.0",
+  "build": 214,
+  "updated_at": "2026-12-10T23:55:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v2.2.0.0 (Build 213): 70 生态全达标 + 地表海岸焦散 + trauma 三级震动 + 航行结算简报 + 图鉴里程碑反哺",
-  "changelog": "1. 70 种星球生态全达标（7 类型 × 10 奇观）：消融实测定位到 5 个根本不读 uCol 调色板的光照项 —— 大气 rim 的恒定 0.16 基座、冰裂纹 0.45 夜系数、冰原环境光占其夜光 30%、熔岩裂纹 vec3(2.4) 不分昼夜、城市灯被 !isOcean 整块跳过；逐项分档后跨类型重复 106→0 对、同类型 43→1 对；\n2. 地表引擎补海岸焦散：用 onBeforeCompile 注入，不重建材质也不改地形生成链（地形本身已是 subdiv 12 二十面体 + 7 段海拔色带 + 多频噪声，无需重写）；\n3. 手感与长线正反馈：trauma² 三级镜头震动（small/medium/large，平方衰减且精确归零）、航行结算简报（撤离级收益时弹玻璃态结算卡）、图鉴里程碑永久反哺（解锁 5/12/25/45 种 → 星尘 +5%/12%/20%/35%，与词条叠乘）；\n4. 飞行积分修正：50ms dt 钳制曾在低于 20fps 的机器上按比例吞掉航程（固定步长实测 30Hz 只积分 0.75 倍时间），拆出真实帧间隔 elapsed 后三档速率差降到 0.13%；\n5. 工程护栏五件套（70 生态体检 / 地表生命周期 / 飞行物理 / 音频 DSP / 性能 GC）全部自带 --self-test；布局巡检扩到 4 视口 × 14 态 = 56 组，另加设计令牌一致性与模态互斥压测；主总线增益从 0.99994 降到 0.85 给压缩器留出余量。",
+  "title": "Starfield v2.3.0.0 (Build 214): 安卓桥接审计 + 统一存档引擎 + 三件深空奇观 + 可读性革命 + Godot 着色器同步",
+  "changelog": "1. 安卓原生壳双向桥接审计：静态解析 17 个 @JavascriptInterface 与 11 处 JS 调用点，0 悬空调用；返回键优先关闭模态而非直接退出；触觉三级（light/medium/heavy）映射到互异的系统反馈；OTA 阈值、挖孔屏安全区、硬件加速与高刷配置全部一致，并用本地 javac + android.jar 编译两个 Java 源 0 error；\n2. 统一存档引擎 StarfieldSaveManager：19 个 storage key 的版本化 Schema 与非破坏性自愈（截断 JSON/负数/NaN/越界枚举/损坏数组项逐字段修复），设置抽屉可导出/导入带 CRC32 的存档码；顺带修掉一个真实数据丢失 bug —— 开场渲染循环里的 Codex.discover 会整体覆盖写，把已存档图鉴抹掉；\n3. 三件深空奇观（脉冲星双极喷流 / 冰晶流星雨 / 古戴森断环）：全部走对象池预分配，星体与喷流叶片合进同一份几何以保证每槽 1 draw，实测 Draw Calls 增量恰好 4、总量 38，gl.getError 全程为 0；\n4. 可读性革命：65 处过小字号提升（34 处标签 8.0-9.0 → 9.5px、31 处正文 9.5-10.9 → 11px），PhotoStudio 新增三分线构图网格（DOM 叠加，不烧进导出）；\n5. Godot 4 端着色器同步：黑洞多普勒/光子环/上下透镜弧与行星海拔分段凹凸/海岸焦散/暗面城市干道全部对齐 Web 端实测公式，并新增 headless 强制编译门（3/3 覆盖，本地无 Godot 故为静态校验）。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 213 (v2.2.0.0): all 70 planet ecosystems pass, coastal caustics on the surface engine, trauma-squared shake, voyage debrief, codex milestone bonuses, and a frame-rate-independent flight integration",
-  "timestamp": "2026-12-09T15:40:00Z"
+  "description": "Build 214 (v2.3.0.0): Android bridge audit, unified save engine with save-code transfer, three deep-space wonders, readability pass and Godot shader sync",
+  "timestamp": "2026-12-10T15:55:00Z"
 }

@@ -282,3 +282,15 @@ commit `f59400e` `94819b2`
 - **W8 基线只比 UI 带**：12 态（3 视口 × 4 状态），中央 3D 视野持续动画，纳入会产生无法消除的噪声。
 
 *本章节由 DSH 子代理 doc-wave4 于 2026-12-10 22:35 生成；数字取自 `git log -10 --format=%B`、`docs/ANDROID_BRIDGE.json`、`docs/SAVE_RESILIENCE.json`（22:22:45 快照）、`docs/SPACE_EVENTS_PLAN.md`、`docs/PERF_BASELINE.json`、`docs/visual_baseline.json`，可用 `python tools/audit_android_bridge.py --check`、`python tools/verify_save_resilience.py --check`、`python tools/verify_space_events_3d.py --self-test`、`python godot/tools/verify_gdshader_static.py --check --self-test` 复跑。*
+
+## 版本收口：Build 214 / v2.3.0.0
+
+| 位置 | 值 |
+|---|---|
+| version.json | version 2.3.0.0 / build 214 / 五条 changelog |
+| service-worker.js | CACHE_VERSION = v2.3.0.0-b214 |
+| starfield.html | localBuild = 214 |
+| android/app/build.gradle | versionCode 214 / versionName 2.3.0.0 |
+| android assets/version.json | 2.3.0.0 / 214（changelog 与根逐字一致） |
+
+收口顺序注意：build_apk.ps1 会用根 version.json 覆盖 android assets 那份，所以必须先改根再打包。

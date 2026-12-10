@@ -24411,7 +24411,7 @@ window.addEventListener('resize', () => {
       })
       .then(data => {
         if (data && data.build) {
-          const localBuild = 213;
+          const localBuild = 214;
           if (data.build > localBuild) {
             showOtaNotification(data);
           } else if (manual && window.toast) {
