@@ -8140,6 +8140,12 @@ input.range-slider::-moz-range-thumb{
 #codex-modal .codex-ftoggle[aria-pressed="true"]{color:#fff !important;border-bottom-color:rgba(230,237,242,.85) !important}
 #codex-modal .codex-fcount{font-family:var(--ui-mono) !important;font-size:9.5px !important;letter-spacing:.22em !important;color:rgba(230,237,242,.34) !important;margin-left:auto !important;padding-left:14px !important;flex:0 0 auto !important}
 #codex-modal .codex-empty{padding:36px 8px !important;text-align:center !important;color:rgba(230,237,242,.34) !important;font-family:var(--ui-mono) !important;font-size:11px !important;letter-spacing:.18em !important}
+
+/* Build 214 W8: Codex 实时星球预览（复用 CardOrbGL，零新增 WebGL 上下文） */
+#codex-modal .codex-preview{display:none !important;align-items:center !important;gap:14px !important;padding:10px 0 14px 0 !important;border-bottom:1px solid rgba(230,237,242,.08) !important}
+#codex-modal .codex-preview.on{display:flex !important}
+#codex-modal .codex-preview canvas{width:132px !important;height:132px !important;border-radius:50% !important;box-shadow:0 0 22px rgba(120,180,255,.28) !important;background:transparent !important}
+#codex-modal .codex-preview-cap{font-family:var(--ui-mono) !important;font-size:9.5px !important;letter-spacing:.18em !important;color:rgba(230,237,242,.62) !important;line-height:1.7 !important}
 </style>
 <style id="sf-ui-hud">
 /* ============================================================
@@ -9407,6 +9413,11 @@ body:has(#photo-ui.active) .sf-touch-cluster{
       <button type="button" class="codex-ftoggle" id="codex-unlocked-only" aria-pressed="false">仅看已解锁</button>
       <span class="codex-fcount mono" id="codex-filter-count"></span>
     </div>
+    <div class="codex-preview" id="codex-preview" aria-hidden="true">
+      <canvas id="codex-preview-canvas" width="0" height="0"></canvas>
+      <div class="codex-preview-cap mono" id="codex-preview-cap"></div>
+    </div>
+
 
     <div class="codex-body" id="codex-body-content">
       <!-- Injected via Codex.render() -->
@@ -12050,6 +12061,12 @@ const Codex = {
           <div class="codex-card-foot mono">${isDisc ? `发现于 ${(this.discovered[item.id].travel / 1000).toFixed(1)} KLY` : '坐标加密中'}</div>
         `;
         container.appendChild(card);
+        if (card.className.indexOf('codex-card') === 0) {
+          card.style.cursor = 'pointer';
+          card.addEventListener('click', function () {
+            if (window.Codex && window.Codex._showPreview) window.Codex._showPreview(item);
+          });
+        }
       });
     }
 
