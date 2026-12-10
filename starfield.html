@@ -11469,6 +11469,48 @@ window.StarfieldDebrief = {
   hide: function () { if (this._el) this._el.classList.remove('on'); },
   isOpen: function () { return !!(this._el && this._el.classList.contains('on')); }
 };
+// ============================================================================
+// Build 214 W10: 奇观调试契约（供 tools/verify_space_events_3d.py 强制触发与断言）
+// force() 走 window.__sfForceWonder 覆盖，不写进 chunk 数据 —— chunk 每帧重建，
+// 直接改 ch 会在下一帧被冲掉。
+// ============================================================================
+window.StarfieldSpaceEvents3D = {
+  _muted: false,
+  // 已实现的奇观种类（验收工具按这个数组判断覆盖度）
+  kinds: ['ice_meteor'],
+  implemented: function () { return this.kinds.slice(); },
+  force: function (kind) {
+    var E = window.StarfieldGPURendererV3;
+    if (!E || !E.cam) return false;
+    var c = E.cam.position;
+    var gx = c.x, gy = c.y, gz = -c.z;   // three 的 -z 即为游戏坐标的 +z
+    if (kind === 'meteor_shower' || kind === 'ice_meteor') {
+      window.__sfForceWonder = { kind: 'meteor_shower', data: {
+        x: gx, y: gy + 200, z: gz + 3200,
+        r: 2000, span: 5200, count: 96, seed: 0.42, announced: true
+      } };
+      return true;
+    }
+    return false;
+  },
+  clear: function () { window.__sfForceWonder = null; return true; },
+  mute: function (on) { this._muted = !!on; return this._muted; },
+  state: function () {
+    var E = window.StarfieldGPURendererV3 || {};
+    var out = { muted: this._muted, forced: window.__sfForceWonder ? window.__sfForceWonder.kind : null,
+                pools: {
+                  meteor: (E.meteorPool || []).length, pulsar: (E.pulsarPool || []).length,
+                  dyson: (E.dysonPool || []).length
+                },
+                visible: {
+                  meteor: !!(E.meteorPool && E.meteorPool[0] && E.meteorPool[0].points && E.meteorPool[0].points.visible)
+                },
+                implemented: { meteor_shower: (E.meteorPool || []).length > 0,
+                               pulsar_jet: (E.pulsarPool || []).length > 0,
+                               dyson_ring: (E.dysonPool || []).length > 0 } };
+    return out;
+  }
+};
 window.StarfieldCodexMilestone = {
   TIERS: [
     { n: 5, bonus: 0.05, label: '见习测绘' },
@@ -38976,7 +39018,10 @@ body #sf-hatch-list .sf-hl-tier-badge {
 
           var mpB = this.meteorPool[0];
 
-          var chM = (ch && ch.iceMeteors) ? ch.iceMeteors : [];
+          var chM;
+    if (window.__sfForceWonder && window.__sfForceWonder.kind === 'meteor_shower') {
+      chM = [window.__sfForceWonder.data];
+    } else { chM = (ch && ch.iceMeteors) ? ch.iceMeteors : []; }
 
           var bestM = null, bestMD = 1e9;
 
