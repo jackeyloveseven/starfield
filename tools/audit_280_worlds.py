@@ -842,8 +842,15 @@ def run_check(refresh=False):
     lm_bad = [r["id"] for r in records if not (LUMA_MEAN_LO <= r["luma_mean"] <= LUMA_MEAN_HI)]
     p99_bad = [r["id"] for r in records if not (LUMA_P99_LO <= r["luma_p99"] <= LUMA_P99_HI)]
     dnr_bad = [r["id"] for r in records if (not lava_exempt(r)) and r["day_night_ratio"] < DAY_NIGHT_MIN]
+    # Build 213 收口：汇总表原来用固定的 0.35 上限统计，而 judge_group 早已按「强夜光族」
+    # 分档到 0.62，于是同一份数据在表里报 17 bad、在 judge_group 里报 0 bad —— 内部两个口径。
+    # 这里改为复用同一套分档判断，让打印与判定同源。
+    def _ner_hi(rec):
+        strong = (rec["manif"] in STRONG_NIGHT_MANIFS) or (rec["type"] in EMISSIVE_TYPES)
+        return NIGHT_EMISSIVE_HI_STRONG if strong else NIGHT_EMISSIVE_HI
+
     ner_bad = [r["id"] for r in records if needs_emissive(r)
-               and not (NIGHT_EMISSIVE_LO <= r["night_emissive_ratio"] <= NIGHT_EMISSIVE_HI)]
+               and not (NIGHT_EMISSIVE_LO <= r["night_emissive_ratio"] <= _ner_hi(r))]
 
     print("  luma_mean in [%.2f, %.2f]            %s  (%d bad)"
           % (LUMA_MEAN_LO, LUMA_MEAN_HI, status(not lm_bad), len(lm_bad)), flush=True)
@@ -851,8 +858,9 @@ def run_check(refresh=False):
           % (LUMA_P99_LO, LUMA_P99_HI, status(not p99_bad), len(p99_bad)), flush=True)
     print("  day_night_ratio >= %.1f (lava exempt)   %s  (%d bad)"
           % (DAY_NIGHT_MIN, status(not dnr_bad), len(dnr_bad)), flush=True)
-    print("  night_emissive in [%.3f, %.2f]      %s  (%d bad)"
-          % (NIGHT_EMISSIVE_LO, NIGHT_EMISSIVE_HI, status(not ner_bad), len(ner_bad)), flush=True)
+    print("  night_emissive in [%.3f, %.2f normal / %.2f strong]   %s  (%d bad)"
+          % (NIGHT_EMISSIVE_LO, NIGHT_EMISSIVE_HI, NIGHT_EMISSIVE_HI_STRONG,
+             status(not ner_bad), len(ner_bad)), flush=True)
     print("  type-pair L1 >= %.2f                %s  (min %.4f)"
           % (TYPE_L1_MIN, status(verdict["type_pair_pass"]), verdict["type_pair_min"]), flush=True)
     for m in verdict["manif_checks"]:
