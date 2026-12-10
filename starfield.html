@@ -11477,7 +11477,7 @@ window.StarfieldDebrief = {
 window.StarfieldSpaceEvents3D = {
   _muted: false,
   // 已实现的奇观种类（验收工具按这个数组判断覆盖度）
-  kinds: ['ice_meteor'],
+  kinds: ['ice_meteor', 'pulsar_jet'],
   implemented: function () { return this.kinds.slice(); },
   force: function (kind) {
     var E = window.StarfieldGPURendererV3;
@@ -14582,7 +14582,7 @@ function __w10BhZone(k) {
 function chunk(k){
  if(typeof window!=='undefined'&&!window.chunk) window.chunk=chunk;
  if(chunks.has(k))return chunks.get(k);
- const r=rng((hash(k,71)*4294967295)>>>0),z0=k*CHUNK,masses=[],shards=[],plates=[],galaxies=[],ships=[],gates=[],events=[],battles=[],stations=[],iceMeteors=[];let hasEncounter=false;
+ const r=rng((hash(k,71)*4294967295)>>>0),z0=k*CHUNK,masses=[],shards=[],plates=[],galaxies=[],ships=[],gates=[],events=[],battles=[],stations=[],iceMeteors=[],pulsars=[];let hasEncounter=false;
  
  // BUILD 187: RIGOROUS CELESTIAL POISSON DISK & ROCHE LIMIT SEPARATION
  function isLocationSafe(cx, cy, cz, cr, existing, candHasRings) {
@@ -14894,6 +14894,20 @@ function chunk(k){
    isAft: isAft
   });
  }
+ // —— Build 214 W10-A 脉冲星双极喷流 ——
+ if (k > 1 && !horizon && !hasEncounter && !__w10BhZone(k) && (k % 9 === 4)) {
+   const rp = rng((hash(k, 13007) * 4294967295) >>> 0);
+   const pz = z0 + CHUNK * (0.42 + rp() * 0.36);
+   const pSide = rp() < 0.5 ? -1 : 1;
+   pulsars.push({
+     x: baseRouteX(pz) + pSide * (6200 + rp() * 3400),
+     y: courseY(pz) + (rp() - 0.5) * 3000,
+     z: pz, r: 240 + rp() * 90,
+     tilt: (rp() - 0.5) * 1.1, spin: 0.55 + rp() * 0.75,
+     seed: rp(), announced: false
+   });
+ }
+
  // —— Build 214 W10-B 冰晶流星雨 ——
  if (k > 1 && !horizon && !hasEncounter && !__w10BhZone(k) && ((k + 5) % 11 === 0)) {
    const rm = rng((hash(k, 19009) * 4294967295) >>> 0);
@@ -14906,7 +14920,7 @@ function chunk(k){
    });
  }
 
- const c={masses,shards,plates,galaxies,ships,gates,events,battles,stations,iceMeteors,k};chunks.set(k,c);return c;
+ const c={masses,shards,plates,galaxies,ships,gates,events,battles,stations,iceMeteors,pulsars,k};chunks.set(k,c);return c;
 }
 function courseBend(z){
  let sum=0;
@@ -37769,6 +37783,96 @@ body #sf-hatch-list .sf-hl-tier-badge {
 
 
   // ===== Build 214 W10-B: 冰晶流星雨（单 Points，1 draw）=====
+
+  // ===== Build 214 W10-A: 脉冲星双极喷流（星体+6叶片合一份 geometry，1 draw）=====
+  var PULSAR_JET_VERT = [
+    'attribute float aPart;          // 0.0 = 中子星本体, 1.0 = 喷流叶片',
+    'attribute vec2 aUV;             // x: 横向 -1..1, y: 轴向 0..1',
+    'varying vec3 vLocalPos;',
+    'varying vec3 vWorldPos;',
+    'varying float vPart;',
+    'varying vec2 vUV;',
+    'void main() {',
+    '  vLocalPos = position;',
+    '  vWorldPos = (modelMatrix * vec4(position, 1.0)).xyz;',
+    '  vPart = aPart;',
+    '  vUV = aUV;',
+    '  gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);',
+    '}'
+  ].join('\n');
+  var PULSAR_JET_FRAG = [
+    'varying vec3 vLocalPos;',
+    'varying vec3 vWorldPos;',
+    'varying float vPart;',
+    'varying vec2 vUV;',
+    'uniform float uTime;',
+    'uniform float uFade;',
+    'uniform float uSeed;',
+    'uniform float uSpinPhase;',
+    'uniform vec3 uJetColA;',
+    'uniform vec3 uJetColB;',
+    'uniform vec3 uCoreCol;',
+    '',
+    'float hash13(vec3 p3) {',
+    '  p3 = fract(p3 * 0.1031);',
+    '  p3 += dot(p3, p3.zyx + 31.32);',
+    '  return fract((p3.x + p3.y) * p3.z);',
+    '}',
+    'float noise3(vec3 x) {',
+    '  vec3 i = floor(x);',
+    '  vec3 f = fract(x);',
+    '  f = f * f * (3.0 - 2.0 * f);',
+    '  return mix(',
+    '    mix(mix(hash13(i + vec3(0.0, 0.0, 0.0)), hash13(i + vec3(1.0, 0.0, 0.0)), f.x),',
+    '        mix(hash13(i + vec3(0.0, 1.0, 0.0)), hash13(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),',
+    '    mix(mix(hash13(i + vec3(0.0, 0.0, 1.0)), hash13(i + vec3(1.0, 0.0, 1.0)), f.x),',
+    '        mix(hash13(i + vec3(0.0, 1.0, 1.0)), hash13(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),',
+    '    f.z);',
+    '}',
+    'float fbm3(vec3 p) {',
+    '  float v = 0.0;',
+    '  float a = 0.5;',
+    '  for (int i = 0; i < 3; i++) { v += a * noise3(p); p = p * 2.11 + 5.7; a *= 0.5; }',
+    '  return v;',
+    '}',
+    '',
+    'void main() {',
+    '  if (vPart > 0.5) {',
+    '    // ---- 双极喷流：三张交叉叶片，横向剖面在片内是实心的 ----',
+    '    float ax = clamp(vUV.y, 0.0, 1.0);          // 0 = 星面, 1 = 喷流末端',
+    '    float vU = vUV.x;                            // -1..1 横向',
+    '    float am = abs(vU);',
+    '    float axisCore = exp(-vU * vU * 5.2);',
+    '    float sheath = 1.0 - smoothstep(0.34, 1.0, am);',
+    '    float ang = atan(vU, 0.35);',
+    '    vec3 np = vec3(cos(ang) * 2.4, sin(ang) * 2.4, ax * 5.5 - uTime * 1.10 + uSeed * 17.0);',
+    '    float fil = fbm3(np);',
+    '    float helix = 0.5 + 0.5 * sin(ax * 7.2 - uTime * 3.15 + vU * 2.1 + fil * 6.0);',
+    '    float travel = ax * 0.85 - uTime * 0.55 + uSeed;',
+    '    float p1 = fract(travel);',
+    '    float p2 = fract(travel + 0.5);',
+    '    float pulse = exp(-p1 * p1 * 40.0) * 1.30 + exp(-p2 * p2 * 62.0) * 0.55;',
+    '    float tip = 1.0 - smoothstep(0.58, 1.0, ax);',
+    '    float root = smoothstep(0.0, 0.10, ax);',
+    '    float a = (axisCore * 1.20 + sheath * 0.42 * (0.35 + 0.65 * helix))',
+    '            * (0.34 + pulse) * tip * root * uFade;',
+    '    vec3 col = mix(uJetColA, uJetColB, axisCore * 0.85 + pulse * 0.35);',
+    '    a = clamp(a, 0.0, 1.0);',
+    '    if (a < 0.004) discard;',
+    '    gl_FragColor = vec4(col * a * 1.45, a);',
+    '    return;',
+    '  }',
+    '  // ---- 中子星本体：双磁极热斑 + 赤道带 + 自转亮斑 ----',
+    '  vec3 n = normalize(vLocalPos);',
+    '  float polar = abs(n.y);',
+    '  float cap = smoothstep(0.70, 0.995, polar);',
+    '  float band = 1.0 - smoothstep(0.0, 0.58, polar);',
+    '  float spot = 0.5 + 0.5 * sin(atan(n.z, n.x + 0.0005) * 2.0 + uSpinPhase);',
+    '  vec3 col = uCoreCol * (0.55 + 0.45 * spot) + uJetColB * cap * 1.35;',
+    '  float a = clamp((0.62 + cap * 1.10 + band * 0.22 * spot) * uFade, 0.0, 1.0);',
+    '  gl_FragColor = vec4(col * a, a);',
+    '}'
+  ].join('\n');
   var METEOR_VERT = [
     'attribute float aPhase;',
     'attribute float aSpeed;',
@@ -38150,6 +38254,54 @@ body #sf-hatch-list .sf-hl-tier-badge {
 
   // Build authentic 18-triangle sculptural folded Origami Crane geometry
   // Build 214 W10-B: 流星雨几何（96 颗，单 Points 一次 draw）
+
+  // Build 214 W10-A: 脉冲星几何（312 tri / 936 verts，星体与喷流叶片合一份）
+function buildPulsarGeometry(radialRibbons, axialSegs) {
+    var JET_LEN = 26.0;   // 本地单位：喷流半长 = 26 x 星体半径
+    var CONE = 0.105;     // 喷流半角 tan：顶端半宽 = 26 x 0.105 = 2.73 x 星体半径
+    var CORE = 1.0;       // 中子星半径 = 1 本地单位（组 scale = w.r 时星体正好 r 世界单位）
+    var pos = [], part = [], uvs = [];
+    function tri(ax, ay, az, bx, by, bz, cx, cy, cz, uv0, uv1, uv2, p) {
+      pos.push(ax, ay, az, bx, by, bz, cx, cy, cz);
+      uvs.push(uv0[0], uv0[1], uv1[0], uv1[1], uv2[0], uv2[1]);
+      part.push(p, p, p);
+    }
+    for (var s = -1; s <= 1; s += 2) {
+      for (var k = 0; k < radialRibbons; k++) {
+        var th = (k / radialRibbons) * Math.PI;
+        var dx = Math.cos(th), dz = Math.sin(th);
+        for (var i = 0; i < axialSegs; i++) {
+          var y0 = (i / axialSegs) * JET_LEN, y1 = ((i + 1) / axialSegs) * JET_LEN;
+          var w0 = y0 * CONE, w1 = y1 * CONE;
+          var Y0 = y0 * s, Y1 = y1 * s;
+          var u0 = y0 / JET_LEN, u1 = y1 / JET_LEN;
+          var A = [dx * w0, Y0, dz * w0], B = [-dx * w0, Y0, -dz * w0];
+          var C = [-dx * w1, Y1, -dz * w1], D = [dx * w1, Y1, dz * w1];
+          tri(A[0], A[1], A[2], B[0], B[1], B[2], C[0], C[1], C[2], [1, u0], [-1, u0], [-1, u1], 1.0);
+          tri(A[0], A[1], A[2], C[0], C[1], C[2], D[0], D[1], D[2], [1, u0], [-1, u1], [1, u1], 1.0);
+        }
+      }
+    }
+    var SEG = 12, RING = 8;
+    function sph(th, ph) {
+      return [Math.sin(th) * Math.cos(ph) * CORE, Math.cos(th) * CORE, Math.sin(th) * Math.sin(ph) * CORE];
+    }
+    for (var iy = 0; iy < RING; iy++) {
+      var t0 = iy / RING, t1 = (iy + 1) / RING;
+      for (var ix = 0; ix < SEG; ix++) {
+        var f0 = ix / SEG, f1 = (ix + 1) / SEG;
+        var P00 = sph(t0 * Math.PI, f0 * Math.PI * 2), P01 = sph(t0 * Math.PI, f1 * Math.PI * 2);
+        var P11 = sph(t1 * Math.PI, f1 * Math.PI * 2), P10 = sph(t1 * Math.PI, f0 * Math.PI * 2);
+        tri(P00[0], P00[1], P00[2], P01[0], P01[1], P01[2], P11[0], P11[1], P11[2], [0, 0], [0, 0], [0, 0], 0.0);
+        tri(P00[0], P00[1], P00[2], P11[0], P11[1], P11[2], P10[0], P10[1], P10[2], [0, 0], [0, 0], [0, 0], 0.0);
+      }
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+    g.setAttribute('aPart', new THREE.BufferAttribute(new Float32Array(part), 1));
+    g.setAttribute('aUV', new THREE.BufferAttribute(new Float32Array(uvs), 2));
+    return g;
+  }
   function buildMeteorGeometry(count) {
     var n = count || 96;
     var pos = new Float32Array(n * 3), ph = new Float32Array(n);
@@ -38259,6 +38411,7 @@ body #sf-hatch-list .sf-hl-tier-badge {
     stationPool: [],
     // Build 214 W10: 三种深空奇观的对象池（总增量 4 draw call）
     meteorPool: [],
+    pulsarPool: [],
     gatePool: [],
     relicPool: [],
     craneMeshes: [],
@@ -38738,6 +38891,30 @@ body #sf-hatch-list .sf-hl-tier-badge {
             meteorPts.frustumCulled = false;
             sc.add(meteorPts);
             this.meteorPool.push({ points: meteorPts, U: meteorMat.uniforms });
+            // Build 214 W10-A: 脉冲星池（2 槽）。星体 + 6 张喷流叶片合在同一份 geometry、
+            // 同一个 material（aPart 分支），所以每槽仍是 1 draw。
+            var pulsarGeo = buildPulsarGeometry(3, 10);
+            for (var ps = 0; ps < 2; ps++) {
+              var pGrp = new THREE.Group();
+              pGrp.visible = false;
+              var pMat = new THREE.ShaderMaterial({
+                vertexShader: PULSAR_JET_VERT, fragmentShader: PULSAR_JET_FRAG,
+                transparent: true, depthWrite: false, side: THREE.DoubleSide,
+                blending: THREE.AdditiveBlending,
+                uniforms: {
+                  uTime: { value: 0 }, uFade: { value: 1.0 }, uSeed: { value: 0.0 },
+                  uSpinPhase: { value: 0.0 },
+                  uJetColA: { value: new THREE.Vector3(0.30, 0.62, 1.00) },
+                  uJetColB: { value: new THREE.Vector3(0.88, 0.96, 1.00) },
+                  uCoreCol: { value: new THREE.Vector3(0.72, 0.88, 1.00) }
+                }
+              });
+              var pMesh = new THREE.Mesh(pulsarGeo, pMat);
+              pMesh.frustumCulled = false;
+              pGrp.add(pMesh);
+              sc.add(pGrp);
+              this.pulsarPool.push({ group: pGrp, mesh: pMesh, U: pMat.uniforms });
+            }
           } catch (eMeteor) {}
 
           this.renderer.compile(sc, cam);
@@ -39070,6 +39247,42 @@ body #sf-hatch-list .sf-hl-tier-badge {
         }
 
       } catch (eMB) {}
+        // ---- Build 214 W10-A: 脉冲星双极喷流绑定 ----
+        try {
+          if (this.pulsarPool && this.pulsarPool.length) {
+            var pCands = [];
+            var chP = (window.__sfForceWonder && window.__sfForceWonder.kind === 'pulsar_jet')
+              ? [window.__sfForceWonder.data]
+              : ((ch && ch.pulsars) ? ch.pulsars : []);
+            for (var piB = 0; piB < chP.length; piB++) {
+              var ppB = chP[piB];
+              var pax = ppB.x - gc.eye[0], pay = ppB.y - gc.eye[1], paz = ppB.z - gc.eye[2];
+              var pdB = Math.sqrt(pax * pax + pay * pay + paz * paz);
+              if (pdB < 42000) pCands.push({ w: ppB, d: pdB });
+            }
+            pCands.sort(function (a, b) { return a.d - b.d; });
+            for (var psl = 0; psl < this.pulsarPool.length; psl++) {
+              var slotP = this.pulsarPool[psl];
+              var cdP = pCands[psl];
+              if (!cdP) { slotP.group.visible = false; continue; }
+              slotP.group.visible = true;
+              slotP.group.position.set(cdP.w.x, cdP.w.y, -cdP.w.z);
+              slotP.mesh.scale.setScalar(cdP.w.r);
+              slotP.mesh.rotation.z = cdP.w.tilt || 0;
+              var pU = slotP.U;
+              pU.uTime.value = t;
+              pU.uSeed.value = cdP.w.seed || 0;
+              pU.uSpinPhase.value = t * (cdP.w.spin || 0.8);
+              pU.uFade.value = Math.min(1, Math.max(0, (cdP.d - 900) / 2200));
+              if (!cdP.w.announced && cdP.d < 9000) {
+                cdP.w.announced = true;
+                try { if (window.StarfieldInFlightExtraction && window.StarfieldInFlightExtraction.addSecuredCredits) {
+                  window.StarfieldInFlightExtraction.addSecuredCredits(150, true); } } catch (eP2) {}
+                try { if (window.SFProbe) window.SFProbe.pulsars = (window.SFProbe.pulsars || 0) + 1; } catch (eP3) {}
+              }
+            }
+          }
+        } catch (ePB) {}
 
 
       // Gargantua Black Hole Update
