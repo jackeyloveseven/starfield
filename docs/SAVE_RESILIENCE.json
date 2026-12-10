@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T22:25:53+0800",
+  "generated_at": "2026-12-10T22:30:53+0800",
   "build": 213,
   "version": "2.2.0.0",
   "host_page": "starfield.html",
@@ -485,7 +485,7 @@
         {
           "id": "fuel_legal",
           "ok": true,
-          "detail": "24.9"
+          "detail": "24.8"
         },
         {
           "id": "validator_cores_negative",
@@ -1331,7 +1331,7 @@
         {
           "id": "fuel_legal",
           "ok": true,
-          "detail": "199.9"
+          "detail": "199.8"
         },
         {
           "id": "credits_legal",
@@ -1660,12 +1660,12 @@
         {
           "id": "export_code_is_base64",
           "ok": true,
-          "detail": "1824"
+          "detail": "1828"
         },
         {
           "id": "envelope_has_version_payload_crc32",
           "ok": true,
-          "detail": "{\"v\":1,\"crc\":\"8751c795\"}"
+          "detail": "{\"v\":1,\"crc\":\"1ca687da\"}"
         },
         {
           "id": "tampered_code_rejected",
@@ -1675,7 +1675,7 @@
         {
           "id": "tampered_reports_both_checksums",
           "ok": true,
-          "detail": "{\"expected\":\"8751c795\",\"computed\":\"1c061f24\"}"
+          "detail": "{\"expected\":\"1ca687da\",\"computed\":\"221ebb28\"}"
         },
         {
           "id": "tampered_save_untouched",
@@ -1927,7 +1927,7 @@
       {
         "id": "deep_equal:sf_fuel_level_v1",
         "ok": true,
-        "detail": "168.1"
+        "detail": "168.4"
       },
       {
         "id": "deep_equal:sf_pending_planet_v1",
@@ -2054,5 +2054,5 @@
     "roundtrip_passed": true
   },
   "status": "PASS",
-  "duration_sec": 53.0
+  "duration_sec": 50.2
 }
