@@ -7,25 +7,25 @@
   "hash": 17293809042588974654
  },
  "portrait/flight": {
-  "top_mean": 0.0277,
-  "bottom_mean": 0.0279,
+  "top_mean": 0.0273,
+  "bottom_mean": 0.0283,
   "top_p99": 0.9333,
   "bottom_p99": 0.8163,
-  "hash": 846821870597639485
+  "hash": 272687753618066717
  },
  "portrait/hatch": {
   "top_mean": 0.0454,
-  "bottom_mean": 0.0401,
+  "bottom_mean": 0.0408,
   "top_p99": 0.0569,
-  "bottom_p99": 0.0567,
-  "hash": 15053546533866762432
+  "bottom_p99": 0.0611,
+  "hash": 16204216375696224456
  },
  "portrait/list": {
   "top_mean": 0.0573,
   "bottom_mean": 0.0366,
   "top_p99": 0.7807,
   "bottom_p99": 0.0737,
-  "hash": 9908625345869840641
+  "hash": 9913691620572725505
  },
  "landscape/boot": {
   "top_mean": 0.0506,
@@ -35,25 +35,25 @@
   "hash": 2143147921430773420
  },
  "landscape/flight": {
-  "top_mean": 0.0227,
-  "bottom_mean": 0.0266,
+  "top_mean": 0.0238,
+  "bottom_mean": 0.0267,
   "top_p99": 0.9333,
   "bottom_p99": 0.8863,
-  "hash": 229966642711561990
+  "hash": 2535809651925255942
  },
  "landscape/hatch": {
-  "top_mean": 0.082,
+  "top_mean": 0.0819,
   "bottom_mean": 0.0512,
-  "top_p99": 0.3718,
+  "top_p99": 0.37,
   "bottom_p99": 0.2298,
   "hash": 7598118963975839984
  },
  "landscape/list": {
-  "top_mean": 0.0511,
+  "top_mean": 0.0512,
   "bottom_mean": 0.0373,
   "top_p99": 0.6592,
   "bottom_p99": 0.2266,
-  "hash": 648806582175416320
+  "hash": 648806582242525184
  },
  "desktop/boot": {
   "top_mean": 0.0367,
@@ -63,11 +63,11 @@
   "hash": 4034359598235024535
  },
  "desktop/flight": {
-  "top_mean": 0.0186,
-  "bottom_mean": 0.0164,
+  "top_mean": 0.0192,
+  "bottom_mean": 0.0175,
   "top_p99": 0.7577,
-  "bottom_p99": 0.5698,
-  "hash": 8300416967995633969
+  "bottom_p99": 0.6222,
+  "hash": 8300416692580856113
  },
  "desktop/hatch": {
   "top_mean": 0.0449,
@@ -77,10 +77,10 @@
   "hash": 16208711180437475560
  },
  "desktop/list": {
-  "top_mean": 0.0423,
+  "top_mean": 0.0424,
   "bottom_mean": 0.0341,
   "top_p99": 0.3813,
   "bottom_p99": 0.0378,
-  "hash": 81912516757684224
+  "hash": 84164316571369472
  }
 }
