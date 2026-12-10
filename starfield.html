@@ -11510,18 +11510,32 @@ window.StarfieldSpaceEvents3D = {
   mute: function (on) { this._muted = !!on; return this._muted; },
   state: function () {
     var E = window.StarfieldGPURendererV3 || {};
-    var out = { muted: this._muted, forced: window.__sfForceWonder ? window.__sfForceWonder.kind : null,
-                pools: {
-                  meteor: (E.meteorPool || []).length, pulsar: (E.pulsarPool || []).length,
-                  dyson: (E.dysonPool || []).length
-                },
-                visible: {
-                  meteor: !!(E.meteorPool && E.meteorPool[0] && E.meteorPool[0].points && E.meteorPool[0].points.visible)
-                },
-                implemented: { meteor_shower: (E.meteorPool || []).length > 0,
-                               pulsar_jet: (E.pulsarPool || []).length > 0,
-                               dyson_ring: (E.dysonPool || []).length > 0 } };
-    return out;
+    var mp = E.meteorPool || [];
+    var pp = E.pulsarPool || [];
+    var dp = E.dysonPool || [];
+    // 验收工具的契约：state().active[kind] 与 state().pool[kind].{free,capacity}
+    var meteAct = (mp[0] && mp[0].points && mp[0].points.visible) ? 1 : 0;
+    var pulsAct = 0;
+    for (var i1 = 0; i1 < pp.length; i1++) { if (pp[i1] && pp[i1].group && pp[i1].group.visible) pulsAct++; }
+    var dysAct = (dp[0] && dp[0].mesh && dp[0].mesh.visible) ? 1 : 0;
+    return {
+      muted: this._muted,
+      forced: window.__sfForceWonder ? window.__sfForceWonder.kind : null,
+      kinds: this.kinds.slice(),
+      active: { ice_meteor: meteAct, pulsar_jet: pulsAct, dyson_ring: dysAct },
+      pool: {
+        ice_meteor: { free: Math.max(0, 1 - meteAct), capacity: 1 },
+        pulsar_jet: { free: Math.max(0, pp.length - pulsAct), capacity: pp.length },
+        dyson_ring: { free: Math.max(0, 1 - dysAct), capacity: 1 }
+      },
+      pools: { meteor: mp.length, pulsar: pp.length, dyson: dp.length },
+      visible: { meteor: !!meteAct, pulsar: pulsAct > 0, dyson: !!dysAct },
+      implemented: {
+        meteor_shower: mp.length > 0,
+        pulsar_jet: pp.length > 0,
+        dyson_ring: dp.length > 0
+      }
+    };
   }
 };
 window.StarfieldCodexMilestone = {
