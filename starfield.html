@@ -12007,17 +12007,18 @@ const Codex = {
       // Build 214 W8: 三维度筛选 —— 类型 / 奇观 / 仅看已解锁。
       // 类型判定用 cond 探针：给一个虚构 masses 记录，看哪个类型命中的就是它。
       const _f = this.filter || {};
-      const _TYPE_IDS = ['ocean','lava','forest','city','ice','desert','gas'];
+      // 类型判定改为按卡片 tag 映射：cond 探针不可靠（各卡检查的字段不同，
+      // super_earth 看 manif.id、colossus 看 kind、europa_ice 才看 type.id），
+      // 用合成 mass 无法区分。tag 是每张卡的固定分类标签，映射稳定。
+      const _TAG_TYPE = {
+        '类地': 'ocean', '气态': 'gas', '地质': 'lava', '冰原': 'ice',
+        '荒漠': 'desert', '人工': 'city',
+        '奇点': 'other', '深海': 'other', '晶体': 'other', '有机': 'other'
+      };
       const _typeOf = function (it) {
-        if (!it || typeof it.cond !== 'function') return 'other';
-        for (var _ti = 0; _ti < _TYPE_IDS.length; _ti++) {
-          var _tid = _TYPE_IDS[_ti];
-          try {
-            var _ok = it.cond({ kind: 1, w: { type: { id: _tid }, manif: { id: '' } } });
-            if (_ok) return _tid;
-          } catch (e) {}
-        }
-        return 'other';
+        if (!it || !it.tag) return 'other';
+        var head = String(it.tag).split('/')[0].trim();
+        return _TAG_TYPE[head] || 'other';
       };
       if (_f.type && _f.type !== 'all' && this.activeTab === 'celestial') {
         list = list.filter(function (it) { return _typeOf(it) === _f.type; });
