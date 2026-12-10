@@ -2,9 +2,12 @@
 
 > **性质**：方案文档。本文**不改任何代码文件**（只新建本文件），实施由 lead 执行。
 > **基线**：`ab95182` 的工作区状态；`src/sf-gpu-v3-native-engine.js` 2055 行，`starfield.html` 39,390 行。
-> **行号口径**：全部用 PowerShell `Select-String -Encoding utf8` 实测，不是估算。`src` 与 `starfield.html` 内联引擎块（`<script id="sf-gpu-v3-native-engine">`，html **37221**）当前偏移 **+37220**：
+> **行号漂移（必读）**：本文落稿后仓库**又被其他 agent 提交**，`starfield.html` 前部插入了 51 行（hunk：`+1119` 处 +39 行、`+9481` 处 +12 行），于是**本文所有 html 行号现值 = 表中数字 + 51**（已逐条复核：`StarfieldTrauma` 11417→11468、`chunk(k){` 14446→14497、`const c={masses` 14761→14812、`renderFrame: function` 38609→38660、引擎块 37221→37272、`galaxyPool: []` 38033→38084、`SFProbe` 24639→24690、`chunks.clear()` 17171→17222）。
+> `src/sf-gpu-v3-native-engine.js` **未被任何其他提交触碰**（`git status --porcelain src/sf-gpu-v3-native-engine.js` 为空），所以 **src 侧行号仍然逐条准确**，无需换算。
+> 结论：**以可搜索原文为准**，行号只作快速定位；换算脚本见 §6.4 末尾。
+> **行号口径**：全部用 PowerShell `Select-String -Encoding utf8` 实测，不是估算。`src` 与 `starfield.html` 内联引擎块（`<script id="sf-gpu-v3-native-engine">`）的偏移：写作时 html **37221** ↔ src 1（**+37220**），现在 html **37272** ↔ src 1（**+37271**）：
 > 已交叉核对 `renderFrame` src **1389** ↔ html **38609**、`galaxyPool: []` src **813** ↔ html **38033**、`gHide` src **1542** ↔ html **38762**。
-> `build_starfield.py build` 之后 html 侧整体位移，所以每条锚点都附**可搜索原文**；行号只作快速定位。
+> `build_starfield.py build` 重新内联引擎块之后，html 侧会**再次整体位移**（这正是本文每条锚点都附原文的原因）。
 > **GLSL 不是纸面推演**：三段 fragment 全部在真实 WebGL 上下文里编译、链接、`validateProgram`、跑两帧并用 `gl.getError()` 收尾，两种上下文（WebGL2 / 原生 GLSL ES 1.00 的 WebGL1）都过，原始输出见 §8。
 
 ---
@@ -913,6 +916,17 @@ for (var dHide = dysonIdx; dHide < this.dysonPool.length; dHide++) {
 **「回收到基线」的准确含义**：不是「回到没有 W10 的基线」，而是**回到 `init()` 之后的稳态**。几何/材质/program 在 init 时预分配，`renderer.info.memory.geometries` 全程只比旧基线多 3、`textures` +0；离场后 `renderer.info.render.calls` 回到**实现前的同值**。§8.3 的实测就是这件事：4 → 0。
 
 ### 6.4 行号锚点速查
+
+> 下表的 html 行号是**写作时（`ab95182`）**的值；当前工作区 html 已整体 +51（见文首「行号漂移」）。换算：**现值 = 表中数字 + 51**，或直接跑：
+
+```powershell
+cd D:\items\code\projects\starfield\starfield-pub
+$anchors = @('window\.StarfieldTrauma = \{','function chunk\(k\)\{','const c=\{masses,shards','renderFrame: function \(env\)','addSecuredCredits\(amount, ignoreMultiplier\)','window\.SFProbe = \{')
+foreach ($a in $anchors) { $m = Select-String -Path starfield.html -Pattern $a -Encoding utf8 | Select-Object -First 1; '{0}`t{1}' -f $m.LineNumber, $a }
+# src 侧（引擎文件未被其他提交改动，可直接用）
+Select-String -Path src\sf-gpu-v3-native-engine.js -Pattern 'gHide < this\.galaxyPool','sHide < this\.stationPool','renderer\.compile\(sc, cam\)' | % { $_.LineNumber }
+```
+
 
 | 要做的事 | 文件 | 行号 | 可搜索原文 |
 |---|---|---|---|
