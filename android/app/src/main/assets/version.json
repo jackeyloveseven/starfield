@@ -1,14 +1,14 @@
 {
-  "version": "2.0.0.5",
-  "build": 205,
-  "updated_at": "2026-11-25T23:16:00+08:00",
+  "version": "2.3.0.0",
+  "build": 213,
+  "updated_at": "2026-12-09T23:40:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v2.0.0.5 (Build 205): 清除正前方星球堆叠与 PBR 镜面清漆光泽重铸版",
-  "changelog": "1. 彻底清除正前方星球堆叠：主航道天体收束为每 6 Chunk 交替象限出场，前视剔除缩至 48K，并新增按深度由近到远排序的屏幕空间防重叠过滤（移动端同屏最多 4 颗不互相遮挡）与远距光晕收敛；\n2. 3D 星球 PBR 镜面光泽与通透感重铸：修复光照方向翻转背光与负缩放手性 Bug，植入 PMREM 天光环境贴图、MeshPhysicalMaterial 液态 clearcoat 海洋反光，移除半透明鬼影并收轻云层雾感。",
+  "title": "Starfield v2.3.0.0 (Build 213): 70 生态全达标 + 地表海岸焦散 + trauma 三级震动 + 航行结算简报 + 图鉴里程碑反哺",
+  "changelog": "1. 70 种星球生态全达标（7 类型 × 10 奇观）：消融实测定位到 5 个根本不读 uCol 调色板的光照项 —— 大气 rim 的恒定 0.16 基座、冰裂纹 0.45 夜系数、冰原环境光占其夜光 30%、熔岩裂纹 vec3(2.4) 不分昼夜、城市灯被 !isOcean 整块跳过；逐项分档后跨类型重复 106→0 对、同类型 43→1 对；\n2. 地表引擎补海岸焦散：用 onBeforeCompile 注入，不重建材质也不改地形生成链（地形本身已是 subdiv 12 二十面体 + 7 段海拔色带 + 多频噪声，无需重写）；\n3. 手感与长线正反馈：trauma² 三级镜头震动（small/medium/large，平方衰减且精确归零）、航行结算简报（撤离级收益时弹玻璃态结算卡）、图鉴里程碑永久反哺（解锁 5/12/25/45 种 → 星尘 +5%/12%/20%/35%，与词条叠乘）；\n4. 飞行积分修正：50ms dt 钳制曾在低于 20fps 的机器上按比例吞掉航程（固定步长实测 30Hz 只积分 0.75 倍时间），拆出真实帧间隔 elapsed 后三档速率差降到 0.13%；\n5. 工程护栏五件套（70 生态体检 / 地表生命周期 / 飞行物理 / 音频 DSP / 性能 GC）全部自带 --self-test；布局巡检扩到 4 视口 × 14 态 = 56 组，另加设计令牌一致性与模态互斥压测；主总线增益从 0.99994 降到 0.85 给压缩器留出余量。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 205 (v2.0.0.5): Screen-space planet de-stacking, PMREM studio reflections, clearcoat oceans & sun-side lighting fix",
-  "timestamp": "2026-11-25T15:16:00Z"
+  "description": "Build 213 (v2.3.0.0): all 70 planet ecosystems pass, coastal caustics on the surface engine, trauma-squared shake, voyage debrief, codex milestone bonuses, and a frame-rate-independent flight integration",
+  "timestamp": "2026-12-09T15:40:00Z"
 }
