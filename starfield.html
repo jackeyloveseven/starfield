@@ -8124,6 +8124,19 @@ input.range-slider::-moz-range-thumb{
   #codex-modal .codex-card{padding-right:0 !important}
   #codex-modal .codex-tabs{gap:22px !important}
 }
+
+/* Build 214 W8: 图鉴筛选条（与 tabs 同为发丝下划线语言，不引入新圆角/新底色） */
+#codex-modal .codex-filterbar{display:flex !important;align-items:center !important;flex-wrap:nowrap !important;gap:18px !important;overflow-x:auto !important;scrollbar-width:none !important;padding:10px 0 12px 0 !important;border-bottom:1px solid rgba(230,237,242,.08) !important}
+#codex-modal .codex-filterbar::-webkit-scrollbar{display:none}
+#codex-modal .codex-fgroup{display:flex !important;align-items:center !important;gap:2px !important;flex:0 0 auto !important}
+#codex-modal .codex-flabel{font-family:var(--ui-mono) !important;font-size:9.5px !important;letter-spacing:.24em !important;color:rgba(230,237,242,.30) !important;margin-right:6px !important}
+#codex-modal .codex-fchip{background:none !important;border:0 !important;border-radius:0 !important;border-bottom:1px solid transparent !important;color:rgba(230,237,242,.42) !important;font-family:var(--ui-mono) !important;font-size:9.5px !important;letter-spacing:.18em !important;padding:6px 8px !important;white-space:nowrap !important}
+#codex-modal .codex-fchip:hover{color:rgba(230,237,242,.85) !important}
+#codex-modal .codex-fchip.active{color:#fff !important;border-bottom-color:rgba(230,237,242,.85) !important}
+#codex-modal .codex-ftoggle{background:none !important;border:0 !important;border-radius:0 !important;border-bottom:1px solid rgba(230,237,242,.20) !important;color:rgba(230,237,242,.46) !important;font-family:var(--ui-mono) !important;font-size:9.5px !important;letter-spacing:.20em !important;padding:6px 8px !important;white-space:nowrap !important;flex:0 0 auto !important}
+#codex-modal .codex-ftoggle[aria-pressed="true"]{color:#fff !important;border-bottom-color:rgba(230,237,242,.85) !important}
+#codex-modal .codex-fcount{font-family:var(--ui-mono) !important;font-size:9.5px !important;letter-spacing:.22em !important;color:rgba(230,237,242,.34) !important;margin-left:auto !important;padding-left:14px !important;flex:0 0 auto !important}
+#codex-modal .codex-empty{padding:36px 8px !important;text-align:center !important;color:rgba(230,237,242,.34) !important;font-family:var(--ui-mono) !important;font-size:11px !important;letter-spacing:.18em !important}
 </style>
 <style id="sf-ui-hud">
 /* ============================================================
@@ -9356,6 +9369,38 @@ body:has(#photo-ui.active) .sf-touch-cluster{
       <button class="codex-tab" data-tab="notes">航行手记 (73篇)</button>
       <button class="codex-tab" data-tab="milestones">探索里程碑</button>
     </div>
+    <div class="codex-filterbar" id="codex-filterbar" data-tab="celestial" role="toolbar" aria-label="图鉴筛选">
+      <div class="codex-fgroup" data-axis="type">
+        <span class="codex-flabel mono">类型</span>
+        <button type="button" class="codex-fchip active" data-axis="type" data-val="all">全部</button>
+        <button type="button" class="codex-fchip" data-axis="type" data-val="ocean">海洋</button>
+        <button type="button" class="codex-fchip" data-axis="type" data-val="lava">熔岩</button>
+        <button type="button" class="codex-fchip" data-axis="type" data-val="forest">翠绿</button>
+        <button type="button" class="codex-fchip" data-axis="type" data-val="city">城网</button>
+        <button type="button" class="codex-fchip" data-axis="type" data-val="ice">冰原</button>
+        <button type="button" class="codex-fchip" data-axis="type" data-val="desert">荒漠</button>
+        <button type="button" class="codex-fchip" data-axis="type" data-val="gas">气态</button>
+        <button type="button" class="codex-fchip" data-axis="type" data-val="other">其他</button>
+      </div>
+      <div class="codex-fgroup" data-axis="wonder">
+        <span class="codex-flabel mono">奇观</span>
+        <button type="button" class="codex-fchip active" data-axis="wonder" data-val="all">全部</button>
+        <button type="button" class="codex-fchip" data-axis="wonder" data-val="dyson_ring">dyson ring</button>
+        <button type="button" class="codex-fchip" data-axis="wonder" data-val="wormhole_sphere">wormhole sphere</button>
+        <button type="button" class="codex-fchip" data-axis="wonder" data-val="gundam_relic">gundam relic</button>
+        <button type="button" class="codex-fchip" data-axis="wonder" data-val="eva_longinus">eva longinus</button>
+        <button type="button" class="codex-fchip" data-axis="wonder" data-val="ultraman_m78">ultraman m78</button>
+        <button type="button" class="codex-fchip" data-axis="wonder" data-val="voyager_probe">voyager probe</button>
+        <button type="button" class="codex-fchip" data-axis="wonder" data-val="dimension_foil">dimension foil</button>
+        <button type="button" class="codex-fchip" data-axis="wonder" data-val="pillars_of_creation">pillars of creation</button>
+        <button type="button" class="codex-fchip" data-axis="wonder" data-val="monolith_artifact">monolith artifact</button>
+        <button type="button" class="codex-fchip" data-axis="wonder" data-val="ghost_fleet">ghost fleet</button>
+        <button type="button" class="codex-fchip" data-axis="wonder" data-val="tesseract">tesseract</button>
+      </div>
+      <button type="button" class="codex-ftoggle" id="codex-unlocked-only" aria-pressed="false">仅看已解锁</button>
+      <span class="codex-fcount mono" id="codex-filter-count"></span>
+    </div>
+
     <div class="codex-body" id="codex-body-content">
       <!-- Injected via Codex.render() -->
     </div>
@@ -11844,6 +11889,8 @@ window.WarpDrive = WarpDrive;
 // ============================================================================
 const Codex = {
   activeTab: 'celestial',
+  // Build 214 W8: 图鉴筛选状态（按 tab 记忆）
+  filter: { type: 'all', wonder: 'all', unlockedOnly: false },
   discovered: {},
   database: {
     celestial: [
@@ -11956,7 +12003,32 @@ const Codex = {
     let discCount = 0;
 
     if (this.activeTab === 'celestial' || this.activeTab === 'wonders') {
-      const list = this.database[this.activeTab];
+      let list = this.database[this.activeTab];
+      // Build 214 W8: 三维度筛选 —— 类型 / 奇观 / 仅看已解锁。
+      // 类型判定用 cond 探针：给一个虚构 masses 记录，看哪个类型命中的就是它。
+      const _f = this.filter || {};
+      const _TYPE_IDS = ['ocean','lava','forest','city','ice','desert','gas'];
+      const _typeOf = function (it) {
+        if (!it || typeof it.cond !== 'function') return 'other';
+        for (var _ti = 0; _ti < _TYPE_IDS.length; _ti++) {
+          var _tid = _TYPE_IDS[_ti];
+          try {
+            var _ok = it.cond({ kind: 1, w: { type: { id: _tid }, manif: { id: '' } } });
+            if (_ok) return _tid;
+          } catch (e) {}
+        }
+        return 'other';
+      };
+      if (_f.type && _f.type !== 'all' && this.activeTab === 'celestial') {
+        list = list.filter(function (it) { return _typeOf(it) === _f.type; });
+      }
+      if (_f.wonder && _f.wonder !== 'all' && this.activeTab === 'wonders') {
+        list = list.filter(function (it) { return it.id === _f.wonder; });
+      }
+      if (_f.unlockedOnly) {
+        const _self = this;
+        list = list.filter(function (it) { return !!_self.discovered[it.id]; });
+      }
       totalCount = list.length;
       list.forEach(item => {
         const isDisc = !!this.discovered[item.id];
@@ -11971,7 +12043,62 @@ const Codex = {
         `;
         container.appendChild(card);
       });
-    } else if (this.activeTab === 'notes') {
+    }
+
+  // Build 214 W8: 筛选条绑定（只绑一次；委托到容器，chip 随状态重建也不需要重绑）
+
+  if (!this._filterBound) {
+
+    const _self2 = this;
+
+    const bar = $('codex-filterbar');
+
+    if (bar) {
+
+      this._filterBound = true;
+
+      bar.addEventListener('click', function (ev) {
+
+        const chip = ev.target.closest ? ev.target.closest('.codex-fchip') : null;
+
+        if (!chip) return;
+
+        var axis = chip.getAttribute('data-axis');
+
+        var val = chip.getAttribute('data-val');
+
+        if (!axis) return;
+
+        _self2.filter[axis] = val;
+
+        var sibs = bar.querySelectorAll('.codex-fchip[data-axis="' + axis + '"]');
+
+        for (var _si = 0; _si < sibs.length; _si++) sibs[_si].classList.toggle('active', sibs[_si] === chip);
+
+        _self2.render();
+
+      });
+
+      var tog = document.getElementById('codex-unlocked-only');
+
+      if (tog) {
+
+        tog.addEventListener('click', function () {
+
+          _self2.filter.unlockedOnly = !_self2.filter.unlockedOnly;
+
+          tog.setAttribute('aria-pressed', _self2.filter.unlockedOnly ? 'true' : 'false');
+
+          _self2.render();
+
+        });
+
+      }
+
+    }
+
+  }
+ else if (this.activeTab === 'notes') {
       totalCount = POEMS.length;
       discCount = Math.min(POEMS.length, Math.floor(travel / 3000) + 1);
       POEMS.forEach((poem, idx) => {
