@@ -324,7 +324,54 @@
       renderer.setSize(window.innerWidth, window.innerHeight, false);
 
       scene = new THREE.Scene();
-      scene.background = new THREE.Color(env.sky);
+
+      /* Build 213 W2: 天空穹顶 —— 晨昏地平线渐变 + 高空星辰，替代原来的静态纯色背景。
+         地平线一侧混入 fog 色（暖），天顶压暗，高空按 hash 撒星点；
+         球半径 400 远大于相机所处的 R+9..R+60，保证相机始终在球内。 */
+      (function () {
+        var skyGeo = new THREE.SphereGeometry(400, 32, 24);
+        var skyMat = new THREE.ShaderMaterial({
+          side: THREE.BackSide,
+          depthWrite: false,
+          fog: false,
+          uniforms: {
+            uHorizon: { value: new THREE.Color(env.sky).offsetHSL(0, 0.02, 0.12) },
+            uZenith: { value: new THREE.Color(env.sky).multiplyScalar(0.42) },
+            uFog: { value: new THREE.Color(env.fog) },
+            uStars: { value: 0.55 }
+          },
+          vertexShader: [
+            'varying vec3 vDir;',
+            'void main() {',
+            '  vDir = normalize(position);',
+            '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+            '}'
+          ].join('\n'),
+          fragmentShader: [
+            'uniform vec3 uHorizon;',
+            'uniform vec3 uZenith;',
+            'uniform vec3 uFog;',
+            'uniform float uStars;',
+            'varying vec3 vDir;',
+            'float skyHash(vec3 p) {',
+            '  return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453);',
+            '}',
+            'void main() {',
+            '  float h = clamp(vDir.y * 0.5 + 0.5, 0.0, 1.0);',
+            '  vec3 col = mix(uFog, uHorizon, smoothstep(0.40, 0.52, h));',
+            '  col = mix(col, uZenith, smoothstep(0.52, 0.94, h));',
+            '  vec3 q = floor(vDir * 220.0);',
+            '  float star = step(0.9986, skyHash(q));',
+            '  col += vec3(0.88, 0.94, 1.0) * star * smoothstep(0.62, 0.88, h) * uStars;',
+            '  gl_FragColor = vec4(col, 1.0);',
+            '}'
+          ].join('\n')
+        });
+        var skyMesh = new THREE.Mesh(skyGeo, skyMat);
+        skyMesh.frustumCulled = false;
+        scene.add(skyMesh);
+        scene.background = null;
+      })();
       scene.fog = new THREE.Fog(env.fog, 40, 190);
 
       camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 800);
