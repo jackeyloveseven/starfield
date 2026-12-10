@@ -1116,6 +1116,45 @@
     }
   } catch (e) { /* 永不让存档自愈阻塞启动 */ }
 })();
+/* Build 214 W9: 存档码导出 / 导入（设置抽屉里的两个按钮） */
+(function () {
+  function toast(msg) {
+    try { if (typeof showToast === 'function') return showToast(msg, 3); } catch (e) {}
+    try { if (typeof window.toast === 'function') return window.toast(msg, 3); } catch (e) {}
+  }
+  function bind() {
+    var mgr = window.StarfieldSaveManager;
+    if (!mgr) return;
+    var ex = document.getElementById('btn-save-export');
+    var im = document.getElementById('btn-save-import');
+    if (ex && !ex.__sfBound) {
+      ex.__sfBound = true;
+      ex.addEventListener('click', function () {
+        try {
+          var code = mgr.exportCode();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(function () { toast('✦ 存档码已复制到剪贴板'); },
+                                                     function () { window.prompt('存档码（手动复制）', code); });
+          } else { window.prompt('存档码（手动复制）', code); }
+        } catch (err) { toast('导出失败：' + (err && err.message ? err.message : err)); }
+      });
+    }
+    if (im && !im.__sfBound) {
+      im.__sfBound = true;
+      im.addEventListener('click', function () {
+        var code = window.prompt('粘贴存档码（导入会覆盖当前进度，失败不会破坏原存档）', '');
+        if (!code) return;
+        try {
+          var r = mgr.importCode(code);
+          if (r && r.ok) { toast('✦ 存档已导入 · 建议刷新页面'); }
+          else { toast('导入失败：' + ((r && r.reason) || '校验不通过') + ' · 原存档未改动'); }
+        } catch (err) { toast('导入失败：' + (err && err.message ? err.message : err)); }
+      });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
+})();
 </script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -9436,6 +9475,18 @@ body:has(#photo-ui.active) .sf-touch-cluster{
       <div class="shortcut-row">
         <span>3D 活体生态星球</span>
         <button class="photo-btn active" id="btn-toggle-living-planet" style="padding: 2px 8px;">开</button>
+      </div>
+    </div>
+  </div>
+  <div class="settings-section">
+    <div class="settings-section-title mono">存档迁移 // SAVE TRANSFER</div>
+    <div class="shortcut-list">
+      <div class="shortcut-row">
+        <span>存档码（Base64 + CRC32 校验）</span>
+        <div style="display:flex;gap:4px;">
+          <button class="photo-btn active" id="btn-save-export" style="padding:2px 8px; color:#38bdf8;">导出 ✦</button>
+          <button class="photo-btn" id="btn-save-import" style="padding:2px 8px;">导入</button>
+        </div>
       </div>
     </div>
   </div>

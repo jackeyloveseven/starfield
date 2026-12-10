@@ -872,7 +872,7 @@ if (ch.dysonRings && dysonIdx < this.dysonPool.length) {
 }
 ```
 
-**(c) 一次性发现（trauma + 奖励）** —— 加到 `Engine` 对象里（放在 `init` 之前的属性区即可，比如 src 827 的 `_placed: [],` 附近（828 是空行、829 是 `toggle: function`））：
+**(c) 一次性发现（trauma + 奖励）** —— 加到 `Engine` 对象里（放在 `init` 之前的属性区即可；例：src 827 的 `_placed: [],` 之后，827 下一行是空行、829 是 `toggle: function`）：
 
 ```js
 // 同一奇观只触发一次：chunk 对象自身标记 + 全局 key 兜底（chunks 在 departure 时会被 clear）
@@ -999,17 +999,17 @@ D:\software\miniconda\python.exe run_test.py --webgl1     # 强制 WebGL1 = 原�
 
 | program | LINK_STATUS / VALIDATE / infoLog / gl.getError()（首次渲染后） | 第 2 帧后 gl.getError() | draw calls | 三角面 | 像素覆盖（>96/255 的屏占比） |
 |---|---|---|---|---|---|
-| `PULSAR_JET_FRAG` + `PULSAR_JET_VERT` | link=`true`, validate=`true`, infoLog=``, glError=`[]` | `[]` | 1 | 312 | 0.6% |
-| `METEOR_FRAG` + `METEOR_VERT` | link=`true`, validate=`true`, infoLog=``, glError=`[]` | `[]` | 1 | 0 | 2.15% |
-| `DYSON_FRAG` + `RING_VERT` | link=`true`, validate=`true`, infoLog=``, glError=`[]` | `[]` | 1 | 2400 | 1.34% |
+| `PULSAR_JET_FRAG` + `PULSAR_JET_VERT` | link=`true`, validate=`true`, infoLog=`<empty>`, glError=`[]` | `[]` | 1 | 312 | 0.99% |
+| `METEOR_FRAG` + `METEOR_VERT` | link=`true`, validate=`true`, infoLog=`<empty>`, glError=`[]` | `[]` | 1 | 0 | 2.15% |
+| `DYSON_FRAG` + `RING_VERT` | link=`true`, validate=`true`, infoLog=`<empty>`, glError=`[]` | `[]` | 1 | 2400 | 1.34% |
 
 **上下文 B：强制 WebGL1 = 原生 GLSL ES 1.00 编译器** — `WebGL 1.0 (OpenGL ES 2.0 Chromium)` / `WebGL GLSL ES 1.0 (OpenGL ES GLSL ES 1.0 Chromium)`（`--disable-webgl2`）
 
 | program | LINK_STATUS / VALIDATE / infoLog / gl.getError()（首次渲染后） | 第 2 帧后 gl.getError() | draw calls | 三角面 | 像素覆盖 |
 |---|---|---|---|---|---|
-| `PULSAR_JET_FRAG` + `PULSAR_JET_VERT` | link=`true`, validate=`true`, infoLog=``, glError=`[]` | `[]` | 1 | 312 | 0.6% |
-| `METEOR_FRAG` + `METEOR_VERT` | link=`true`, validate=`true`, infoLog=``, glError=`[]` | `[]` | 1 | 0 | 2.15% |
-| `DYSON_FRAG` + `RING_VERT` | link=`true`, validate=`true`, infoLog=``, glError=`[]` | `[]` | 1 | 2400 | 1.34% |
+| `PULSAR_JET_FRAG` + `PULSAR_JET_VERT` | link=`true`, validate=`true`, infoLog=`<empty>`, glError=`[]` | `[]` | 1 | 312 | 0.99% |
+| `METEOR_FRAG` + `METEOR_VERT` | link=`true`, validate=`true`, infoLog=`<empty>`, glError=`[]` | `[]` | 1 | 0 | 2.15% |
+| `DYSON_FRAG` + `RING_VERT` | link=`true`, validate=`true`, infoLog=`<empty>`, glError=`[]` | `[]` | 1 | 2400 | 1.34% |
 
 > `glError = 0`（数组为空）就是 `GL_NO_ERROR`。`validate=true` 是显式调用 `gl.validateProgram()` 之后读到的 `GL_VALIDATE_STATUS`。
 
@@ -1023,8 +1023,8 @@ D:\software\miniconda\python.exe run_test.py --webgl1     # 强制 WebGL1 = 原�
 | 4 实例同屏三角面 | **3024**（312×2 + 0 + 2400） | — |
 | `renderer.info.programs.length` | **3** | 3（每段 shader 一个） |
 | `renderer.info.memory` | `{"geometries":3,"textures":0}` | geometries 3 / textures 0 |
-| 池构造耗时（2+1+1 实例 + 3 份几何） | **2.8 ms**（WebGL1 3 ms） | 一次性的 init 开销 |
-| 4 实例同屏像素覆盖 | 6.99% 屏幕被判为「亮」（>24/255），4.01% 为高热（>96/255） | 确实在画，不是空 program |
+| 池构造耗时（2+1+1 实例 + 3 份几何） | **2.9 ms**（WebGL1 3.5 ms） | 一次性的 init 开销 |
+| 4 实例同屏像素覆盖 | 30.98% 屏幕被判为「亮」（>24/255），29.20% 为高热（>96/255） | 确实在画，不是空 program |
 
 几何计数实测：
 
