@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-10T22:30:53+0800",
+  "generated_at": "2026-12-11T00:08:51+0800",
   "build": 213,
   "version": "2.2.0.0",
   "host_page": "starfield.html",
   "module": {
     "path": "src/sf-save-manager.js",
-    "bytes": 37236,
+    "bytes": 37237,
     "schema_version": 1,
     "schema_keys": 19
   },
@@ -355,7 +355,7 @@
         {
           "id": "codex_legal_after_page_boot",
           "ok": true,
-          "detail": "{}"
+          "detail": "{\"super_earth\":{\"time\":1796918940247,\"travel\":4303}}"
         },
         {
           "id": "startup_repaired_codex",
@@ -422,7 +422,9 @@
           "sf_collection_v1",
           "sf_pilot_progression_v1"
         ],
-        "codexEntryIdsAfterBoot": [],
+        "codexEntryIdsAfterBoot": [
+          "super_earth"
+        ],
         "second_pass_repaired": []
       },
       "error": null
@@ -485,7 +487,7 @@
         {
           "id": "fuel_legal",
           "ok": true,
-          "detail": "24.8"
+          "detail": "24.6"
         },
         {
           "id": "validator_cores_negative",
@@ -594,7 +596,7 @@
         {
           "id": "fuel_finite",
           "ok": true,
-          "detail": "99.9"
+          "detail": "99.7"
         },
         {
           "id": "credits_finite",
@@ -750,7 +752,7 @@
         {
           "id": "credits_clamped",
           "ok": true,
-          "detail": "280"
+          "detail": "0"
         },
         {
           "id": "total_focus_clamped",
@@ -1331,7 +1333,7 @@
         {
           "id": "fuel_legal",
           "ok": true,
-          "detail": "199.8"
+          "detail": "199.9"
         },
         {
           "id": "credits_legal",
@@ -1351,7 +1353,7 @@
         {
           "id": "codex_array_to_object",
           "ok": true,
-          "detail": "{}"
+          "detail": "{\"super_earth\":{\"time\":1796918982636,\"travel\":4302}}"
         },
         {
           "id": "upgrade_string_to_level1",
@@ -1571,7 +1573,7 @@
         {
           "id": "codex_still_legal_after_page_boot",
           "ok": true,
-          "detail": "{\"good\":{\"time\":1,\"travel\":2},\"bad\":{\"time\":0,\"travel\":0},\"flag\":{\"time\":0,\"travel\":0}}"
+          "detail": "{\"good\":{\"time\":1,\"travel\":2},\"bad\":{\"time\":0,\"travel\":0},\"flag\":{\"time\":0,\"travel\":0},\"super_earth\":{\"time\":1796918987849,\"travel\":4303},\"colossus\":{"
         },
         {
           "id": "history_garbage_rows_dropped",
@@ -1625,7 +1627,9 @@
         "codexEntryIdsAfterBoot": [
           "good",
           "bad",
-          "flag"
+          "flag",
+          "super_earth",
+          "colossus"
         ],
         "pageWipedRepairedCodex": false,
         "second_pass_repaired": []
@@ -1660,12 +1664,12 @@
         {
           "id": "export_code_is_base64",
           "ok": true,
-          "detail": "1828"
+          "detail": "1964"
         },
         {
           "id": "envelope_has_version_payload_crc32",
           "ok": true,
-          "detail": "{\"v\":1,\"crc\":\"1ca687da\"}"
+          "detail": "{\"v\":1,\"crc\":\"fbceee33\"}"
         },
         {
           "id": "tampered_code_rejected",
@@ -1675,7 +1679,7 @@
         {
           "id": "tampered_reports_both_checksums",
           "ok": true,
-          "detail": "{\"expected\":\"1ca687da\",\"computed\":\"221ebb28\"}"
+          "detail": "{\"expected\":\"fbceee33\",\"computed\":\"31e6164c\"}"
         },
         {
           "id": "tampered_save_untouched",
@@ -1788,7 +1792,7 @@
         {
           "id": "validate_all_never_creates_keys",
           "ok": true,
-          "detail": "[\"sf_fuel_level_v1\",\"sf_secured_credits_v1\",\"sf_unopened_cores_v1\"]"
+          "detail": "[\"sf_fuel_level_v1\",\"sf_secured_credits_v1\",\"sf_unopened_cores_v1\",\"starfield_codex_v1\"]"
         },
         {
           "id": "created_counter_zero",
@@ -1808,7 +1812,7 @@
         {
           "id": "engine_booted_cleanly",
           "ok": true,
-          "detail": "3 keys"
+          "detail": "4 keys"
         },
         {
           "id": "second_pass_no_repairs",
@@ -1831,7 +1835,8 @@
         "keysAfterBoot": [
           "sf_fuel_level_v1",
           "sf_secured_credits_v1",
-          "sf_unopened_cores_v1"
+          "sf_unopened_cores_v1",
+          "starfield_codex_v1"
         ],
         "repaired": [],
         "second_pass_repaired": []
@@ -1872,7 +1877,7 @@
       {
         "id": "export_produced_code",
         "ok": true,
-        "detail": "1828"
+        "detail": "1896"
       },
       {
         "id": "store_cleared",
@@ -1977,7 +1982,7 @@
       {
         "id": "deep_equal:starfield_codex_v1",
         "ok": true,
-        "detail": "{\"tesseract\":{\"time\":1,\"travel\":2},\"pulsar_wx\":{\"time\":9,\"travel\":44}}"
+        "detail": "{\"tesseract\":{\"time\":1,\"travel\":2},\"pulsar_wx\":{\"time\":9,\"travel\":44},\"super_earth\":{\"time\":1796919006482,\"travel\":4302}}"
       },
       {
         "id": "deep_equal:starfield_fleet_custom_v1",
@@ -2054,5 +2059,5 @@
     "roundtrip_passed": true
   },
   "status": "PASS",
-  "duration_sec": 50.2
+  "duration_sec": 81.1
 }

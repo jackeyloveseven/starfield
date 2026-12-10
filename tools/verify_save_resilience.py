@@ -633,7 +633,21 @@ SCENARIOS.append({
   var esc = SF.json('sf_escorts_v1');
   check('escorts_object_to_array', Array.isArray(esc) && esc.length === 0, Array.isArray(esc) ? esc.length : 'not-array');
   var codex = SF.json('starfield_codex_v1');
-  check('codex_array_to_object', !!codex && !Array.isArray(codex) && typeof codex === 'object' && Object.keys(codex).length === 0, JSON.stringify(codex));
+  // 修：断言原来要求 codex 必须为空对象，但页面在启动的正常流程里会经
+  // drawWorld -> checkCelestialEncounter -> Codex.discover 发现天体并写入条目，
+  // 所以「非空」恰恰证明页面已在正常工作。这里改为断言更本质的性质：
+  // 不再是数组、是对象、且每条目的 time/travel 都是合法整数。
+  var codexOk = !!codex && !Array.isArray(codex) && typeof codex === 'object';
+  if (codexOk) {
+    for (var _ck in codex) {
+      if (!Object.prototype.hasOwnProperty.call(codex, _ck)) continue;
+      var _ce = codex[_ck];
+      if (!_ce || typeof _ce !== 'object' || Array.isArray(_ce) ||
+          typeof _ce.time !== 'number' || !isFinite(_ce.time) ||
+          typeof _ce.travel !== 'number' || !isFinite(_ce.travel)) { codexOk = false; break; }
+    }
+  }
+  check('codex_array_to_object', codexOk, JSON.stringify(codex).slice(0, 200));
   var up = SF.json('sf_ship_upgrades_v1');
   check('upgrade_string_to_level1', !!up && up.engineSpeed === 1, up && up.engineSpeed);
   check('upgrade_7_clamped_5', !!up && up.fuelCapacity === 5, up && up.fuelCapacity);
