@@ -1,8 +1,8 @@
 {
   "tool": "tools/audit_280_worlds.py",
-  "generated_at": "2026-12-09T23:44:16+08:00",
+  "generated_at": "2026-12-11T00:06:02+08:00",
   "source_html": "D:\\items\\code\\projects\\starfield\\starfield-pub\\starfield.html",
-  "source_html_bytes": 8641586,
+  "source_html_bytes": 8717232,
   "中文说明": {
     "目的": "星场生态像素体检（战役 W1 前置量化工具）。检查 7 种星球类型 x 10 种奇观在 GPU v3 真实星球着色器下的亮度、昼夜对比、夜间自发光与色彩区分度。",
     "渲染方式": "用 Playwright 打开 starfield.html，冻结游戏主循环后缓存 window.StarfieldGPURendererV3，向 renderFrame 注入最小 env，使星球落在相机正前方 D=17687、R=2600 处；每组合固定 seed=101、time=0，读取 paletteForWorld 产出的真实 uniforms 与真实 bloom 管线。",
