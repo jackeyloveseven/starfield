@@ -12261,17 +12261,25 @@ const PhotoStudio = {
   },
 
   applyFilter() {
-    if (this.filter === 'ink') {
-      canvas.style.filter = 'contrast(1.35) saturate(0.8) hue-rotate(210deg) brightness(1.05)';
-    } else if (this.filter === 'gold') {
-      canvas.style.filter = 'sepia(0.65) saturate(1.4) contrast(1.1) brightness(1.1)';
-    } else if (this.filter === 'film') {
-      canvas.style.filter = 'contrast(1.15) brightness(0.95) saturate(1.1)';
-    } else if (this.filter === 'mono') {
-      canvas.style.filter = 'grayscale(1) contrast(1.4) brightness(1.05)';
-    } else {
-      canvas.style.filter = '';
-    }
+    // Build 214 W8: 原来的 4 档滤镜只染 canvas（#landscape 2D 层），
+    // 而主航行画面在 #sf-gpu-stage（3D 层）上 —— 于是拍照时 3D 部分根本不变色，
+    // 导出时若只合成 3D 层还会丢掉滤镜。这里把 4 档字符串集中到 _filterCss()，
+    // 2D 与 3D 两个 canvas 同时染，导出复用同一字符串（spec 要求）。
+    var f = this._filterCss(this.filter);
+    this._lastFilterCss = f;
+    canvas.style.filter = f;
+    try {
+      var gpu = document.getElementById('sf-gpu-stage');
+      if (gpu) gpu.style.filter = f;
+    } catch (e) {}
+  },
+
+  _filterCss(name) {
+    if (name === 'ink') return 'contrast(1.35) saturate(0.8) hue-rotate(210deg) brightness(1.05)';
+    if (name === 'gold') return 'sepia(0.65) saturate(1.4) contrast(1.1) brightness(1.1)';
+    if (name === 'film') return 'contrast(1.15) brightness(0.95) saturate(1.1)';
+    if (name === 'mono') return 'grayscale(1) contrast(1.4) brightness(1.05)';
+    return '';
   },
 
   applyRatio() {
@@ -12294,10 +12302,9 @@ const PhotoStudio = {
     const expCtx = expCanvas.getContext('2d');
 
     // Draw main frame with filter
-    if (this.filter === 'ink') expCtx.filter = 'contrast(1.35) saturate(0.8) hue-rotate(210deg)';
-    else if (this.filter === 'gold') expCtx.filter = 'sepia(0.65) saturate(1.4) contrast(1.1)';
-    else if (this.filter === 'film') expCtx.filter = 'contrast(1.15) brightness(0.95)';
-    else if (this.filter === 'mono') expCtx.filter = 'grayscale(1) contrast(1.4)';
+    // Build 214 W8: 用 _filterCss 的同一字符串（与屏幕上看到的一致）。
+    var _fcss = this._filterCss(this.filter);
+    if (_fcss) expCtx.filter = _fcss;
 
     if (window.StarfieldGPURendererV3 && window.StarfieldGPURendererV3.captureToCanvas) { window.StarfieldGPURendererV3.captureToCanvas(expCtx, expCanvas.width, expCanvas.height); }
     expCtx.drawImage(canvas, 0, 0);
@@ -12349,7 +12356,10 @@ const PhotoStudio = {
     toast('✦ 壁纸已导出！高清画质已保存至本地');
     if (typeof sound !== 'undefined' && sound.playChime) sound.playChime(880);
   }
-};
+}
+  // Build 214 W8: 暴露 PhotoStudio 供验收工具与调试使用（此前是 IIFE 内 const，外部不可达）
+  try { window.PhotoStudio = PhotoStudio; } catch (e) {}
+;
 
 // ============================================================================
 // 3. FLEET FORMATIONS & GRAVITATIONAL SLINGSHOT SURGE (编队阵型与引力弹弓)
