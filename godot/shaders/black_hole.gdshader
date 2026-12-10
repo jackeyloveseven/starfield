@@ -5,13 +5,20 @@ render_mode blend_mix, depth_draw_never, cull_disabled, unshaded;
 // STARFIELD // SCHWARZSCHILD NULL GEODESIC BLACK HOLE SHADER (GODOT 4.3)
 // 100% Mathematical Parity with the WebGL & HLSL Relativistic Raymarcher
 // Accelerated with Ray-Sphere Bounding Early-Hit & Radial Feathering
+// Build 213 W11: relativistic Doppler beaming, ISCO photon ring and the top/bottom
+//                gravitational lensing arc synced from starfield.html BH_DISK_FRAG.
 // ==============================================================================
 
 uniform float horizon_radius : hint_range(0.1, 50.0) = 2.5;
 uniform float accretion_inner : hint_range(1.0, 4.0) = 2.16;
 uniform float accretion_outer : hint_range(3.0, 10.0) = 5.6;
 uniform vec4 disk_emission : source_color = vec4(1.0, 0.78, 0.35, 1.0);
-uniform float doppler_strength : hint_range(0.0, 1.0) = 0.65;
+// Build 213 W11: 0.85 is the Web shader's literal Doppler gain (starfield.html L36622).
+// NOTE: godot/scenes/main.tscn still pins this parameter to 0.65 (scene-side tuning).
+uniform float doppler_strength : hint_range(0.0, 1.0) = 0.85;
+// Build 213 W11: Web's uLensMode gate. 1.0 renders the lensing-arc branch, 0.0 mutes
+// it; the Web build needed two materials, the Godot build needs one uniform.
+uniform float lens_arc : hint_range(0.0, 1.0) = 1.0;
 uniform int max_steps : hint_range(32, 256) = 96;
 uniform float step_scale : hint_range(0.01, 0.2) = 0.08;
 
@@ -105,17 +112,52 @@ void fragment() {
 				float u_r = (cross_r - r_in) / (r_out - r_in);
 				float profile = sin(u_r * 3.1415926) * (1.0 - u_r * 0.35);
 
-				// Keplerian orbital velocity for Doppler beaming
-				vec3 v_disk = normalize(vec3(-cross_pos.z, 0.0, cross_pos.x));
-				float doppler_cos = dot(v_disk, -vel);
-				float doppler_factor = pow(max(0.1, 1.0 + doppler_cos * doppler_strength), 3.2);
+				// ----------------------------------------------------------------
+				// Build 213 W11 (a): REAL RELATIVISTIC DOPPLER BEAMING
+				// Web starfield.html BH_DISK_FRAG L36618-L36623, maths kept verbatim.
+				// The Web disk lives in its local XY plane, the Godot disk is the world
+				// XZ plane, so the same in-plane rotation is applied to (x, z): Web's
+				// vel = vec3(-dir.y, dir.x, 0.0) becomes vec3(-dir.z, 0.0, dir.x).
+				// ----------------------------------------------------------------
+				float angle = atan(cross_pos.z, cross_pos.x);
+				vec3 disk_dir = vec3(cos(angle), 0.0, sin(angle));
+				vec3 disk_vel = vec3(-disk_dir.z, 0.0, disk_dir.x);
+				vec3 disk_world_pos = bh_center + cross_pos;
+				vec3 to_cam = normalize(cam_pos - disk_world_pos);
+				float mu = dot(normalize(disk_vel), to_cam);
+				float doppler = clamp(1.0 + mu * doppler_strength, 0.34, 1.85);
+				vec3 dop_tint = mix(vec3(1.0, 0.52, 0.22), vec3(0.80, 0.90, 1.0), smoothstep(-0.9, 0.9, mu));
 
 				// Smooth procedural accretion swirl
-				float angle = atan(cross_pos.z, cross_pos.x);
 				float swirl = sin(angle * 3.0 + cross_r * 2.2 + TIME * 0.5) * 0.3 + 0.7;
 
-				vec3 emission = disk_emission.rgb * (profile * swirl * doppler_factor * 3.0);
-				float disk_alpha = clamp(profile * 0.85, 0.0, 1.0);
+				// ----------------------------------------------------------------
+				// Build 213 W11 (b): ISCO PHOTON RING  (Web L36629)
+				// exp(-pow((r - 1.24) * 26.0, 2.0)) * 2.2, with the Web radius in horizon
+				// units. The Godot annulus starts further out, so u_r is first remapped
+				// onto the Web radius domain [1.18 .. 4.6]; the formula is untouched.
+				// ----------------------------------------------------------------
+				float r_web = 1.18 + u_r * (4.6 - 1.18);
+				float photon_ring = exp(-pow((r_web - 1.24) * 26.0, 2.0)) * 2.2;
+
+				// ----------------------------------------------------------------
+				// Build 213 W11 (c): TOP/BOTTOM GRAVITATIONAL LENSING ARC
+				// Web L36634-L36641 (the uLensMode = 1 branch). abs(sin(ang)) selects the
+				// near/far extremes of the disk, where the lensed back-side arc rises
+				// above and below the shadow; exp(-pow((r - 1.62) * 5.0, 2.0)) is the
+				// thin arc band and the tint mixes cold blue-white with warm white.
+				// ----------------------------------------------------------------
+				float up_down = abs(sin(angle));
+				float lens_band = smoothstep(0.32, 0.985, up_down);
+				float arc_t = exp(-pow((r_web - 1.62) * 5.0, 2.0));
+				float arc_alpha = clamp(lens_band * arc_t * 0.88 * doppler, 0.0, 1.0) * lens_arc;
+				vec3 arc_col = mix(vec3(0.62, 0.78, 1.00), vec3(0.98, 0.94, 0.88), 0.38);
+
+				vec3 emission = disk_emission.rgb * (profile * swirl * 3.0);
+				emission += vec3(0.95, 0.98, 1.00) * photon_ring;
+				emission *= dop_tint * doppler;
+				emission += arc_col * arc_alpha * 1.20;
+				float disk_alpha = clamp(profile * 0.85 + photon_ring * 0.35 + arc_alpha * 0.55, 0.0, 1.0);
 
 				accum_color += emission * (1.0 - optical_depth);
 				optical_depth += disk_alpha * (1.0 - optical_depth);
