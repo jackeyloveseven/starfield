@@ -12161,6 +12161,32 @@ const Codex = {
     $('codex-stats-counter').textContent = `已解锁 ${discCount} / ${totalCount} (${Math.round(discCount / (totalCount || 1) * 100)}%)`;
   },
 
+  // Build 214 W8: 点击卡片 -> 用 CardOrbGL 渲染该天体的实时预览。
+  // 复用同一渲染器 = 新增 0 个 WebGL 上下文；只画一帧交给 2D canvas，
+  // 不新建上下文、也不 dispose（那会让升级卡面的共用上下文 churn）。
+  _showPreview(item) {
+    const box = document.getElementById('codex-preview');
+    const cv = document.getElementById('codex-preview-canvas');
+    const cap = document.getElementById('codex-preview-cap');
+    if (!box || !cv || !item) return false;
+    const C = window.CardOrbGL;
+    if (!C || typeof C.renderTo2D !== 'function') { box.classList.remove('on'); return false; }
+    try {
+      if (!C.boot()) { box.classList.remove('on'); return false; }
+      const px = 264;
+      if (cv.width !== px) { cv.width = px; cv.height = px; }
+      cv.style.width = '132px';
+      cv.style.height = '132px';
+      const ctx = cv.getContext('2d');
+      const wp = { ringA: [180, 160, 120], ringB: [90, 80, 60] };
+      const ok = C.renderTo2D({ canvas: cv, ctx: ctx, rotY: 0.62, rotX: 0.16, item: item, wp: wp });
+      if (!ok) { box.classList.remove('on'); return false; }
+      box.classList.add('on');
+      if (cap) cap.textContent = (item.name || '') + (item.tag ? ' · ' + item.tag : '');
+      return true;
+    } catch (e) { box.classList.remove('on'); return false; }
+  },
+
   checkCelestialEncounter(m) {
     /* 渐进式揭示：远处掠过不算发现，靠得足够近才录入。
        用航线距离而不是屏幕半径——project 在主 IIFE 内，这里未必拿得到；
