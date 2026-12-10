@@ -8339,6 +8339,18 @@ body:has(#photo-ui.active) #edition-seed{
   left:calc(env(safe-area-inset-left,0px) + 22px) !important;
   opacity:.42 !important;
 }
+
+#photo-ui .photo-grid{
+  position:absolute;inset:0;pointer-events:none;display:none;z-index:4;
+  opacity:.55;
+  background-image:
+    linear-gradient(to right, transparent calc(33.3333% - .5px), rgba(230,237,242,.85) calc(33.3333% - .5px), rgba(230,237,242,.85) calc(33.3333% + .5px), transparent calc(33.3333% + .5px)),
+    linear-gradient(to right, transparent calc(66.6667% - .5px), rgba(230,237,242,.85) calc(66.6667% - .5px), rgba(230,237,242,.85) calc(66.6667% + .5px), transparent calc(66.6667% + .5px)),
+    linear-gradient(to bottom, transparent calc(33.3333% - .5px), rgba(230,237,242,.85) calc(33.3333% - .5px), rgba(230,237,242,.85) calc(33.3333% + .5px), transparent calc(33.3333% + .5px)),
+    linear-gradient(to bottom, transparent calc(66.6667% - .5px), rgba(230,237,242,.85) calc(66.6667% - .5px), rgba(230,237,242,.85) calc(66.6667% + .5px), transparent calc(66.6667% + .5px));
+  mix-blend-mode:screen;
+}
+#photo-ui.grid-on .photo-grid{display:block}
 </style>
 <style id="sf-ui-hangar">
 /* ============================================================
@@ -9365,6 +9377,28 @@ body:has(#photo-ui.active) .sf-touch-cluster{
     <button class="photo-btn" id="photo-exit-btn">退出摄影 [ESC / P]</button>
   </div>
   <div class="photo-frame-guide" id="photo-frame-guide"></div>
+  <!-- Build 214 W8: 三分线构图网格（DOM 叠加，不画进导出） -->
+  <div class="photo-grid" id="photo-grid" aria-hidden="true"></div>
+  <script id="sf-photo-grid-bind">
+  /* Build 214 W8: 三分线开关（纯 DOM/CSS，零 WebGL、零导出路径） */
+  (function () {
+    function bind() {
+      var btn = document.getElementById("photo-grid-btn");
+      var ui = document.getElementById("photo-ui");
+      if (!btn || !ui || btn.__sfGridBound) return;
+      btn.__sfGridBound = true;
+      btn.addEventListener("click", function () {
+        var on = ui.classList.toggle("grid-on");
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        btn.classList.toggle("active", !!on);
+        try { if (window.StarfieldFlightAudio && window.StarfieldFlightAudio.playTone) {}
+        } catch (e) {}
+      });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+    else bind();
+  })();
+  </script>
   <div class="photo-stamp mono" id="photo-stamp">STARFIELD // 42,100 KLY</div>
   <div class="photo-toolbar">
     <div class="photo-group">
@@ -9380,6 +9414,7 @@ body:has(#photo-ui.active) .sf-touch-cluster{
       <button class="photo-btn active" data-ratio="full">满屏</button>
       <button class="photo-btn" data-ratio="cinema">2.39:1 宽银幕</button>
       <button class="photo-btn" data-ratio="classic">16:9 经典</button>
+      <button class="photo-btn" id="photo-grid-btn" aria-pressed="false">三分线</button>
     </div>
     <button class="photo-btn primary" id="photo-export-btn">导出高清壁纸 PNG</button>
   </div>
