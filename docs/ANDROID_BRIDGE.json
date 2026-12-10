@@ -1,0 +1,968 @@
+{
+  "schema": "starfield.androidBridgeAudit/1.0",
+  "generated_at": "2026-12-10T12:23:43Z",
+  "repo": {
+    "root": "D:/items/code/projects/starfield/starfield-pub",
+    "page": "starfield.html",
+    "baseline_hint": "commit 3158a1f (Build 213 / v2.2.0.0)"
+  },
+  "provenance": {
+    "page": {
+      "path": "starfield.html",
+      "bytes": 8643702,
+      "sha256": "c77b5f5fb9b3ed04158186779754617662ab25caa9fecdfed59d9e78d082696c"
+    },
+    "java_files": {
+      "android/app/src/main/java/com/starfield/focus/MainActivity.java": {
+        "bytes": 46182,
+        "sha256": "a8027c7d567579319cc4bb82089b95e8aeefdaac556cf4bbaf8014e629665dd2"
+      },
+      "android/app/src/main/java/com/starfield/focus/StarfieldWallpaperService.java": {
+        "bytes": 12415,
+        "sha256": "81a6e079d61331470c48a9362aeb43d9845201277fdde4427aef14301c1db4a0"
+      }
+    },
+    "manifest": "android/app/src/main/AndroidManifest.xml"
+  },
+  "distribution": {
+    "versionCode": "205",
+    "versionName": "2.0.0.5",
+    "compileSdk": "34",
+    "targetSdk": "34",
+    "minSdk": "24",
+    "version.json": {
+      "version": "2.2.0.0",
+      "build": 213
+    },
+    "android/app/src/main/assets/version.json": {
+      "version": "2.0.0.5",
+      "build": 205
+    }
+  },
+  "native": {
+    "interface_aliases": {
+      "StarfieldNativeBridge": "StarfieldNative"
+    },
+    "methods": [
+      {
+        "name": "checkOtaUpdate",
+        "return_type": "void",
+        "param_count": 0,
+        "params": [],
+        "varargs": false,
+        "signature": "void checkOtaUpdate()",
+        "class": "StarfieldNativeBridge",
+        "alias": "StarfieldNative",
+        "file": "MainActivity.java",
+        "line": 717
+      },
+      {
+        "name": "reloadApp",
+        "return_type": "void",
+        "param_count": 0,
+        "params": [],
+        "varargs": false,
+        "signature": "void reloadApp()",
+        "class": "StarfieldNativeBridge",
+        "alias": "StarfieldNative",
+        "file": "MainActivity.java",
+        "line": 722
+      },
+      {
+        "name": "getAppVersion",
+        "return_type": "String",
+        "param_count": 0,
+        "params": [],
+        "varargs": false,
+        "signature": "String getAppVersion()",
+        "class": "StarfieldNativeBridge",
+        "alias": "StarfieldNative",
+        "file": "MainActivity.java",
+        "line": 738
+      },
+      {
+        "name": "getBuildNumber",
+        "return_type": "long",
+        "param_count": 0,
+        "params": [],
+        "varargs": false,
+        "signature": "long getBuildNumber()",
+        "class": "StarfieldNativeBridge",
+        "alias": "StarfieldNative",
+        "file": "MainActivity.java",
+        "line": 751
+      },
+      {
+        "name": "getOtaBuild",
+        "return_type": "long",
+        "param_count": 0,
+        "params": [],
+        "varargs": false,
+        "signature": "long getOtaBuild()",
+        "class": "StarfieldNativeBridge",
+        "alias": "StarfieldNative",
+        "file": "MainActivity.java",
+        "line": 763
+      },
+      {
+        "name": "triggerHaptic",
+        "return_type": "void",
+        "param_count": 1,
+        "params": [
+          {
+            "name": "style",
+            "type": "String",
+            "varargs": false
+          }
+        ],
+        "varargs": false,
+        "signature": "void triggerHaptic(String)",
+        "class": "StarfieldNativeBridge",
+        "alias": "StarfieldNative",
+        "file": "MainActivity.java",
+        "line": 778
+      },
+      {
+        "name": "vibrate",
+        "return_type": "void",
+        "param_count": 1,
+        "params": [
+          {
+            "name": "durationMs",
+            "type": "int",
+            "varargs": false
+          }
+        ],
+        "varargs": false,
+        "signature": "void vibrate(int)",
+        "class": "StarfieldNativeBridge",
+        "alias": "StarfieldNative",
+        "file": "MainActivity.java",
+        "line": 783
+      },
+      {
+        "name": "vibratePattern",
+        "return_type": "void",
+        "param_count": 1,
+        "params": [
+          {
+            "name": "csvPattern",
+            "type": "String",
+            "varargs": false
+          }
+        ],
+        "varargs": false,
+        "signature": "void vibratePattern(String)",
+        "class": "StarfieldNativeBridge",
+        "alias": "StarfieldNative",
+        "file": "MainActivity.java",
+        "line": 793
+      },
+      {
+        "name": "getDisplayRefreshRate",
+        "return_type": "float",
+        "param_count": 0,
+        "params": [],
+        "varargs": false,
+        "signature": "float getDisplayRefreshRate()",
+        "class": "StarfieldNativeBridge",
+        "alias": "StarfieldNative",
+        "file": "MainActivity.java",
+        "line": 810
+      },
+      {
+        "name": "setKeepScreenOn",
+        "return_type": "void",
+        "param_count": 1,
+        "params": [
+          {
+            "name": "enabled",
+            "type": "boolean",
+            "varargs": false
+          }
+        ],
+        "varargs": false,
+        "signature": "void setKeepScreenOn(boolean)",
+        "class": "StarfieldNativeBridge",
+        "alias": "StarfieldNative",
+        "file": "MainActivity.java",
+        "line": 815
+      },
+      {
+        "name": "isKeepScreenOn",
+        "return_type": "boolean",
+        "param_count": 0,
+        "params": [],
+        "varargs": false,
+        "signature": "boolean isKeepScreenOn()",
+        "class": "StarfieldNativeBridge",
+        "alias": "StarfieldNative",
+        "file": "MainActivity.java",
+        "line": 832
+      },
+      {
+        "name": "setImmersiveMode",
+        "return_type": "void",
+        "param_count": 1,
+        "params": [
+          {
+            "name": "enabled",
+            "type": "boolean",
+            "varargs": false
+          }
+        ],
+        "varargs": false,
+        "signature": "void setImmersiveMode(boolean)",
+        "class": "StarfieldNativeBridge",
+        "alias": "StarfieldNative",
+        "file": "MainActivity.java",
+        "line": 837
+      },
+      {
+        "name": "getDeviceInfo",
+        "return_type": "String",
+        "param_count": 0,
+        "params": [],
+        "varargs": false,
+        "signature": "String getDeviceInfo()",
+        "class": "StarfieldNativeBridge",
+        "alias": "StarfieldNative",
+        "file": "MainActivity.java",
+        "line": 857
+      },
+      {
+        "name": "getDeviceStatusJson",
+        "return_type": "String",
+        "param_count": 0,
+        "params": [],
+        "varargs": false,
+        "signature": "String getDeviceStatusJson()",
+        "class": "StarfieldNativeBridge",
+        "alias": "StarfieldNative",
+        "file": "MainActivity.java",
+        "line": 877
+      },
+      {
+        "name": "openLiveWallpaperPicker",
+        "return_type": "boolean",
+        "param_count": 0,
+        "params": [],
+        "varargs": false,
+        "signature": "boolean openLiveWallpaperPicker()",
+        "class": "StarfieldNativeBridge",
+        "alias": "StarfieldNative",
+        "file": "MainActivity.java",
+        "line": 885
+      },
+      {
+        "name": "setOrientation",
+        "return_type": "void",
+        "param_count": 1,
+        "params": [
+          {
+            "name": "mode",
+            "type": "String",
+            "varargs": false
+          }
+        ],
+        "varargs": false,
+        "signature": "void setOrientation(String)",
+        "class": "StarfieldNativeBridge",
+        "alias": "StarfieldNative",
+        "file": "MainActivity.java",
+        "line": 909
+      },
+      {
+        "name": "saveImageToGallery",
+        "return_type": "boolean",
+        "param_count": 2,
+        "params": [
+          {
+            "name": "base64Data",
+            "type": "String",
+            "varargs": false
+          },
+          {
+            "name": "filename",
+            "type": "String",
+            "varargs": false
+          }
+        ],
+        "varargs": false,
+        "signature": "boolean saveImageToGallery(String, String)",
+        "class": "StarfieldNativeBridge",
+        "alias": "StarfieldNative",
+        "file": "MainActivity.java",
+        "line": 922
+      }
+    ]
+  },
+  "js": {
+    "page_calls": [
+      {
+        "method": "saveImageToGallery",
+        "argc": 2,
+        "source": "starfield.html",
+        "line": 11029,
+        "snippet": "window.StarfieldNative.saveImageToGallery(dataUrl, filename); if (saved) { toast('✦ 壁纸已保存至"
+      },
+      {
+        "method": "getBuildNumber",
+        "argc": 0,
+        "source": "starfield.html",
+        "line": 11371,
+        "snippet": "window.StarfieldNative.getBuildNumber() + ')'; } } catch (e) { /* older APK */ }"
+      },
+      {
+        "method": "getOtaBuild",
+        "argc": 0,
+        "source": "starfield.html",
+        "line": 11379,
+        "snippet": "window.StarfieldNative.getOtaBuild(); if (b > 0) ota = ' · 页面 ' + b; } } catc"
+      },
+      {
+        "method": "getAppVersion",
+        "argc": 0,
+        "source": "starfield.html",
+        "line": 11383,
+        "snippet": "window.StarfieldNative.getAppVersion() + build + ota; } // No native bridge (browser / PWA): lea"
+      },
+      {
+        "method": "setOrientation",
+        "argc": 1,
+        "source": "starfield.html",
+        "line": 23091,
+        "snippet": "window.StarfieldNative.setOrientation(target); } // 2. Standard Screen Orientation API if (scre"
+      },
+      {
+        "method": "reloadApp",
+        "argc": 0,
+        "source": "starfield.html",
+        "line": 23142,
+        "snippet": "window.StarfieldNative.reloadApp(); } else { location.reload(); } }); docum"
+      },
+      {
+        "method": "checkOtaUpdate",
+        "argc": 0,
+        "source": "starfield.html",
+        "line": 23171,
+        "snippet": "window.StarfieldNative.checkOtaUpdate(); if (manual && window.toast) window.toast('正在向云端查询最新版本...');"
+      },
+      {
+        "method": "triggerHaptic",
+        "argc": 1,
+        "source": "starfield.html",
+        "line": 34601,
+        "snippet": "window.StarfieldNative.triggerHaptic(kind); return true; } if (window.StarfieldNa"
+      },
+      {
+        "method": "getDeviceInfo",
+        "argc": 0,
+        "source": "starfield.html",
+        "line": 34697,
+        "snippet": "window.StarfieldNative.getDeviceInfo(); return typeof raw === 'string' ? JSON.parse(raw) : raw;"
+      }
+    ],
+    "shell_injected_calls": [
+      {
+        "method": "triggerHaptic",
+        "argc": 1,
+        "source": "native-injected-js",
+        "line": 322,
+        "snippet": "N.triggerHaptic(String(s||'tick'));}catch(e){}},\" + \"tick:funct"
+      },
+      {
+        "method": "triggerHaptic",
+        "argc": 1,
+        "source": "native-injected-js",
+        "line": 323,
+        "snippet": "N.triggerHaptic('tick');}catch(e){}},\" + \"light:function(){try{"
+      },
+      {
+        "method": "triggerHaptic",
+        "argc": 1,
+        "source": "native-injected-js",
+        "line": 324,
+        "snippet": "N.triggerHaptic('light');}catch(e){}},\" + \"medium:function(){tr"
+      },
+      {
+        "method": "triggerHaptic",
+        "argc": 1,
+        "source": "native-injected-js",
+        "line": 325,
+        "snippet": "N.triggerHaptic('medium');}catch(e){}},\" + \"heavy:function(){tr"
+      },
+      {
+        "method": "triggerHaptic",
+        "argc": 1,
+        "source": "native-injected-js",
+        "line": 326,
+        "snippet": "N.triggerHaptic('heavy');}catch(e){}},\" + \"success:function(){t"
+      },
+      {
+        "method": "triggerHaptic",
+        "argc": 1,
+        "source": "native-injected-js",
+        "line": 327,
+        "snippet": "N.triggerHaptic('success');}catch(e){}},\" + \"warning:function()"
+      },
+      {
+        "method": "triggerHaptic",
+        "argc": 1,
+        "source": "native-injected-js",
+        "line": 328,
+        "snippet": "N.triggerHaptic('warning');}catch(e){}}\" + \"};\""
+      },
+      {
+        "method": "vibratePattern",
+        "argc": 1,
+        "source": "native-injected-js",
+        "line": 333,
+        "snippet": "N.vibratePattern(p.join(','));return true;}\" + \"var ms=Number(p"
+      },
+      {
+        "method": "vibrate",
+        "argc": 1,
+        "source": "native-injected-js",
+        "line": 335,
+        "snippet": "N.vibrate(ms);\" + \"return true;\" + \"}catch(e){"
+      }
+    ],
+    "shell_injected_meta": {
+      "present": true,
+      "alias_found": true,
+      "defines_globals": [
+        "StarfieldNative",
+        "StarfieldNativeHaptics"
+      ]
+    },
+    "shipped_page_calls": [
+      {
+        "method": "saveImageToGallery",
+        "argc": 2,
+        "source": "android/app/src/main/assets/starfield.html",
+        "line": 11325,
+        "snippet": "window.StarfieldNative.saveImageToGallery(dataUrl, filename); if (saved) { toast('✦ 壁纸已保存至"
+      },
+      {
+        "method": "getBuildNumber",
+        "argc": 0,
+        "source": "android/app/src/main/assets/starfield.html",
+        "line": 11667,
+        "snippet": "window.StarfieldNative.getBuildNumber() + ')'; } } catch (e) { /* older APK */ }"
+      },
+      {
+        "method": "getOtaBuild",
+        "argc": 0,
+        "source": "android/app/src/main/assets/starfield.html",
+        "line": 11675,
+        "snippet": "window.StarfieldNative.getOtaBuild(); if (b > 0) ota = ' · 页面 ' + b; } } catc"
+      },
+      {
+        "method": "getAppVersion",
+        "argc": 0,
+        "source": "android/app/src/main/assets/starfield.html",
+        "line": 11679,
+        "snippet": "window.StarfieldNative.getAppVersion() + build + ota; } // No native bridge (browser / PWA): lea"
+      },
+      {
+        "method": "setOrientation",
+        "argc": 1,
+        "source": "android/app/src/main/assets/starfield.html",
+        "line": 23191,
+        "snippet": "window.StarfieldNative.setOrientation(target); } // 2. Standard Screen Orientation API if (scre"
+      },
+      {
+        "method": "reloadApp",
+        "argc": 0,
+        "source": "android/app/src/main/assets/starfield.html",
+        "line": 23242,
+        "snippet": "window.StarfieldNative.reloadApp(); } else { location.reload(); } }); docum"
+      },
+      {
+        "method": "checkOtaUpdate",
+        "argc": 0,
+        "source": "android/app/src/main/assets/starfield.html",
+        "line": 23271,
+        "snippet": "window.StarfieldNative.checkOtaUpdate(); if (manual && window.toast) window.toast('正在向云端查询最新版本...');"
+      },
+      {
+        "method": "triggerHaptic",
+        "argc": 1,
+        "source": "android/app/src/main/assets/starfield.html",
+        "line": 34323,
+        "snippet": "window.StarfieldNative.triggerHaptic(kind); return true; } if (window.StarfieldNa"
+      },
+      {
+        "method": "getDeviceInfo",
+        "argc": 0,
+        "source": "android/app/src/main/assets/starfield.html",
+        "line": 34419,
+        "snippet": "window.StarfieldNative.getDeviceInfo(); return typeof raw === 'string' ? JSON.parse(raw) : raw;"
+      }
+    ]
+  },
+  "contract": {
+    "js_called_methods": [
+      "checkOtaUpdate",
+      "getAppVersion",
+      "getBuildNumber",
+      "getDeviceInfo",
+      "getOtaBuild",
+      "reloadApp",
+      "saveImageToGallery",
+      "setOrientation",
+      "triggerHaptic",
+      "vibrate",
+      "vibratePattern"
+    ],
+    "native_method_count": 17,
+    "native_methods": [
+      "checkOtaUpdate",
+      "getAppVersion",
+      "getBuildNumber",
+      "getDeviceInfo",
+      "getDeviceStatusJson",
+      "getDisplayRefreshRate",
+      "getOtaBuild",
+      "isKeepScreenOn",
+      "openLiveWallpaperPicker",
+      "reloadApp",
+      "saveImageToGallery",
+      "setImmersiveMode",
+      "setKeepScreenOn",
+      "setOrientation",
+      "triggerHaptic",
+      "vibrate",
+      "vibratePattern"
+    ],
+    "unused_native_api": [
+      "getDeviceStatusJson",
+      "getDisplayRefreshRate",
+      "isKeepScreenOn",
+      "openLiveWallpaperPicker",
+      "setImmersiveMode",
+      "setKeepScreenOn"
+    ],
+    "haptic_tiers": {
+      "feedback": {
+        "light": [
+          "hf:KEYBOARD_TAP"
+        ],
+        "medium": [
+          "hf:CONTEXT_CLICK"
+        ],
+        "heavy": [
+          "hf:LONG_PRESS"
+        ]
+      },
+      "vibration": {
+        "light": [
+          "ve:EFFECT_TICK"
+        ],
+        "medium": [
+          "ve:EFFECT_CLICK"
+        ],
+        "heavy": [
+          "ve:EFFECT_HEAVY_CLICK"
+        ]
+      },
+      "js_levels": [
+        "heavy",
+        "light",
+        "medium"
+      ]
+    }
+  },
+  "lifecycle": {
+    "onPause": {
+      "found": true,
+      "direct_js": false,
+      "routed_via": [
+        "dispatchJsLifecycle",
+        "onPause"
+      ],
+      "state_literal": true,
+      "reaches_onStarfieldAppLifecycle": true
+    },
+    "onResume": {
+      "found": true,
+      "direct_js": false,
+      "routed_via": [
+        "dispatchJsLifecycle",
+        "onResume"
+      ],
+      "state_literal": true,
+      "reaches_onStarfieldAppLifecycle": true
+    },
+    "expected_page_hooks": [
+      "__sfBack",
+      "onStarfieldAppLifecycle",
+      "onStarfieldNativeLifecycle",
+      "onStarfieldOtaNotify"
+    ],
+    "missing_page_hooks": [
+      "onStarfieldNativeLifecycle"
+    ],
+    "optional_missing": [
+      "onStarfieldNativeLifecycle"
+    ],
+    "back_probe": "__sfBack"
+  },
+  "haptics": {
+    "entry_method": "triggerHaptic",
+    "impl_method": "performNativeHaptic",
+    "levels": {},
+    "chain_count": 8,
+    "feedback_distinct": true,
+    "vibration_distinct": true,
+    "js_levels": [
+      "heavy",
+      "light",
+      "medium"
+    ],
+    "entry_calls_impl": true,
+    "feedback_map": {
+      "light": [
+        "hf:KEYBOARD_TAP"
+      ],
+      "medium": [
+        "hf:CONTEXT_CLICK"
+      ],
+      "heavy": [
+        "hf:LONG_PRESS"
+      ]
+    },
+    "feedback_lines": {
+      "light": 373,
+      "medium": 369,
+      "heavy": 371
+    },
+    "vibration_map": {
+      "light": [
+        "ve:EFFECT_TICK"
+      ],
+      "medium": [
+        "ve:EFFECT_CLICK"
+      ],
+      "heavy": [
+        "ve:EFFECT_HEAVY_CLICK"
+      ]
+    },
+    "vibration_lines": {
+      "light": 366,
+      "medium": 370,
+      "heavy": 373
+    }
+  },
+  "platform": {
+    "ota": {
+      "min_html_bytes": 1000000,
+      "min_bytes_uses": 5,
+      "html_close_guard": true,
+      "declared_size_check": true,
+      "build_threshold": true,
+      "legacy_timestamp_normalize": true,
+      "js_notify_hook": true
+    },
+    "cutout": {
+      "cutout_mode": [
+        "SHORT_EDGES",
+        "SHORT_EDGES"
+      ],
+      "decor_fits_false": true,
+      "bars_hidden": true,
+      "transparent_bars": true
+    },
+    "webview": {
+      "manifest_hw": 2,
+      "window_flag": true,
+      "layer_type": [
+        "NONE"
+      ],
+      "no_sw_layer": true,
+      "js_enabled": true,
+      "dom_storage": true,
+      "renderer_priority": true
+    },
+    "high_refresh": {
+      "negotiation": 4,
+      "supported_modes": true,
+      "mode_id": true,
+      "preferred_refresh": true,
+      "resolution_matched": true,
+      "single_source": true,
+      "reapplied_on_focus": true,
+      "js_exposed": true
+    }
+  },
+  "build_verify": {
+    "status": "PASS",
+    "errors": 0,
+    "notes": [
+      "javac D:\\software\\jdk\\jdk-21.0.12.1+1\\bin\\javac.EXE: 0 errors against android.jar + androidx stubs",
+      "javac notes deprecated API usage (onBackPressed is deprecated for targetSdk 34)"
+    ],
+    "compiled": [
+      "MainActivity.java",
+      "StarfieldWallpaperService.java"
+    ]
+  },
+  "toolchain": {
+    "gradle": null,
+    "javac": "D:\\software\\jdk\\jdk-21.0.12.1+1\\bin\\javac.EXE",
+    "java": "D:\\software\\jdk\\jdk-21.0.12.1+1\\bin\\java.EXE",
+    "android_jar": "D:\\software\\android-sdk\\platforms\\android-34\\android.jar",
+    "androidx_cache": false,
+    "probe_errors": []
+  },
+  "assertions": {
+    "A": {
+      "title": "dangling calls",
+      "status": "PASS",
+      "checks": [
+        {
+          "id": "A0",
+          "ok": true,
+          "detail": "parsed 18 bridge call site(s): 9 page + 9 shell-injected",
+          "severity": "fail"
+        },
+        {
+          "id": "A1",
+          "ok": true,
+          "detail": "0 dangling call(s) against 17 native method(s)",
+          "severity": "fail"
+        },
+        {
+          "id": "A2",
+          "ok": true,
+          "detail": "18 call(s) arity-checked, 0 mismatch",
+          "severity": "fail"
+        },
+        {
+          "id": "A3",
+          "ok": true,
+          "detail": "shipped APK page: 9 call site(s), 0 unmapped",
+          "severity": "fail"
+        },
+        {
+          "id": "A4",
+          "ok": true,
+          "detail": "shell-injected JS: 9 call(s), 0 unmapped",
+          "severity": "fail"
+        }
+      ],
+      "findings": []
+    },
+    "B": {
+      "title": "lifecycle routing",
+      "status": "PASS",
+      "checks": [
+        {
+          "id": "B1",
+          "ok": true,
+          "detail": "onPause -> JS onStarfieldAppLifecycle via dispatchJsLifecycle, onPause, state 'pause'",
+          "severity": "fail"
+        },
+        {
+          "id": "B2",
+          "ok": true,
+          "detail": "onResume -> JS onStarfieldAppLifecycle via dispatchJsLifecycle, onResume, state 'resume'",
+          "severity": "fail"
+        },
+        {
+          "id": "B3",
+          "ok": true,
+          "detail": "page defines window.onStarfieldAppLifecycle at line 34708",
+          "severity": "fail"
+        },
+        {
+          "id": "B4",
+          "ok": true,
+          "detail": "onBackPressed probes JS modal stack __sfBack (page line 30284)",
+          "severity": "fail"
+        },
+        {
+          "id": "B5",
+          "ok": true,
+          "detail": "probe result honored: closed modal => early return, no exit",
+          "severity": "fail"
+        },
+        {
+          "id": "B6",
+          "ok": true,
+          "detail": "super.onBackPressed() only inside the null-webview fallback; the normal back path probes JS first",
+          "severity": "fail"
+        },
+        {
+          "id": "B7",
+          "ok": true,
+          "detail": "first back press asks for confirmation (double-press window)",
+          "severity": "fail"
+        },
+        {
+          "id": "B8",
+          "ok": true,
+          "detail": "page provides 3/4 hook(s) the shell calls",
+          "severity": "fail"
+        }
+      ],
+      "findings": [
+        "optional hooks absent by design (typeof-guarded): onStarfieldNativeLifecycle"
+      ]
+    },
+    "C": {
+      "title": "haptic tiers",
+      "status": "PASS",
+      "checks": [
+        {
+          "id": "C1",
+          "ok": true,
+          "detail": "triggerHaptic() @JavascriptInterface delegates to performNativeHaptic()",
+          "severity": "fail"
+        },
+        {
+          "id": "C2",
+          "ok": true,
+          "detail": "distinct HapticFeedbackConstants: light=hf:KEYBOARD_TAP; medium=hf:CONTEXT_CLICK; heavy=hf:LONG_PRESS",
+          "severity": "fail"
+        },
+        {
+          "id": "C3",
+          "ok": true,
+          "detail": "distinct vibration parameters: light=ve:EFFECT_TICK; medium=ve:EFFECT_CLICK; heavy=ve:EFFECT_HEAVY_CLICK",
+          "severity": "fail"
+        },
+        {
+          "id": "C4",
+          "ok": true,
+          "detail": "page emits all three tiers: heavy,light,medium",
+          "severity": "fail"
+        }
+      ],
+      "findings": []
+    },
+    "D": {
+      "title": "platform config",
+      "status": "PASS",
+      "checks": [
+        {
+          "id": "D1",
+          "ok": true,
+          "detail": "OTA size threshold MIN_HTML_BYTES=1000000 used 5 time(s)",
+          "severity": "fail"
+        },
+        {
+          "id": "D2",
+          "ok": true,
+          "detail": "OTA integrity: </html tail guard + declared-size equality",
+          "severity": "fail"
+        },
+        {
+          "id": "D3",
+          "ok": true,
+          "detail": "OTA version gate: build compare + legacy timestamp normalize (>1e9)",
+          "severity": "fail"
+        },
+        {
+          "id": "D4",
+          "ok": true,
+          "detail": "OTA readiness callback onStarfieldOtaNotify wired on both sides",
+          "severity": "fail"
+        },
+        {
+          "id": "D5",
+          "ok": true,
+          "detail": "display cutout: mode=SHORT_EDGES/SHORT_EDGES edge-to-edge=True barsHidden=True transparent=True",
+          "severity": "fail"
+        },
+        {
+          "id": "D6",
+          "ok": true,
+          "detail": "WebView HW accel: manifest=2 windowFlag=True layerType=NONE",
+          "severity": "fail"
+        },
+        {
+          "id": "D7",
+          "ok": true,
+          "detail": "WebView: JS+DOM storage enabled, renderer priority policy set",
+          "severity": "fail"
+        },
+        {
+          "id": "D8",
+          "ok": true,
+          "detail": "high refresh: calls=4 modes=True modeId=True refreshRate=True resMatch=True singleSource=True",
+          "severity": "fail"
+        },
+        {
+          "id": "D9",
+          "ok": true,
+          "detail": "high refresh re-applied on window focus and exposed via getDisplayRefreshRate",
+          "severity": "fail"
+        },
+        {
+          "id": "D10",
+          "ok": true,
+          "detail": "no HW-accel / refresh-rate conflict",
+          "severity": "fail"
+        }
+      ],
+      "findings": []
+    },
+    "E": {
+      "title": "build verify",
+      "status": "PASS",
+      "checks": [
+        {
+          "id": "E1",
+          "ok": false,
+          "detail": "gradle: MISSING",
+          "severity": "info"
+        },
+        {
+          "id": "E2",
+          "ok": true,
+          "detail": "javac: D:\\software\\jdk\\jdk-21.0.12.1+1\\bin\\javac.EXE",
+          "severity": "info"
+        },
+        {
+          "id": "E3",
+          "ok": true,
+          "detail": "android.jar: D:\\software\\android-sdk\\platforms\\android-34\\android.jar",
+          "severity": "info"
+        },
+        {
+          "id": "E4",
+          "ok": true,
+          "detail": "javac type-check: PASS (2 source file(s))",
+          "severity": "fail"
+        },
+        {
+          "id": "E5",
+          "ok": true,
+          "detail": "javac D:\\software\\jdk\\jdk-21.0.12.1+1\\bin\\javac.EXE: 0 errors against android.jar + androidx stubs",
+          "severity": "info"
+        },
+        {
+          "id": "E5",
+          "ok": true,
+          "detail": "javac notes deprecated API usage (onBackPressed is deprecated for targetSdk 34)",
+          "severity": "info"
+        }
+      ],
+      "findings": []
+    }
+  },
+  "verdict": {
+    "static_contract": "PASS",
+    "groups": {
+      "A": "PASS",
+      "B": "PASS",
+      "C": "PASS",
+      "D": "PASS",
+      "E": "PASS"
+    },
+    "build_verification": "PASS",
+    "env_limited": false
+  }
+}
