@@ -14529,10 +14529,18 @@ const _ENC_CYCLE_TABLE = (function() {
 })();
 if (typeof window !== 'undefined') window._ENC_CYCLE_TABLE = _ENC_CYCLE_TABLE;
 
+// Build 214 W10: 黑洞 chunk ±2 邻块不生成奇观（与 chunk() 内 nearHole 同式复刻）。
+// 不加这个守卫，chunk 13 的脉冲星/流星会和黑洞同屏，把 flyby 的 45 call 峰值顶到 47。
+function __w10BhZone(k) {
+  if (k < 12) return false;
+  var m = (k - 14 + 4500) % 45;
+  return (m <= 2) || (m >= 43);
+}
+
 function chunk(k){
  if(typeof window!=='undefined'&&!window.chunk) window.chunk=chunk;
  if(chunks.has(k))return chunks.get(k);
- const r=rng((hash(k,71)*4294967295)>>>0),z0=k*CHUNK,masses=[],shards=[],plates=[],galaxies=[],ships=[],gates=[],events=[],battles=[],stations=[];let hasEncounter=false;
+ const r=rng((hash(k,71)*4294967295)>>>0),z0=k*CHUNK,masses=[],shards=[],plates=[],galaxies=[],ships=[],gates=[],events=[],battles=[],stations=[],iceMeteors=[];let hasEncounter=false;
  
  // BUILD 187: RIGOROUS CELESTIAL POISSON DISK & ROCHE LIMIT SEPARATION
  function isLocationSafe(cx, cy, cz, cr, existing, candHasRings) {
@@ -14844,7 +14852,19 @@ function chunk(k){
    isAft: isAft
   });
  }
- const c={masses,shards,plates,galaxies,ships,gates,events,battles,stations,k};chunks.set(k,c);return c;
+ // —— Build 214 W10-B 冰晶流星雨 ——
+ if (k > 1 && !horizon && !hasEncounter && !__w10BhZone(k) && ((k + 5) % 11 === 0)) {
+   const rm = rng((hash(k, 19009) * 4294967295) >>> 0);
+   const mz = z0 + CHUNK * (0.55 + rm() * 0.30);
+   iceMeteors.push({
+     x: baseRouteX(mz) + (rm() - 0.5) * 2400,
+     y: courseY(mz) + 900 + rm() * 1400,
+     z: mz, r: 1500 + rm() * 700, span: 4200 + rm() * 1800,
+     count: 96, seed: rm(), announced: false
+   });
+ }
+
+ const c={masses,shards,plates,galaxies,ships,gates,events,battles,stations,iceMeteors,k};chunks.set(k,c);return c;
 }
 function courseBend(z){
  let sum=0;
@@ -38657,6 +38677,27 @@ body #sf-hatch-list .sf-hl-tier-badge {
         // 出现时才编译），真机上就是一次性卡顿。引擎 init 结束时一次性 compile 是唯一能在
         // 这一侧覆盖的做法；gl.finish() 确保编译真的落地而不是被延迟到下次 draw。
         try {
+          // Build 214 W10-B: 流星雨池（1 槽 = 1 draw）。必须在 renderer.compile 之前建好，
+          // 否则首帧现编译会让 bench_perf_gc 的 new_programs==0 闸破。
+          try {
+            var meteorGeo = buildMeteorGeometry(96);
+            var meteorMat = new THREE.ShaderMaterial({
+              vertexShader: METEOR_VERT, fragmentShader: METEOR_FRAG,
+              transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+              uniforms: {
+                uTime: { value: 0 }, uFade: { value: 1.0 }, uOpacity: { value: 0.95 },
+                uSpan: { value: 1.0 }, uRadius: { value: 1.0 }, uScale: { value: 430 },
+                uIceCol: { value: new THREE.Vector3(0.78, 0.94, 1.00) },
+                uTrailCol: { value: new THREE.Vector3(0.36, 0.62, 0.96) }
+              }
+            });
+            var meteorPts = new THREE.Points(meteorGeo, meteorMat);
+            meteorPts.visible = false;
+            meteorPts.frustumCulled = false;
+            sc.add(meteorPts);
+            this.meteorPool.push({ points: meteorPts, U: meteorMat.uniforms });
+          } catch (eMeteor) {}
+
           this.renderer.compile(sc, cam);
           this.renderer.getContext().finish();
         } catch (e) {}
@@ -38926,6 +38967,65 @@ body #sf-hatch-list .sf-hl-tier-badge {
 
       for (var gHide = galIdx; gHide < this.galaxyPool.length; gHide++) this.galaxyPool[gHide].visible = false;
       for (var sHide = stIdx; sHide < this.stationPool.length; sHide++) this.stationPool[sHide].group.visible = false;
+
+      // ---- Build 214 W10-B: 冰晶流星雨绑定（距离门限 + 两端柔化 + 穿过奖励）----
+
+      try {
+
+        if (this.meteorPool && this.meteorPool.length) {
+
+          var mpB = this.meteorPool[0];
+
+          var chM = (ch && ch.iceMeteors) ? ch.iceMeteors : [];
+
+          var bestM = null, bestMD = 1e9;
+
+          for (var miB = 0; miB < chM.length; miB++) {
+
+            var mmB = chM[miB];
+
+            var mdx = mmB.x - gc.eye[0], mdy = mmB.y - gc.eye[1], mdz = mmB.z - gc.eye[2];
+
+            var mdB = Math.sqrt(mdx * mdx + mdy * mdy + mdz * mdz);
+
+            if (mdB < 26000 && mdB < bestMD) { bestMD = mdB; bestM = mmB; }
+
+          }
+
+          if (bestM) {
+
+            mpB.points.visible = true;
+
+            mpB.points.position.set(bestM.x, bestM.y, -bestM.z);
+
+            mpB.points.scale.setScalar(bestM.r);
+
+            mpB.U.uTime.value = t;
+
+            mpB.U.uFade.value = Math.min(1, Math.max(0, (bestMD - 1600) / 2600));
+
+            mpB.U.uSpan.value = bestM.span / bestM.r;
+
+            if (!bestM.announced && bestMD < 6000) {
+
+              bestM.announced = true;
+
+              try { if (window.StarfieldTrauma) window.StarfieldTrauma.bump('small'); } catch (eT) {}
+
+              try { if (window.StarfieldInFlightExtraction && window.StarfieldInFlightExtraction.addSecuredCredits) {
+
+                window.StarfieldInFlightExtraction.addSecuredCredits(120, true); } } catch (eC) {}
+
+              try { if (window.SFProbe) window.SFProbe.meteors = (window.SFProbe.meteors || 0) + 1; } catch (eP) {}
+
+            }
+
+          } else { mpB.points.visible = false; }
+
+        }
+
+      } catch (eMB) {}
+
 
       // Gargantua Black Hole Update
       if (bhFound) {
