@@ -233,3 +233,52 @@ commit `f59400e` `94819b2`
 - 视觉基线只比 UI 带：中央 3D 视野持续动画，纳入会产生无法消除的噪声。
 
 *第三波结束。所有数字均可用仓库内工具复现。*
+
+---
+
+# 第四波（W7-W11）：桥接审计 / 可读性 / 存档韧性 / 3D 奇观 / Godot 同步
+
+> 基线 commit `3158a1f`（Build 213 / v2.2.0.0）。每子任务单独 commit。本章数字钉在 `06f1ad7`（2026-12-10 22:32:49）这一次读取；W8 第二步 / W9 在成稿期间仍在推进，已按最后一次读取校正。
+
+## 1. 六大战役结果
+
+| 战役 | 结果 | 最硬的判据 | commit |
+|---|---|---|---|
+| W7 Android 静态桥接审计 | **PASS，0 断链，`android/` 零改动** | 17 个 `@JavascriptInterface` 方法对 18 个调用点（页面 9 + 壳注入 9）：A1 `0 dangling`、A2 `18 arity 0 失配`；E5 用 javac 21.0.12.1 编 2 个 Java 源 `0 errors` | `de6ee2d` + `06f1ad7`（版本元数据跟进） |
+| W8 可读性革命（第一步） | **34 处微标签 8.0–9.0px → 9.5px** | 5 个面板（codex / hangar / upgrades / settings drawer / hatch cards）共 34 处；14 态 `fail=0`、设计令牌 violation 0；34 个内联 script 全过 `node --check` | `0d134ee` |
+| W8 视觉基线刷新 | **12 态指纹全量重生成** | `docs/visual_baseline.json` 12 条指纹重写（23 增 / 23 删），文件 mtime `22:12:24` 早于 commit 时间 `22:12:40` | `869fe68` |
+| W9 存档韧性 | **12/12，`status=PASS`（修掉真 bug 之后）** | 12/12 场景、276/276 断言、0 page error、`roundtrip` 19 键深等；首轮报的 12/12 是假绿，复跑两次 11/12 才逼出根因 | `414a6fe` + `06f1ad7` |
+| W10 3D 深空奇观验收闸 | **自检 16/16，实测 `NOT IMPLEMENTED`** | 巡航基线 `cruise_1x.draw_calls_p50=37` + 三池最坏 `+7 = 44 <= 45`；单类强制增量 2/1/2 `<= 4`；契约缺失即 exit 3，拒给假 PASS | `2ba9a85` |
+| W11 Godot 着色器同步 | **静态 PASS 3/3（ENV-LIMITED）** | 校验器自检 13/13；`black_hole` / `celestial_planet` / `origami_paper` 各 `0 error 0 warning`；本机无 Godot 可执行文件 | `efb35cb` |
+
+**W9 注**：本波 W9 数据是边做边变的 —— 我先后读到两份 `SAVE_RESILIENCE.json`：`generated_at 22:15:41` 为 12/12 / 276 通过，`generated_at 22:22:45` 为 11/12 / 275 通过（`status=FAIL`），最终 `generated_at 22:30:53` 回到 12/12 / 276 通过（`status=PASS`，0 page error，`roundtrip` PASS）。三个快照都是同一套 `mode=check`；差异来自 W9 自身在并行推进（22:24:49 前后 `starfield.html` 仍被上层改写），所以**表里的 12/12 必须绑定 `generated_at` 读**，不能跨快照引用。
+
+## 2. 本波推翻了哪些前提
+
+1. **W7「桥接可能断、要改 android 源码」不成立**：实测 A1 = `0 dangling call(s) against 17 native method(s)`、A2 = 18 个调用点 0 失配；`git show --stat de6ee2d` 只新增 `docs/ANDROID_BRIDGE.json`（968 行）与 `tools/audit_android_bridge.py`（1349 行），Android 代码 0 行改动。
+2. **W7「没有 Gradle 就验不了」不成立**：`toolchain.gradle = null`、E1 为 `gradle: MISSING`（severity=info），但用 javac 21.0.12.1 + `android-34/android.jar` + 4 个 androidx stub 做了真实类型检查：2 个 Java 源、E5 `0 errors`，`verdict.env_limited = false`。缺 Gradle 只意味着**没有 APK 产物**，不等于**没有验证**。
+3. **W10「工具报 NOT IMPLEMENTED 就是失败」不成立**：`docs/SPACE_EVENTS_PLAN.md` §0 第 6 条与 §7 明确写死「三奇观尚未实现时 `--check` 必须输出 `NOT IMPLEMENTED`（exit 3），这是正确行为，不是失败」。我实跑自检复现了同一判定：`contract absent -> NOT IMPLEMENTED ok`，即判定器不会把「契约缺失」读成「通过」。
+4. **W9「12/12」第一次是假绿，11/12 才是真相**：`414a6fe` 的 message 记着原委 —— 子代理首报 12/12，主控自己复跑两次都是 11/12，因此拒收；storage hook 抓到失败点根本不在 `repairCodex`，而是 `Codex.init()` 只在玩家点 BEGIN 之后才跑，而开场渲染循环已经走了 `drawWorld -> checkCelestialEncounter -> discover()`，`discover()` 把 `starfield_codex_v1` **整片重写**，抹掉已存的图鉴 —— 这是 W9 之前就存在的**真实数据丢失 bug**。修根因（写之前先合并已存条目）之后才稳定 12/12。**教训：测试工具自己先快照一次，会把页面侧的破坏盖住；「工具绿」≠「产品对」。**
+5. **W8「8.5px 是全站紧凑正文的下限」被改成双轨**：第三波 W3-j 把 floor 定在 8.5px，本波按任务书改为**标签 ≥ 9.5px / 正文 ≥ 11px**，把 34 处装饰性微标签（层级徽标、坐标行、规格行、kbd 提示）抬到 9.5px —— 它们是装饰层，不是正文。
+6. **W11「把 web 着色器照抄进 Godot」不成立**：两处必须重解而非复制 —— Godot 没有 `cameraPosition`（改用 `INV_VIEW_MATRIX` 取既有 `cam_pos`）；盘面坐标系不同（web 盘在 XY、Godot 盘在 XZ），`(-dir.y, dir.x, 0)` 必须写成 `(-dir.z, 0, dir.x)`。
+
+## 3. 踩到并解决的坑
+
+1. **全文件正则改 CSS 会误伤 JS**（W8-a）：第一版用 file-wide rule regex 扫规则，会连 JS 的大括号一起匹配；改为**显式遍历每个 `<style>` 块**再改。改完用 guard 的 `node --check` 复核 34 个内联 script 全部可解析。`git show --stat 0d134ee` = `34 insertions(+), 34 deletions(-)`，改动与 34 处标签一一对应。
+2. **`renderer.info` 每个 pass 都会 reset**（W10）：帧末直接读只能读到最后一个 composite pass（=1），会把 37 读成 1 然后「全部通过」。工具在 `r.render` 外再包一层取 `max`，与 `tools/bench_perf_gc.py:318-327` 同口径。
+3. **`force()` 只设内部标志不算生效**（W10）：契约要求 `force()` 必须真的让 `chunk(k)[FIELDS[kind]].length` 增长，工具读回数组长度当「挂载生效」的证据；自检专门注入 `force() reported nothing bound -> FAIL`。
+4. **像素差会被环境噪声淹没**（W10）：星点闪烁 / 行星自转会让「奇观帧 vs 基线帧」的差失去归因，工具打印 ambient noise，噪声 ≥ 阈值即判**证据失效**而不是给 PASS（自检 `baseline too noisy to attribute -> FAIL`）。
+5. **自检不许弄脏仓库**（W7）：`de6ee2d` 在临时镜像上删掉一个接口方法、把返回路径改成裸 `super.onBackPressed()`，两处都被抓到，而仓库 sha256 保持不变。
+6. **`src/` 块过期（本波实测复发，尚未修）**：`src/sf-ui-v211-holographic-master.css` 与被抽取的 `<style id="sf-ui-v211-holographic-master">` 块长度相同（18,806 字符）但**内容不同** —— 块内 `9.5px` 3 处、`8.5px` 1 处；src 副本 `9.5px` 1 处、`8.5px` 2 处，src mtime 停在 `2026/12/9 23:27`。即 W8-a 的字号改动至少 3 处落在被抽取块内且**没有回写 src**，跑一次 `build_starfield.py build` 会静默回滚。第三波已记过同类事故（`be54a14`、`1de0f25`），本波只改主文件，属已知遗留。
+7. **字符转义（前车之鉴，本波未复发）**：同一 log 窗口内 `be54a14` / `359854a` 记过「GLSL 字符串里把 `\n` 写成真实换行 → 字符串未闭合，`node --check` 在块 25 抓到」；本波 W8-a 改为「先遍历块再改 + 改完语法检查」，未再踩。
+
+## 4. 环境限制（只有真机 / 真 GPU / 装了 Godot 的机器才能定案）
+
+- **W7 无 Gradle**：`toolchain.gradle = null`，引擎侧 0 个 APK 产物；`verdict` 只覆盖静态契约 + javac 类型检查。WebView 里 JS 桥真能调到、三档震动的体感、OTA 真下载、以及 `targetSdk 34` 下 `onBackPressed` 的 deprecated 行为，都只能上真机。
+- **W7 产物侧只走到元数据**：`06f1ad7` 已把 APK 从 `205 / 2.0.0.5` 同步到 `213 / 2.3.0.0`，但根 `version.json` 仍写 `2.2.0.0`（同为 build 213）—— 切 Build 214 时必须一起落到 `214 / v2.3.0.0`，且 `build_apk.ps1` 会用根 `version.json` 覆盖 assets 副本，根必须先改。真正的 APK 仍只有装了 Gradle 的机器才出得来。
+- **W10 无实现**：三奇观未建，只能 `NOT IMPLEMENTED`。draw call 增量、`gl.getError()===0`、像素差三闸都要**实现之后 + 真 GPU** 才有意义；SwiftShader 下 draw calls 绝对值不可作门禁（同第三波结论）。
+- **W11 无 Godot 可执行文件**：3/3 PASS 只是**静态结构校验**（`shader_type` 位置、`render_mode` 合法性、括号配平、built-in 名单、无 WebGL 残留、spatial `fragment()` 不写 `COLOR`），不等于编译通过。且 `celestial_planet.gdshader` **没有任何场景引用**，场景驱动的 Godot CI 永远不会编译它 —— 补法是 `ShaderMaterial` 绑定或 `Shader.get_shader_uniform_list()` 主动触发；成稿时 W12 已开始补 `godot/tests/test_shaders_compile.gd` 这条强制编译通道（尚未提交、本机无 Godot 故未实跑，结论**未采集**）。
+- **W9 只在 headless Chrome**：真实设备的 localStorage 配额、系统杀后台、多标签并发未覆盖；且唯一那条 high 级 finding `page_codex_discover_before_init` 的 owner 是 `starfield.html`，超出 W9 写范围。
+- **W8 基线只比 UI 带**：12 态（3 视口 × 4 状态），中央 3D 视野持续动画，纳入会产生无法消除的噪声。
+
+*本章节由 DSH 子代理 doc-wave4 于 2026-12-10 22:35 生成；数字取自 `git log -10 --format=%B`、`docs/ANDROID_BRIDGE.json`、`docs/SAVE_RESILIENCE.json`（22:22:45 快照）、`docs/SPACE_EVENTS_PLAN.md`、`docs/PERF_BASELINE.json`、`docs/visual_baseline.json`，可用 `python tools/audit_android_bridge.py --check`、`python tools/verify_save_resilience.py --check`、`python tools/verify_space_events_3d.py --self-test`、`python godot/tools/verify_gdshader_static.py --check --self-test` 复跑。*

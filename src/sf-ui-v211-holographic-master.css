@@ -121,7 +121,7 @@ body #sf-hatch .sf-hatch-card > .sf-card-coords {
   position: relative !important;
   inset: auto !important;
   transform: none !important;
-  font-size: 8.5px !important;
+  font-size:9.5px !important;
   letter-spacing: 0.22em !important;
   color: rgba(226, 234, 244, 0.42) !important;
   text-align: center !important;
@@ -182,7 +182,7 @@ body #sf-hatch .sf-hatch-meta {
   color: var(--tier, #f4d06f) !important;
 }
 body #sf-hatch .sf-card-specs {
-  font-size: 9px !important;
+  font-size:9.5px !important;
   letter-spacing: 0.16em !important;
   color: rgba(226, 234, 244, 0.56) !important;
   margin-top: 2px !important;
