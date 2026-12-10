@@ -39989,6 +39989,12 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         var cv = document.createElement('canvas');
         cv.width = 420; cv.height = 420;
         var r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, premultipliedAlpha: false });
+        // Build 214 W8: 补上全页其它渲染器都有、唯独这里缺失的 contextlost 监听。
+        // 没有它时上下文一旦丢失，卡面会静默变黑且再也不恢复。
+        try {
+          cv.addEventListener('webglcontextlost', function (ev) { ev.preventDefault(); CardOrbGL.ok = false; }, false);
+          cv.addEventListener('webglcontextrestored', function () { CardOrbGL.ok = false; CardOrbGL.failed = false; }, false);
+        } catch (eCv) {}
         r.setClearColor(0x000000, 0);
         var sc = new THREE.Scene();
         var cam = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
@@ -40132,6 +40138,10 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       return true;
     }
   };
+
+  // Build 214 W8: 暴露 CardOrbGL —— Codex 的实时星球预览要复用它（全页唯一的卡面渲染器），
+  // 复用它新增 WebGL 上下文为 0；新建一个专用渲染器则会撞上 verify_mobile_layout 的上下文上限。
+  try { window.CardOrbGL = CardOrbGL; } catch (e) {}
 
   if (window.SFPlanetGL) {
     var origFrame = window.SFPlanetGL.frame;
