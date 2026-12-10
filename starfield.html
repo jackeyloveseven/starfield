@@ -12306,7 +12306,14 @@ const PhotoStudio = {
     var _fcss = this._filterCss(this.filter);
     if (_fcss) expCtx.filter = _fcss;
 
-    if (window.StarfieldGPURendererV3 && window.StarfieldGPURendererV3.captureToCanvas) { window.StarfieldGPURendererV3.captureToCanvas(expCtx, expCanvas.width, expCanvas.height); }
+    // Build 214 W8: captureToCanvas 现在返回 boolean —— 失败时不能再静默产出全黑图。
+    var _capOk = false;
+    try {
+      if (window.StarfieldGPURendererV3 && window.StarfieldGPURendererV3.captureToCanvas) {
+        _capOk = window.StarfieldGPURendererV3.captureToCanvas(expCtx, expCanvas.width, expCanvas.height);
+      }
+    } catch (e) { _capOk = false; }
+
     expCtx.drawImage(canvas, 0, 0);
     expCtx.filter = 'none';
 
@@ -39317,9 +39324,15 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     },
 
     captureToCanvas: function (ctx2d, targetW, targetH) {
-      if (!this.inited || this.failed || !this.renderer || !this._lastEnv) return;
-      this.renderFrame(this._lastEnv);
-      ctx2d.drawImage(this.renderer.domElement, 0, 0, targetW, targetH);
+      // Build 214 W8: 原来这里是静默 return —— 调用方无法区分「画成功了」和
+      // 「引擎没初始化/没跑过帧」两种情况，于是导出可能悄悄产出全黑图。
+      // 现在返回 boolean，让 exportWallpaper 能判断并给出提示。
+      if (!this.inited || this.failed || !this.renderer || !this._lastEnv) return false;
+      if (!this.renderFrame(this._lastEnv)) return false;
+      try {
+        ctx2d.drawImage(this.renderer.domElement, 0, 0, targetW, targetH);
+        return true;
+      } catch (e) { return false; }
     },
 
     renderFrame: function (env) {
