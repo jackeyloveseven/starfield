@@ -18,6 +18,9 @@ tools/_*.png
 # Android build output (never commit)
 android/build/
 android/app/build/
+
+# build_starfield.py 的产物（由 src/ 生成，不入库）
+starfield.built.html
 android/.gradle/
 *.apk
 
