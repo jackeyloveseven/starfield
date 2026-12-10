@@ -10737,6 +10737,17 @@ const Codex = {
 
   discover(id, name) {
     if (this.discovered[id]) return;
+    // Build 214 W9 修复（真实数据丢失 bug，由 verify_save_resilience 的 Storage hook 定位）：
+    // Codex.init() 只在玩家点 #begin 之后才跑，但开场渲染循环里的
+    // drawWorld -> checkCelestialEncounter -> discover() 会先触发；
+    // 这里的整体覆盖写会把玩家已存档的图鉴条目整份抹掉。
+    // 写前先把 localStorage 里的既有条目合并进来。
+    try {
+      const _stored = JSON.parse(localStorage.getItem('starfield_codex_v1') || '{}');
+      if (_stored && typeof _stored === 'object' && !Array.isArray(_stored)) {
+        this.discovered = Object.assign(_stored, this.discovered);
+      }
+    } catch (_) {}
     this.discovered[id] = { time: Date.now(), travel: Math.round(travel) };
     try {
       localStorage.setItem('starfield_codex_v1', JSON.stringify(this.discovered));

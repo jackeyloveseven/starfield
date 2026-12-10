@@ -1,0 +1,2058 @@
+{
+  "generated_at": "2026-12-10T22:25:53+0800",
+  "build": 213,
+  "version": "2.2.0.0",
+  "host_page": "starfield.html",
+  "module": {
+    "path": "src/sf-save-manager.js",
+    "bytes": 37236,
+    "schema_version": 1,
+    "schema_keys": 19
+  },
+  "interpreter": "D:\\software\\miniconda\\python.exe",
+  "mode": "check",
+  "scenarios": [
+    {
+      "id": "truncated_json",
+      "title": "Truncated JSON payloads",
+      "status": "PASS",
+      "assertions": [
+        {
+          "id": "startup_validate_threw",
+          "ok": true,
+          "detail": "null"
+        },
+        {
+          "id": "module_version_1",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "id": "schema_key_count_19",
+          "ok": true,
+          "detail": "19"
+        },
+        {
+          "id": "startup_created_zero",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "startup_repaired_upgrades",
+          "ok": true,
+          "detail": "sf_ship_upgrades_v1,starfield_focus_v1,sf_collection_v1,sf_pending_planet_v1,sf_pilot_progression_v1"
+        },
+        {
+          "id": "startup_repaired_progression",
+          "ok": true,
+          "detail": "sf_ship_upgrades_v1,starfield_focus_v1,sf_collection_v1,sf_pending_planet_v1,sf_pilot_progression_v1"
+        },
+        {
+          "id": "startup_repaired_focus",
+          "ok": true,
+          "detail": "sf_ship_upgrades_v1,starfield_focus_v1,sf_collection_v1,sf_pending_planet_v1,sf_pilot_progression_v1"
+        },
+        {
+          "id": "startup_repaired_collection",
+          "ok": true,
+          "detail": "sf_ship_upgrades_v1,starfield_focus_v1,sf_collection_v1,sf_pending_planet_v1,sf_pilot_progression_v1"
+        },
+        {
+          "id": "upgrades_rebuilt_engineSpeed",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrades_rebuilt_fuelCapacity",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrades_rebuilt_burnEfficiency",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrades_rebuilt_shieldHarmonics",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrades_rebuilt_deepRadar",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrades_rebuilt_tractorBeam",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "progression_rebuilt_xp",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_rebuilt_rankIdx",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "progression_rebuilt_totalScans",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_rebuilt_totalSlings",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_rebuilt_totalRelics",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_rebuilt_totalEvades",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_rebuilt_totalContracts",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_rebuilt_totalUpgrades",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_rebuilt_totalHatched",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "focus_parse_ok",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "focus_rebuilt_totalFocusMinutes",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "focus_rebuilt_completedVoyages",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "focus_rebuilt_failedVoyages",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "focus_rebuilt_currentStreak",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "focus_rebuilt_bestStreak",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "focus_rewards_rebuilt",
+          "ok": true,
+          "detail": "{\"hull_titan\":false,\"trail_golden\":false,\"relic_focus\":false}"
+        },
+        {
+          "id": "focus_history_empty_array",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "id": "collection_rebuilt_empty_array",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "pending_rebuilt_null",
+          "ok": true,
+          "detail": "null"
+        },
+        {
+          "id": "other_key_escorts_intact",
+          "ok": true,
+          "detail": "[\"markerA\",\"markerB\"]"
+        },
+        {
+          "id": "other_key_streak_intact",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "id": "other_key_dry_intact",
+          "ok": true,
+          "detail": "45"
+        },
+        {
+          "id": "second_pass_no_repairs",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "failed": [],
+      "page_errors": [],
+      "console_errors": [],
+      "info": {
+        "startup": {
+          "status": "healed",
+          "ok": true,
+          "present": 8,
+          "missing": 11,
+          "repaired": [
+            "sf_ship_upgrades_v1",
+            "starfield_focus_v1",
+            "sf_collection_v1",
+            "sf_pending_planet_v1",
+            "sf_pilot_progression_v1"
+          ],
+          "created": 0
+        },
+        "repaired": [
+          "sf_ship_upgrades_v1",
+          "starfield_focus_v1",
+          "sf_collection_v1",
+          "sf_pending_planet_v1",
+          "sf_pilot_progression_v1"
+        ],
+        "second_pass_repaired": []
+      },
+      "error": null
+    },
+    {
+      "id": "null_payloads",
+      "title": "JSON null payloads for structured keys",
+      "status": "PASS",
+      "assertions": [
+        {
+          "id": "startup_validate_threw",
+          "ok": true,
+          "detail": "null"
+        },
+        {
+          "id": "module_version_1",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "id": "schema_key_count_19",
+          "ok": true,
+          "detail": "19"
+        },
+        {
+          "id": "startup_created_zero",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "upgrades_default_engineSpeed",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrades_default_fuelCapacity",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrades_default_burnEfficiency",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrades_default_shieldHarmonics",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrades_default_deepRadar",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrades_default_tractorBeam",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "progression_default_xp",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_default_rankIdx",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "progression_default_totalScans",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_default_totalSlings",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_default_totalRelics",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_default_totalEvades",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_default_totalContracts",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_default_totalUpgrades",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_default_totalHatched",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "fleet_default_hull",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "fleet_default_trail",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "fleet_default_updatedAt",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "codex_rebuilt_to_empty_object",
+          "ok": true,
+          "detail": "{}"
+        },
+        {
+          "id": "codex_legal_after_page_boot",
+          "ok": true,
+          "detail": "{}"
+        },
+        {
+          "id": "startup_repaired_codex",
+          "ok": true,
+          "detail": "starfield_fleet_custom_v1,starfield_codex_v1,sf_ship_upgrades_v1,sf_escorts_v1,starfield_focus_v1,sf_collection_v1,sf_pilot_progression_v1"
+        },
+        {
+          "id": "collection_default_empty_array",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "escorts_default_empty_array",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "focus_default_object",
+          "ok": true,
+          "detail": "{\"totalFocusMinutes\":0,\"completedVoyages\":0,\"failedVoyages\":0,\"currentStreak\":0,"
+        },
+        {
+          "id": "pending_null_is_legal",
+          "ok": true,
+          "detail": "null"
+        },
+        {
+          "id": "null_keys_repaired",
+          "ok": true,
+          "detail": "starfield_fleet_custom_v1,starfield_codex_v1,sf_ship_upgrades_v1,sf_escorts_v1,starfield_focus_v1,sf_collection_v1,sf_pilot_progression_v1"
+        },
+        {
+          "id": "second_pass_no_repairs",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "failed": [],
+      "page_errors": [],
+      "console_errors": [],
+      "info": {
+        "startup": {
+          "status": "healed",
+          "ok": true,
+          "present": 8,
+          "missing": 11,
+          "repaired": [
+            "starfield_fleet_custom_v1",
+            "starfield_codex_v1",
+            "sf_ship_upgrades_v1",
+            "sf_escorts_v1",
+            "starfield_focus_v1",
+            "sf_collection_v1",
+            "sf_pilot_progression_v1"
+          ],
+          "created": 0
+        },
+        "repaired": [
+          "starfield_fleet_custom_v1",
+          "starfield_codex_v1",
+          "sf_ship_upgrades_v1",
+          "sf_escorts_v1",
+          "starfield_focus_v1",
+          "sf_collection_v1",
+          "sf_pilot_progression_v1"
+        ],
+        "codexEntryIdsAfterBoot": [],
+        "second_pass_repaired": []
+      },
+      "error": null
+    },
+    {
+      "id": "negative_resources",
+      "title": "Negative stardust / cores / counters",
+      "status": "PASS",
+      "assertions": [
+        {
+          "id": "startup_validate_threw",
+          "ok": true,
+          "detail": "null"
+        },
+        {
+          "id": "module_version_1",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "id": "schema_key_count_19",
+          "ok": true,
+          "detail": "19"
+        },
+        {
+          "id": "startup_created_zero",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "cores_legal",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "credits_legal",
+          "ok": true,
+          "detail": "280"
+        },
+        {
+          "id": "total_focus_legal",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "rolls_legal",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "dry_legal",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "streak_legal",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "fuel_legal",
+          "ok": true,
+          "detail": "24.9"
+        },
+        {
+          "id": "validator_cores_negative",
+          "ok": true,
+          "detail": "{\"ok\":false,\"fixed\":0,\"reason\":\"cores\"}"
+        },
+        {
+          "id": "validator_credits_negative",
+          "ok": true,
+          "detail": "{\"ok\":false,\"fixed\":0,\"reason\":\"credits\"}"
+        },
+        {
+          "id": "validator_focus_negative",
+          "ok": true,
+          "detail": "{\"ok\":false,\"fixed\":0,\"reason\":\"totalFocus\"}"
+        },
+        {
+          "id": "validator_rolls_negative",
+          "ok": true,
+          "detail": "{\"ok\":false,\"fixed\":0,\"reason\":\"rolls\"}"
+        },
+        {
+          "id": "validator_dry_negative",
+          "ok": true,
+          "detail": "{\"ok\":false,\"fixed\":0,\"reason\":\"dryMinutes\"}"
+        },
+        {
+          "id": "validator_streak_negative",
+          "ok": true,
+          "detail": "{\"ok\":false,\"fixed\":0,\"reason\":\"streak\"}"
+        },
+        {
+          "id": "validator_fuel_negative",
+          "ok": true,
+          "detail": "{\"ok\":false,\"fixed\":0,\"reason\":\"fuel\"}"
+        },
+        {
+          "id": "startup_repaired_negatives",
+          "ok": true,
+          "detail": "sf_secured_credits_v1,sf_fuel_level_v1,sf_total_focus_v1,sf_rolls_v1,sf_dry_v1,sf_unopened_cores_v1,sf_contract_streak_v1"
+        },
+        {
+          "id": "second_pass_no_repairs",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "failed": [],
+      "page_errors": [],
+      "console_errors": [],
+      "info": {
+        "startup": {
+          "status": "healed",
+          "ok": true,
+          "present": 7,
+          "missing": 12,
+          "repaired": [
+            "sf_secured_credits_v1",
+            "sf_fuel_level_v1",
+            "sf_total_focus_v1",
+            "sf_rolls_v1",
+            "sf_dry_v1",
+            "sf_unopened_cores_v1",
+            "sf_contract_streak_v1"
+          ],
+          "created": 0
+        },
+        "repaired": [
+          "sf_secured_credits_v1",
+          "sf_fuel_level_v1",
+          "sf_total_focus_v1",
+          "sf_rolls_v1",
+          "sf_dry_v1",
+          "sf_unopened_cores_v1",
+          "sf_contract_streak_v1"
+        ],
+        "second_pass_repaired": []
+      },
+      "error": null
+    },
+    {
+      "id": "nan_text_values",
+      "title": "NaN stored as text / NaN inside JSON",
+      "status": "PASS",
+      "assertions": [
+        {
+          "id": "startup_validate_threw",
+          "ok": true,
+          "detail": "null"
+        },
+        {
+          "id": "module_version_1",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "id": "schema_key_count_19",
+          "ok": true,
+          "detail": "19"
+        },
+        {
+          "id": "startup_created_zero",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "fuel_finite",
+          "ok": true,
+          "detail": "99.9"
+        },
+        {
+          "id": "credits_finite",
+          "ok": true,
+          "detail": "280"
+        },
+        {
+          "id": "total_focus_finite",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "cores_finite",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "id": "rolls_finite",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "streak_finite",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "dry_finite",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "upgrades_from_nan_json_engineSpeed",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrades_from_nan_json_fuelCapacity",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrades_from_nan_json_burnEfficiency",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrades_from_nan_json_shieldHarmonics",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrades_from_nan_json_deepRadar",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrades_from_nan_json_tractorBeam",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "validator_fuel_nan",
+          "ok": true,
+          "detail": "{\"ok\":false,\"fixed\":100,\"reason\":\"fuel\"}"
+        },
+        {
+          "id": "validator_cores_nan",
+          "ok": true,
+          "detail": "{\"ok\":false,\"fixed\":3,\"reason\":\"cores\"}"
+        },
+        {
+          "id": "validator_focus_nan",
+          "ok": true,
+          "detail": "{\"ok\":false,\"fixed\":0,\"reason\":\"totalFocus\"}"
+        },
+        {
+          "id": "raw_text_not_nan",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "id": "second_pass_no_repairs",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "failed": [],
+      "page_errors": [],
+      "console_errors": [],
+      "info": {
+        "startup": {
+          "status": "healed",
+          "ok": true,
+          "present": 8,
+          "missing": 11,
+          "repaired": [
+            "sf_ship_upgrades_v1",
+            "sf_secured_credits_v1",
+            "sf_fuel_level_v1",
+            "sf_total_focus_v1",
+            "sf_rolls_v1",
+            "sf_dry_v1",
+            "sf_unopened_cores_v1",
+            "sf_contract_streak_v1"
+          ],
+          "created": 0
+        },
+        "repaired": [
+          "sf_ship_upgrades_v1",
+          "sf_secured_credits_v1",
+          "sf_fuel_level_v1",
+          "sf_total_focus_v1",
+          "sf_rolls_v1",
+          "sf_dry_v1",
+          "sf_unopened_cores_v1",
+          "sf_contract_streak_v1"
+        ],
+        "second_pass_repaired": []
+      },
+      "error": null
+    },
+    {
+      "id": "infinity_values",
+      "title": "Infinity stored as text / 1e999 inside JSON",
+      "status": "PASS",
+      "assertions": [
+        {
+          "id": "startup_validate_threw",
+          "ok": true,
+          "detail": "null"
+        },
+        {
+          "id": "module_version_1",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "id": "schema_key_count_19",
+          "ok": true,
+          "detail": "19"
+        },
+        {
+          "id": "startup_created_zero",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "fuel_clamped",
+          "ok": true,
+          "detail": "99.9"
+        },
+        {
+          "id": "credits_clamped",
+          "ok": true,
+          "detail": "280"
+        },
+        {
+          "id": "total_focus_clamped",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "cores_clamped",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "id": "rolls_clamped",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "streak_clamped",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "dry_clamped",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "fleet_hull_clamped_to_max",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "id": "fleet_trail_clamped_to_min",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "fleet_updated_at_finite",
+          "ok": true,
+          "detail": "9007199254740991"
+        },
+        {
+          "id": "focus_minutes_clamped",
+          "ok": true,
+          "detail": "100000000"
+        },
+        {
+          "id": "focus_completed_clamped",
+          "ok": true,
+          "detail": "100000000"
+        },
+        {
+          "id": "validator_fuel_inf",
+          "ok": true,
+          "detail": "{\"ok\":false,\"fixed\":400,\"reason\":\"fuel\"}"
+        },
+        {
+          "id": "validator_credits_inf",
+          "ok": true,
+          "detail": "{\"ok\":false,\"fixed\":1000000000,\"reason\":\"credits\"}"
+        },
+        {
+          "id": "validator_fuel_neg_inf",
+          "ok": true,
+          "detail": "{\"ok\":false,\"fixed\":0,\"reason\":\"fuel\"}"
+        },
+        {
+          "id": "startup_repaired_infinities",
+          "ok": true,
+          "detail": "starfield_fleet_custom_v1,sf_secured_credits_v1,sf_fuel_level_v1,starfield_focus_v1,sf_total_focus_v1,sf_rolls_v1,sf_dry_v1,sf_unopened_cores_v1,sf_contract_streak_v1"
+        },
+        {
+          "id": "second_pass_no_repairs",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "failed": [],
+      "page_errors": [],
+      "console_errors": [],
+      "info": {
+        "startup": {
+          "status": "healed",
+          "ok": true,
+          "present": 9,
+          "missing": 10,
+          "repaired": [
+            "starfield_fleet_custom_v1",
+            "sf_secured_credits_v1",
+            "sf_fuel_level_v1",
+            "starfield_focus_v1",
+            "sf_total_focus_v1",
+            "sf_rolls_v1",
+            "sf_dry_v1",
+            "sf_unopened_cores_v1",
+            "sf_contract_streak_v1"
+          ],
+          "created": 0
+        },
+        "repaired": [
+          "starfield_fleet_custom_v1",
+          "sf_secured_credits_v1",
+          "sf_fuel_level_v1",
+          "starfield_focus_v1",
+          "sf_total_focus_v1",
+          "sf_rolls_v1",
+          "sf_dry_v1",
+          "sf_unopened_cores_v1",
+          "sf_contract_streak_v1"
+        ],
+        "second_pass_repaired": []
+      },
+      "error": null
+    },
+    {
+      "id": "oversized_arrays",
+      "title": "Oversized arrays (5000 planets / 50 escorts / 500 history rows)",
+      "status": "PASS",
+      "assertions": [
+        {
+          "id": "startup_validate_threw",
+          "ok": true,
+          "detail": "null"
+        },
+        {
+          "id": "module_version_1",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "id": "schema_key_count_19",
+          "ok": true,
+          "detail": "19"
+        },
+        {
+          "id": "startup_created_zero",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "collection_capped_at_200",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "id": "collection_keeps_newest",
+          "ok": true,
+          "detail": "huge4800..huge4999"
+        },
+        {
+          "id": "collection_items_still_legal",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "escorts_capped_at_3",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "id": "escorts_keep_head",
+          "ok": true,
+          "detail": "escort0,escort1,escort2"
+        },
+        {
+          "id": "history_capped_at_50",
+          "ok": true,
+          "detail": "50"
+        },
+        {
+          "id": "focus_fields_preserved",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "id": "startup_repaired_oversized",
+          "ok": true,
+          "detail": "sf_escorts_v1,starfield_focus_v1,sf_collection_v1"
+        },
+        {
+          "id": "second_pass_no_repairs",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "failed": [],
+      "page_errors": [],
+      "console_errors": [],
+      "info": {
+        "startup": {
+          "status": "healed",
+          "ok": true,
+          "present": 3,
+          "missing": 16,
+          "repaired": [
+            "sf_escorts_v1",
+            "starfield_focus_v1",
+            "sf_collection_v1"
+          ],
+          "created": 0
+        },
+        "repaired": [
+          "sf_escorts_v1",
+          "starfield_focus_v1",
+          "sf_collection_v1"
+        ],
+        "second_pass_repaired": []
+      },
+      "error": null
+    },
+    {
+      "id": "illegal_enums",
+      "title": "Illegal tier / profile / fps / boolean enums",
+      "status": "PASS",
+      "assertions": [
+        {
+          "id": "startup_validate_threw",
+          "ok": true,
+          "detail": "null"
+        },
+        {
+          "id": "module_version_1",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "id": "schema_key_count_19",
+          "ok": true,
+          "detail": "19"
+        },
+        {
+          "id": "startup_created_zero",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "collection_survives_two_items",
+          "ok": true,
+          "detail": "2"
+        },
+        {
+          "id": "tier_a_repaired_to_common",
+          "ok": true,
+          "detail": "common"
+        },
+        {
+          "id": "tier_b_repaired_to_common",
+          "ok": true,
+          "detail": "common"
+        },
+        {
+          "id": "tier_a_single_field_repair",
+          "ok": true,
+          "detail": "{\"id\":\"enumA\",\"tier\":\"common\",\"name\":\"Enum A\",\"minutes\":30,\"hue\":200,\"at\":\"2026-02-02\",\"ts\":1700000000000,\"focusAtBirth\":5,\"bound\":false,\"from\":null}"
+        },
+        {
+          "id": "tier_b_single_field_repair",
+          "ok": true,
+          "detail": "{\"id\":\"enumB\",\"tier\":\"common\",\"name\":\"Enum B\",\"minutes\":60,\"hue\":10,\"at\":\"2026-02-03\",\"ts\":1700000000001,\"focusAtBirth\":6,\"bound\":true,\"from\":{\"kind\":\"pulsar\",\"name\":\"P\"}}"
+        },
+        {
+          "id": "quality_profile_in_enum",
+          "ok": true,
+          "detail": "2k"
+        },
+        {
+          "id": "fps_mode_in_enum",
+          "ok": true,
+          "detail": "uncapped"
+        },
+        {
+          "id": "focus_eco_is_boolean_text",
+          "ok": true,
+          "detail": "false"
+        },
+        {
+          "id": "perf_hud_is_boolean_text",
+          "ok": true,
+          "detail": "false"
+        },
+        {
+          "id": "fleet_hull_in_range",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "id": "fleet_trail_in_range",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "validator_quality_enum",
+          "ok": true,
+          "detail": "{\"ok\":false,\"fixed\":\"2k\",\"reason\":\"enum:quality\"}"
+        },
+        {
+          "id": "validator_fps_enum",
+          "ok": true,
+          "detail": "{\"ok\":false,\"fixed\":\"uncapped\",\"reason\":\"enum:fps\"}"
+        },
+        {
+          "id": "validator_bool_enum",
+          "ok": true,
+          "detail": "{\"ok\":false,\"fixed\":false,\"reason\":\"bool:focusEco\"}"
+        },
+        {
+          "id": "startup_repaired_enums",
+          "ok": true,
+          "detail": "starfield_fleet_custom_v1,sf_collection_v1,sf_quality_profile,sf_fps_mode,sf_focus_eco,sf_perf_hud"
+        },
+        {
+          "id": "second_pass_no_repairs",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "failed": [],
+      "page_errors": [],
+      "console_errors": [],
+      "info": {
+        "startup": {
+          "status": "healed",
+          "ok": true,
+          "present": 6,
+          "missing": 13,
+          "repaired": [
+            "starfield_fleet_custom_v1",
+            "sf_collection_v1",
+            "sf_quality_profile",
+            "sf_fps_mode",
+            "sf_focus_eco",
+            "sf_perf_hud"
+          ],
+          "created": 0
+        },
+        "repaired": [
+          "starfield_fleet_custom_v1",
+          "sf_collection_v1",
+          "sf_quality_profile",
+          "sf_fps_mode",
+          "sf_focus_eco",
+          "sf_perf_hud"
+        ],
+        "second_pass_repaired": []
+      },
+      "error": null
+    },
+    {
+      "id": "legacy_missing_fields",
+      "title": "Legacy saves with missing fields",
+      "status": "PASS",
+      "assertions": [
+        {
+          "id": "startup_validate_threw",
+          "ok": true,
+          "detail": "null"
+        },
+        {
+          "id": "module_version_1",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "id": "schema_key_count_19",
+          "ok": true,
+          "detail": "19"
+        },
+        {
+          "id": "startup_created_zero",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "upgrade_kept_value",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "id": "upgrade_backfilled_engineSpeed",
+          "ok": true,
+          "detail": "3 want 3"
+        },
+        {
+          "id": "upgrade_backfilled_fuelCapacity",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrade_backfilled_burnEfficiency",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrade_backfilled_shieldHarmonics",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrade_backfilled_deepRadar",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "upgrade_backfilled_tractorBeam",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "focus_kept_minutes",
+          "ok": true,
+          "detail": "77"
+        },
+        {
+          "id": "focus_backfilled_counters",
+          "ok": true,
+          "detail": "{\"totalFocusMinutes\":77,\"completedVoyages\":0,\"failedVoyages\":0,\"currentStreak\":0,\"bestStreak\":0,\"unlockedRewards\":{\"hull_titan\":false,\"trail_golden\":false,\"relic_focus\":false},\"history\":[]}"
+        },
+        {
+          "id": "focus_backfilled_rewards",
+          "ok": true,
+          "detail": "{\"hull_titan\":false,\"trail_golden\":false,\"relic_focus\":false}"
+        },
+        {
+          "id": "focus_backfilled_history",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "id": "progression_kept_xp",
+          "ok": true,
+          "detail": "100"
+        },
+        {
+          "id": "progression_backfilled_xp",
+          "ok": true,
+          "detail": "100 want 100"
+        },
+        {
+          "id": "progression_backfilled_rankIdx",
+          "ok": true,
+          "detail": "1 want 1"
+        },
+        {
+          "id": "progression_backfilled_totalScans",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_backfilled_totalSlings",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_backfilled_totalRelics",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_backfilled_totalEvades",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_backfilled_totalContracts",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_backfilled_totalUpgrades",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "progression_backfilled_totalHatched",
+          "ok": true,
+          "detail": "0 want 0"
+        },
+        {
+          "id": "fleet_kept_hull",
+          "ok": true,
+          "detail": "2"
+        },
+        {
+          "id": "fleet_backfilled_trail",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "fleet_backfilled_updated",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "legacy_item_survives",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "id": "legacy_item_id_name_kept",
+          "ok": true,
+          "detail": "{\"id\":\"legacy1\",\"name\":\"Legacy One\",\"tier\":\"common\",\"minutes\":15,\"hue\":0,\"at\":\"\",\"ts\":0,\"focusAtBirth\":0,\"bound\":false,\"from\":null}"
+        },
+        {
+          "id": "legacy_item_tier_default",
+          "ok": true,
+          "detail": "common"
+        },
+        {
+          "id": "legacy_item_minutes_default",
+          "ok": true,
+          "detail": "15"
+        },
+        {
+          "id": "legacy_item_numeric_defaults",
+          "ok": true,
+          "detail": "{\"id\":\"legacy1\",\"name\":\"Legacy One\",\"tier\":\"common\",\"minutes\":15,\"hue\":0,\"at\":\"\",\"ts\":0,\"focusAtBirth\":0,\"bound\":false,\"from\":null}"
+        },
+        {
+          "id": "second_pass_no_repairs",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "failed": [],
+      "page_errors": [],
+      "console_errors": [],
+      "info": {
+        "startup": {
+          "status": "healed",
+          "ok": true,
+          "present": 5,
+          "missing": 14,
+          "repaired": [
+            "starfield_fleet_custom_v1",
+            "sf_ship_upgrades_v1",
+            "starfield_focus_v1",
+            "sf_collection_v1",
+            "sf_pilot_progression_v1"
+          ],
+          "created": 0
+        },
+        "repaired": [
+          "starfield_fleet_custom_v1",
+          "sf_ship_upgrades_v1",
+          "starfield_focus_v1",
+          "sf_collection_v1",
+          "sf_pilot_progression_v1"
+        ],
+        "second_pass_repaired": []
+      },
+      "error": null
+    },
+    {
+      "id": "wrong_type_fields",
+      "title": "Wrong-typed fields and wrong container types",
+      "status": "PASS",
+      "assertions": [
+        {
+          "id": "startup_validate_threw",
+          "ok": true,
+          "detail": "null"
+        },
+        {
+          "id": "module_version_1",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "id": "schema_key_count_19",
+          "ok": true,
+          "detail": "19"
+        },
+        {
+          "id": "startup_created_zero",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "fuel_legal",
+          "ok": true,
+          "detail": "199.9"
+        },
+        {
+          "id": "credits_legal",
+          "ok": true,
+          "detail": "532"
+        },
+        {
+          "id": "collection_object_to_array",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "escorts_object_to_array",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "codex_array_to_object",
+          "ok": true,
+          "detail": "{}"
+        },
+        {
+          "id": "upgrade_string_to_level1",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "id": "upgrade_7_clamped_5",
+          "ok": true,
+          "detail": "5"
+        },
+        {
+          "id": "upgrade_null_to_level1",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "id": "upgrade_object_to_level1",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "id": "upgrade_0_clamped_1",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "id": "upgrade_valid_value_kept",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "id": "quality_text_to_enum",
+          "ok": true,
+          "detail": "2k"
+        },
+        {
+          "id": "fps_text_to_enum",
+          "ok": true,
+          "detail": "uncapped"
+        },
+        {
+          "id": "focus_string_minutes_to_zero",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "focus_history_string_to_array",
+          "ok": true,
+          "detail": "object"
+        },
+        {
+          "id": "focus_rewards_number_to_object",
+          "ok": true,
+          "detail": "{\"hull_titan\":false,\"trail_golden\":false,\"relic_focus\":false}"
+        },
+        {
+          "id": "pending_string_to_null",
+          "ok": true,
+          "detail": "null"
+        },
+        {
+          "id": "startup_repaired_types",
+          "ok": true,
+          "detail": "starfield_codex_v1,sf_ship_upgrades_v1,sf_secured_credits_v1,sf_fuel_level_v1,sf_escorts_v1,starfield_focus_v1,sf_collection_v1,sf_pending_planet_v1,sf_quality_profile,sf_fps_mode"
+        },
+        {
+          "id": "second_pass_no_repairs",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "failed": [],
+      "page_errors": [],
+      "console_errors": [],
+      "info": {
+        "startup": {
+          "status": "healed",
+          "ok": true,
+          "present": 10,
+          "missing": 9,
+          "repaired": [
+            "starfield_codex_v1",
+            "sf_ship_upgrades_v1",
+            "sf_secured_credits_v1",
+            "sf_fuel_level_v1",
+            "sf_escorts_v1",
+            "starfield_focus_v1",
+            "sf_collection_v1",
+            "sf_pending_planet_v1",
+            "sf_quality_profile",
+            "sf_fps_mode"
+          ],
+          "created": 0
+        },
+        "repaired": [
+          "starfield_codex_v1",
+          "sf_ship_upgrades_v1",
+          "sf_secured_credits_v1",
+          "sf_fuel_level_v1",
+          "sf_escorts_v1",
+          "starfield_focus_v1",
+          "sf_collection_v1",
+          "sf_pending_planet_v1",
+          "sf_quality_profile",
+          "sf_fps_mode"
+        ],
+        "second_pass_repaired": []
+      },
+      "error": null
+    },
+    {
+      "id": "corrupted_array_items",
+      "title": "Corrupted array items (mixed garbage + one damaged record)",
+      "status": "PASS",
+      "assertions": [
+        {
+          "id": "startup_validate_threw",
+          "ok": true,
+          "detail": "null"
+        },
+        {
+          "id": "module_version_1",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "id": "schema_key_count_19",
+          "ok": true,
+          "detail": "19"
+        },
+        {
+          "id": "startup_created_zero",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "garbage_items_dropped",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "id": "kept_ids_survive",
+          "ok": true,
+          "detail": "keep0,bad1,keep1"
+        },
+        {
+          "id": "keep0_untouched",
+          "ok": true,
+          "detail": "{\"id\":\"keep0\",\"tier\":\"epic\",\"name\":\"Keep Zero\",\"minutes\":60,\"hue\":5,\"at\":\"2026-03-03\",\"ts\":1700000000002,\"focusAtBirth\":11,\"bound\":false,\"from\":null}"
+        },
+        {
+          "id": "keep1_untouched",
+          "ok": true,
+          "detail": "{\"id\":\"keep1\",\"tier\":\"common\",\"name\":\"Keep One\",\"minutes\":15,\"hue\":359,\"at\":\"2026-03-04\",\"ts\":1700000000003,\"focusAtBirth\":0,\"bound\":true,\"from\":{\"kind\":\"pulsar\",\"name\":\"P\"}}"
+        },
+        {
+          "id": "bad_item_name_kept",
+          "ok": true,
+          "detail": "Bad One"
+        },
+        {
+          "id": "bad_item_tier_repaired",
+          "ok": true,
+          "detail": "common"
+        },
+        {
+          "id": "bad_item_minutes_repaired",
+          "ok": true,
+          "detail": "15"
+        },
+        {
+          "id": "bad_item_hue_normalised",
+          "ok": true,
+          "detail": "320"
+        },
+        {
+          "id": "bad_item_ts_repaired",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "bad_item_birth_repaired",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "bad_item_bound_coerced",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "id": "bad_item_from_nulled",
+          "ok": true,
+          "detail": "null"
+        },
+        {
+          "id": "escort_garbage_dropped",
+          "ok": true,
+          "detail": "ok1,ok2"
+        },
+        {
+          "id": "codex_good_entry_kept",
+          "ok": true,
+          "detail": "{\"good\":{\"time\":1,\"travel\":2},\"bad\":{\"time\":0,\"travel\":0},\"flag\":{\"time\":0,\"travel\":0}}"
+        },
+        {
+          "id": "codex_scalar_entry_repaired",
+          "ok": true,
+          "detail": "{\"time\":0,\"travel\":0}"
+        },
+        {
+          "id": "codex_legacy_true_entry_repaired",
+          "ok": true,
+          "detail": "{\"time\":0,\"travel\":0}"
+        },
+        {
+          "id": "codex_still_legal_after_page_boot",
+          "ok": true,
+          "detail": "{\"good\":{\"time\":1,\"travel\":2},\"bad\":{\"time\":0,\"travel\":0},\"flag\":{\"time\":0,\"travel\":0}}"
+        },
+        {
+          "id": "history_garbage_rows_dropped",
+          "ok": true,
+          "detail": "2"
+        },
+        {
+          "id": "history_row_repaired",
+          "ok": true,
+          "detail": "[{\"date\":\"2026-01-01T00:00:00.000Z\",\"minutes\":25,\"status\":\"SUCCESS\"},{\"date\":\"2026-01-02T00:00:00.000Z\",\"minutes\":0,\"status\":\"SUCCESS\"}]"
+        },
+        {
+          "id": "bad_item_reported",
+          "ok": true,
+          "detail": "starfield_codex_v1,sf_escorts_v1,starfield_focus_v1,sf_collection_v1"
+        },
+        {
+          "id": "second_pass_no_repairs",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "failed": [],
+      "page_errors": [],
+      "console_errors": [],
+      "info": {
+        "startup": {
+          "status": "healed",
+          "ok": true,
+          "present": 4,
+          "missing": 15,
+          "repaired": [
+            "starfield_codex_v1",
+            "sf_escorts_v1",
+            "starfield_focus_v1",
+            "sf_collection_v1"
+          ],
+          "created": 0
+        },
+        "repaired": [
+          "starfield_codex_v1",
+          "sf_escorts_v1",
+          "starfield_focus_v1",
+          "sf_collection_v1"
+        ],
+        "codexRepairedEntryIds": [
+          "good",
+          "bad",
+          "flag"
+        ],
+        "codexEntryIdsAfterBoot": [
+          "good",
+          "bad",
+          "flag"
+        ],
+        "pageWipedRepairedCodex": false,
+        "second_pass_repaired": []
+      },
+      "error": null
+    },
+    {
+      "id": "tampered_save_code",
+      "title": "Save code with a tampered CRC32 / damaged Base64",
+      "status": "PASS",
+      "assertions": [
+        {
+          "id": "startup_validate_threw",
+          "ok": true,
+          "detail": "null"
+        },
+        {
+          "id": "module_version_1",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "id": "schema_key_count_19",
+          "ok": true,
+          "detail": "19"
+        },
+        {
+          "id": "startup_created_zero",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "export_code_is_base64",
+          "ok": true,
+          "detail": "1824"
+        },
+        {
+          "id": "envelope_has_version_payload_crc32",
+          "ok": true,
+          "detail": "{\"v\":1,\"crc\":\"8751c795\"}"
+        },
+        {
+          "id": "tampered_code_rejected",
+          "ok": true,
+          "detail": "E_CRC_MISMATCH"
+        },
+        {
+          "id": "tampered_reports_both_checksums",
+          "ok": true,
+          "detail": "{\"expected\":\"8751c795\",\"computed\":\"1c061f24\"}"
+        },
+        {
+          "id": "tampered_save_untouched",
+          "ok": true,
+          "detail": "snapshot changed"
+        },
+        {
+          "id": "flipped_code_rejected",
+          "ok": true,
+          "detail": "E_BAD_JSON"
+        },
+        {
+          "id": "flipped_save_untouched",
+          "ok": true,
+          "detail": "snapshot changed"
+        },
+        {
+          "id": "junk_code_rejected",
+          "ok": true,
+          "detail": "E_BAD_BASE64"
+        },
+        {
+          "id": "junk_save_untouched",
+          "ok": true,
+          "detail": "snapshot changed"
+        },
+        {
+          "id": "empty_code_rejected",
+          "ok": true,
+          "detail": "E_BAD_INPUT"
+        },
+        {
+          "id": "empty_save_untouched",
+          "ok": true,
+          "detail": "snapshot changed"
+        },
+        {
+          "id": "valid_code_imports_after_clear",
+          "ok": true,
+          "detail": "OK"
+        },
+        {
+          "id": "valid_code_needs_no_repair",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "valid_code_restores_typed_state",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "second_pass_no_repairs",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "failed": [],
+      "page_errors": [],
+      "console_errors": [],
+      "info": {
+        "startup": {
+          "status": "ok",
+          "ok": true,
+          "present": 19,
+          "missing": 0,
+          "repaired": [],
+          "created": 0
+        },
+        "tamperedScenarios": [
+          "E_CRC_MISMATCH",
+          "E_BAD_JSON",
+          "E_BAD_BASE64",
+          "E_BAD_INPUT"
+        ],
+        "second_pass_repaired": []
+      },
+      "error": null
+    },
+    {
+      "id": "empty_localstorage",
+      "title": "Completely empty localStorage (first boot)",
+      "status": "PASS",
+      "assertions": [
+        {
+          "id": "startup_validate_threw",
+          "ok": true,
+          "detail": "null"
+        },
+        {
+          "id": "module_version_1",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "id": "schema_key_count_19",
+          "ok": true,
+          "detail": "19"
+        },
+        {
+          "id": "startup_created_zero",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "startup_all_missing",
+          "ok": true,
+          "detail": "{\"p\":0,\"m\":19}"
+        },
+        {
+          "id": "validate_all_never_creates_keys",
+          "ok": true,
+          "detail": "[\"sf_fuel_level_v1\",\"sf_secured_credits_v1\",\"sf_unopened_cores_v1\"]"
+        },
+        {
+          "id": "created_counter_zero",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "id": "report_not_failed",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "id": "every_present_key_valid",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "engine_booted_cleanly",
+          "ok": true,
+          "detail": "3 keys"
+        },
+        {
+          "id": "second_pass_no_repairs",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "failed": [],
+      "page_errors": [],
+      "console_errors": [],
+      "info": {
+        "startup": {
+          "status": "ok",
+          "ok": true,
+          "present": 0,
+          "missing": 19,
+          "repaired": [],
+          "created": 0
+        },
+        "keysAfterBoot": [
+          "sf_fuel_level_v1",
+          "sf_secured_credits_v1",
+          "sf_unopened_cores_v1"
+        ],
+        "repaired": [],
+        "second_pass_repaired": []
+      },
+      "error": null
+    }
+  ],
+  "roundtrip": {
+    "id": "roundtrip_lossless",
+    "title": "exportCode -> clear -> importCode deep-equal round trip (19 keys)",
+    "status": "PASS",
+    "assertions": [
+      {
+        "id": "startup_validate_threw",
+        "ok": true,
+        "detail": "null"
+      },
+      {
+        "id": "module_version_1",
+        "ok": true,
+        "detail": "1"
+      },
+      {
+        "id": "schema_key_count_19",
+        "ok": true,
+        "detail": "19"
+      },
+      {
+        "id": "startup_created_zero",
+        "ok": true,
+        "detail": "0"
+      },
+      {
+        "id": "seed_covers_19_keys",
+        "ok": true,
+        "detail": "19"
+      },
+      {
+        "id": "export_produced_code",
+        "ok": true,
+        "detail": "1828"
+      },
+      {
+        "id": "store_cleared",
+        "ok": true,
+        "detail": "0"
+      },
+      {
+        "id": "import_ok",
+        "ok": true,
+        "detail": "OK"
+      },
+      {
+        "id": "import_applied_all_keys",
+        "ok": true,
+        "detail": "19"
+      },
+      {
+        "id": "import_needed_no_repair",
+        "ok": true,
+        "detail": "0"
+      },
+      {
+        "id": "deep_equal:sf_collection_v1",
+        "ok": true,
+        "detail": "[{\"id\":\"sentinel0\",\"tier\":\"rare\",\"name\":\"Sentinel Zero\",\"minutes\":30,\"hue\":120,\"at\":\"2026-01-01\",\"ts\":1700000000000,\"focusAtBirth\":12,\"bound\":false,\"from\":null}]"
+      },
+      {
+        "id": "deep_equal:sf_contract_streak_v1",
+        "ok": true,
+        "detail": "4"
+      },
+      {
+        "id": "deep_equal:sf_dry_v1",
+        "ok": true,
+        "detail": "45"
+      },
+      {
+        "id": "deep_equal:sf_escorts_v1",
+        "ok": true,
+        "detail": "[\"sentinelA\",\"sentinelB\"]"
+      },
+      {
+        "id": "deep_equal:sf_focus_eco",
+        "ok": true,
+        "detail": "true"
+      },
+      {
+        "id": "deep_equal:sf_fps_mode",
+        "ok": true,
+        "detail": "\"45\""
+      },
+      {
+        "id": "deep_equal:sf_fuel_level_v1",
+        "ok": true,
+        "detail": "168.1"
+      },
+      {
+        "id": "deep_equal:sf_pending_planet_v1",
+        "ok": true,
+        "detail": "{\"kind\":\"pulsar\",\"name\":\"Sentinel Pending\",\"hue\":200,\"at\":\"2026-01-01T00:00:00.000Z\",\"travel\":100}"
+      },
+      {
+        "id": "deep_equal:sf_perf_hud",
+        "ok": true,
+        "detail": "true"
+      },
+      {
+        "id": "deep_equal:sf_pilot_progression_v1",
+        "ok": true,
+        "detail": "{\"xp\":321,\"rankIdx\":2,\"totalScans\":9,\"totalSlings\":3,\"totalRelics\":1,\"totalEvades\":2,\"totalContracts\":4,\"totalUpgrades\":2,\"totalHatched\":1}"
+      },
+      {
+        "id": "deep_equal:sf_quality_profile",
+        "ok": true,
+        "detail": "\"2k\""
+      },
+      {
+        "id": "deep_equal:sf_rolls_v1",
+        "ok": true,
+        "detail": "7"
+      },
+      {
+        "id": "deep_equal:sf_secured_credits_v1",
+        "ok": true,
+        "detail": "4774"
+      },
+      {
+        "id": "deep_equal:sf_ship_upgrades_v1",
+        "ok": true,
+        "detail": "{\"engineSpeed\":2,\"fuelCapacity\":4,\"burnEfficiency\":3,\"shieldHarmonics\":2,\"deepRadar\":5,\"tractorBeam\":4}"
+      },
+      {
+        "id": "deep_equal:sf_total_focus_v1",
+        "ok": true,
+        "detail": "123"
+      },
+      {
+        "id": "deep_equal:sf_unopened_cores_v1",
+        "ok": true,
+        "detail": "5"
+      },
+      {
+        "id": "deep_equal:starfield_codex_v1",
+        "ok": true,
+        "detail": "{\"tesseract\":{\"time\":1,\"travel\":2},\"pulsar_wx\":{\"time\":9,\"travel\":44}}"
+      },
+      {
+        "id": "deep_equal:starfield_fleet_custom_v1",
+        "ok": true,
+        "detail": "{\"hull\":2,\"trail\":3,\"updatedAt\":1700000000000}"
+      },
+      {
+        "id": "deep_equal:starfield_focus_v1",
+        "ok": true,
+        "detail": "{\"totalFocusMinutes\":123,\"completedVoyages\":2,\"failedVoyages\":1,\"currentStreak\":3,\"bestStreak\":5,\"unlockedRewards\":{\"hull_titan\":true,\"trail_golden\":true,\"relic_focus\":false},\"history\":[{\"date\":\"2026-"
+      },
+      {
+        "id": "no_field_missing_after_import",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "id": "key_count_matches",
+        "ok": true,
+        "detail": "19"
+      },
+      {
+        "id": "all_19_fields_deep_equal",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "id": "second_pass_no_repairs",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "failed": [],
+    "page_errors": [],
+    "console_errors": [],
+    "info": {
+      "startup": {
+        "status": "ok",
+        "ok": true,
+        "present": 19,
+        "missing": 0,
+        "repaired": [],
+        "created": 0
+      },
+      "second_pass_repaired": []
+    },
+    "error": null
+  },
+  "self_test": null,
+  "findings": [
+    {
+      "id": "page_codex_discover_before_init",
+      "severity": "high",
+      "owner": "starfield.html (main file, out of W9 write scope)",
+      "sites": [
+        "starfield.html:22677  Codex.init(); PhotoStudio.init(); GameSettings.init();  <- inside the #begin click handler",
+        "starfield.html:10718-10722  Codex.init() is the ONLY place that loads starfield_codex_v1",
+        "starfield.html:10738-10743  Codex.discover() writes JSON.stringify(this.discovered) wholesale",
+        "starfield.html:10836-10855 + starfield.html:14127  drawWorld() -> checkCelestialEncounter() -> discover() runs in the intro render loop, before BEGIN"
+      ],
+      "summary": "Codex loads starfield_codex_v1 only when the player presses BEGIN, but discover() can fire during the intro render loop. The first celestial encounter before BEGIN rewrites the key from the still-empty in-memory map, silently dropping every stored discovery -- including a value StarfieldSaveManager just repaired. Measured: module repair write at t=11..15ms, page discover() write at t=3560ms replacing {good,bad,flag} with {super_earth}; no page-side getItem of the key was observed before that write.",
+      "impact": "W9 repair of starfield_codex_v1 is correct but not durable on its own; the wipe also destroys legitimate player discoveries on any load where an encounter happens before BEGIN (pre-existing Build 213 bug, independent of W9).",
+      "main_file_fix_a": "Load the codex at boot instead of at BEGIN -- call Codex.init() right after the W9 boot call, and drop the copy inside the #begin handler.",
+      "snippet_a": "<script src=\"src/sf-save-manager.js\"></script>\n<script>\n  try { window.StarfieldSaveManager.validateAll(); } catch (e) {}\n  try { if (window.Codex && Codex.init) Codex.init(); } catch (e) {}\n</script>",
+      "main_file_fix_b": "Or make discover() merge the stored map before writing (defensive, keeps BEGIN wiring).",
+      "snippet_b": "  discover(id, name) {\n    if (this.discovered[id]) return;\n    /* W9: never overwrite stored discoveries with a not-yet-loaded map */\n    try {\n      const stored = JSON.parse(localStorage.getItem('starfield_codex_v1') || '{}');\n      if (stored && typeof stored === 'object') this.discovered = Object.assign(stored, this.discovered);\n    } catch (e) {}\n    this.discovered[id] = { time: Date.now(), travel: Math.round(travel) };\n    try { localStorage.setItem('starfield_codex_v1', JSON.stringify(this.discovered)); } catch (_) {}\n"
+    }
+  ],
+  "totals": {
+    "scenarios_passed": 12,
+    "scenarios_total": 12,
+    "assertions_passed": 276,
+    "assertions_total": 276,
+    "roundtrip_passed": true
+  },
+  "status": "PASS",
+  "duration_sec": 53.0
+}
