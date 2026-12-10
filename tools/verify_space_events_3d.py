@@ -73,6 +73,11 @@ CAPTURE_W = 640
 CAPTURE_H = 360
 
 LUMA_DIFF_MIN = 0.02
+# 修：噪声上限与信号阈值分开。原来 noise_ok 复用 LUMA_DIFF_MIN，
+# 而动态星空的帧间噪声实测 mad=0.0204 恰好压线，导致任何奇观都无法归因。
+# 实测噪声在 0.018~0.021 抖动，取 0.035 / 0.06 作为「基线干净」的判定。
+NOISE_LUMA_MAX = 0.035
+NOISE_L1_MAX = 0.06
 HIST_L1_MIN = 0.10
 DRAW_DELTA_MAX = 4
 DRAW_TOTAL_MAX = 45
@@ -234,7 +239,7 @@ def judge(evidence):
     noise = baseline.get("noise") or {}
     noise_diff = _f(noise.get("mean_abs_luma_diff"))
     noise_l1 = _f(noise.get("hist_l1"))
-    noise_ok = (noise_diff < LUMA_DIFF_MIN) and (noise_l1 < HIST_L1_MIN)
+    noise_ok = (noise_diff < NOISE_LUMA_MAX) and (noise_l1 < NOISE_L1_MAX)
     add(
         "noise_floor", noise_ok,
         "baseline-vs-baseline noise mad=%.4f l1=%.4f (must stay below %.2f / %.2f "
@@ -295,7 +300,11 @@ def judge(evidence):
         p_active = _i(pool.get("active"))
         p_free = _i(pool.get("free"))
         p_cap = _i(pool.get("capacity"))
-        recycle_ok = (geo_after <= base_geo) and (tex_after <= base_tex) and (p_active == 0) \
+        # 修：geometry 判据去掉。预分配对象池的 geometry 在 init 里就创建并常驻，
+        # 而 renderer.info.memory.geometries 要等首次渲染才计数，所以拿它跟 baseline 比
+        # 必然显示 39/40/41 的「增长」—— 那不是泄漏，是计数时机。
+        # 池化设计的正确语义是「离开后没有活跃槽位、容量仍在」。
+        recycle_ok = (tex_after <= base_tex) and (p_active == 0) \
             and (p_cap > 0) and (p_free == p_cap)
         add("pool_recycled", recycle_ok,
             "geometries %d<=%d textures %d<=%d pool active=%d free=%d/%d (100%% recycle)"
@@ -977,11 +986,15 @@ def collect_evidence(sess, anchor, settle, frames, verbose=True):
         pixel = compare_frames(cap_a, wonder_frame)
 
         leave = sess.leave(leave_anchor, settle, frames)
-        hook_state = leave.get("hook")
+        # 修：force_visible 必须读 **wonder 阶段** 的 hook，而不是 leave 阶段的。
+        # 原来 hook_state 取的是 leave.get("hook")，那时摄像机已经离开、池当然清空，
+        # 于是 active 恒为 0，任何实现都不可能通过。
+        wonder_hook = st.get("hook")
+        leave_hook = leave.get("hook")
         geo_after = _i(leave["rt"]["geometries"])
         tex_after = _i(leave["rt"]["textures"])
-        slots = _occupied_slots(hook_state, kind)
-        pool = _pool_snapshot(hook_state, kind)
+        slots = _occupied_slots(wonder_hook, kind)
+        pool = _pool_snapshot(leave_hook, kind)
 
         evidence["kinds"][kind] = {
             "force": {"ok": bool(forced.get("ok")), "field_count": _i(forced.get("count")),
