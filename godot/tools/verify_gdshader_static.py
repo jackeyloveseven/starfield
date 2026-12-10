@@ -20,8 +20,20 @@ The built-in whitelist is a single Godot 4 set, so stage-specific availability
 (for example fragment-only vs light()-only built-ins) is NOT enforced, and the
 rule set cannot prove that a shader compiles. Compile on a Godot host for that.
 
+W12 addition -- headless compile-harness coverage:
+  godot/shaders/celestial_planet.gdshader is not referenced by any .tscn, so the
+  scene-load CI path never compiled it. tests/test_shaders_compile.gd loads every
+  shader explicitly on a Godot host; this tool now also asserts that the harness
+  and godot/shaders/*.gdshader can never drift apart:
+
+    * every res://shaders/<name>.gdshader path mentioned in the harness exists
+    * every .gdshader file on disk is mentioned in the harness
+    * the harness keeps the detection markers it needs to fail the build
+    * the harness itself is balanced, TAB-indented and has well-formed func headers
+
 Usage:
   python godot/tools/verify_gdshader_static.py --check [file ...]
+  python godot/tools/verify_gdshader_static.py --harness
   python godot/tools/verify_gdshader_static.py --self-test
   python godot/tools/verify_gdshader_static.py --check --self-test
 
@@ -33,6 +45,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -659,26 +672,274 @@ def run_self_test():
     return True
 
 
+# ---------------------------------------------------------------------------
+# W12: headless compile-harness coverage (tests/test_shaders_compile.gd)
+#
+# The structural rules above cannot prove compilation, and
+# godot/shaders/celestial_planet.gdshader has no .tscn reference, so the
+# scene-driven CI path never compiled it. tests/test_shaders_compile.gd loads
+# every shader explicitly on a Godot host; the checks below keep that harness and
+# the shader directory from drifting apart.
+# ---------------------------------------------------------------------------
+
+HARNESS_RELATIVE = Path("tests") / "test_shaders_compile.gd"
+SHADER_REF_RE = re.compile(r"res://shaders/([A-Za-z0-9_.\-]+\.gdshader)")
+
+HARNESS_REQUIRED_MARKERS = (
+    "extends SceneTree",
+    "get_shader_uniform_list",
+    "SHADER ERROR",
+    "quit(1)",
+    "quit(0)",
+)
+
+
+def strip_gdscript_literals(text):
+    """Blank out '#' comments and string literals, keeping newlines."""
+    out = []
+    i = 0
+    n = len(text)
+    quote = ""
+    while i < n:
+        ch = text[i]
+        if quote:
+            if ch == "\\" and i + 1 < n:
+                out.append("  ")
+                i += 2
+                continue
+            if ch == quote:
+                quote = ""
+            out.append("\n" if ch == "\n" else " ")
+            i += 1
+            continue
+        if ch == "#":
+            while i < n and text[i] != "\n":
+                out.append(" ")
+                i += 1
+            continue
+        if ch == '"' or ch == "'":
+            quote = ch
+            out.append(" ")
+            i += 1
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def check_gdscript_source(text):
+    """Conservative GDScript shape lint for the harness script."""
+    errors = []
+    warnings = []
+    clean = strip_gdscript_literals(text)
+    errors.extend(check_balance(clean))
+    original_lines = text.split("\n")
+    clean_lines = clean.split("\n")
+    for position in range(len(clean_lines)):
+        body = clean_lines[position].strip()
+        if not body:
+            continue
+        raw = original_lines[position] if position < len(original_lines) else ""
+        indent = raw[:len(raw) - len(raw.lstrip())]
+        if " " in indent:
+            errors.append(Issue("ERROR", position + 1,
+                                "GDScript indentation must use TABs only, found spaces"))
+        if body.startswith("func ") and not raw.rstrip().endswith(":"):
+            errors.append(Issue("ERROR", position + 1,
+                                "a 'func' signature must end with ':' on the same line"))
+    return errors, warnings
+
+
+def resolve_shader_dir():
+    return Path(__file__).resolve().parents[1] / "shaders"
+
+
+def resolve_harness_path():
+    return Path(__file__).resolve().parents[1] / HARNESS_RELATIVE
+
+
+def repo_relative_label(path):
+    try:
+        return path.resolve().relative_to(Path(__file__).resolve().parents[2]).as_posix()
+    except ValueError:
+        return str(path)
+
+
+def check_harness_coverage(harness_text, shader_dir):
+    """Return (errors, warnings) for the headless shader compile harness."""
+    errors = []
+    warnings = []
+    if harness_text is None:
+        errors.append(Issue("ERROR", 0,
+                            "headless shader harness is missing: %s"
+                            % HARNESS_RELATIVE.as_posix()))
+        return errors, warnings
+
+    source_errors, _source_warnings = check_gdscript_source(harness_text)
+    errors.extend(source_errors)
+
+    referenced = []
+    referenced_line = {}
+    for match in SHADER_REF_RE.finditer(harness_text):
+        name = match.group(1)
+        if name not in referenced:
+            referenced.append(name)
+            referenced_line[name] = line_of(harness_text, match.start())
+
+    on_disk = []
+    if shader_dir.is_dir():
+        on_disk = sorted(path.name for path in shader_dir.glob("*.gdshader"))
+    if not on_disk:
+        errors.append(Issue("ERROR", 0,
+                            "no .gdshader file found under %s" % shader_dir.as_posix()))
+    for name in referenced:
+        if name not in on_disk:
+            errors.append(Issue("ERROR", referenced_line.get(name, 0),
+                                "harness references res://shaders/%s but that file does not exist"
+                                % name))
+    for name in on_disk:
+        if name not in referenced:
+            errors.append(Issue("ERROR", 1,
+                                "shader '%s' is never loaded by the headless harness" % name))
+    for marker in HARNESS_REQUIRED_MARKERS:
+        if marker not in harness_text:
+            errors.append(Issue("ERROR", 0,
+                                "harness must contain the marker '%s'" % marker))
+    return errors, warnings
+
+
+def print_harness_report(label, errors, warnings, on_disk, referenced):
+    status = "FAIL" if errors else "PASS"
+    print("[HARNESS] %s" % label)
+    print("    result: %s (%d error(s), %d warning(s))"
+          % (status, len(errors), len(warnings)))
+    print("    shader files on disk: %d | referenced by the harness: %d"
+          % (len(on_disk), len(referenced)))
+    for name in on_disk:
+        print("    %-10s res://shaders/%s"
+              % ("[COVERED]" if name in referenced else "[MISSING]", name))
+    for issue in warnings:
+        print("    %s" % issue)
+    for issue in errors:
+        print("    %s" % issue)
+    return status == "PASS"
+
+
+def run_harness_check():
+    harness_path = resolve_harness_path()
+    shader_dir = resolve_shader_dir()
+    harness_text = None
+    if harness_path.is_file():
+        harness_text = harness_path.read_text(encoding="utf-8", errors="replace")
+    errors, warnings = check_harness_coverage(harness_text, shader_dir)
+    on_disk = []
+    if shader_dir.is_dir():
+        on_disk = sorted(path.name for path in shader_dir.glob("*.gdshader"))
+    referenced = []
+    if harness_text:
+        referenced = sorted(set(SHADER_REF_RE.findall(harness_text)))
+    return print_harness_report(
+        repo_relative_label(harness_path), errors, warnings, on_disk, referenced)
+
+
+GOOD_HARNESS_SOURCE = """@tool
+extends SceneTree
+
+const SHADER_PATHS = [
+\t"res://shaders/a.gdshader",
+\t"res://shaders/b.gdshader",
+]
+
+func _init() -> void:
+\tfor path in SHADER_PATHS:
+\t\tvar shader := load(path) as Shader
+\t\tvar uniforms := shader.get_shader_uniform_list()
+\t\tprint("SHADER ERROR" if uniforms.is_empty() else "loaded")
+\tquit(1)
+\tquit(0)
+"""
+
+HARNESS_SELFTEST_CASES = (
+    ("harness_complete", GOOD_HARNESS_SOURCE, ("a.gdshader", "b.gdshader"), None),
+    ("harness_uncovered_shader", GOOD_HARNESS_SOURCE,
+     ("a.gdshader", "b.gdshader", "c.gdshader"),
+     "never loaded by the headless harness"),
+    ("harness_missing_shader_file", GOOD_HARNESS_SOURCE, ("a.gdshader",),
+     "does not exist"),
+    ("harness_missing_marker",
+     GOOD_HARNESS_SOURCE.replace("SHADER ERROR", "shader failure"),
+     ("a.gdshader", "b.gdshader"), "must contain the marker"),
+    ("harness_space_indent",
+     GOOD_HARNESS_SOURCE.replace("\tfor path", "    for path"),
+     ("a.gdshader", "b.gdshader"), "TABs only"),
+    ("harness_missing_script", None, ("a.gdshader",), "harness is missing"),
+)
+
+
+def run_harness_self_test():
+    print("[SELFTEST] running %d harness-coverage cases"
+          % len(HARNESS_SELFTEST_CASES))
+    failures = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for index, case in enumerate(HARNESS_SELFTEST_CASES, 1):
+            case_name, harness_text, disk_files, expected = case
+            shader_dir = Path(tmp) / ("case_%02d" % index) / "shaders"
+            shader_dir.mkdir(parents=True, exist_ok=True)
+            for name in disk_files:
+                (shader_dir / name).write_text("shader_type spatial;\n", encoding="utf-8")
+            errors, warnings = check_harness_coverage(harness_text, shader_dir)
+            haystack = " ".join(str(issue) for issue in errors) + " " + " ".join(
+                str(issue) for issue in warnings)
+            if expected is None:
+                ok = not errors
+            else:
+                ok = expected in haystack
+            if not ok:
+                failures += 1
+            print("[SELFTEST] harness %02d %-26s expected=%-30s %s"
+                  % (index, case_name, expected or "<no error>",
+                     "OK" if ok else "MISMATCH"))
+            if not ok:
+                for issue in errors:
+                    print("[SELFTEST]     error: %s" % issue)
+    if failures:
+        print("[SELFTEST] FAIL: %d/%d harness cases did not behave as expected"
+              % (failures, len(HARNESS_SELFTEST_CASES)))
+        return False
+    print("[SELFTEST] PASS: all %d harness cases behaved as expected"
+          % len(HARNESS_SELFTEST_CASES))
+    return True
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Static structural validator for Godot 4 .gdshader files")
     parser.add_argument("--check", action="store_true",
                         help="validate shader files (default: godot/shaders/*.gdshader)")
+    parser.add_argument("--harness", action="store_true",
+                        help="assert tests/test_shaders_compile.gd covers every .gdshader file")
     parser.add_argument("--self-test", action="store_true",
                         help="run the built-in illegal/legal shader assertion cases")
     parser.add_argument("files", nargs="*", help="explicit .gdshader files to validate")
     args = parser.parse_args(argv)
 
-    if not args.check and not args.self_test and not args.files:
+    if not args.check and not args.self_test and not args.files and not args.harness:
         args.check = True
+        args.harness = True
+    if args.check and not args.files:
+        # A shader set that is not exercised on a Godot host is not verified, so
+        # the default --check run always audits the headless harness too.
+        args.harness = True
 
-    print("STARFIELD // W11 STATIC GDSHADER VALIDATOR")
+    print("STARFIELD // W11 STATIC GDSHADER VALIDATOR + W12 HEADLESS HARNESS COVERAGE")
     print("ENV-LIMITED: no Godot executable is available here, so shaders are NOT compiled;")
-    print("             only static structural rules are verified. Compile once on a Godot host.")
+    print("             only static structural rules are verified. Compile once on a Godot host:")
+    print("             godot --headless --path godot -s res://tests/test_shaders_compile.gd")
     overall = True
 
     if args.self_test:
         overall = run_self_test() and overall
+        overall = run_harness_self_test() and overall
 
     if args.check or args.files:
         targets = [Path(f) for f in args.files] if args.files else resolve_default_targets()
@@ -703,6 +964,9 @@ def main(argv=None):
         print("[CHECK] summary: %d/%d file(s) passed" % (passed, len(file_results)))
         if not all(file_results):
             overall = False
+
+    if args.harness:
+        overall = run_harness_check() and overall
 
     print("RESULT: %s" % ("PASS" if overall else "FAIL"))
     return 0 if overall else 1

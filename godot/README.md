@@ -59,7 +59,10 @@ starfield-godot/
 │   ├── celestial_planet.gdshader        # 过程式大气散射行星着色器
 │   └── origami_paper.gdshader           # 半透和纸次表面散射折纸着色器
 ├── tests/
-│   └── test_engine_headless.gd          # 无头（Headless）自动化物理与场景校验测试
+│   ├── test_engine_headless.gd          # 无头（Headless）自动化物理与场景校验测试
+│   └── test_shaders_compile.gd          # 无头强制编译全部 3 个 .gdshader 的着色器编译门
+├── tools/
+│   └── verify_gdshader_static.py        # 无 Godot 环境下的 .gdshader 结构校验 + 编译门覆盖断言
 ├── export_presets.cfg                   # Android APK 与 Windows 导出配置
 ├── project.godot                        # Godot 4.3 项目主配置（Vulkan Mobile, 144Hz）
 ├── run_native.py                        # 本地环境一键启动运行器
@@ -75,6 +78,8 @@ starfield-godot/
 ```powershell
 python d:\items\code\godot-bin\run_godot.py --headless --path "d:\items\code\starfield-godot" -s "res://tests/test_engine_headless.gd"
 ```
+
+> 注意：场景加载路径只会编译被场景引用的着色器（当前 2 个）；`celestial_planet.gdshader` 由 `tests/test_shaders_compile.gd` 单独覆盖，见下一节《着色器验证》。
 
 **测试输出：**
 ```
@@ -110,6 +115,86 @@ python d:\items\code\godot-bin\run_godot.py --headless --path "d:\items\code\sta
  ALL GODOT 4.3 NATIVE TESTS PASSED! ENGINE PORT VERIFIED 100%
 =================================================================
 ```
+
+---
+
+## 🧩 着色器验证 (Shader verification)
+
+### 问题：`celestial_planet.gdshader` 没有被任何场景引用
+
+三个着色器里，只有 `black_hole.gdshader` 与 `origami_paper.gdshader` 被 `scenes/main.tscn` 通过 `ShaderMaterial` 引用；`celestial_planet.gdshader` 只出现在文档里，没有任何 `.tscn` / `.gd` 加载它。因此「场景加载顺带编译」的旧 CI 路径**从来没有编译过它**，等于没验证。
+
+处理方式：不往主场景乱挂材质，而是新增 `tests/test_shaders_compile.gd`，在 headless 下**按路径显式加载全部三个着色器**，强制走引擎的着色器前端。
+
+### 三层验证，各自能证明什么
+
+| 层级 | 命令 | 需要 Godot | 能证明 | 不能证明 |
+| :--- | :--- | :--- | :--- | :--- |
+| 1. 静态结构 | `python godot/tools/verify_gdshader_static.py --check --self-test` | 不需要 | 语法结构、uniform/hint 合法性、无 WebGL/GLSL-ES 残留，以及「每个 `.gdshader` 都被编译门覆盖」 | 真正的编译是否通过 |
+| 2. Headless 强制编译 | `godot --headless --path godot -s res://tests/test_shaders_compile.gd` | 需要 4.3 | 引擎着色器前端解析通过；uniform 表与源码声明一致（编译失败则表为空/缺失 → 退出码 1） | GPU 驱动层 pipeline 创建、真实画面 |
+| 3. 真 GPU 机器 | 编辑器/工程启动，或下文的 stderr 门 | 需要 4.3 + 显卡 | 函数体内部的语义错误、SPIR-V/Vulkan 链接、移动端表现 | —— |
+
+### 为什么 headless 也能编译
+
+`--headless` 只把显示/音频换成了 headless 驱动，渲染端落到 dummy 渲染器；而 Godot 4.3 的 dummy 渲染器**仍然运行真实的 `ShaderCompiler`**（`servers/rendering/dummy/storage/material_storage.cpp` 的 `shader_set_code()` 会调用 `ShaderCompiler::compile()` 并记录 uniform 表），所以 `Shader.get_shader_uniform_list()` 在 headless 下返回的是真实编译产物，不是空 stub。这也是本仓库敢用 headless 做编译门的原因。
+
+### 在装了 Godot 4.3 的机器上应执行的命令
+
+```powershell
+# 0) 进入仓库根目录
+cd <repo-root>
+
+# 1) 静态校验（无 Godot 也能跑；含编译门覆盖断言与 6 条自检用例）
+python godot/tools/verify_gdshader_static.py --check --self-test
+#    只跑覆盖断言：python godot/tools/verify_gdshader_static.py --harness
+
+# 2) 强制编译全部着色器（建议接入 CI 的一步）
+godot --headless --path godot -s res://tests/test_shaders_compile.gd
+echo $LASTEXITCODE          # PowerShell: 0 = PASS, 1 = 至少一个 SHADER ERROR
+
+# 3) 可选更严格门：连函数体内部的语义错误也拦住
+godot --headless --path godot -s res://tests/test_shaders_compile.gd 2>&1 | tee shader_check.log
+Select-String -Path shader_check.log -Pattern "Shader compilation failed" -Quiet
+
+# 4) 真 GPU 机器上的最终确认（唯一能证明 GPU pipeline 的方式）
+godot --path godot --editor   # 打开工程 -> 新建场景 -> SphereMesh + ShaderMaterial(celestial_planet) 肉眼确认
+```
+
+**预期输出**（`tests/test_shaders_compile.gd`，uniform 数量与源码声明逐一对齐）：
+
+```text
+[SHADER] res://shaders/black_hole.gdshader
+    shader_type             : spatial (Shader.MODE_SPATIAL)
+    uniform count (source)  : 8
+    uniform count (engine)  : 8
+[SHADER] res://shaders/celestial_planet.gdshader
+    uniform count (source)  : 13
+    uniform count (engine)  : 13
+[SHADER] res://shaders/origami_paper.gdshader
+    uniform count (source)  : 7
+    uniform count (engine)  : 7
+[COVERAGE] coverage: 3/3 .gdshader file(s) exercised
+ RESULT: PASS - 3 shader file(s) reached the shader frontend
+```
+
+任一着色器编译失败时，脚本会打印 `SHADER ERROR: <path>: ...` 并以退出码 1 结束；新增的 `.gdshader` 若没被写进 `SHADER_PATHS`，覆盖断言同样会直接 FAIL（静态校验第 1 层就会拦住）。
+
+### 为什么没有新建 `scenes/shader_preview.tscn`
+
+- 导出预设是 `export_filter="all_resources"`，任何新增 `.tscn` 都会被打进 APK/EXE（体积与导入开销增加），但对 CI 没有收益：导出流程只做资源打包，**不会编译着色器**，所以 preview 场景并不能让 CI 提前发现编译错误。
+- 真正解决「没被编译过」的是第 2 层的 headless 编译门（按 shader 路径显式 `load()`，与场景引用无关）。
+- 如果将来确实需要可视化预览，建议单独建场景并用导出预设的 `exclude_filter` 排除；本次不做，避免改变包体与导出行为。
+
+### CI 接线（本次未改 workflow）
+
+`godot/.github/workflows/godot-build.yml` 目前只跑 `test_engine_headless.gd`，而该测试只顺带编译了被场景引用的 2 个着色器。建议在 "Run Headless Engine & Physics Tests" 之后追加一步：
+
+```yaml
+      - name: Compile All Shaders (Headless)
+        run: godot -v --headless --path . -s res://tests/test_shaders_compile.gd
+```
+
+本次任务的写范围不含 `.github/workflows/*`，因此只在此记录建议，未改动流水线文件。
 
 ---
 
