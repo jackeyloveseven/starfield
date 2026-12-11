@@ -1659,7 +1659,35 @@ function setupUI() {
     showToast(`🎲 已生成新星球生态 · 种子: ${PlanetConfig.seed.toString(16).toUpperCase()}`);
   });
 
-  // Export 4K Wallpaper
+  // Build 215 W15：任意尺寸导出。渲染器已开 preserveDrawingBuffer，
+// 所以 toDataURL 能拿到像素；这里临时改尺寸、渲染一帧、抓图、还原，
+// 于是同一个场景可以导出 2K 或 4K，而不受屏幕分辨率限制。
+function exportPlanetPNG(size) {
+  const px = Math.max(256, Math.min(4096, Math.round(size || 2048)));
+  const prevW = renderer.domElement.width;
+  const prevH = renderer.domElement.height;
+  const prevRatio = renderer.getPixelRatio();
+  try {
+    renderer.setPixelRatio(1);
+    renderer.setSize(px, px, false);
+    if (camera && camera.isPerspectiveCamera) {
+      camera.aspect = 1;
+      camera.updateProjectionMatrix();
+    }
+    renderer.render(scene, camera);
+    return renderer.domElement.toDataURL('image/png');
+  } finally {
+    renderer.setPixelRatio(prevRatio);
+    renderer.setSize(prevW, prevH, false);
+    if (camera && camera.isPerspectiveCamera) {
+      camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      camera.updateProjectionMatrix();
+    }
+  }
+}
+try { window.__sfExportPNG = exportPlanetPNG; } catch (e) {}
+
+// Export 4K Wallpaper
   document.getElementById('btn-export-photo').addEventListener('click', () => {
     renderer.render(scene, camera);
     const dataURL = renderer.domElement.toDataURL('image/png');
