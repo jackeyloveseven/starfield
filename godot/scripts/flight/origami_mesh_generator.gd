@@ -26,10 +26,15 @@ func build_base_mesh() -> void:
 		Vector3(0.0, 0.35 * height_scale, 1.3 * body_length),       # 3: Tail (+Z)
 		Vector3(wingspan * 0.5, 0.25 * height_scale, -0.05),        # 4: Left Wing Tip
 		Vector3(-wingspan * 0.5, 0.25 * height_scale, -0.05),       # 5: Right Wing Tip
-		Vector3(0.0, -0.45 * height_scale, 0.0)                      # 6: Keel Bottom
+		Vector3(0.0, -0.45 * height_scale, 0.0),                     # 6: Keel Bottom
+		Vector3(wingspan * 0.25, 0.12 * height_scale, -0.6),        # 7: Left Wing Mid
+		Vector3(-wingspan * 0.25, 0.12 * height_scale, -0.6),       # 8: Right Wing Mid
+		Vector3(wingspan * 0.14, 0.05 * height_scale, 0.10),        # 9: Left Wing Root
+		Vector3(-wingspan * 0.14, 0.05 * height_scale, 0.10),       # 10: Right Wing Root
+		Vector3(0.0, 0.20 * height_scale, 0.85)                      # 11: Tail Mid
 	])
 
-	# Single-sided clean 10-facet topology (Double-sided lighting handled by shader)
+	# Single-sided 18-facet topology (10 base + 8 detail folds) (Double-sided lighting handled by shader)
 	_indices = PackedInt32Array([
 		1, 4, 2,   # Left Wing Front Facet
 		2, 4, 3,   # Left Wing Aft Facet
@@ -40,7 +45,16 @@ func build_base_mesh() -> void:
 		2, 6, 3,   # Tail Keel Bottom
 		1, 6, 2,   # Throat Fold
 		4, 6, 2,   # Left Wing Keel Fold
-		5, 2, 6    # Right Wing Keel Fold
+		5, 2, 6,   # Right Wing Keel Fold
+		# --- Build 215 W16：从 10 面补到 18 面（翼中折/翼根收/尾羽折）---
+		7, 4, 2,   # Left Wing Mid Front
+		7, 2, 9,   # Left Wing Mid Inner
+		9, 2, 3,   # Left Wing Root to Tail
+		8, 5, 2,   # Right Wing Mid Front
+		8, 2, 10,  # Right Wing Mid Inner
+		10, 3, 2,  # Right Wing Root to Tail
+		3, 11, 2,  # Tail Feather Upper Fold
+		11, 6, 3   # Tail Feather Lower Fold
 	])
 
 	update_surface()
