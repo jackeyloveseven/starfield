@@ -40471,6 +40471,31 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
   // ==========================================================================
   window.__sfChain = {
     active: null,      // { chainId, nodeId, depth, bond, log: [] }
+    KEY: 'sf_chain_state_v1',
+
+    // Build 215 W14：把进行中的链状态落到 localStorage，刷新或掉线后能续上。
+    // 这里刻意不经 StarfieldSaveManager —— 它是 19 个既有 key 的自愈引擎，
+    // 新增 key 需要登记 schema；链状态是短生命周期的运行时快照，单独一个 key 更干净。
+    _save() {
+      try {
+        if (this.active) localStorage.setItem(this.KEY, JSON.stringify(this.active));
+        else localStorage.removeItem(this.KEY);
+      } catch (e) {}
+    },
+
+    restore() {
+      try {
+        const raw = localStorage.getItem(this.KEY);
+        if (!raw) return false;
+        const s = JSON.parse(raw);
+        if (!s || !s.chainId || !s.nodeId) return false;
+        const chain = this._find(s.chainId);
+        if (!chain || !(chain.nodes || {})[s.nodeId]) { localStorage.removeItem(this.KEY); return false; }
+        this.active = { chainId: s.chainId, nodeId: s.nodeId, depth: s.depth || 0,
+                        bond: s.bond || 0, log: s.log || [] };
+        return true;
+      } catch (e) { return false; }
+    },
 
     _all() {
       const d = window.SF_CHAINS_30;
@@ -40489,6 +40514,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       const chain = this.pick(travel);
       if (!chain) return null;
       this.active = { chainId: chain.id, nodeId: chain.start, depth: 0, bond: 0, log: [] };
+      this._save();
       return this.current();
     },
 
@@ -40545,14 +40571,16 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         const ending = br.ending || br.hiddenEnding || null;
         const out = { ok: true, done: true, ending: ending, bond: this.active.bond, log: this.active.log.slice() };
         this.active = null;
+        this._save();
         return out;
       }
       this.active.nodeId = nextId;
+      this._save();
       const nxt = this.current();
       return { ok: true, done: false, node: nxt ? nxt.node : null, bond: this.active.bond };
     },
 
-    reset() { this.active = null; },
+    reset() { this.active = null; this._save(); },
 
     state() {
       const cur = this.current();
