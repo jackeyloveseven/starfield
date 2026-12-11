@@ -19411,7 +19411,15 @@ const StarfieldFuelEngine = {
         const burn = isWarping
           ? (this.warpBurnMultiplier * this.burnEfficiency) * Math.max(0.35, 1 - _warpSave)
           : (this.baseCruiseBurn * this.burnEfficiency);
-        this.fuel = Math.max(0, this.fuel - dt * burn + dt * this.solarTrickle);
+        // Build 215 W14：楔形突防阵型曲速油耗 -12%。
+    // 乘在 burn 上而不是直接改等级，这样与 burnEfficiency 升级叠乘、互不覆盖。
+    try {
+      var _tacF = window.__sfTactics || null;
+      if (_tacF && typeof _tacF.fuelBurn === 'number' && _tacF.fuelBurn) {
+        burn *= (1 + _tacF.fuelBurn);
+      }
+    } catch (eF) {}
+    this.fuel = Math.max(0, this.fuel - dt * burn + dt * this.solarTrickle);
       }
     }
     this.updateHUD();
