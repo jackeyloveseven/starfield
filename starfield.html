@@ -40506,6 +40506,101 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
   window.__sfDeepChoiceStats = { picks: {} };
 
   // ==========================================================================
+  // Build 215 W14：3 档动态远征契约（5 / 15 / 25 分钟）。
+  // 每次起航可领一份，目标由当前计数器派生（航程 / 弹弓 / 测绘），
+  // 达成后在结算卡额外发放星尘与星核碎片。纯状态机，UI 由结算卡读取。
+  // ==========================================================================
+  window.SF_Expeditions = {
+    TIERS: [
+      { id: 'short', label: '近程远征 · 5 分钟', minutes: 5,
+        goals: [{ k: 'travel', n: 6000 }, { k: 'surges', n: 1 }],
+        reward: { dust: 220, cores: 0 } },
+      { id: 'mid', label: '中程远征 · 15 分钟', minutes: 15,
+        goals: [{ k: 'travel', n: 20000 }, { k: 'surges', n: 3 }, { k: 'scans', n: 2 }],
+        reward: { dust: 540, cores: 1 } },
+      { id: 'long', label: '远程远征 · 25 分钟', minutes: 25,
+        goals: [{ k: 'travel', n: 36000 }, { k: 'surges', n: 6 }, { k: 'scans', n: 4 }],
+        reward: { dust: 960, cores: 2 } }
+    ],
+
+    active: null,
+    KEY: 'sf_expedition_v1',
+
+    _snapshot() {
+      const S = window.Starfield;
+      const st = (S && S.getState) ? S.getState() : {};
+      const P = window.SFProbe || {};
+      return { travel: (st && st.travel) || 0, surges: P.surges || 0, scans: P.scans || 0 };
+    },
+
+    tier(id) {
+      for (var i = 0; i < this.TIERS.length; i++) if (this.TIERS[i].id === id) return this.TIERS[i];
+      return null;
+    },
+
+    begin(id) {
+      var t = this.tier(id) || this.TIERS[0];
+      var s = this._snapshot();
+      this.active = { tierId: t.id, start: s, claimed: false, startedAt: Date.now() };
+      this._save();
+      return this.progress();
+    },
+
+    progress() {
+      if (!this.active) return null;
+      var t = this.tier(this.active.tierId);
+      if (!t) return null;
+      var now = this._snapshot();
+      var rows = t.goals.map(function (g) {
+        var from = (this.active.start && this.active.start[g.k]) || 0;
+        var got = Math.max(0, ((now && now[g.k]) || 0) - from);
+        return { k: g.k, need: g.n, got: got, done: got >= g.n };
+      }, this);
+      var allDone = rows.every(function (r) { return r.done; });
+      return { tierId: t.id, label: t.label, goals: rows, done: allDone, reward: t.reward };
+    },
+
+    // 达成后领取：发星尘（走 ignoreMultiplier，避免被图鉴加成再放大）
+    claim() {
+      var p = this.progress();
+      if (!p || !p.done) return { ok: false, reason: 'not-done' };
+      if (this.active && this.active.claimed) return { ok: false, reason: 'already-claimed' };
+      var ext = window.StarfieldInFlightExtraction;
+      try {
+        if (p.reward.dust && ext && ext.addSecuredCredits) ext.addSecuredCredits(p.reward.dust, true);
+        if (p.reward.cores && window.StarfieldHatch && window.StarfieldHatch.addCores) {
+          window.StarfieldHatch.addCores(p.reward.cores);
+        }
+      } catch (e) {}
+      if (this.active) this.active.claimed = true;
+      this._save();
+      return { ok: true, reward: p.reward };
+    },
+
+    _save() {
+      try {
+        if (this.active) localStorage.setItem(this.KEY, JSON.stringify(this.active));
+        else localStorage.removeItem(this.KEY);
+      } catch (e) {}
+    },
+
+    restore() {
+      try {
+        var raw = localStorage.getItem(this.KEY);
+        if (!raw) return false;
+        var s = JSON.parse(raw);
+        if (!s || !s.tierId || !s.start) return false;
+        if (!this.tier(s.tierId)) { localStorage.removeItem(this.KEY); return false; }
+        this.active = s;
+        return true;
+      } catch (e) { return false; }
+    },
+
+    reset() { this.active = null; this._save(); }
+  };
+  try { window.SF_Expeditions.restore(); } catch (eEx) {}
+
+  // ==========================================================================
   // Build 215 W14：30 条三阶段事件链的状态机。
   // 数据来自内联的 window.SF_CHAINS_30（每条链 3 节点、每节点 2 分支、共 240 条路径）。
   // 这里只做**纯状态机**：开始 / 取当前节点 / 选分支 / 应用数值后果 / 推进 / 结局。
