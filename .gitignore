@@ -25,6 +25,7 @@ starfield.built.html
 # Wave 6 next/ 现代版：node_modules 与 dist 产物不入库
 next/node_modules/
 next/dist/
+next/src/audio/dist/
 android/.gradle/
 *.apk
 

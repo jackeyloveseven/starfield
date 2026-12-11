@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Starfield M4 audio verify page</title>
+<style>
+  body { font-family: ui-monospace, monospace; background: #0b0e14; color: #cfe3ff; padding: 24px; }
+  button { font: inherit; padding: 8px 18px; background: #1d2a3d; color: #cfe3ff; border: 1px solid #3a5a80; border-radius: 6px; }
+  #status { margin-top: 14px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1 style="font-size:16px">Starfield M4 - WebAudio verify page</h1>
+<p>Minimal host page: the real graph is built from next/src/audio/dist via harness.js.</p>
+<button id="unlock" type="button">unlock audio</button>
+<div id="status">booting</div>
+<script type="module">
+  import { install } from './harness.js';
+  install();
+  const status = document.getElementById('status');
+  status.textContent = 'ready';
+  document.getElementById('unlock').addEventListener('click', () => {
+    status.textContent = 'unlock-clicked';
+  });
+</script>
+</body>
+</html>

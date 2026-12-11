@@ -1,0 +1,518 @@
+{
+  "build": true,
+  "browser": "chrome",
+  "gesture": {
+    "unlocked": true,
+    "gestureFired": true,
+    "state": "running",
+    "gestureBound": true,
+    "unlockAttempts": 0
+  },
+  "run": {
+    "ok": true,
+    "errors": [],
+    "pageErrors": [],
+    "results": {
+      "normal": {
+        "scenario": "normal",
+        "stats": {
+          "peak": 0.17701774835586548,
+          "rms": 0.03467621850040041,
+          "samples": 139200,
+          "nonZero": 138849
+        },
+        "revealAt": 1.875,
+        "compressor": {
+          "isNode": true,
+          "thresholdDb": -18,
+          "kneeDb": 12,
+          "ratio": 4,
+          "attackSeconds": 0.003000000026077032,
+          "releaseSeconds": 0.25
+        },
+        "compressorCounters": 1,
+        "busCount": 4,
+        "ceiling": 0.85,
+        "masterGain": 0.8500000238418579,
+        "drone": {
+          "enabled": true,
+          "freqA": 62.08300018310547,
+          "freqB": 62.542415618896484,
+          "cutoffHz": 238.16000366210938,
+          "tone": 0.025714000687003136,
+          "tide": 0.65,
+          "lfoHz": 0.041999999433755875
+        },
+        "echo": {
+          "bpm": 96,
+          "beatSeconds": 0.625,
+          "feedback": 0.42,
+          "feedbackStable": true,
+          "delaySeconds": 0.46875,
+          "dampingHz": 2400,
+          "wet": 0.5,
+          "dry": 0.85,
+          "voices": 0,
+          "maxVoices": 6,
+          "notesPlayed": 5,
+          "notesSkipped": 0
+        },
+        "harp": {
+          "tier": "epic",
+          "layer": {
+            "notes": 7,
+            "scaleOffset": 5,
+            "strumSeconds": 0.062,
+            "shimmer": true,
+            "sub": false
+          },
+          "voices": 2,
+          "maxVoices": 16,
+          "reveals": 1,
+          "skipped": 0,
+          "lastStart": 1.875,
+          "lastEnd": 3.109,
+          "ducked": true
+        },
+        "context": {
+          "contextKind": "offline",
+          "sampleRate": 48000,
+          "state": "closed",
+          "created": 90,
+          "released": 55,
+          "live": 35,
+          "compressors": 1,
+          "gestureBound": false,
+          "unlockAttempts": 0
+        }
+      },
+      "mute": {
+        "scenario": "mute",
+        "preMute": {
+          "peak": 0.18717308342456818,
+          "rms": 0.03374502711174523,
+          "samples": 67200,
+          "nonZero": 66845
+        },
+        "tail": {
+          "peak": 0,
+          "rms": 0,
+          "samples": 43200,
+          "nonZero": 0
+        },
+        "targetGain": 0,
+        "finalGain": 0,
+        "foreground": false,
+        "ceiling": 0.85,
+        "muteRampSeconds": 0.15
+      },
+      "clipping": {
+        "scenario": "clipping",
+        "stats": {
+          "peak": 1.8903961181640625,
+          "rms": 0.7140244841607097,
+          "samples": 57600,
+          "nonZero": 57544
+        },
+        "compressor": null,
+        "hasCompressor": false,
+        "ceiling": 1.65
+      },
+      "burst": {
+        "scenario": "burst",
+        "stats": {
+          "peak": 0.25580036640167236,
+          "rms": 0.02933971430632099,
+          "samples": 192000,
+          "nonZero": 191634
+        },
+        "echo": {
+          "bpm": 96,
+          "beatSeconds": 0.625,
+          "feedback": 0.42,
+          "feedbackStable": true,
+          "delaySeconds": 0.46875,
+          "dampingHz": 2400,
+          "wet": 0.5,
+          "dry": 0.85,
+          "voices": 0,
+          "maxVoices": 6,
+          "notesPlayed": 6,
+          "notesSkipped": 24
+        },
+        "voicesAfter": 0,
+        "context": {
+          "contextKind": "offline",
+          "sampleRate": 48000,
+          "state": "closed",
+          "created": 45,
+          "released": 24,
+          "live": 21,
+          "compressors": 1,
+          "gestureBound": false,
+          "unlockAttempts": 0
+        }
+      },
+      "prepare": {
+        "initialState": "running",
+        "gestureBound": true,
+        "unlockAttempts": 0,
+        "busCount": 4,
+        "hasCompressor": true,
+        "compressor": {
+          "isNode": true,
+          "thresholdDb": -18,
+          "kneeDb": 12,
+          "ratio": 4,
+          "attackSeconds": 0.003000000026077032,
+          "releaseSeconds": 0.25
+        }
+      },
+      "gesture": {
+        "unlocked": true,
+        "gestureFired": true,
+        "state": "running",
+        "gestureBound": true,
+        "unlockAttempts": 0
+      },
+      "live": {
+        "scenario": "live",
+        "contextState": "running",
+        "clockAdvance": 0.25866666666666666,
+        "suspendedWorked": true,
+        "suspendedState": "suspended",
+        "assertThrew": true,
+        "resumed": true,
+        "resumedState": "running",
+        "toggleCreatedDelta": 0,
+        "toggleLiveDelta": 0,
+        "globalToggleCreatedDelta": 0,
+        "globalChurnCreatedDelta": 24,
+        "globalCompressors": 4,
+        "instrumented": true,
+        "muteTarget": 0,
+        "muteGain": 0,
+        "mutedForeground": false,
+        "unmutedGain": 0.8085827827453613,
+        "sliderMath": {
+          "sliderHalf": 0.25,
+          "dbQuarter": -12.041199826559248
+        },
+        "busAfter": {
+          "music": {
+            "slider": 0.5,
+            "gain": 0.3723832666873932,
+            "db": -8.580196851805564
+          },
+          "sfx": {
+            "slider": 0,
+            "gain": 0,
+            "db": -Infinity
+          },
+          "ui": {
+            "slider": 1,
+            "gain": 1,
+            "db": 0
+          },
+          "ambience": {
+            "slider": 1,
+            "gain": 1,
+            "db": 0
+          }
+        },
+        "peakVoices": 6,
+        "voicesAfter": 0,
+        "churnCreatedDelta": 24,
+        "churnLiveDelta": 0,
+        "duckDipped": 0.3548133969306946,
+        "duckRestored": 1,
+        "beforeDisposeLive": 21,
+        "closedState": "closed",
+        "liveAfterDispose": 0,
+        "echo": {
+          "bpm": 96,
+          "beatSeconds": 0.625,
+          "feedback": 0.42,
+          "feedbackStable": true,
+          "delaySeconds": 0.46875,
+          "dampingHz": 2400,
+          "wet": 0.5,
+          "dry": 0.85,
+          "voices": 0,
+          "maxVoices": 6,
+          "notesPlayed": 6,
+          "notesSkipped": 34
+        }
+      }
+    },
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "sampleRate": 48000
+  },
+  "rows": [
+    {
+      "group": "master",
+      "name": "sample peak <= 0.95",
+      "ok": true,
+      "detail": "peak=0.17701774835586548 ok",
+      "env": false
+    },
+    {
+      "group": "master",
+      "name": "peak above noise floor",
+      "ok": true,
+      "detail": "peak=0.17701774835586548 rms=0.03467621850040041",
+      "env": false
+    },
+    {
+      "group": "master",
+      "name": "DynamicsCompressorNode on master",
+      "ok": true,
+      "detail": "threshold=-18 dB ratio=4",
+      "env": false
+    },
+    {
+      "group": "master",
+      "name": "compressor params sane",
+      "ok": true,
+      "detail": "attack=0.003000000026077032s release=0.25s",
+      "env": false
+    },
+    {
+      "group": "master",
+      "name": "four buses",
+      "ok": true,
+      "detail": "busCount=4",
+      "env": false
+    },
+    {
+      "group": "mute",
+      "name": "mute target gain == 0",
+      "ok": true,
+      "detail": "targetGain=0",
+      "env": false
+    },
+    {
+      "group": "mute",
+      "name": "rendered tail exactly zero",
+      "ok": true,
+      "detail": "tailPeak=0",
+      "env": false
+    },
+    {
+      "group": "mute",
+      "name": "gain 0 after 150 ms ramp",
+      "ok": true,
+      "detail": "finalGain=0",
+      "env": false
+    },
+    {
+      "group": "mute",
+      "name": "audio present before mute",
+      "ok": true,
+      "detail": "preMutePeak=0.18717308342456818",
+      "env": false
+    },
+    {
+      "group": "echo",
+      "name": "30-combo burst peak <= 0.95",
+      "ok": true,
+      "detail": "peak=0.25580036640167236",
+      "env": false
+    },
+    {
+      "group": "echo",
+      "name": "feedback bounded 0<f<0.6",
+      "ok": true,
+      "detail": "feedback=0.42 delay=0.46875s",
+      "env": false
+    },
+    {
+      "group": "echo",
+      "name": "burst voices drained",
+      "ok": true,
+      "detail": "voicesAfter=0",
+      "env": false
+    },
+    {
+      "group": "detector",
+      "name": "detector armed: clipping config flagged",
+      "ok": true,
+      "detail": "clipping peak=1.8903961181640625 compressor=False",
+      "env": false
+    },
+    {
+      "group": "live",
+      "name": "gesture unlock path bound",
+      "ok": true,
+      "detail": "unlocked=True state=running",
+      "env": false
+    },
+    {
+      "group": "live",
+      "name": "realtime clock advance",
+      "ok": true,
+      "detail": "advance=0.25866666666666666s",
+      "env": false
+    },
+    {
+      "group": "live",
+      "name": "one-shot voices drain",
+      "ok": true,
+      "detail": "peakVoices=6 after=0",
+      "env": false
+    },
+    {
+      "group": "live",
+      "name": "suspend/resume lifecycle + state assertion",
+      "ok": true,
+      "detail": "suspended=suspended resumed=running assertThrew=True",
+      "env": false
+    },
+    {
+      "group": "live",
+      "name": "ducking dip and recovery",
+      "ok": true,
+      "detail": "dipped=0.3548133969306946 restored=1",
+      "env": false
+    },
+    {
+      "group": "live",
+      "name": "100 toggles: zero tracked nodes",
+      "ok": true,
+      "detail": "engineCreated=0 engineLive=0",
+      "env": false
+    },
+    {
+      "group": "live",
+      "name": "100 toggles: zero global AudioNodes",
+      "ok": true,
+      "detail": "globalCreated=0 instrumented=True",
+      "env": false
+    },
+    {
+      "group": "live",
+      "name": "one-shots released, no live growth",
+      "ok": true,
+      "detail": "churnLiveDelta=0 created=24",
+      "env": false
+    },
+    {
+      "group": "live",
+      "name": "slider squared to gain",
+      "ok": true,
+      "detail": "slider0.5=0.25 db(0.25)=-12.041199826559248",
+      "env": false
+    },
+    {
+      "group": "live",
+      "name": "slider 0 mutes the bus",
+      "ok": true,
+      "detail": "sfxGain=0",
+      "env": false
+    },
+    {
+      "group": "live",
+      "name": "dispose closes context and releases nodes",
+      "ok": true,
+      "detail": "state=closed live=0",
+      "env": false
+    },
+    {
+      "group": "hygiene",
+      "name": "no harness errors",
+      "ok": true,
+      "detail": "[]",
+      "env": false
+    },
+    {
+      "group": "hygiene",
+      "name": "no page errors",
+      "ok": true,
+      "detail": "[]",
+      "env": false
+    },
+    {
+      "group": "budget",
+      "name": "file <= 350 lines: next/src/audio/build.mjs",
+      "ok": true,
+      "detail": "lines=98",
+      "env": false
+    },
+    {
+      "group": "budget",
+      "name": "file <= 350 lines: next/src/audio/context.ts",
+      "ok": true,
+      "detail": "lines=276",
+      "env": false
+    },
+    {
+      "group": "budget",
+      "name": "file <= 350 lines: next/src/audio/drone.ts",
+      "ok": true,
+      "detail": "lines=192",
+      "env": false
+    },
+    {
+      "group": "budget",
+      "name": "file <= 350 lines: next/src/audio/index.ts",
+      "ok": true,
+      "detail": "lines=158",
+      "env": false
+    },
+    {
+      "group": "budget",
+      "name": "file <= 350 lines: next/src/audio/master.ts",
+      "ok": true,
+      "detail": "lines=265",
+      "env": false
+    },
+    {
+      "group": "budget",
+      "name": "file <= 350 lines: next/src/audio/pentatonic.ts",
+      "ok": true,
+      "detail": "lines=317",
+      "env": false
+    },
+    {
+      "group": "budget",
+      "name": "file <= 350 lines: next/src/audio/ritual.ts",
+      "ok": true,
+      "detail": "lines=228",
+      "env": false
+    },
+    {
+      "group": "budget",
+      "name": "file <= 350 lines: next/src/audio/verify/harness.ts",
+      "ok": true,
+      "detail": "lines=269",
+      "env": false
+    },
+    {
+      "group": "budget",
+      "name": "file <= 350 lines: next/src/audio/verify/page.html",
+      "ok": true,
+      "detail": "lines=29",
+      "env": false
+    },
+    {
+      "group": "budget",
+      "name": "file <= 350 lines: next/src/audio/verify/scenarios.ts",
+      "ok": true,
+      "detail": "lines=167",
+      "env": false
+    },
+    {
+      "group": "budget",
+      "name": "file <= 350 lines: next/tools/verify_audio.py",
+      "ok": true,
+      "detail": "lines=349",
+      "env": false
+    }
+  ],
+  "result": "PASS",
+  "envLimited": [
+    "audible playback / speaker and headphone listening (no audio endpoint in headless Chrome)",
+    "integrated loudness (LUFS) and true peak: ffmpeg is not installed on this machine",
+    "2-5 minute session capture loudness measurement"
+  ]
+}
