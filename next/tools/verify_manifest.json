@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "note": "Expected verification entry points per Wave 6 owner. A missing file reports SKIP (not FAIL); a present file without --self-test support also reports SKIP with the reason.",
+  "expected": [
+    {
+      "name": "engine",
+      "owner": "w6-engine",
+      "path": "tools/verify_engine.py",
+      "args": [
+        "--self-test"
+      ]
+    },
+    {
+      "name": "shaders",
+      "owner": "w6-shaders",
+      "path": "tools/verify_shaders.py",
+      "args": [
+        "--self-test"
+      ]
+    },
+    {
+      "name": "gameplay",
+      "owner": "w6-gameplay",
+      "path": "tools/verify_gameplay.py",
+      "args": [
+        "--self-test"
+      ]
+    },
+    {
+      "name": "audio",
+      "owner": "w6-audio",
+      "path": "tools/verify_audio.py",
+      "args": [
+        "--self-test"
+      ]
+    },
+    {
+      "name": "ui",
+      "owner": "w6-ui",
+      "path": "tools/verify_ui.py",
+      "args": [
+        "--self-test"
+      ]
+    }
+  ],
+  "owners": [
+    {
+      "name": "w6-engine",
+      "dirs": [
+        "src/engine",
+        "src/types"
+      ]
+    },
+    {
+      "name": "w6-shaders",
+      "dirs": [
+        "src/shaders"
+      ]
+    },
+    {
+      "name": "w6-gameplay",
+      "dirs": [
+        "src/gameplay"
+      ]
+    },
+    {
+      "name": "w6-audio",
+      "dirs": [
+        "src/audio"
+      ]
+    },
+    {
+      "name": "w6-ui",
+      "dirs": [
+        "src/ui",
+        "src/styles"
+      ]
+    },
+    {
+      "name": "w6-build",
+      "dirs": [
+        "tools",
+        "tests"
+      ]
+    }
+  ]
+}

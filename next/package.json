@@ -7,7 +7,12 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "typecheck": "npx -y -p typescript@5.6.3 tsc -p tsconfig.json --noEmit",
-    "verify": "D:\\software\\miniconda\\python.exe tools\\verify_engine.py --self-test"
+    "verify": "D:\\software\\miniconda\\python.exe tools\\verify_engine.py --self-test",
+    "build:singlefile": "D:\\software\\miniconda\\python.exe tools\\build_singlefile.py",
+    "selftest:build": "D:\\software\\miniconda\\python.exe tools\\build_singlefile.py --self-test",
+    "test:layout": "D:\\software\\miniconda\\python.exe tests\\layout.spec.py",
+    "selftest:layout": "D:\\software\\miniconda\\python.exe tests\\layout.spec.py --self-test",
+    "verify:all": "D:\\software\\miniconda\\python.exe tools\\verify_all.py"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
