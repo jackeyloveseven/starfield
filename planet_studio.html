@@ -1687,6 +1687,59 @@ function exportPlanetPNG(size) {
 }
 try { window.__sfExportPNG = exportPlanetPNG; } catch (e) {}
 
+// Build 215 W15：星球基因码。把当前工坊状态打成一个可粘贴字符串，
+// 回主游戏（或下一个工坊 session）能还原同款。
+// 格式：base64(JSON) + "." + crc32 十六进制；校验错就拒绝，不半途污染状态。
+window.__sfGene = {
+  _u() {
+    return (planet && planet._mat2K && planet._mat2K.uniforms) ? planet._mat2K.uniforms : null;
+  },
+  _crc(str) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < str.length; i++) {
+      c ^= str.charCodeAt(i);
+      for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1));
+    }
+    return (c >>> 0).toString(16).padStart(8, '0');
+  },
+  encode() {
+    const u = this._u();
+    const p = {
+      v: 1,
+      preset: PlanetConfig.preset || 'archipelago',
+      seed: PlanetConfig.seed || 0,
+      style: u ? Number(u.uStyle.value) : 0,
+      manif: u ? Number(u.uManif.value) : 4,
+      sea: u ? Number(u.uSeaLevel.value) : 0.5,
+      cloud: u ? Number(u.uCloudCov.value) : 0.55
+    };
+    const json = JSON.stringify(p);
+    const b64 = btoa(unescape(encodeURIComponent(json)));
+    return b64 + '.' + this._crc(json);
+  },
+  decode(code) {
+    if (typeof code !== 'string') return { ok: false, reason: 'not-a-string' };
+    const parts = code.trim().split('.');
+    if (parts.length !== 2) return { ok: false, reason: 'bad-shape' };
+    let json;
+    try { json = decodeURIComponent(escape(atob(parts[0]))); }
+    catch (e) { return { ok: false, reason: 'bad-base64' }; }
+    if (this._crc(json) !== parts[1]) return { ok: false, reason: 'checksum-mismatch' };
+    let p;
+    try { p = JSON.parse(json); } catch (e) { return { ok: false, reason: 'bad-json' }; }
+    if (!p || p.v !== 1) return { ok: false, reason: 'bad-version' };
+    const u = this._u();
+    if (u) {
+      if (u.uStyle) u.uStyle.value = Number(p.style) || 0;
+      if (u.uManif) u.uManif.value = Number(p.manif) || 4;
+      if (u.uSeaLevel) u.uSeaLevel.value = Number(p.sea) || 0.5;
+      if (u.uCloudCov) u.uCloudCov.value = Number(p.cloud) || 0.55;
+    }
+    if (typeof applyPreset === 'function' && Presets[p.preset]) applyPreset(p.preset);
+    return { ok: true, payload: p };
+  }
+};
+
 // Export 4K Wallpaper
   document.getElementById('btn-export-photo').addEventListener('click', () => {
     renderer.render(scene, camera);
