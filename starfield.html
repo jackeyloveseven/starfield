@@ -12084,6 +12084,29 @@ const Codex = {
           });
         }
       });
+
+      // Build 215 W14：类型筛选时展开 280 条组合观测档案（7 类型 x 10 奇观 x 4 形态）。
+      // 只有按下类型筛选才铺开，否则 280 张卡会把面板一次撑爆。
+      if (this.activeTab === 'celestial' && window.SF_CODEX_280) {
+        const _ft = (this.filter && this.filter.type) || 'all';
+        if (_ft !== 'all') {
+          const _selfX = this;
+          const _extra = (window.SF_CODEX_280.entries || []).filter(function (e) { return e.type_id === _ft; });
+          _extra.forEach(function (e) {
+            const c2 = document.createElement('div');
+            const known = !!_selfX.discovered[e.id];
+            c2.className = 'codex-card ' + (known ? 'unlocked' : 'locked');
+            c2.innerHTML = '<div class="codex-card-tag mono">'
+              + String(e.form || '').toUpperCase() + ' · ' + String(e.type_id || '')
+              + '</div><h4 class="codex-card-title serif">' + (e.name_zh || '未名天体')
+              + '</h4><p class="codex-card-desc serif">' + (e.observation || '')
+              + '</p><div class="codex-card-foot mono">' + (e.tags || []).join(' · ') + '</div>';
+            container.appendChild(c2);
+          });
+          totalCount += _extra.length;
+          discCount += _extra.filter(function (e) { return !!_selfX.discovered[e.id]; }).length;
+        }
+      }
     }
 
   // Build 214 W8: 筛选条绑定（只绑一次；委托到容器，chip 随状态重建也不需要重绑）
