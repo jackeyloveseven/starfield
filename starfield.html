@@ -40354,6 +40354,15 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
   function show() {
     if (wrap.classList.contains('on')) return;
+    // Build 215 W14：弹胶囊前先开一条事件链（按 travel 决定性地挑，同一位置同一条）。
+    // 状态机本身不依赖 UI，所以这里只是把它「武装」起来；文案仍由下面的
+    // 硬编码标题提供，节点的真实文案替换留到下一层。
+    try {
+      if (window.__sfChain && !window.__sfChain.state().active) {
+        var _st0 = (window.Starfield && window.Starfield.getState) ? window.Starfield.getState() : null;
+        window.__sfChain.begin((_st0 && _st0.travel) || 0);
+      }
+    } catch (e) {}
     wrap.classList.add('on');
     wrap.setAttribute('aria-hidden', 'false');
     deadline = Date.now() + DURATION;
@@ -40368,6 +40377,34 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     hide();
     cdUntil = Date.now() + COOLDOWN;
     shots += 1;
+
+    // Build 215 W14：若事件链处于激活状态，这次点击交给链状态机处理
+    // —— 走完整的三阶段（截获信标 -> 风险追踪 -> 终极破译），
+    // 而不是沿用原来一次性的 risk/safe 硬编码后果。
+    try {
+      var C = window.__sfChain;
+      if (C && C.state().active) {
+        var _st = C.state();
+        var _idx = (kind === 'risk') ? 0 : 1;
+        var _bid = _st.branches[_idx] ? _st.branches[_idx].id : (_st.branches[0] ? _st.branches[0].id : null);
+        if (_bid) {
+          var _r = C.choose(_bid);
+          if (typeof showToast === 'function') {
+            if (_r && _r.done) {
+              showToast('✦ 事件链终结 · 星核碎片与航行手记已归档 ✦', 5);
+            } else {
+              showToast('✦ 事件链推进 · 第 ' + ((C.state().depth) + 1) + ' 阶段 ✦', 3);
+            }
+          }
+          if (window.__sfDeepChoiceStats) {
+            window.__sfDeepChoiceStats.picks[kind] = (window.__sfDeepChoiceStats.picks[kind] || 0) + 1;
+          }
+          // 链未结束时，下一阶段由主循环下一次 show() 自然触发
+          return;
+        }
+      }
+    } catch (eChain) {}
+
     var ext = window.StarfieldInFlightExtraction;
     if (kind === 'risk') {
       window.__sfDeepRefine = 2.0;
