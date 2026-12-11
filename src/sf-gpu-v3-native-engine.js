@@ -71,6 +71,9 @@
     'uniform float uBandW;',
     'uniform float uNoiseScale;',
     'uniform float uDustK;',
+    // Build 215 W13：区域专属亮度。星系核应当亮、事件视界应当暗，
+    // 但两套 palette 都偏深紫，只靠结构参数无法把它们拉开。
+    'uniform float uSkyBright;',
     'void main() {',
     '  vec3 d = normalize(vDir);',
     '  vec3 gal = normalize(vec3(d.x * 0.86 - d.y * 0.50, d.x * 0.50 + d.y * 0.86, d.z));',
@@ -82,7 +85,7 @@
     '  col += uNebulaA * band * n1 * 0.28;',
     '  col += uNebulaB * pow(band, 1.7) * smoothstep(0.35, 0.82, n2) * 0.24;',
     '  col *= (1.0 - dust * band * uDustK);',
-    '  gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);',
+    '  gl_FragColor = vec4(max(col * uSkyBright, vec3(0.0)), 1.0);',
     '}'
   ].join('\n');
 
@@ -1202,7 +1205,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             uSkyTint: { value: new THREE.Vector3(0.02, 0.04, 0.08) },
             uNebulaA: { value: new THREE.Vector3(0.08, 0.22, 0.42) },
             uNebulaB: { value: new THREE.Vector3(0.32, 0.16, 0.36) },
-          uBandW: { value: 5.2 }, uNoiseScale: { value: 2.8 }, uDustK: { value: 0.58 }
+          uBandW: { value: 5.2 }, uNoiseScale: { value: 2.8 }, uDustK: { value: 0.58 },
+          uSkyBright: { value: 1.0 }
           }
         });
         this.skyDome = new THREE.Mesh(new THREE.SphereGeometry(190000, 32, 24), skyMat);
@@ -1851,21 +1855,24 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       //（需求 >= 0.20），因为带宽度/噪声尺度/尘埃密度是写死的常量，五个星域只是换色。
       // 这里给每域一组差异化的结构参数，让银河带粗细、星云颗粒与尘埃遮挡都不同。
       var _SKY_REG = [
-        { bw: 6.8, ns: 2.2, dk: 0.22 },   // 0 近星海：窄带、大颗粒、尘埃少
-        { bw: 2.1, ns: 5.0, dk: 0.34 },   // 1 星云带：宽带、细颗粒、星云主导
-        { bw: 13.5, ns: 9.0, dk: 0.96 },  // 2 陨石带：极窄带、最高频、尘埃极重
+        { bw: 6.8, ns: 2.2, dk: 0.22, bright: 1.00 },   // 0 近星海：窄带、大颗粒、尘埃少
+        { bw: 2.1, ns: 5.0, dk: 0.34, bright: 1.00 },   // 1 星云带：宽带、细颗粒、星云主导
+        { bw: 13.5, ns: 9.0, dk: 0.96, bright: 1.00 },  // 2 陨石带：极窄带、最高频、尘埃极重
                                            // 实测 9.2/6.8/0.88 时与 3/4 两对只有 0.09/0.16，
                                            // 因为与邻居距离不够；拉到极端值才分得开
-        { bw: 1.35, ns: 1.95, dk: 0.045 }, // 3 星系核：极宽金带、超大颗粒、几乎无尘埃
+        { bw: 1.35, ns: 1.95, dk: 0.045, bright: 1.00 }, // 3 星系核：极宽金带、超大颗粒、几乎无尘埃
                                            // 实测它原来与 1/4 两对 L1 只有 0.15/0.06，
                                            // 因为结构参数离邻居太近；拉成极端值后才有辨识度
-        { bw: 4.6, ns: 3.6, dk: 0.60 }    // 4 事件视界：中等带、中颗粒、尘埃偏高
+        { bw: 4.6, ns: 3.6, dk: 0.60, bright: 1.00 }    // 4 事件视界：中等带、中颗粒、尘埃偏高
                                            // 原来 7.6/1.6 与 2 的窄带、3 的大颗粒都撞车
       ];
       var _sr = _SKY_REG[(pal && pal.index | 0) % 5] || _SKY_REG[0];
       skyU.uBandW.value = _sr.bw;
       skyU.uNoiseScale.value = _sr.ns;
       skyU.uDustK.value = _sr.dk;
+      // 区域亮度：星系核最亮、事件视界最暗（实测两者直方图 L1 只有 0.096，
+      // 因为 palette 双双偏深紫；亮度是唯一能把它们分开的维度）。
+      skyU.uSkyBright.value = (_sr.bright === undefined) ? 1.0 : _sr.bright;
       }
       var stU = this.starPoints.material.uniforms;
       stU.uTime.value = t;
