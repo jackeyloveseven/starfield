@@ -105,6 +105,9 @@ if RUN_CI:
         ['tools/verify_dilation.py', PATH],
         ['tools/verify_skyevent.py', PATH],
         ['tools/verify_fps_and_telemetry.py'],
+        # Build 215 W12: 漂移守门进 CI —— 主文件里的块与 src/ 副本差 1 字节即失败。
+        # 这是第三、四波连续两次「改了主文件忘回写 src/，下次 build 静默回滚」的根治。
+        ['tools/build_starfield.py', 'check-drift'],
     ]
     for cmd in ci_cmds:
         r = subprocess.run([sys.executable] + cmd, capture_output=True, text=True,
