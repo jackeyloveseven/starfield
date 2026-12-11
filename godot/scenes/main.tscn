@@ -8,6 +8,7 @@
 [ext_resource type="Shader" path="res://shaders/black_hole.gdshader" id="6_bh_shader"]
 [ext_resource type="Shader" path="res://shaders/origami_paper.gdshader" id="7_paper_shader"]
 [ext_resource type="Script" path="res://scripts/audio/music_manager.gd" id="8_music"]
+[ext_resource type="Shader" path="res://shaders/celestial_planet.gdshader" id="9_planet_shader"]
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 1
@@ -44,6 +45,16 @@ shader_parameter/roughness_val = 0.75
 shader_parameter/crease_fresnel_power = 2.8
 shader_parameter/flap_speed = 2.4
 shader_parameter/flap_amplitude = 0.45
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_planet"]
+shader = ExtResource("9_planet_shader")
+
+[sub_resource type="SphereMesh" id="SphereMesh_planet"]
+material = SubResource("ShaderMaterial_planet")
+radius = 320.0
+height = 640.0
+radial_segments = 48
+rings = 24
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frosted"]
 bg_color = Color(0.06, 0.08, 0.13, 0.68)
@@ -89,6 +100,10 @@ script = ExtResource("3_mesh")
 [node name="BlackHole" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2400)
 mesh = SubResource("QuadMesh_bh")
+
+[node name="CelestialPlanet" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1800, 240, 1600)
+mesh = SubResource("SphereMesh_planet")
 
 [node name="TimeDilationManager" type="Node" parent="." node_paths=PackedStringArray("black_hole_node", "player_node")]
 script = ExtResource("4_dilation")
