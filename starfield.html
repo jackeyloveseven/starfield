@@ -40400,6 +40400,110 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
   };
   window.__sfDeepChoiceStats = { picks: {} };
 
+  // ==========================================================================
+  // Build 215 W14：30 条三阶段事件链的状态机。
+  // 数据来自内联的 window.SF_CHAINS_30（每条链 3 节点、每节点 2 分支、共 240 条路径）。
+  // 这里只做**纯状态机**：开始 / 取当前节点 / 选分支 / 应用数值后果 / 推进 / 结局。
+  // UI 接线（把节点文案塞进 2 选 1 胶囊）放在下一层，这样状态机本身可以无头验证。
+  // ==========================================================================
+  window.__sfChain = {
+    active: null,      // { chainId, nodeId, depth, bond, log: [] }
+
+    _all() {
+      const d = window.SF_CHAINS_30;
+      return (d && d.chains) || [];
+    },
+
+    // 用 travel 决定性挑一条链，保证同一位置同一条链（可复现）
+    pick(travel) {
+      const list = this._all();
+      if (!list.length) return null;
+      const idx = Math.abs(Math.floor((travel || 0) / 5000)) % list.length;
+      return list[idx];
+    },
+
+    begin(travel) {
+      const chain = this.pick(travel);
+      if (!chain) return null;
+      this.active = { chainId: chain.id, nodeId: chain.start, depth: 0, bond: 0, log: [] };
+      return this.current();
+    },
+
+    current() {
+      if (!this.active) return null;
+      const chain = this._find(this.active.chainId);
+      if (!chain) return null;
+      const node = (chain.nodes || {})[this.active.nodeId];
+      return node ? { chain, node } : null;
+    },
+
+    _find(id) {
+      return this._all().filter(function (c) { return c.id === id; })[0] || null;
+    },
+
+    // 返回某分支的 effects 汇总（不改状态），供 UI 预览后果
+    peek(branchId) {
+      const cur = this.current();
+      if (!cur) return null;
+      const br = (cur.node.branches || []).filter(function (b) { return b.id === branchId; })[0];
+      return br ? (br.effects || null) : null;
+    },
+
+    // 选一个分支：应用数值后果、累加羁绊、推进到下一节点或结算结局
+    choose(branchId) {
+      const cur = this.current();
+      if (!cur) return { ok: false, reason: 'no active chain' };
+      const br = (cur.node.branches || []).filter(function (b) { return b.id === branchId; })[0];
+      if (!br) return { ok: false, reason: 'unknown branch' };
+      const eff = br.effects || {};
+      const ext = window.StarfieldInFlightExtraction;
+      // 数值后果：星尘正负、燃料、淬炼倍率、星核、海盗、羁绊
+      try {
+        if (typeof eff.dust === 'number' && eff.dust) {
+          if (eff.dust >= 0 && ext && ext.addSecuredCredits) ext.addSecuredCredits(eff.dust, true);
+        }
+        if (typeof eff.fuel === 'number' && eff.fuel && ext && ext.refuel) ext.refuel(eff.fuel);
+        if (typeof eff.refineMult === 'number' && eff.refineMult > 1) window.__sfDeepRefine = eff.refineMult;
+        if (typeof eff.cores === 'number' && eff.cores > 0 && window.StarfieldHatch && window.StarfieldHatch.addCores) {
+          window.StarfieldHatch.addCores(eff.cores);
+        }
+        if (typeof eff.pirateAmbush === 'number' && eff.pirateAmbush > 0 && ext && ext.spawnPiratePatrol) {
+          const st = window.Starfield && window.Starfield.getState ? window.Starfield.getState() : null;
+          ext.spawnPiratePatrol([0, 0, (st && st.travel) || 0], eff.pirateAmbush);
+        }
+      } catch (e) {}
+      if (typeof eff.escortBond === 'number') this.active.bond += eff.escortBond;
+      this.active.log.push(br.id);
+      this.active.depth += 1;
+
+      const nextId = br.next;
+      const done = (!nextId || nextId === 'END');
+      if (done) {
+        const ending = br.ending || br.hiddenEnding || null;
+        const out = { ok: true, done: true, ending: ending, bond: this.active.bond, log: this.active.log.slice() };
+        this.active = null;
+        return out;
+      }
+      this.active.nodeId = nextId;
+      const nxt = this.current();
+      return { ok: true, done: false, node: nxt ? nxt.node : null, bond: this.active.bond };
+    },
+
+    reset() { this.active = null; },
+
+    state() {
+      const cur = this.current();
+      return {
+        active: !!this.active,
+        chainId: this.active ? this.active.chainId : null,
+        nodeId: this.active ? this.active.nodeId : null,
+        depth: this.active ? this.active.depth : 0,
+        bond: this.active ? this.active.bond : 0,
+        branches: cur ? (cur.node.branches || []).map(function (b) { return { id: b.id, text: b.text, effects: b.effects }; }) : []
+      };
+    }
+  };
+
   function loop() {
     requestAnimationFrame(loop);
     var now = Date.now();
