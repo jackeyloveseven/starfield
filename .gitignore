@@ -26,6 +26,9 @@ starfield.built.html
 next/node_modules/
 next/dist/
 next/src/audio/dist/
+next/dev/
+next/tools/_tmp/
+next/package-lock.json
 android/.gradle/
 *.apk
 
