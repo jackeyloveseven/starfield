@@ -1,0 +1,205 @@
+# -*- coding: utf-8 -*-
+"""W13: five-region aesthetic verifier.
+
+Captures a stable sky frame at each of the five departure regions and asserts
+  (a) each region's luma_mean sits inside [0.02, 0.35], and
+  (b) every pair of regions differs by 16-bin histogram L1 >= 0.20,
+so the five regions are distinguishable to the eye in about a second.
+"""
+import argparse, json, os, sys
+sys.stdout.reconfigure(encoding='utf-8')
+
+REGIONS = [(0, 'near_stars'), (1, 'nebula_belt'), (2, 'meteor_belt'),
+           (3, 'galactic_core'), (4, 'event_horizon')]
+LUMA_LO, LUMA_HI = 0.02, 0.35
+L1_MIN = 0.20
+BINS = 16
+
+
+def hist16(rgb):
+    h = [0] * BINS
+    n = 0
+    for i in range(0, len(rgb), 4):
+        r, g, b, a = rgb[i], rgb[i+1], rgb[i+2], rgb[i+3]
+        if a < 8:
+            continue
+        l = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0
+        k = int(l * BINS)
+        if k >= BINS:
+            k = BINS - 1
+        h[k] += 1
+        n += 1
+    if n:
+        h = [x / float(n) for x in h]
+    return h, n
+
+
+def luma_mean(rgb):
+    s = 0.0
+    n = 0
+    for i in range(0, len(rgb), 4):
+        if rgb[i+3] < 8:
+            continue
+        s += (0.2126 * rgb[i] + 0.7152 * rgb[i+1] + 0.0722 * rgb[i+2]) / 255.0
+        n += 1
+    return (s / n) if n else 0.0
+
+
+def l1(p, q):
+    return sum(abs(a - b) for a, b in zip(p, q))
+
+
+def judge(region_luma, region_hists):
+    """Pure judge, used both by --check and by --self-test."""
+    fails = []
+    for rid, name in REGIONS:
+        lm = region_luma.get(rid)
+        if lm is None:
+            fails.append('region %d missing' % rid)
+            continue
+        if not (LUMA_LO <= lm <= LUMA_HI):
+            fails.append('region %d luma_mean %.4f outside [%.2f, %.2f]' % (rid, lm, LUMA_LO, LUMA_HI))
+    for i in range(len(REGIONS)):
+        for j in range(i + 1, len(REGIONS)):
+            a, b = REGIONS[i][0], REGIONS[j][0]
+            if a not in region_hists or b not in region_hists:
+                continue
+            d = l1(region_hists[a], region_hists[b])
+            if d < L1_MIN:
+                fails.append('pair %d-%d L1 %.4f < %.2f' % (a, b, d, L1_MIN))
+    return fails
+
+
+SELFTEST_SPREAD = [
+    {'luma': {0: 0.12, 1: 0.18, 2: 0.09, 3: 0.25, 4: 0.05},
+     'hists': {0: [0.8]+[0.2/15]*15, 1: [0.1, 0.7]+[0.2/14]*14,
+               2: [0.05, 0.05, 0.7]+[0.2/13]*13, 3: [0.02, 0.02, 0.02, 0.74]+[0.2/12]*12,
+               4: [0.1]*4+[0.6]+[0.3/11]*11}, 'expect': 0},
+    {'luma': {0: 0.12, 1: 0.18, 2: 0.09, 3: 0.25, 4: 0.05},
+     'hists': {0: [0.25]*4 + [0.0]*12, 1: [0.25]*4 + [0.0]*12, 2: [0.25]*4 + [0.0]*12,
+               3: [0.25]*4 + [0.0]*12, 4: [0.25]*4 + [0.0]*12}, 'expect_min': 1},
+    {'luma': {0: 0.001, 1: 0.5, 2: 0.09, 3: 0.25, 4: 0.05},
+     'hists': {0: [1.0]+[0.0]*15, 1: [0.0]*15+[1.0], 2: [0.5]+[0.5/15]*15,
+               3: [0.0, 0.5]+[0.5/14]*14, 4: [0.0]*3+[1.0]+[0.0]*12}, 'expect_min': 1},
+]
+
+
+def cmd_self_test(_a):
+    ok = True
+    for i, case in enumerate(SELFTEST_SPREAD):
+        try:
+            fails = judge(case['luma'], case['hists'])
+        except Exception as exc:
+            print('[SELFTEST] case %d raised %r -> BAD' % (i, exc))
+            ok = False
+            continue
+        if case.get('expect', 1) == 0:
+            good = not fails
+        else:
+            good = len(fails) >= case.get('expect_min', 1)
+        print('[SELFTEST] case %d -> fills=%d expect=%s %s' % (
+            i, len(fails), case.get('expect', 1), 'OK' if good else 'BAD'))
+        ok = ok and good
+    print('SELF-TEST:', 'PASS' if ok else 'FAIL')
+    return 0 if ok else 1
+
+
+REGION_JS = """([rid]) => {
+  const btn = document.querySelector('.destination[data-region="' + rid + '"]');
+  if (btn) btn.click();
+  const begin = document.getElementById('begin');
+  if (begin) begin.click();
+  return !!btn;
+}"""
+
+CAPTURE_JS = """([w, h]) => {
+  const sv = document.getElementById('sf-gpu-stage');
+  if (!sv) return null;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const x = c.getContext('2d');
+  x.drawImage(sv, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data;
+  const out = new Uint8Array(d.length);
+  out.set(d);
+  let s = '';
+  for (let i = 0; i < out.length; i++) s += String.fromCharCode(out[i]);
+  return btoa(s);
+}"""
+
+
+def cmd_check(args):
+    from playwright.sync_api import sync_playwright
+    url = 'file:///' + os.path.abspath(args.html).replace(os.sep, '/')
+    luma, hists = {}, {}
+    errors = []
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel='chrome', headless=True,
+                              args=['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader'])
+        ctx = b.new_context(viewport={'width': args.w, 'height': args.h}, device_scale_factor=1.0)
+        pg = ctx.new_page()
+        pg.on('pageerror', lambda e: errors.append(str(e)))
+        pg.goto(url, wait_until='domcontentloaded')
+        pg.wait_for_timeout(3200)
+        for rid, name in REGIONS:
+            found = pg.evaluate(REGION_JS, [str(rid)])
+            pg.wait_for_timeout(args.settle)
+            # 修：drawImage 从 WebGL canvas 取不到像素（preserveDrawingBuffer 默认 false），
+            # 那会让五张截图全黑、所有指标恒为 0。改用 Playwright 元素截图，
+            # 它走合成器路径，能拿到真实绘制结果。
+            try:
+                shot = pg.locator('#sf-gpu-stage').screenshot(timeout=15000)
+            except Exception as exc:
+                print('[region %d] screenshot failed: %r' % (rid, exc))
+                continue
+            if not shot:
+                print('[region %d] no capture' % rid)
+                continue
+            import io
+            from PIL import Image
+            im = Image.open(io.BytesIO(shot)).convert('RGBA')
+            raw = im.tobytes()
+            lm = luma_mean(raw)
+            h, n = hist16(raw)
+            luma[rid] = lm
+            hists[rid] = h
+            print('[region %d %-14s] luma_mean=%.4f pixels=%d' % (rid, name, lm, n))
+        b.close()
+    fails = judge(luma, hists)
+    print('')
+    for i in range(len(REGIONS)):
+        for j in range(i + 1, len(REGIONS)):
+            a, b = REGIONS[i][0], REGIONS[j][0]
+            if a in hists and b in hists:
+                print('  L1 %d-%d = %.4f' % (a, b, l1(hists[a], hists[b])))
+    print('')
+    print('page_errors:', len(errors))
+    if fails:
+        for f in fails:
+            print('FAIL', f)
+    print('REGION-AESTHETICS:', 'PASS' if not fails else 'FAIL')
+    if args.json:
+        with open(args.json, 'w', encoding='utf-8') as fh:
+            json.dump({'luma': luma, 'hists': hists, 'fails': fails, 'errors': errors}, fh, indent=1)
+    return 0 if not fails else 1
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--html', default='starfield.html')
+    ap.add_argument('--self-test', action='store_true')
+    ap.add_argument('--check', action='store_true')
+    ap.add_argument('--json', default=None)
+    ap.add_argument('--w', type=int, default=960)
+    ap.add_argument('--h', type=int, default=540)
+    ap.add_argument('--cw', type=int, default=320)
+    ap.add_argument('--ch', type=int, default=200)
+    ap.add_argument('--settle', type=int, default=1800)
+    a = ap.parse_args()
+    if a.self_test:
+        return cmd_self_test(a)
+    return cmd_check(a)
+
+
+if __name__ == '__main__':
+    sys.exit(main())
