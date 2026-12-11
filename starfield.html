@@ -11872,7 +11872,14 @@ const WarpDrive = {
 
   update(dt) {
     const targetGear = this.isHolding ? 2 : this.gearIndex;
-    const targetWarp = this.isHolding ? 34 : this.gears[targetGear].warpVal;
+    // Build 215 W17 修复：gearIndex 本身有取模保护不会越界，
+    // 所以这里读到 undefined 只可能是 this.gears 被替换或清空过。
+    // 混沌压测在狂切曲速时撞到两次 Cannot read properties of undefined
+    // (reading 'warpVal')。加一层兜底：取不到档位就当巡航档。
+    const _g = this.gears && this.gears[targetGear]
+      ? this.gears[targetGear]
+      : ((this.gears && this.gears[0]) || { warpVal: 0 });
+    const targetWarp = this.isHolding ? 34 : _g.warpVal;
     
     const rate = targetWarp > this.currentWarp ? 3.2 : (this.reverseR > 0.1 ? 8.5 : 1.6);
     this.currentWarp = expStep(this.currentWarp, targetWarp, rate, dt);
