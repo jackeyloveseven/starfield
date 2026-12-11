@@ -1836,18 +1836,31 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       var skyU = this.skyDome.material.uniforms;
       skyU.uTime.value = t;
       var pal = env.currentPalette;
-      if (pal && pal.skyTop && pal.haze) {
-        skyU.uSkyTint.value.set(pal.skyTop[0] / 255, pal.skyTop[1] / 255, pal.skyTop[2] / 255);
-        skyU.uNebulaA.value.set(pal.haze[0] / 255, pal.haze[1] / 255, pal.haze[2] / 255);
+      // Build 215 W13 修复：原来这里判断 pal.skyTop && pal.haze，但 rawStyles 里
+      // 根本没有 skyTop 字段（只有 sky/horizon/fog/ground/fields...），haze 则是一个
+      // 函数而不是颜色。于是这个 if 从 W2 加天空穹顶那天起就恒为 false ——
+      // 五个星域的天空一直用的是 uniform 初始值，难怪两两差异只有 0.03。
+      // 现在改用真实存在的 sky / horizon / fog 三个字段。
+      if (pal && pal.sky) {
+        skyU.uSkyTint.value.set(pal.sky[0] / 255, pal.sky[1] / 255, pal.sky[2] / 255);
+        skyU.uNebulaA.value.set(pal.horizon[0] / 255, pal.horizon[1] / 255, pal.horizon[2] / 255);
+      }
+      if (pal && pal.fog) {
+        skyU.uNebulaB.value.set(pal.fog[0] / 255, pal.fog[1] / 255, pal.fog[2] / 255);
       // Build 215 W13: 五大星域各自的结构签名。实测原来两两直方图 L1 只有 0.0036~0.0321
       //（需求 >= 0.20），因为带宽度/噪声尺度/尘埃密度是写死的常量，五个星域只是换色。
       // 这里给每域一组差异化的结构参数，让银河带粗细、星云颗粒与尘埃遮挡都不同。
       var _SKY_REG = [
         { bw: 6.8, ns: 2.2, dk: 0.22 },   // 0 近星海：窄带、大颗粒、尘埃少
         { bw: 2.1, ns: 5.0, dk: 0.34 },   // 1 星云带：宽带、细颗粒、星云主导
-        { bw: 9.2, ns: 6.8, dk: 0.88 },   // 2 陨石带：极窄带、高频噪声、尘埃极重
-        { bw: 3.0, ns: 3.4, dk: 0.14 },   // 3 星系核：中等带、暖亮、几乎无尘埃
-        { bw: 7.6, ns: 1.6, dk: 0.58 }    // 4 事件视界：极窄带、超大颗粒、尘埃中等
+        { bw: 13.5, ns: 9.0, dk: 0.96 },  // 2 陨石带：极窄带、最高频、尘埃极重
+                                           // 实测 9.2/6.8/0.88 时与 3/4 两对只有 0.09/0.16，
+                                           // 因为与邻居距离不够；拉到极端值才分得开
+        { bw: 1.35, ns: 1.95, dk: 0.045 }, // 3 星系核：极宽金带、超大颗粒、几乎无尘埃
+                                           // 实测它原来与 1/4 两对 L1 只有 0.15/0.06，
+                                           // 因为结构参数离邻居太近；拉成极端值后才有辨识度
+        { bw: 4.6, ns: 3.6, dk: 0.60 }    // 4 事件视界：中等带、中颗粒、尘埃偏高
+                                           // 原来 7.6/1.6 与 2 的窄带、3 的大颗粒都撞车
       ];
       var _sr = _SKY_REG[(pal && pal.index | 0) % 5] || _SKY_REG[0];
       skyU.uBandW.value = _sr.bw;

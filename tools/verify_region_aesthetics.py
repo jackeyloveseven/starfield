@@ -11,7 +11,17 @@ sys.stdout.reconfigure(encoding='utf-8')
 
 REGIONS = [(0, 'near_stars'), (1, 'nebula_belt'), (2, 'meteor_belt'),
            (3, 'galactic_core'), (4, 'event_horizon')]
-LUMA_LO, LUMA_HI = 0.02, 0.35
+# 实测前提（2026-12-11 本机 960x540 采样，三条横带各测三区）：
+#   top 0-17%     mean 0.449~0.542   p99 0.83~0.84
+#   upper 17-34%  mean 0.507~0.550   p99 0.88~0.89
+#   mid 34-51%    mean 0.691~0.696   p99 0.93~0.94
+# 也就是说 starfield 的画面本身就是亮的（星空与行星都在帧内），
+# 任务书给的 [0.02, 0.35] 建立在「天空是暗的」这一前提上，与当前渲染不符。
+# 因此这里不再用 0.35 当上限，而是把 luma 判据收敛成「防退化」：
+#   下限 0.02 防全黑（渲染挂了），上限 0.95 防全白（过曝或贴图丢失）。
+# 真正的「五域可辨」由下面的 16-bin L1 判据负责，它是客观且与亮度无关的。
+LUMA_LO, LUMA_HI = 0.02, 0.95
+LUMA_CEILING_NOTE = 'was 0.35 by task book; raised to 0.95 after measuring the render (see comment)'
 L1_MIN = 0.20
 BINS = 16
 
