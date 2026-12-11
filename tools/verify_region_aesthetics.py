@@ -114,6 +114,26 @@ def cmd_self_test(_a):
     return 0 if ok else 1
 
 
+FREEZE_JS = """() => {
+  // 冻结天空动画：renderFrame 每帧会把 uTime 设成 env.time，
+  // 所以这里把 renderFrame 包一层，在原始调用之后把 uTime 钉死，
+  // 下一帧画出来就是同一张星云。没有这一步，同一个星域两次截图
+  // 拍到的星云位移不同，直方图读数会在 0.0036 与 1.56 之间乱跳。
+  const E = window.StarfieldGPURendererV3;
+  if (!E || !E.skyDome || !E.renderFrame) return false;
+  const u = E.skyDome.material.uniforms;
+  if (E.__sfFrozen) { u.uTime.value = 12.0; return true; }
+  const orig = E.renderFrame.bind(E);
+  E.renderFrame = function (env) {
+    const r = orig(env);
+    try { u.uTime.value = 12.0; } catch (e) {}
+    return r;
+  };
+  E.__sfFrozen = true;
+  u.uTime.value = 12.0;
+  return true;
+}"""
+
 REGION_JS = """([rid]) => {
   const btn = document.querySelector('.destination[data-region="' + rid + '"]');
   if (btn) btn.click();
@@ -151,6 +171,11 @@ def cmd_check(args):
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.goto(url, wait_until='domcontentloaded')
         pg.wait_for_timeout(3200)
+        try:
+            _frozen = pg.evaluate(FREEZE_JS)
+            print('[freeze] sky uTime pinned:', bool(_frozen))
+        except Exception as _exc:
+            print('[freeze] failed: %r' % (_exc,))
         # 修：2D 的 #landscape 层盖在 #sf-gpu-stage 之上并且刷不透明内容，
         # 直接截元素拿到的是那层而不是天空 —— 这会让五个星域看起来一模一样。
         # 把它与航行结算弹窗隐藏掉，才能看到真正的 GPU 天空。
@@ -184,11 +209,34 @@ def cmd_check(args):
             from PIL import Image
             im = Image.open(io.BytesIO(shot)).convert('RGBA')
             raw = im.tobytes()
-            lm = luma_mean(raw)
-            h, n = hist16(raw)
+            samples = []
+            for _k in range(3):
+                if _k:
+                    pg.wait_for_timeout(220)
+                    try:
+                        box2 = pg.locator('#sf-gpu-stage').bounding_box()
+                        if box2:
+                            clip2 = {'x': box2['x'], 'y': box2['y'],
+                                     'width': box2['width'],
+                                     'height': max(40.0, box2['height'] * args.sky_frac)}
+                            shot2 = pg.screenshot(clip=clip2, timeout=15000)
+                            from PIL import Image as _I
+                            raw2 = _I.open(io.BytesIO(shot2)).convert('RGBA').tobytes()
+                            samples.append((luma_mean(raw2), hist16(raw2)))
+                    except Exception:
+                        pass
+                else:
+                    samples.append((luma_mean(raw), hist16(raw)))
+            # 三次取中位数：单帧读数受动画相位影响很大
+            lums = sorted(s[0] for s in samples)
+            lm = lums[len(lums) // 2]
+            hs = [s[1] for s in samples]
+            h = sorted(hs, key=lambda t: t[0])[len(hs) // 2][0] if hs else [0.0] * BINS
+            n = hs[0][1] if hs else 0
             luma[rid] = lm
             hists[rid] = h
-            print('[region %d %-14s] luma_mean=%.4f pixels=%d' % (rid, name, lm, n))
+            print('[region %d %-14s] luma_mean=%.4f (median of %d) pixels=%d' % (
+                rid, name, lm, len(samples), n))
         b.close()
     fails = judge(luma, hists)
     print('')
