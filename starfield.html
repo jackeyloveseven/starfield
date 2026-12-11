@@ -12437,6 +12437,26 @@ const FleetFormations = {
   current: 0,
   names: ['楔形突防 (DELTA V)', '梯次雁行 (ECHELON)', '双环护航 (ORBITAL RING)', '长蛇针列 (TANDEM NEEDLE)', '银翼天鹏 (PHOENIX WING)'],
 
+  // Build 215 W14: 五种阵型此前只有几何站位差异，切阵型不改变任何数值。
+  // 这里给每阵一套真实战术加成，由 getTactics() 统一出口；
+  // 消费点（油耗/声呐/护盾/共振门/弹弓）各自读自己关心的那一条。
+  tactics: [
+    { id: 'delta',   label: '曲速油耗 -12%',      fuelBurn: -0.12 },
+    { id: 'echelon', label: '声呐/牵引半径 +25%',  sonarRadius: 0.25, tractorRadius: 0.25 },
+    { id: 'ring',    label: '高危事件减伤 +35%',   shieldDamage: -0.35 },
+    { id: 'needle',  label: '共振门宽容 +20%',     resonanceTolerance: 0.20 },
+    { id: 'phoenix', label: '弹弓加速与星尘 +18%', slingBoost: 0.18, dustReward: 0.18 }
+  ],
+
+  getTactics() {
+    return this.tactics[this.current] || this.tactics[0] || {};
+  },
+
+  getTacticLabel() {
+    const t = this.getTactics();
+    return t && t.label ? t.label : '';
+  },
+
   cycle() {
     this.current = (this.current + 1) % this.names.length;
     toast(`编队形态变换 ➜ ${this.names[this.current]}`);
