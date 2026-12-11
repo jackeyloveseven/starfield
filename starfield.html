@@ -40365,6 +40365,32 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     } catch (e) {}
     wrap.classList.add('on');
     wrap.setAttribute('aria-hidden', 'false');
+    // Build 215 W14：把胶囊文案换成事件链当前节点的真实文本；
+    // 链已结算（不 active）时恢复成原来的默认文案。
+    try {
+      var _head = wrap.querySelector('.sf-dc-head');
+      var _sub = wrap.querySelector('.sf-dc-sub');
+      var _bR = document.getElementById('sf-dc-risk');
+      var _bS = document.getElementById('sf-dc-safe');
+      var _cs = (window.__sfChain && window.__sfChain.state) ? window.__sfChain.state() : null;
+      if (_cs && _cs.active && _cs.branches && _cs.branches.length) {
+        if (_head) _head.textContent = 'ANOMALY CHAIN · ' + String(_cs.chainId || '').toUpperCase() + ' · ' + (_cs.stage || 1) + '/3';
+        if (_sub && _cs.nodeText) _sub.textContent = _cs.nodeText.zh || _cs.nodeText.en || '';
+        if (_bR && _cs.branches[0]) {
+          var _rB = _bR.querySelector('b');
+          if (_rB) _rB.textContent = (_cs.branches[0].text && _cs.branches[0].text.zh) || '险棋';
+        }
+        if (_bS && _cs.branches[1]) {
+          var _sB = _bS.querySelector('b');
+          if (_sB) _sB.textContent = (_cs.branches[1].text && _cs.branches[1].text.zh) || '保守';
+        }
+      } else {
+        if (_head) _head.textContent = 'DEEP SPACE DECISION';
+        if (_sub) _sub.textContent = '前方巨行星引力井 · 战术抉择';
+        if (_bR) { var _rB2 = _bR.querySelector('b'); if (_rB2) _rB2.textContent = '切入近轨淬炼'; }
+        if (_bS) { var _sB2 = _bS.querySelector('b'); if (_sB2) _sB2.textContent = '安全绕飞回能'; }
+      }
+    } catch (eUi) {}
     deadline = Date.now() + DURATION;
     if (bar) bar.style.transform = 'scaleX(1)';
     if (timerId) clearInterval(timerId);
@@ -40536,7 +40562,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         nodeId: this.active ? this.active.nodeId : null,
         depth: this.active ? this.active.depth : 0,
         bond: this.active ? this.active.bond : 0,
-        branches: cur ? (cur.node.branches || []).map(function (b) { return { id: b.id, text: b.text, effects: b.effects }; }) : []
+        nodeText: cur ? (cur.node.text || null) : null,
+        stage: cur ? (cur.node.stage || 0) : 0,
+        branches: cur ? (cur.node.branches || []).map(function (b) { return { id: b.id, text: b.text, effects: b.effects, tone: b.tone }; }) : []
       };
     }
   };
