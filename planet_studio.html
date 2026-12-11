@@ -1039,12 +1039,30 @@ class LivingPlanet {
     geom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     geom.computeVertexNormals();
 
-    const mat = new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 0.88,
-      metalness: 0.08,
-      flatShading: true,
+    // Build 215 W15：把地形从 MeshStandardMaterial + 顶点色换成移植来的 2K 着色器。
+    // 顶点色不再需要（着色器按 uStyle/uManif 自己算地貌配色）。
+    const _u = {
+      uTime: { value: 0 },
+      uSeed: { value: 1.0 },
+      uStyle: { value: 0 },
+      uManif: { value: 4.0 },
+      uSeaLevel: { value: 0.5 },
+      uCloudCov: { value: 0.55 },
+      uFade: { value: 1.0 },
+      uSunDir: { value: new THREE.Vector3(0.72, 0.36, 0.59).normalize() },
+      uColDeep: { value: new THREE.Vector3(0.020, 0.075, 0.180) },
+      uColShallow: { value: new THREE.Vector3(0.060, 0.230, 0.290) },
+      uColLow: { value: new THREE.Vector3(0.180, 0.290, 0.145) },
+      uColHigh: { value: new THREE.Vector3(0.380, 0.350, 0.280) },
+      uColAtmo: { value: new THREE.Vector3(0.320, 0.620, 1.000) },
+      uColNight: { value: new THREE.Vector3(1.000, 0.780, 0.420) }
+    };
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: PLANET_VERT_2K,
+      fragmentShader: PLANET_FRAG_2K,
+      uniforms: _u
     });
+    this._mat2K = mat;
 
     this.terrainMesh = new THREE.Mesh(geom, mat);
     this.terrainMesh.castShadow = true;
