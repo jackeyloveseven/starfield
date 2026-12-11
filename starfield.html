@@ -19603,15 +19603,24 @@ const StarfieldShipUpgrades = {
   },
 
   getShieldReduction() {
-    return Math.max(0.4, 1.0 - (this.levels.shieldHarmonics - 1) * 0.15);
+    // Build 215 W14：双环护航阵型高危事件减伤 +35%。
+    // 这里返回的是「受伤系数」（越小越抗打），所以乘 (1 + shieldDamage) = ×0.65。
+    var _t1 = window.__sfTactics || {};
+    var _base = Math.max(0.4, 1.0 - (this.levels.shieldHarmonics - 1) * 0.15);
+    if (typeof _t1.shieldDamage === 'number' && _t1.shieldDamage) _base *= (1 + _t1.shieldDamage);
+    return Math.max(0.2, _base);
   },
 
   getRadarRangeMultiplier() {
-    return 1.0 + (this.levels.deepRadar - 1) * 0.25;
+    // Build 215 W14：梯次雁行阵型声呐测绘半径 +25%。
+    var _t2 = window.__sfTactics || {};
+    return (1.0 + (this.levels.deepRadar - 1) * 0.25) * (1 + (_t2.sonarRadius || 0));
   },
 
   getTractorMultiplier() {
-    return 1.0 + (this.levels.tractorBeam - 1) * 0.30;
+    // Build 215 W14：梯次雁行阵型遗迹牵引半径 +25%。
+    var _t3 = window.__sfTactics || {};
+    return (1.0 + (this.levels.tractorBeam - 1) * 0.30) * (1 + (_t3.tractorRadius || 0));
   },
 
   openModal() {
