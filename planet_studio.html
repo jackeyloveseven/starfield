@@ -1319,6 +1319,12 @@ class LivingPlanet {
   }
 
   update(time, dt) {
+    // Build 215 W15：把时钟推进移植来的 2K 着色器 —— 星云漂移、云影移动、
+    // 夜面城市呼吸全靠 uTime，不推它画面就是一张死图。
+    if (this._mat2K && this._mat2K.uniforms && this._mat2K.uniforms.uTime) {
+      this._mat2K.uniforms.uTime.value = time;
+    }
+
     // Planet axial rotation
     const rotSpeed = PlanetConfig.spinSpeed * 0.003;
     if (this.terrainMesh) this.terrainMesh.rotation.y += rotSpeed;
