@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "note": "Layout audit matrix for next/tests/layout.spec.py. Add states here as modules land; a state whose 'requires' hook is missing reports SKIP, never FAIL.",
+  "viewports": [
+    {
+      "w": 360,
+      "h": 780,
+      "label": "mobile-portrait-360"
+    },
+    {
+      "w": 412,
+      "h": 915,
+      "label": "mobile-portrait-412"
+    },
+    {
+      "w": 915,
+      "h": 412,
+      "label": "mobile-landscape"
+    },
+    {
+      "w": 1440,
+      "h": 900,
+      "label": "desktop-1440"
+    }
+  ],
+  "tolerance": 1,
+  "minTap": 44,
+  "interactive": [
+    "button",
+    "a[href]",
+    "input",
+    "select",
+    "textarea",
+    "summary",
+    "[role=button]",
+    "[role=tab]",
+    "[role=switch]",
+    "[role=slider]",
+    "[data-sf-tappable]",
+    ".sf-tab",
+    ".sf-iconbtn",
+    ".sf-btn"
+  ],
+  "surfaces": [
+    ".sf-top",
+    ".sf-hud",
+    ".sf-tabs",
+    ".sf-app"
+  ],
+  "textSurfaces": [
+    ".sf-title",
+    ".sf-label",
+    ".sf-row",
+    ".sf-chip",
+    ".sf-note",
+    ".sf-hero-title"
+  ],
+  "consoleAllow": [
+    "favicon",
+    "net::ERR_FILE_NOT_FOUND",
+    "Failed to load resource"
+  ],
+  "states": [
+    {
+      "id": "boot",
+      "requires": null,
+      "expectSurfaces": [],
+      "actions": [],
+      "note": "page as packed; audits whatever the bundle mounted"
+    },
+    {
+      "id": "shell",
+      "requires": "__SF_NEXT_TEST__",
+      "expectSurfaces": [
+        ".sf-app"
+      ],
+      "actions": [
+        {
+          "hook": "setState",
+          "args": [
+            "shell"
+          ]
+        }
+      ],
+      "note": "app shell + tab bar mounted"
+    },
+    {
+      "id": "hud",
+      "requires": "__SF_NEXT_TEST__",
+      "expectSurfaces": [
+        ".sf-app",
+        ".sf-hud"
+      ],
+      "actions": [
+        {
+          "hook": "setState",
+          "args": [
+            "hud"
+          ]
+        }
+      ],
+      "note": "flight HUD layer visible"
+    },
+    {
+      "id": "panel",
+      "requires": "__SF_NEXT_TEST__",
+      "expectSurfaces": [
+        ".sf-app"
+      ],
+      "actions": [
+        {
+          "hook": "openPanel",
+          "args": [
+            "map"
+          ]
+        }
+      ],
+      "note": "one panel open over the shell"
+    },
+    {
+      "id": "dialog",
+      "requires": "__SF_NEXT_TEST__",
+      "expectSurfaces": [
+        ".sf-app"
+      ],
+      "actions": [
+        {
+          "hook": "openDialog",
+          "args": [
+            "settings"
+          ]
+        }
+      ],
+      "note": "modal dialog open; the rest of the shell must stay unreachable"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "starfield-next-gameplay",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "M3 pure-logic gameplay kernel: chunks, cards, formations, extraction, focus, saves.",
+  "scripts": {
+    "typecheck": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
+    "build": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json",
+    "test": "node dist/tests/gameplay.test.js",
+    "test:self": "node dist/tests/gameplay.test.js --self-test"
+  }
+}
