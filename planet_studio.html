@@ -902,6 +902,64 @@ const Presets = {
       waterTrans: 0.85
     }
   }
+,
+  lava: {
+    name: '熔岩碎核',
+    landRatio: 0.86,
+    ruggedness: 2.2,
+    treeCount: 0,
+    monumentLevel: 0,
+    faunaLevel: 0,
+    cloudCoverage: 0.22,
+    colors: {
+      deepOcean: '#2b0500',
+      coastWater: '#8a1c00',
+      sand: '#1a0d0a',
+      grass: '#3b1208',
+      forest: '#1b0705',
+      rock: '#5c1f0d',
+      snow: '#ff8a3d',
+      waterTrans: 0.92
+    }
+  },
+  ice: {
+    name: '冰原裂谷',
+    landRatio: 0.72,
+    ruggedness: 1.6,
+    treeCount: 60,
+    monumentLevel: 1,
+    faunaLevel: 1,
+    cloudCoverage: 0.30,
+    colors: {
+      deepOcean: '#06263a',
+      coastWater: '#8fd3f4',
+      sand: '#dff3ff',
+      grass: '#9fc7d8',
+      forest: '#5a8ea3',
+      rock: '#cfe9f5',
+      snow: '#ffffff',
+      waterTrans: 0.78
+    }
+  },
+  gas: {
+    name: '气态巨构',
+    landRatio: 0.05,
+    ruggedness: 0.4,
+    treeCount: 0,
+    monumentLevel: 0,
+    faunaLevel: 0,
+    cloudCoverage: 0.92,
+    colors: {
+      deepOcean: '#3a2a10',
+      coastWater: '#c9964a',
+      sand: '#e6c48a',
+      grass: '#b98a4a',
+      forest: '#8a5f2a',
+      rock: '#d9b77a',
+      snow: '#f4e2c0',
+      waterTrans: 0.88
+    }
+  }
 };
 
 class LivingPlanet {
@@ -1616,6 +1674,15 @@ function setupUI() {
 function applyPreset(presetKey) {
   const p = Presets[presetKey];
   if (!p) return;
+
+  // Build 215 W15：预设 -> 2K 着色器的 uStyle（7 类型索引，与主文件 PLANET_TYPES 同序）
+  const PRESET_STYLE = {
+    archipelago: 0, abyss: 0, forest: 2, monument: 3,
+    alien: 6, desert_oasis: 5, lava: 1, ice: 4, gas: 6
+  };
+  if (planet && planet._mat2K && planet._mat2K.uniforms && planet._mat2K.uniforms.uStyle) {
+    planet._mat2K.uniforms.uStyle.value = PRESET_STYLE[presetKey] !== undefined ? PRESET_STYLE[presetKey] : 0;
+  }
 
   PlanetConfig.preset = presetKey;
   PlanetConfig.landRatio = p.landRatio;
