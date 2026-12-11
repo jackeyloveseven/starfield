@@ -401,8 +401,9 @@ async () => {
   };
   const countVisible = () => {
     let n = 0;
-    for (const id of IDS) { if (isShown(document.getElementById(id))) n++; }
-    return n;
+    const names = [];
+    for (const id of IDS) { if (isShown(document.getElementById(id))) { n++; names.push(id); } }
+    return { n: n, names: names };
   };
   const bad = [];
   let maxSeen = 0;
@@ -414,14 +415,16 @@ async () => {
     const pick = Math.floor(Math.random() * OPENERS.length);
     try { OPENERS[pick](); } catch (e) {}
     await new Promise(r => setTimeout(r, 320));
-    const n = countVisible();
+    const cv = countVisible();
+    const n = cv.n;
     if (n > maxSeen) maxSeen = n;
-    if (n > 1) bad.push('MULTI-MODAL n=' + n + ' after opener #' + pick);
+    if (n > 1) bad.push('MULTI-MODAL n=' + n + ' [' + cv.names.join(',') + '] after opener #' + pick);
   }
   clear();
   await new Promise(r => setTimeout(r, 220));
-  const tail = countVisible();
-  if (tail > 0) bad.push('RESIDUAL n=' + tail + ' after teardown');
+  const tv = countVisible();
+  const tail = tv.n;
+  if (tail > 0) bad.push('RESIDUAL n=' + tail + ' [' + tv.names.join(',') + '] after teardown');
   return { bad: bad, maxSeen: maxSeen };
 }
 """
