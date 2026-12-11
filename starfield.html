@@ -12484,6 +12484,12 @@ const FleetFormations = {
     return this.tactics[this.current] || this.tactics[0] || {};
   },
 
+  // Build 215 W14：把当前阵型战术同步到 window，供其它作用域的消费点读取
+  // （FleetFormations 本身是 IIFE 内 const，外部拿不到）。
+  _publish() {
+    try { window.__sfTactics = this.getTactics(); } catch (e) {}
+  },
+
   getTacticLabel() {
     const t = this.getTactics();
     return t && t.label ? t.label : '';
@@ -12493,6 +12499,7 @@ const FleetFormations = {
     this.current = (this.current + 1) % this.names.length;
     toast(`编队形态变换 ➜ ${this.names[this.current]}`);
     if (typeof sound !== 'undefined' && sound.playChime) sound.playChime(523.25);
+    this._publish();
   },
 
   set(idx) {
@@ -12500,11 +12507,15 @@ const FleetFormations = {
       this.current = idx;
       toast(`编队形态变换 ➜ ${this.names[this.current]}`);
       if (typeof sound !== 'undefined' && sound.playChime) sound.playChime(523.25);
+    this._publish();
     }
   },
 
   _slot: [0, 0, 0],
+
+  // 首次加载就把默认阵型的战术发布出去（无需等玩家切换）
   getSlot(i, lead, time, b) {
+    if (!window.__sfTactics) this._publish();
     if (!lead) { this._slot[0]=0; this._slot[1]=0; this._slot[2]=0; return this._slot; }
     const k = (i > LEAD) ? (i - 1) : i;
     const res = this._slot;
@@ -17561,6 +17572,15 @@ function updateSling(dt){
  slingPrev=near;
  if(slingHold>0){slingHold-=dt;sling=Math.sin(Math.PI*clamp(1-slingHold/2.4,0,1))*(1-clamp(slingPrev/1900,0,1));}
  else sling=0;
+// Build 215 W14：银翼天鹏阵型的弹弓加成 +18%。
+// 挂在 sling 归一化值上，这样 FOV、曲速推进与尾迹强度会一起被放大，
+// 而不是只改一处数字、视觉上却看不出来。
+try {
+  if (typeof FleetFormations !== 'undefined' && FleetFormations.getTactics) {
+    var _tac = window.__sfTactics || null;
+    if (_tac && _tac.slingBoost) sling *= (1 + _tac.slingBoost);
+  }
+} catch (eSl) {}
 }
 function reseedFlock(){
  const ga=Math.PI*(3-Math.sqrt(5));
@@ -40359,8 +40379,13 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     // 硬编码标题提供，节点的真实文案替换留到下一层。
     try {
       if (window.__sfChain && !window.__sfChain.state().active) {
-        var _st0 = (window.Starfield && window.Starfield.getState) ? window.Starfield.getState() : null;
-        window.__sfChain.begin((_st0 && _st0.travel) || 0);
+        // 先把上次未完成的链续上（刷新/掉线后仍有进度就接着走），
+        // 续不上才新开一条。
+        try { window.__sfChain.restore(); } catch (eR) {}
+        if (!window.__sfChain.state().active) {
+          var _st0 = (window.Starfield && window.Starfield.getState) ? window.Starfield.getState() : null;
+          window.__sfChain.begin((_st0 && _st0.travel) || 0);
+        }
       }
     } catch (e) {}
     wrap.classList.add('on');
