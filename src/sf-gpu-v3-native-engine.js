@@ -66,17 +66,22 @@
     'uniform vec3 uSkyTint;',
     'uniform vec3 uNebulaA;',
     'uniform vec3 uNebulaB;',
+    // Build 215 W13: 三个结构参数 uniform 化，让五大星域除了颜色之外
+    // 连银河带宽度、噪声尺度与尘埃密度都不同 —— 否则五张天空只是同一张图换了色调。
+    'uniform float uBandW;',
+    'uniform float uNoiseScale;',
+    'uniform float uDustK;',
     'void main() {',
     '  vec3 d = normalize(vDir);',
     '  vec3 gal = normalize(vec3(d.x * 0.86 - d.y * 0.50, d.x * 0.50 + d.y * 0.86, d.z));',
-    '  float band = exp(-abs(gal.y) * 5.2);',
-    '  float n1 = fbm4(gal * 2.8 + vec3(0.0, 0.0, uTime * 0.002));',
-    '  float n2 = fbm4(gal * 6.4 - vec3(2.1, 1.4, 0.0));',
+    '  float band = exp(-abs(gal.y) * uBandW);',
+    '  float n1 = fbm4(gal * uNoiseScale + vec3(0.0, 0.0, uTime * 0.002));',
+    '  float n2 = fbm4(gal * (uNoiseScale * 2.3) - vec3(2.1, 1.4, 0.0));',
     '  float dust = smoothstep(0.40, 0.72, fbm4(gal * 9.5 + 3.1));',
     '  vec3 col = uSkyTint * 0.42;',
     '  col += uNebulaA * band * n1 * 0.28;',
     '  col += uNebulaB * pow(band, 1.7) * smoothstep(0.35, 0.82, n2) * 0.24;',
-    '  col *= (1.0 - dust * band * 0.58);',
+    '  col *= (1.0 - dust * band * uDustK);',
     '  gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);',
     '}'
   ].join('\n');
@@ -164,7 +169,7 @@
     '  if (style > 5.5 && style < 6.5) {',
     '    float turb = fbm6(p * 3.4 + sOff);',
     '    float bands = sin(p.y * 20.0 + turb * 5.6) * 0.5 + 0.5;',
-    '    float eye = smoothstep(0.24, 0.04, length(p.xz - vec2(0.55, 0.25)) + abs(p.y + 0.20) * 1.45);',
+    '    float eye = (1.0 - smoothstep(0.04, 0.24, length(p.xz - vec2(0.55, 0.25)) + abs(p.y + 0.20) * 1.45));',
     '    return mix(bands * 0.72 + turb * 0.28, 0.96, eye);',
     '  }',
     '  vec3 warp = vec3(',
@@ -228,22 +233,22 @@
     '    albedo = mix(albedo, uColHigh, smoothstep(0.84, 0.98, h));',
     '    specMask = 0.16; shininess = 24.0;',
     '    if (lat > 0.76) {',
-    '      float aur = smoothstep(0.76, 0.92, lat) * smoothstep(0.98, 0.86, lat) * (0.55 + 0.45 * sin(p.x * 16.0 + uTime * 1.6));',
+    '      float aur = smoothstep(0.76, 0.92, lat) * (1.0 - smoothstep(0.86, 0.98, lat)) * (0.55 + 0.45 * sin(p.x * 16.0 + uTime * 1.6));',
     '      emissive += uColAtmo * aur * 0.85;',
     '    }',
     '  } else if (isOcean) {',
     '    float depthT = clamp((uSeaLevel - h) / max(0.06, uSeaLevel), 0.0, 1.0);',
-    '    float shelf = smoothstep(0.22, 0.0, depthT);',
+    '    float shelf = (1.0 - smoothstep(0.0, 0.22, depthT));',
     '    albedo = mix(uColShallow, uColDeep, smoothstep(0.0, 0.72, depthT));',
     '    albedo = mix(albedo, uColAtmo * 0.95, shelf * 0.42);',
     '    // Build 212 A2: 海岸线泡沫 + 浅滩焦散（v3 验证过的效果，只在水陆交界一圈起作用）',
-    '    float shore = smoothstep(0.075, 0.0, abs(h - uSeaLevel - 0.004));',
+    '    float shore = (1.0 - smoothstep(0.0, 0.075, abs(h - uSeaLevel - 0.004)));',
     '    float causticWave = sin(h * 210.0 - uTime * 1.6 + p.y * 9.0) * 0.5 + 0.5;',
     '    albedo += uColShallow * shore * (0.42 + 0.58 * causticWave) * 0.55;',
     '    specMask = 1.35; shininess = 190.0;',
     '  } else {',
     '    float elev = clamp((h - uSeaLevel) / max(0.08, 1.0 - uSeaLevel), 0.0, 1.0);',
-    '    float beach = smoothstep(0.07, 0.0, elev) * step(0.05, uSeaLevel);',
+    '    float beach = (1.0 - smoothstep(0.0, 0.07, elev)) * step(0.05, uSeaLevel);',
     '    albedo = mix(uColLow, uColHigh, smoothstep(0.14, 0.78, elev));',
     '    albedo = mix(albedo, vec3(0.84, 0.78, 0.64), beach * 0.65);',
     '    if (uStyle < 0.5 || (uStyle > 1.5 && uStyle < 4.5)) {',
@@ -254,24 +259,24 @@
     '    shininess = (uStyle > 3.5 && uStyle < 4.5) ? 96.0 : 22.0;',
     '    // Build 212 A2: 冰原冰裂 —— 蓝色细裂纹沿冰壳蔓延，受光面更明显（次表面散射近似）',
     '    if (uStyle > 3.5 && uStyle < 4.5) {',
-    '      float iceCrack = smoothstep(0.055, 0.008, abs(fbm4(p * 9.5 + sOff * 1.7) - 0.50));',
+    '      float iceCrack = (1.0 - smoothstep(0.008, 0.055, abs(fbm4(p * 9.5 + sOff * 1.7) - 0.50)));',
     '      emissive += vec3(0.30, 0.62, 1.00) * iceCrack * (0.05 + 0.95 * smoothstep(0.15, 0.85, NdotL)) * 0.55;',
     '    }',
     '  }',
     '  if (uStyle > 0.5 && uStyle < 1.5 || abs(uManif - 7.0) < 0.4) {',
-    '    float crack = smoothstep(0.052, 0.004, abs(fbm6(p * 6.5 + sOff * 1.4) - 0.50));',
+    '    float crack = (1.0 - smoothstep(0.004, 0.052, abs(fbm6(p * 6.5 + sOff * 1.4) - 0.50)));',
     '    emissive += vec3(2.4, 0.58, 0.08) * crack * (0.78 + 0.22 * sin(uTime * 2.4 + h * 15.0)) * (0.12 + 0.88 * day);',
     '  }',
     '  if (abs(uManif - 2.0) < 0.4 || abs(uManif - 3.0) < 0.4) {',
-    '    float vein = smoothstep(0.038, 0.003, abs(fbm4(p * 8.2 + sOff) - 0.49));',
+    '    float vein = (1.0 - smoothstep(0.003, 0.038, abs(fbm4(p * 8.2 + sOff) - 0.49)));',
     '    emissive += uColNight * vein * 1.25;',
     '  }',
     '  if (!isGas && (uStyle > 2.5 && uStyle < 3.5 || abs(uManif - 4.0) < 0.4 || abs(uManif - 5.0) < 0.4)) {',
-    '    float nightMask = smoothstep(0.10, -0.26, rawSun);',
+    '    float nightMask = (1.0 - smoothstep(-0.26, 0.10, rawSun));',
     '    if (nightMask > 0.01) {',
     '      float hub = smoothstep(0.56, 0.78, fbm4(p * 11.5 + sOff));',
-    '      float web = smoothstep(0.024, 0.002, abs(fbm4(p * 26.0 + sOff * 2.0) - 0.50));',
-    '      float coastal = smoothstep(0.45, 0.02, abs(h - uSeaLevel));',
+    '      float web = (1.0 - smoothstep(0.002, 0.024, abs(fbm4(p * 26.0 + sOff * 2.0) - 0.50)));',
+    '      float coastal = (1.0 - smoothstep(0.02, 0.45, abs(h - uSeaLevel)));',
     '      // Build 212 A2: 夜面从"随机散点"升级为有街道网格的城市干道（v3 同款 fract 网格）',
     '      vec2 cityUv = abs(fract(p.xz * 11.0 + vec2(uSeed * 0.37)) - 0.5);',
     '      float gridStreets = smoothstep(0.44, 0.50, max(cityUv.x, cityUv.y));',
@@ -319,7 +324,7 @@
     '  vec2 p = gl_PointCoord - vec2(0.5);',
     '  float d = length(p);',
     '  if (d > 0.5) discard;',
-    '  float a = smoothstep(0.5, 0.02, d) * (1.0 - vAge * 0.88) * uOpacity;',
+    '  float a = (1.0 - smoothstep(0.02, 0.5, d)) * (1.0 - vAge * 0.88) * uOpacity;',
     '  if (a < 0.004) discard;',
     '  gl_FragColor = vec4(uColor * a, a);',
     '}'
@@ -386,7 +391,7 @@
     '  float fine = 0.78 + 0.22 * cos(t * 230.0);',
     '  float cassini = 1.0 - 0.88 * exp(-pow((t - 0.57) / 0.032, 2.0));',
     '  float encke = 1.0 - 0.62 * exp(-pow((t - 0.83) / 0.014, 2.0));',
-    '  float edge = smoothstep(0.0, 0.08, t) * smoothstep(1.0, 0.86, t);',
+    '  float edge = smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.86, 1.0, t));',
     '  vec3 rel = vWorldPos - uPlanetCenter;',
     '  vec3 L = normalize(uSunDir);',
     '  float proj = dot(rel, L);',
@@ -639,7 +644,7 @@
     '  float ang = atan(vLocalPos.y, vLocalPos.x);',
     '  float swirl = fbm4(vec3(r * 3.2, sin(ang * 3.0 + uTime * 1.3 - r * 3.8), cos(ang * 3.0 + uTime * 1.3 - r * 3.8)));',
     '  float streaks = 0.55 + 0.45 * sin(r * 38.0 - uTime * 3.2 + swirl * 6.5);',
-    '  float heat = exp(-t * 3.1) * smoothstep(0.0, 0.06, t) * smoothstep(1.0, 0.55, t);',
+    '  float heat = exp(-t * 3.1) * smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.55, 1.0, t));',
     '  // Build 212: 真实相对论多普勒 —— 旧版只用局部 x 坐标近似，没有考虑盘倾角与视线夹角',
     '  vec3 dir = vec3(cos(ang), sin(ang), 0.0);',
     '  vec3 vel = vec3(-dir.y, dir.x, 0.0);',
@@ -686,7 +691,7 @@
     '  float spiral = cos(ang * 2.0 - log(max(0.04, r)) * 4.8) * 0.5 + 0.5;',
     '  float turb = fbm4(vec3(p * 4.2, r * 2.0));',
     '  float core = exp(-r * r * 14.0);',
-    '  float disk = exp(-r * 2.8) * smoothstep(1.0, 0.72, r);',
+    '  float disk = exp(-r * 2.8) * (1.0 - smoothstep(0.72, 1.0, r));',
     '  float arm = pow(spiral, 2.2) * disk * (0.55 + 0.75 * turb);',
     '  vec3 col = uColCore * core * 1.9 + mix(uColCore, uColArm, smoothstep(0.12, 0.65, r)) * (arm * 1.25 + disk * 0.25);',
     '  float a = clamp((core + arm + disk * 0.22) * uFade, 0.0, 1.0);',
@@ -1196,7 +1201,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             uTime: { value: 0 },
             uSkyTint: { value: new THREE.Vector3(0.02, 0.04, 0.08) },
             uNebulaA: { value: new THREE.Vector3(0.08, 0.22, 0.42) },
-            uNebulaB: { value: new THREE.Vector3(0.32, 0.16, 0.36) }
+            uNebulaB: { value: new THREE.Vector3(0.32, 0.16, 0.36) },
+          uBandW: { value: 5.2 }, uNoiseScale: { value: 2.8 }, uDustK: { value: 0.58 }
           }
         });
         this.skyDome = new THREE.Mesh(new THREE.SphereGeometry(190000, 32, 24), skyMat);
@@ -1833,6 +1839,20 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       if (pal && pal.skyTop && pal.haze) {
         skyU.uSkyTint.value.set(pal.skyTop[0] / 255, pal.skyTop[1] / 255, pal.skyTop[2] / 255);
         skyU.uNebulaA.value.set(pal.haze[0] / 255, pal.haze[1] / 255, pal.haze[2] / 255);
+      // Build 215 W13: 五大星域各自的结构签名。实测原来两两直方图 L1 只有 0.0036~0.0321
+      //（需求 >= 0.20），因为带宽度/噪声尺度/尘埃密度是写死的常量，五个星域只是换色。
+      // 这里给每域一组差异化的结构参数，让银河带粗细、星云颗粒与尘埃遮挡都不同。
+      var _SKY_REG = [
+        { bw: 6.8, ns: 2.2, dk: 0.22 },   // 0 近星海：窄带、大颗粒、尘埃少
+        { bw: 2.1, ns: 5.0, dk: 0.34 },   // 1 星云带：宽带、细颗粒、星云主导
+        { bw: 9.2, ns: 6.8, dk: 0.88 },   // 2 陨石带：极窄带、高频噪声、尘埃极重
+        { bw: 3.0, ns: 3.4, dk: 0.14 },   // 3 星系核：中等带、暖亮、几乎无尘埃
+        { bw: 7.6, ns: 1.6, dk: 0.58 }    // 4 事件视界：极窄带、超大颗粒、尘埃中等
+      ];
+      var _sr = _SKY_REG[(pal && pal.index | 0) % 5] || _SKY_REG[0];
+      skyU.uBandW.value = _sr.bw;
+      skyU.uNoiseScale.value = _sr.ns;
+      skyU.uDustK.value = _sr.dk;
       }
       var stU = this.starPoints.material.uniforms;
       stU.uTime.value = t;
