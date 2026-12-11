@@ -12130,7 +12130,12 @@ const Codex = {
         const isDisc = idx < discCount;
         const card = document.createElement('div');
         card.className = `codex-card ${isDisc ? 'unlocked' : 'locked'}`;
-        const lines = poem.replace(/<[^>]*>/g, '').split('\n').filter(Boolean);
+        // Build 215 W17 修复：POEMS 的每个元素是「行的数组」（['行1','行2']），
+        // 不是含换行的单字符串。原来直接对数组调 .replace()，于是玩家一点
+        // 「航行手记」标签就抛 pageerror: poem.replace is not a function。
+        // 混沌压测在 100 步里撞了 3 次才把它揪出来。
+        const _poemLines = Array.isArray(poem) ? poem : String(poem == null ? '' : poem).split('\n');
+        const lines = _poemLines.map(function (s) { return String(s == null ? '' : s).replace(/<[^>]*>/g, ''); }).filter(Boolean);
         card.innerHTML = `
           <div class="codex-card-tag mono">FIELD NOTE #${String(idx + 1).padStart(2, '0')}</div>
           <h4 class="codex-card-title serif">${isDisc ? (lines[0] || '无题') : '待破译手记'}</h4>
