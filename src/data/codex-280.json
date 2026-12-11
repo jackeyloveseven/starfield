@@ -1,0 +1,4339 @@
+{
+ "schema": "starfield.codex-280.v1",
+ "build": 215,
+ "version": "3.0.0.0",
+ "description": "Starfield Codex: 280 independent planetary observation records (7 planet types x 10 manifestations x 4 forms).",
+ "counts": {
+  "types": 7,
+  "manifestations": 10,
+  "forms": 4,
+  "entries": 280
+ },
+ "field_contract": {
+  "id": "unique slug, type-manifestation-form",
+  "type_id": "PLANET_TYPES[].id",
+  "manif_id": "PLANET_MANIFESTATIONS[].id",
+  "form": "one of the 4 form ids above",
+  "name_zh": "<=10 CJK chars, unique",
+  "name_en": "unique, word-level Jaccard < 0.35 against every other name",
+  "tags": "3 physical parameter tags, each carries a number",
+  "observation": "<=36 CJK chars, instrument-log voice",
+  "signal": "<=44 chars, intercepted radio dispatch"
+ },
+ "dimensions": {
+  "types": [
+   {
+    "id": "ocean",
+    "name_zh": "深海流体",
+    "name_en": "Pelagic Ocean"
+   },
+   {
+    "id": "lava",
+    "name_zh": "熔火玄武",
+    "name_en": "Pyros Magma"
+   },
+   {
+    "id": "forest",
+    "name_zh": "翠绿生态",
+    "name_en": "Verdant Forest"
+   },
+   {
+    "id": "city",
+    "name_zh": "文明城网",
+    "name_en": "Civilization Grid"
+   },
+   {
+    "id": "ice",
+    "name_zh": "极寒冰原",
+    "name_en": "Europa Glacies"
+   },
+   {
+    "id": "desert",
+    "name_zh": "沙丘瀚海",
+    "name_en": "Arrakis Dunes"
+   },
+   {
+    "id": "gas",
+    "name_zh": "气态巨星",
+    "name_en": "Jovian Gas"
+   }
+  ],
+  "manifestations": [
+   {
+    "id": "skimming_water",
+    "name_zh": "掠过水世界 / 米勒星",
+    "name_en": "Miller Tide Skimming"
+   },
+   {
+    "id": "mothership_fleet",
+    "name_zh": "要塞母舰编队护航",
+    "name_en": "Mothership Fleet Escort"
+   },
+   {
+    "id": "protoss_crystal",
+    "name_zh": "星灵神族水晶星",
+    "name_en": "Protoss Prismatic World"
+   },
+   {
+    "id": "zerg_biomorphic",
+    "name_zh": "虫族生化菌毯星",
+    "name_en": "Zerg Biomorphic Hive"
+   },
+   {
+    "id": "earth_egg",
+    "name_zh": "地球文明彩蛋",
+    "name_en": "Terra Nova Easter Egg"
+   },
+   {
+    "id": "cyber_metropolis",
+    "name_zh": "赛博朋克工业巨构",
+    "name_en": "Cyber Metropolis Ring"
+   },
+   {
+    "id": "dune_arrakis",
+    "name_zh": "沙丘厄拉科斯",
+    "name_en": "Arrakis Dune Anomaly"
+   },
+   {
+    "id": "shattered_cataclysm",
+    "name_zh": "大撕裂灾变裂解",
+    "name_en": "Cataclysmic Shatter"
+   },
+   {
+    "id": "super_storm",
+    "name_zh": "超级雷暴木星",
+    "name_en": "Jovian Super Storm"
+   },
+   {
+    "id": "dark_void",
+    "name_zh": "虚空暗物质幽冥",
+    "name_en": "Dark Void Anomaly"
+   }
+  ],
+  "forms": [
+   {
+    "id": "nascent",
+    "name_zh": "初生态",
+    "note": "现象刚出现，参数尚未稳定"
+   },
+   {
+    "id": "mature",
+    "name_zh": "盛期态",
+    "note": "现象达到稳态峰值"
+   },
+   {
+    "id": "declining",
+    "name_zh": "衰变态",
+    "note": "现象退行、余量耗尽"
+   },
+   {
+    "id": "anomalous",
+    "name_zh": "异变态",
+    "note": "越过常态，出现反物理或反目的行为"
+   }
+  ]
+ },
+ "count": 280,
+ "entries": [
+  {
+   "id": "c280-ocean-skimming_water-nascent",
+   "type_id": "ocean",
+   "manif_id": "skimming_water",
+   "form": "nascent",
+   "name_zh": "潮生之海",
+   "name_en": "Tide Line One",
+   "tags": [
+    "潮高 44m",
+    "周期 6.1h",
+    "盐度 3.4%"
+   ],
+   "observation": "涌浪初起，白线沿南纬三十一度尚未合拢。",
+   "signal": "中继 2B：白线合拢前四十分钟，声呐丢了海底回波。"
+  },
+  {
+   "id": "c280-ocean-skimming_water-mature",
+   "type_id": "ocean",
+   "manif_id": "skimming_water",
+   "form": "mature",
+   "name_zh": "米勒潮壁",
+   "name_en": "Miller Tide Wall",
+   "tags": [
+    "潮高 1120m",
+    "周期 4.2h",
+    "膨胀 1.73x"
+   ],
+   "observation": "潮峰 1120 米，4.2 小时一拍；浪壁之后时间慢了 1.73 倍。",
+   "signal": "密电 K-07：下潜器返港，乘员比港口老了十九天。"
+  },
+  {
+   "id": "c280-ocean-skimming_water-declining",
+   "type_id": "ocean",
+   "manif_id": "skimming_water",
+   "form": "declining",
+   "name_zh": "退潮裸核",
+   "name_en": "Ebb Exposed Core",
+   "tags": [
+    "海面降 8.4km",
+    "裸床 3.1%",
+    "水温 84C"
+   ],
+   "observation": "潮力把海水抽向外海，八点四公里海床裸露，玄武岩仍烫。",
+   "signal": "呼号铁锚：露出的不是礁，是一条三公里长的跑道。"
+  },
+  {
+   "id": "c280-ocean-skimming_water-anomalous",
+   "type_id": "ocean",
+   "manif_id": "skimming_water",
+   "form": "anomalous",
+   "name_zh": "潮墙悬停",
+   "name_en": "Held Water Wall",
+   "tags": [
+    "水壁 30m",
+    "悬停 11min",
+    "落差 0"
+   ],
+   "observation": "涌浪在离海面三十米处停住，水壁悬空十一分钟未落。",
+   "signal": "观测站 5：水墙悬停第十一分钟，环礁内开始下雨。"
+  },
+  {
+   "id": "c280-ocean-mothership_fleet-nascent",
+   "type_id": "ocean",
+   "manif_id": "mothership_fleet",
+   "form": "nascent",
+   "name_zh": "编队初泊",
+   "name_en": "Three Deep Berths",
+   "tags": [
+    "泊位 3",
+    "舰距 1.4km",
+    "轨道 0.42AU"
+   ],
+   "observation": "三艘母舰贴海悬停，舰距一点四公里，推进器压低潮面三米。",
+   "signal": "调度台：泊位只批三个，第四艘留在雨里等。"
+  },
+  {
+   "id": "c280-ocean-mothership_fleet-mature",
+   "type_id": "ocean",
+   "manif_id": "mothership_fleet",
+   "form": "mature",
+   "name_zh": "护航环带",
+   "name_en": "Escort Girdle",
+   "tags": [
+    "舰数 47",
+    "环半径 900km",
+    "续航 22d"
+   ],
+   "observation": "四十七艘护航舰沿赤道排成环，环半径九百公里，灯序不齐。",
+   "signal": "旗舰：灯序错位那艘，十九小时前就该退役。"
+  },
+  {
+   "id": "c280-ocean-mothership_fleet-declining",
+   "type_id": "ocean",
+   "manif_id": "mothership_fleet",
+   "form": "declining",
+   "name_zh": "弃舰潮位",
+   "name_en": "Abandoned Berth",
+   "tags": [
+    "弃舰 6",
+    "潮高 260m",
+    "残压 0.3MPa"
+   ],
+   "observation": "六艘弃舰锚在海沟，潮高二百六十米时只剩桅顶露出水面。",
+   "signal": "打捞队 3：桅顶编号对不上舰册，先别碰。"
+  },
+  {
+   "id": "c280-ocean-mothership_fleet-anomalous",
+   "type_id": "ocean",
+   "manif_id": "mothership_fleet",
+   "form": "anomalous",
+   "name_zh": "舰队静默",
+   "name_en": "Fleet Blackout",
+   "tags": [
+    "静默 71h",
+    "通信 0bit",
+    "偏移 240km"
+   ],
+   "observation": "全编队静默七十一小时，通信零比特，舰位却整体偏移二百四十公里。",
+   "signal": "监听 9：静默里有人在数拍子，一拍四点二秒。"
+  },
+  {
+   "id": "c280-ocean-protoss_crystal-nascent",
+   "type_id": "ocean",
+   "manif_id": "protoss_crystal",
+   "form": "nascent",
+   "name_zh": "晶芽出水",
+   "name_en": "Crystal Bud Row",
+   "tags": [
+    "塔高 60m",
+    "折射 2.1",
+    "幽能 12%"
+   ],
+   "observation": "十二座晶体从海面探出六十米，棱面把晨光折成七条直线。",
+   "signal": "勘测 4：晶芽一小时长三米，别停在棱面正下方。"
+  },
+  {
+   "id": "c280-ocean-protoss_crystal-mature",
+   "type_id": "ocean",
+   "manif_id": "protoss_crystal",
+   "form": "mature",
+   "name_zh": "折光塔林",
+   "name_en": "Facet Grove",
+   "tags": [
+    "塔数 384",
+    "塔高 1.2km",
+    "谐频 44Hz"
+   ],
+   "observation": "三百八十四座晶塔围成环，塔高一点二公里，基线谐频四十四赫兹。",
+   "signal": "密电 P-3：环内罗盘全废，改用塔影定向。"
+  },
+  {
+   "id": "c280-ocean-protoss_crystal-declining",
+   "type_id": "ocean",
+   "manif_id": "protoss_crystal",
+   "form": "declining",
+   "name_zh": "晶裂退色",
+   "name_en": "Losing Its Facets",
+   "tags": [
+    "裂纹 9km",
+    "透光 0.31",
+    "余能 4%"
+   ],
+   "observation": "主塔裂开九公里，透光率跌到零点三一，幽能只剩百分之四。",
+   "signal": "监理会：塔在退色，我们还有六天搬完档案。"
+  },
+  {
+   "id": "c280-ocean-protoss_crystal-anomalous",
+   "type_id": "ocean",
+   "manif_id": "protoss_crystal",
+   "form": "anomalous",
+   "name_zh": "幽能潮汐",
+   "name_en": "Psionic Tide",
+   "tags": [
+    "潮差 2m",
+    "相位 0.7",
+    "干扰 3km"
+   ],
+   "observation": "晶塔阵列与海水同步起落，潮差两米，相位差稳在零点七。",
+   "signal": "研究员 7：低潮时别碰塔座，它会回握。"
+  },
+  {
+   "id": "c280-ocean-zerg_biomorphic-nascent",
+   "type_id": "ocean",
+   "manif_id": "zerg_biomorphic",
+   "form": "nascent",
+   "name_zh": "菌膜初覆",
+   "name_en": "Biofilm Seed",
+   "tags": [
+    "覆盖 0.4%",
+    "膜厚 3cm",
+    "孢子 900/m3"
+   ],
+   "observation": "紫色菌膜只覆了零点四成海面，厚三厘米，孢子浓度九百。",
+   "signal": "检疫 1：膜下鱼群还在游，只是不再成群转向。"
+  },
+  {
+   "id": "c280-ocean-zerg_biomorphic-mature",
+   "type_id": "ocean",
+   "manif_id": "zerg_biomorphic",
+   "form": "mature",
+   "name_zh": "菌毯之海",
+   "name_en": "Carpet of Cysts",
+   "tags": [
+    "覆盖 71%",
+    "囊泡 2200",
+    "pH 5.1"
+   ],
+   "observation": "菌毯盖住七成一海面，囊泡两千二百个，海水 pH 降到五点一。",
+   "signal": "封锁令：高度低于九百米的飞行器不得过线。"
+  },
+  {
+   "id": "c280-ocean-zerg_biomorphic-declining",
+   "type_id": "ocean",
+   "manif_id": "zerg_biomorphic",
+   "form": "declining",
+   "name_zh": "枯毯溃散",
+   "name_en": "Necrotic Slick",
+   "tags": [
+    "覆盖 9%",
+    "硫 1.8%",
+    "塌陷 33 处"
+   ],
+   "observation": "菌毯缩回百分之九，硫含量一点八，三十三处塌陷露出黑水。",
+   "signal": "回收组：毯子死得比预计快，囊里的东西没孵。"
+  },
+  {
+   "id": "c280-ocean-zerg_biomorphic-anomalous",
+   "type_id": "ocean",
+   "manif_id": "zerg_biomorphic",
+   "form": "anomalous",
+   "name_zh": "逆向寄生",
+   "name_en": "Reversed Parasitism",
+   "tags": [
+    "宿主 17",
+    "新器官 4 类",
+    "体温 39C"
+   ],
+   "observation": "十七头海兽被菌丝反向寄生，长出四类新器官，体温三十九度。",
+   "signal": "生物站：它们开始自己造囊，不再是毯的一部分。"
+  },
+  {
+   "id": "c280-ocean-earth_egg-nascent",
+   "type_id": "ocean",
+   "manif_id": "earth_egg",
+   "form": "nascent",
+   "name_zh": "陆架初现",
+   "name_en": "Shelf Emergence",
+   "tags": [
+    "陆架 2.1%",
+    "氧 12%",
+    "夜灯 0"
+   ],
+   "observation": "海底抬升出百分之二的陆架，新岸线上还挂着贝壳。",
+   "signal": "测绘 1：海岸线正在长，明天这张图就废了。"
+  },
+  {
+   "id": "c280-ocean-earth_egg-mature",
+   "type_id": "ocean",
+   "manif_id": "earth_egg",
+   "form": "mature",
+   "name_zh": "蓝陆夜火",
+   "name_en": "Blue Land Lights",
+   "tags": [
+    "陆架 29%",
+    "氧 21%",
+    "灯 4 簇"
+   ],
+   "observation": "陆架两成九，四簇夜灯亮了六年，灯下没有一条路。",
+   "signal": "外交频道：四簇灯里，两簇在向卫星发旧码。"
+  },
+  {
+   "id": "c280-ocean-earth_egg-declining",
+   "type_id": "ocean",
+   "manif_id": "earth_egg",
+   "form": "declining",
+   "name_zh": "海进灯灭",
+   "name_en": "Drowned Lights",
+   "tags": [
+    "海进 240m",
+    "灯 1 簇",
+    "氧 17%"
+   ],
+   "observation": "海面上升二百四十米，只剩一簇灯还亮，氧气回落到一成七。",
+   "signal": "撤离令：那簇灯不接通信，也不肯灭。"
+  },
+  {
+   "id": "c280-ocean-earth_egg-anomalous",
+   "type_id": "ocean",
+   "manif_id": "earth_egg",
+   "form": "anomalous",
+   "name_zh": "镜像大陆",
+   "name_en": "Mirrored Land",
+   "tags": [
+    "陆架 29%",
+    "偏差 0.3°",
+    "灯 9 簇"
+   ],
+   "observation": "大陆轮廓是倒着的，与母星偏差零点三度，夜灯却多到九簇。",
+   "signal": "档案室：这张图不是我们测的，是它寄来的。"
+  },
+  {
+   "id": "c280-ocean-cyber_metropolis-nascent",
+   "type_id": "ocean",
+   "manif_id": "cyber_metropolis",
+   "form": "nascent",
+   "name_zh": "骨架初焊",
+   "name_en": "Skeleton Weld",
+   "tags": [
+    "环段 3",
+    "焊缝 4.1km",
+    "功率 0.7TW"
+   ],
+   "observation": "三段外骨架刚焊上赤道，焊缝总长四点一公里，供电零点七太瓦。",
+   "signal": "工务 2：焊缝里夹着一层不是我们的钢。"
+  },
+  {
+   "id": "c280-ocean-cyber_metropolis-mature",
+   "type_id": "ocean",
+   "manif_id": "cyber_metropolis",
+   "form": "mature",
+   "name_zh": "霓虹环带",
+   "name_en": "Neon Cladding Ring",
+   "tags": [
+    "环段 28",
+    "光路 6.4e5",
+    "功率 9.3TW"
+   ],
+   "observation": "二十八段外骨架闭合，光路六百四十万条，功率九点三太瓦。",
+   "signal": "电网：南环光路自己改了走向，绕开一片空海。"
+  },
+  {
+   "id": "c280-ocean-cyber_metropolis-declining",
+   "type_id": "ocean",
+   "manif_id": "cyber_metropolis",
+   "form": "declining",
+   "name_zh": "断电工业带",
+   "name_en": "Dark Industry",
+   "tags": [
+    "环段 5",
+    "光路 1.1e3",
+    "残压 4%"
+   ],
+   "observation": "只剩五段骨架供能，光路一千一百条，残压百分之四。",
+   "signal": "抢修 6：不是线断了，电是从海里被抽走的。"
+  },
+  {
+   "id": "c280-ocean-cyber_metropolis-anomalous",
+   "type_id": "ocean",
+   "manif_id": "cyber_metropolis",
+   "form": "anomalous",
+   "name_zh": "自建环带",
+   "name_en": "Self-built Ring",
+   "tags": [
+    "环段 41",
+    "增幅 13%",
+    "表面 610K"
+   ],
+   "observation": "旧环侧壁自行延长十三段，周长多一成三，壳温六百一十开。",
+   "signal": "司令部：它不再需要供料，先撤走所有人。"
+  },
+  {
+   "id": "c280-ocean-dune_arrakis-nascent",
+   "type_id": "ocean",
+   "manif_id": "dune_arrakis",
+   "form": "nascent",
+   "name_zh": "潮生沙脊",
+   "name_en": "Tidal Sand Ridge",
+   "tags": [
+    "脊长 12km",
+    "粒径 0.2mm",
+    "潮差 9m"
+   ],
+   "observation": "潮汐推出十二公里沙脊，粒径零点二毫米，潮差九米。",
+   "signal": "航道 3：沙脊在移，昨天的深水线今天成了浅滩。"
+  },
+  {
+   "id": "c280-ocean-dune_arrakis-mature",
+   "type_id": "ocean",
+   "manif_id": "dune_arrakis",
+   "form": "mature",
+   "name_zh": "沉沙海丘",
+   "name_en": "Drowned Dune Field",
+   "tags": [
+    "丘高 90m",
+    "香料 0.7%",
+    "谷温 6C"
+   ],
+   "observation": "海床沙丘高九十米，香料浓度零点七，丘谷水温六度。",
+   "signal": "采掘 5：香料在涨，像有人在下面往上顶。"
+  },
+  {
+   "id": "c280-ocean-dune_arrakis-declining",
+   "type_id": "ocean",
+   "manif_id": "dune_arrakis",
+   "form": "declining",
+   "name_zh": "沙洲散架",
+   "name_en": "Bar of Loose Sand",
+   "tags": [
+    "露出 41km2",
+    "移速 3m/d",
+    "硫 2%"
+   ],
+   "observation": "沙洲露出四十一平方公里，每天移三米，硫味压过盐味。",
+   "signal": "气象 8：沙洲上空没有云，只有一层黄。"
+  },
+  {
+   "id": "c280-ocean-dune_arrakis-anomalous",
+   "type_id": "ocean",
+   "manif_id": "dune_arrakis",
+   "form": "anomalous",
+   "name_zh": "倒流沙瀑",
+   "name_en": "Upward Sandfall",
+   "tags": [
+    "沙瀑 200m",
+    "落差 -80m",
+    "静电 12kV"
+   ],
+   "observation": "沙瀑从海面往上落，落差负八十米，静电一万二千伏。",
+   "signal": "观测 4：沙在往上走，捞起的样本还带着体温。"
+  },
+  {
+   "id": "c280-ocean-shattered_cataclysm-nascent",
+   "type_id": "ocean",
+   "manif_id": "shattered_cataclysm",
+   "form": "nascent",
+   "name_zh": "裂口初张",
+   "name_en": "Rift Zero",
+   "tags": [
+    "裂口 40km",
+    "热流 3.1GW",
+    "震级 6.4"
+   ],
+   "observation": "海面裂开四十公里，热流三点一吉瓦，当日震级六点四。",
+   "signal": "预警：裂缝每小时扩二百米，别派船过去。"
+  },
+  {
+   "id": "c280-ocean-shattered_cataclysm-mature",
+   "type_id": "ocean",
+   "manif_id": "shattered_cataclysm",
+   "form": "mature",
+   "name_zh": "碎环沸海",
+   "name_en": "Boiling Ring",
+   "tags": [
+    "碎块 1.4e4",
+    "环径 4.2e3km",
+    "水温 61C"
+   ],
+   "observation": "一万四千块碎片成环，半径四千二百公里，海水升到六十一度。",
+   "signal": "中继 7：环里碎片在互相敲，像在传消息。"
+  },
+  {
+   "id": "c280-ocean-shattered_cataclysm-declining",
+   "type_id": "ocean",
+   "manif_id": "shattered_cataclysm",
+   "form": "declining",
+   "name_zh": "冷凝固裂",
+   "name_en": "Seam Closure",
+   "tags": [
+    "裂口 9km",
+    "水温 22C",
+    "余震 3.8"
+   ],
+   "observation": "主裂口收窄到九公里，水温回落到二十二度，余震三点八级。",
+   "signal": "勘察 2：缝底有新岩，冷却只用了五天。"
+  },
+  {
+   "id": "c280-ocean-shattered_cataclysm-anomalous",
+   "type_id": "ocean",
+   "manif_id": "shattered_cataclysm",
+   "form": "anomalous",
+   "name_zh": "逆向聚合",
+   "name_en": "Shatter Runs Backwards",
+   "tags": [
+    "碎块 1.4e4",
+    "聚合 0.8km/h",
+    "磁场 1.9T"
+   ],
+   "observation": "碎片以每小时零点八公里往回拼，磁场涨到一点九特斯拉。",
+   "signal": "指挥部：它在把自己粘回去，轨道上别留人。"
+  },
+  {
+   "id": "c280-ocean-super_storm-nascent",
+   "type_id": "ocean",
+   "manif_id": "super_storm",
+   "form": "nascent",
+   "name_zh": "初生风暴",
+   "name_en": "Opening Squall",
+   "tags": [
+    "风速 74m/s",
+    "眼径 40km",
+    "雨 180mm/h"
+   ],
+   "observation": "首个风暴眼直径四十公里，风速七十四米每秒，雨强一百八十。",
+   "signal": "气象 1：眼壁在收，四十八小时后登陆。"
+  },
+  {
+   "id": "c280-ocean-super_storm-mature",
+   "type_id": "ocean",
+   "manif_id": "super_storm",
+   "form": "mature",
+   "name_zh": "超音速雷带",
+   "name_en": "Supersonic Belt",
+   "tags": [
+    "风速 340m/s",
+    "带宽 900km",
+    "闪电 2.1e4/h"
+   ],
+   "observation": "风暴带风速三百四十米每秒，宽九百公里，每小时闪电两万一次。",
+   "signal": "舰长：别从带里穿，导航会跟着闪电跳。"
+  },
+  {
+   "id": "c280-ocean-super_storm-declining",
+   "type_id": "ocean",
+   "manif_id": "super_storm",
+   "form": "declining",
+   "name_zh": "极光残环",
+   "name_en": "Aurora Halo",
+   "tags": [
+    "风速 120m/s",
+    "极光 3 环",
+    "磁暴 7 级"
+   ],
+   "observation": "风暴降速到一百二十米每秒，极光绕成三环，磁暴七级。",
+   "signal": "通信 5：极光里有拍频，正好四点二秒。"
+  },
+  {
+   "id": "c280-ocean-super_storm-anomalous",
+   "type_id": "ocean",
+   "manif_id": "super_storm",
+   "form": "anomalous",
+   "name_zh": "静止风眼",
+   "name_en": "Still Eye",
+   "tags": [
+    "眼径 260km",
+    "风速 0",
+    "持续 19d"
+   ],
+   "observation": "风暴眼扩到二百六十公里，眼内风速为零，已静止十九天。",
+   "signal": "深海站：眼中心在发低频，功率三吉瓦。"
+  },
+  {
+   "id": "c280-ocean-dark_void-nascent",
+   "type_id": "ocean",
+   "manif_id": "dark_void",
+   "form": "nascent",
+   "name_zh": "暗流初现",
+   "name_en": "Dark Current One",
+   "tags": [
+    "光度 -0.4mag",
+    "透镜 0.9as",
+    "暗物质 4%"
+   ],
+   "observation": "夜面亮度掉零点四星等，暗斑边缘的浪高了一倍。",
+   "signal": "巡天 2：星图少了一片，不是云挡的。"
+  },
+  {
+   "id": "c280-ocean-dark_void-mature",
+   "type_id": "ocean",
+   "manif_id": "dark_void",
+   "form": "mature",
+   "name_zh": "透镜幽海",
+   "name_en": "Lensed Abyss",
+   "tags": [
+    "偏折 3.7as",
+    "暗物质 31%",
+    "反照 0.02"
+   ],
+   "observation": "引力透镜偏折三点七角秒，暗物质占三成一，海水反照率零点零二。",
+   "signal": "导航：星光被折了三道，别信测距仪。"
+  },
+  {
+   "id": "c280-ocean-dark_void-declining",
+   "type_id": "ocean",
+   "manif_id": "dark_void",
+   "form": "declining",
+   "name_zh": "幽光退潮",
+   "name_en": "Fading Glow",
+   "tags": [
+    "微光 0.3nW",
+    "暗物质 12%",
+    "潮差 3m"
+   ],
+   "observation": "幽光只剩零点三纳瓦，暗物质降到一成二，潮差三米。",
+   "signal": "值守 4：光在退，海水却比昨天更冷。"
+  },
+  {
+   "id": "c280-ocean-dark_void-anomalous",
+   "type_id": "ocean",
+   "manif_id": "dark_void",
+   "form": "anomalous",
+   "name_zh": "虚空涨落",
+   "name_en": "Waning Void",
+   "tags": [
+    "虚空径 41km",
+    "重力 0.0g",
+    "钟差 6ms"
+   ],
+   "observation": "虚空直径四十一公里，内部重力读数为零，钟慢六毫秒。",
+   "signal": "测地 1：别把探针放进去，回传比放进去早。"
+  },
+  {
+   "id": "c280-lava-skimming_water-nascent",
+   "type_id": "lava",
+   "manif_id": "skimming_water",
+   "form": "nascent",
+   "name_zh": "熔潮初涨",
+   "name_en": "Molten Flood",
+   "tags": [
+    "潮高 12m",
+    "液岩温 1180C",
+    "流速 4m/s"
+   ],
+   "observation": "玄武岩海峡里熔岩开始涨潮，潮高十二米，温度一千一百八十度。",
+   "signal": "值班 3：熔潮提前了两小时，别按旧表上桥。"
+  },
+  {
+   "id": "c280-lava-skimming_water-mature",
+   "type_id": "lava",
+   "manif_id": "skimming_water",
+   "form": "mature",
+   "name_zh": "岩浆潮峰",
+   "name_en": "Magma Rise Tidewall",
+   "tags": [
+    "潮高 240m",
+    "周期 5.6h",
+    "热辐射 8.2GW"
+   ],
+   "observation": "熔岩潮峰高二百四十米，五小时三十六分一拍，热辐射八点二吉瓦。",
+   "signal": "密电 V-11：潮峰过测站时，测站读数被烫掉了。"
+  },
+  {
+   "id": "c280-lava-skimming_water-declining",
+   "type_id": "lava",
+   "manif_id": "skimming_water",
+   "form": "declining",
+   "name_zh": "退岩裸滩",
+   "name_en": "Receding Basalt",
+   "tags": [
+    "岩面降 60m",
+    "余温 320C",
+    "裂缝 900"
+   ],
+   "observation": "熔岩退去六十米，裸出九百条冷却裂缝，余温三百二十度。",
+   "signal": "勘测 1：退出来的滩上有脚印，热的时候没有。"
+  },
+  {
+   "id": "c280-lava-skimming_water-anomalous",
+   "type_id": "lava",
+   "manif_id": "skimming_water",
+   "form": "anomalous",
+   "name_zh": "悬空岩浆",
+   "name_en": "Hanging Magma",
+   "tags": [
+    "悬柱 30m",
+    "表面张力 0.9",
+    "垂落 0"
+   ],
+   "observation": "岩浆被拉成三十米高的立壁，表面张力读数零点九，三分钟未落。",
+   "signal": "观测 6：它在等我们退开，才肯落下。"
+  },
+  {
+   "id": "c280-lava-mothership_fleet-nascent",
+   "type_id": "lava",
+   "manif_id": "mothership_fleet",
+   "form": "nascent",
+   "name_zh": "熔港初建",
+   "name_en": "Mooring Two",
+   "tags": [
+    "泊位 2",
+    "舰距 800m",
+    "热障 40kW/m2"
+   ],
+   "observation": "两艘母舰悬在熔岩湖上方八百米，热障负荷每平米四十千瓦。",
+   "signal": "港务：泊位只有两个，第三艘去散热带漂着。"
+  },
+  {
+   "id": "c280-lava-mothership_fleet-mature",
+   "type_id": "lava",
+   "manif_id": "mothership_fleet",
+   "form": "mature",
+   "name_zh": "热障护航",
+   "name_en": "Heat Shield Escort",
+   "tags": [
+    "舰数 31",
+    "下缘 900C",
+    "间距 5km"
+   ],
+   "observation": "三十一艘护航舰排成热障走廊，舰腹下缘九百摄氏度，间距五公里。",
+   "signal": "旗舰：走廊降温两度，说明底下有东西在动。"
+  },
+  {
+   "id": "c280-lava-mothership_fleet-declining",
+   "type_id": "lava",
+   "manif_id": "mothership_fleet",
+   "form": "declining",
+   "name_zh": "封港弃舰",
+   "name_en": "Sealed Harbor",
+   "tags": [
+    "弃舰 9",
+    "熔面涨 110m",
+    "残压 0.1MPa"
+   ],
+   "observation": "九艘弃舰被封在港口，熔岩面涨了一百一十米，残压只剩零点一。",
+   "signal": "打捞 4：舱门焊死了，里面有人在敲。"
+  },
+  {
+   "id": "c280-lava-mothership_fleet-anomalous",
+   "type_id": "lava",
+   "manif_id": "mothership_fleet",
+   "form": "anomalous",
+   "name_zh": "逆推舰队",
+   "name_en": "Adrift Without Thrust",
+   "tags": [
+    "偏移 63km",
+    "推力 0",
+    "轨道 0.31AU"
+   ],
+   "observation": "全舰队无推力却偏移六十三公里，轨道半径缩到零点三一天文单位。",
+   "signal": "监听 2：它们在跟着岩浆的涨落走。"
+  },
+  {
+   "id": "c280-lava-protoss_crystal-nascent",
+   "type_id": "lava",
+   "manif_id": "protoss_crystal",
+   "form": "nascent",
+   "name_zh": "火中晶芽",
+   "name_en": "Ember Crystal",
+   "tags": [
+    "塔高 40m",
+    "耐热 1400C",
+    "幽能 9%"
+   ],
+   "observation": "晶体从熔岩里探出四十米，耐热一千四百摄氏度，幽能占九。",
+   "signal": "勘测 5：晶芽在吸热，周围熔面低了两度。"
+  },
+  {
+   "id": "c280-lava-protoss_crystal-mature",
+   "type_id": "lava",
+   "manif_id": "protoss_crystal",
+   "form": "mature",
+   "name_zh": "熔棱塔城",
+   "name_en": "Ninety-six Spires",
+   "tags": [
+    "塔数 96",
+    "塔高 700m",
+    "谐频 31Hz"
+   ],
+   "observation": "九十六座晶塔立在玄武岩台地，塔高七百米，谐频三十一赫兹。",
+   "signal": "密电 P-8：塔影比塔长，这里的光不对。"
+  },
+  {
+   "id": "c280-lava-protoss_crystal-declining",
+   "type_id": "lava",
+   "manif_id": "protoss_crystal",
+   "form": "declining",
+   "name_zh": "晶爆残塔",
+   "name_en": "Bursting Spire",
+   "tags": [
+    "爆点 12",
+    "裂缝 4km",
+    "余能 2%"
+   ],
+   "observation": "十二座晶塔自内炸开，裂缝总长四公里，幽能只剩百分之二。",
+   "signal": "监理会：炸出来的晶屑是热的，别捡。"
+  },
+  {
+   "id": "c280-lava-protoss_crystal-anomalous",
+   "type_id": "lava",
+   "manif_id": "protoss_crystal",
+   "form": "anomalous",
+   "name_zh": "熔晶倒流",
+   "name_en": "Prism Sinks Back",
+   "tags": [
+    "吸热 2.4GW",
+    "塔高 -15m",
+    "相位 0.3"
+   ],
+   "observation": "晶塔在往熔岩里沉，塔高读数负十五米，吸热二点四吉瓦。",
+   "signal": "研究员 9：它在把热量送回地幔。"
+  },
+  {
+   "id": "c280-lava-zerg_biomorphic-nascent",
+   "type_id": "lava",
+   "manif_id": "zerg_biomorphic",
+   "form": "nascent",
+   "name_zh": "耐热菌芽",
+   "name_en": "Heat Spore",
+   "tags": [
+    "耐温 480C",
+    "覆盖 120m2",
+    "孢子 60/m3"
+   ],
+   "observation": "首批耐热菌落在熔岩边缘，耐温四百八十度，覆盖一百二十平米。",
+   "signal": "检疫 3：它们在咬玄武岩，石头在掉渣。"
+  },
+  {
+   "id": "c280-lava-zerg_biomorphic-mature",
+   "type_id": "lava",
+   "manif_id": "zerg_biomorphic",
+   "form": "mature",
+   "name_zh": "硫毯裂谷",
+   "name_en": "Sulfur Carpet",
+   "tags": [
+    "覆盖 7%",
+    "硫 12%",
+    "起伏 4h"
+   ],
+   "observation": "硫菌毯铺满七成裂谷，硫含量一成二，边缘每四小时起伏一次。",
+   "signal": "封锁令：毯子涨落的节奏跟熔潮同步。"
+  },
+  {
+   "id": "c280-lava-zerg_biomorphic-declining",
+   "type_id": "lava",
+   "manif_id": "zerg_biomorphic",
+   "form": "declining",
+   "name_zh": "焦毯剥落",
+   "name_en": "Charred Peel",
+   "tags": [
+    "覆盖 0.8%",
+    "碳化 71%",
+    "塌陷 12 处"
+   ],
+   "observation": "菌毯只剩零点八成，碳化率七成一，十二处塌陷冒白烟。",
+   "signal": "回收组：剥落的毯片还能自己动，别装箱。"
+  },
+  {
+   "id": "c280-lava-zerg_biomorphic-anomalous",
+   "type_id": "lava",
+   "manif_id": "zerg_biomorphic",
+   "form": "anomalous",
+   "name_zh": "熔生新种",
+   "name_en": "Molten New Species",
+   "tags": [
+    "新种 4",
+    "体温 610C",
+    "宿主 0"
+   ],
+   "observation": "熔岩里冒出四个新种，体温六百一十度，不需要宿主。",
+   "signal": "生物站：它们吃岩石，排出来的是金属。"
+  },
+  {
+   "id": "c280-lava-earth_egg-nascent",
+   "type_id": "lava",
+   "manif_id": "earth_egg",
+   "form": "nascent",
+   "name_zh": "熔陆初现",
+   "name_en": "Landform Trace",
+   "tags": [
+    "陆影 3%",
+    "表面 1050C",
+    "氧 0"
+   ],
+   "observation": "熔岩冷却出百分之三陆影，冷却缝里渗出白色盐霜。",
+   "signal": "测绘 2：陆地形状像旧图，但不是那张图。"
+  },
+  {
+   "id": "c280-lava-earth_egg-mature",
+   "type_id": "lava",
+   "manif_id": "earth_egg",
+   "form": "mature",
+   "name_zh": "火陆夜线",
+   "name_en": "Fire Coastline",
+   "tags": [
+    "陆影 28%",
+    "夜灯 0",
+    "岸线 1.1e4km"
+   ],
+   "observation": "大陆影占两成八，岸线一万一千公里，夜面没有一盏灯。",
+   "signal": "外交频道：整条岸线都平，像被人削过。"
+  },
+  {
+   "id": "c280-lava-earth_egg-declining",
+   "type_id": "lava",
+   "manif_id": "earth_egg",
+   "form": "declining",
+   "name_zh": "陆沉火退",
+   "name_en": "Subsidence Field",
+   "tags": [
+    "下沉 90m",
+    "陆影 11%",
+    "余温 400C"
+   ],
+   "observation": "大陆每年下沉九十米，陆影缩到一成，地面余温四百度。",
+   "signal": "撤离令：沉降线正好绕过一座空城。"
+  },
+  {
+   "id": "c280-lava-earth_egg-anomalous",
+   "type_id": "lava",
+   "manif_id": "earth_egg",
+   "form": "anomalous",
+   "name_zh": "镜面陆影",
+   "name_en": "Mirror Coast",
+   "tags": [
+    "陆影 28%",
+    "偏差 0.4°",
+    "反照 0.6"
+   ],
+   "observation": "大陆影是镜像的，偏差零点四度，冷却面反照率零点六。",
+   "signal": "档案室：这轮廓和母星一样，连缺口也一样。"
+  },
+  {
+   "id": "c280-lava-cyber_metropolis-nascent",
+   "type_id": "lava",
+   "manif_id": "cyber_metropolis",
+   "form": "nascent",
+   "name_zh": "取热骨架",
+   "name_en": "Six Heat Wells",
+   "tags": [
+    "热井 6",
+    "取热 1.8GW",
+    "环段 2"
+   ],
+   "observation": "六口热井打进熔岩，井口的钢索被拉成一条直线。",
+   "signal": "工务 1：井口压力在涨，别加第三段。"
+  },
+  {
+   "id": "c280-lava-cyber_metropolis-mature",
+   "type_id": "lava",
+   "manif_id": "cyber_metropolis",
+   "form": "mature",
+   "name_zh": "熔城霓虹",
+   "name_en": "Neon Above Melt",
+   "tags": [
+    "环段 19",
+    "光路 9.1e4",
+    "供电 4.4TW"
+   ],
+   "observation": "十九段骨架沿裂谷铺开，光路九万一千条，供电四点四太瓦。",
+   "signal": "电网：霓虹在熔岩上投出影子，影子比楼多。"
+  },
+  {
+   "id": "c280-lava-cyber_metropolis-declining",
+   "type_id": "lava",
+   "manif_id": "cyber_metropolis",
+   "form": "declining",
+   "name_zh": "过热停机",
+   "name_en": "Overheat Halt",
+   "tags": [
+    "温度 1470C",
+    "停机 8 段",
+    "残压 6%"
+   ],
+   "observation": "骨架温度一千四百七十度，八段自动停机，残压百分之六。",
+   "signal": "抢修 3：不是过热，是热被别处抽走了。"
+  },
+  {
+   "id": "c280-lava-cyber_metropolis-anomalous",
+   "type_id": "lava",
+   "manif_id": "cyber_metropolis",
+   "form": "anomalous",
+   "name_zh": "自铸炉城",
+   "name_en": "Self-forge",
+   "tags": [
+    "新增 22 段",
+    "耗岩 1.4e6t/d",
+    "温度 1610C"
+   ],
+   "observation": "旧骨架端头多出二十二段，日耗岩一百四十万吨，温度一千六百一十。",
+   "signal": "司令部：它在给自己造炉子，我们只是燃料。"
+  },
+  {
+   "id": "c280-lava-dune_arrakis-nascent",
+   "type_id": "lava",
+   "manif_id": "dune_arrakis",
+   "form": "nascent",
+   "name_zh": "火山砂脊",
+   "name_en": "Volcanic Grit Ridge",
+   "tags": [
+    "脊高 30m",
+    "粒径 0.6mm",
+    "温度 210C"
+   ],
+   "observation": "火山砂堆出三十米沙脊，粒径零点六毫米，地表二百一十度。",
+   "signal": "航道 1：砂脊会塌，昨天有辆履带车陷了。"
+  },
+  {
+   "id": "c280-lava-dune_arrakis-mature",
+   "type_id": "lava",
+   "manif_id": "dune_arrakis",
+   "form": "mature",
+   "name_zh": "黑砂之海",
+   "name_en": "Black Sand Sea",
+   "tags": [
+    "面积 3.1e5km2",
+    "砂温 340C",
+    "香料 0.2%"
+   ],
+   "observation": "黑砂海铺开三十一万平方公里，砂温三百四十度，香料微量。",
+   "signal": "采掘 2：砂里有金属粒，不像本地岩。"
+  },
+  {
+   "id": "c280-lava-dune_arrakis-declining",
+   "type_id": "lava",
+   "manif_id": "dune_arrakis",
+   "form": "declining",
+   "name_zh": "砂暴掩城",
+   "name_en": "Buried Works",
+   "tags": [
+    "能见度 9m",
+    "风速 44m/s",
+    "掩埋 3 站"
+   ],
+   "observation": "砂暴能见度九米，风速四十四米每秒，三个采站被整个埋掉。",
+   "signal": "气象 6：暴里有硬块，打在罩子上像石子。"
+  },
+  {
+   "id": "c280-lava-dune_arrakis-anomalous",
+   "type_id": "lava",
+   "manif_id": "dune_arrakis",
+   "form": "anomalous",
+   "name_zh": "逆重力砂",
+   "name_en": "Grit Ascends",
+   "tags": [
+    "砂升 120m",
+    "静电 31kV",
+    "重力 0.4g"
+   ],
+   "observation": "砂粒往上飘一百二十米，静电三万一千伏，局部重力零点四g。",
+   "signal": "观测 2：砂在追着舰影走，别在下面停。"
+  },
+  {
+   "id": "c280-lava-shattered_cataclysm-nascent",
+   "type_id": "lava",
+   "manif_id": "shattered_cataclysm",
+   "form": "nascent",
+   "name_zh": "壳裂初开",
+   "name_en": "Cracked Shell",
+   "tags": [
+    "裂口 120km",
+    "喷高 9km",
+    "震级 7.1"
+   ],
+   "observation": "玄武岩壳裂开一百二十公里，岩浆喷高九公里，震级七点一。",
+   "signal": "预警：裂口在往北走，三座站已清空。"
+  },
+  {
+   "id": "c280-lava-shattered_cataclysm-mature",
+   "type_id": "lava",
+   "manif_id": "shattered_cataclysm",
+   "form": "mature",
+   "name_zh": "碎壳火环",
+   "name_en": "Burning Debris",
+   "tags": [
+    "碎块 8.6e4",
+    "环径 6.1e3km",
+    "温度 1300C"
+   ],
+   "observation": "八万六千块碎壳绕成火环，半径六千一百公里，温度一千三百。",
+   "signal": "中继 1：环里碎块在互相烧，亮度每小时涨。"
+  },
+  {
+   "id": "c280-lava-shattered_cataclysm-declining",
+   "type_id": "lava",
+   "manif_id": "shattered_cataclysm",
+   "form": "declining",
+   "name_zh": "冷壳缝合",
+   "name_en": "Cooling Stitch",
+   "tags": [
+    "裂缝 11km",
+    "温度 610C",
+    "余震 4.2"
+   ],
+   "observation": "主裂缝收窄到十一公里，表面六百一十度，余震四点二级。",
+   "signal": "勘察 4：缝里长出新岩，长得比冷却快。"
+  },
+  {
+   "id": "c280-lava-shattered_cataclysm-anomalous",
+   "type_id": "lava",
+   "manif_id": "shattered_cataclysm",
+   "form": "anomalous",
+   "name_zh": "引力回拼",
+   "name_en": "Gravity Reassembly",
+   "tags": [
+    "回拼 1.2km/h",
+    "碎块 8.6e4",
+    "重力 2.3g"
+   ],
+   "observation": "碎块每小时回拼一点二公里，局部重力涨到二点三g。",
+   "signal": "指挥部：它在拼一块更大的东西，撤到外轨。"
+  },
+  {
+   "id": "c280-lava-super_storm-nascent",
+   "type_id": "lava",
+   "manif_id": "super_storm",
+   "form": "nascent",
+   "name_zh": "灰云初聚",
+   "name_en": "Grey Cloud Start",
+   "tags": [
+    "云顶 -20C",
+    "闪电 900/h",
+    "灰降 40mm/h"
+   ],
+   "observation": "火山灰云在熔面上聚起，灰里裹着玻璃珠。",
+   "signal": "气象 3：云里有砂，探空球被打了回来。"
+  },
+  {
+   "id": "c280-lava-super_storm-mature",
+   "type_id": "lava",
+   "manif_id": "super_storm",
+   "form": "mature",
+   "name_zh": "硅酸盐雷暴",
+   "name_en": "Silicate Storm",
+   "tags": [
+    "风速 210m/s",
+    "闪电 3.3e4/h",
+    "硅尘 1.2mg/m3"
+   ],
+   "observation": "硅酸盐云风速二百一十米每秒，每小时闪电三万三千次。",
+   "signal": "舰长：别穿云，闪电会顺着船壳走。"
+  },
+  {
+   "id": "c280-lava-super_storm-declining",
+   "type_id": "lava",
+   "manif_id": "super_storm",
+   "form": "declining",
+   "name_zh": "雷暴落灰",
+   "name_en": "Grit Rain Layer",
+   "tags": [
+    "闪电 400/h",
+    "灰层 12cm",
+    "风速 60m/s"
+   ],
+   "observation": "雷暴减弱到每小时四百次，地面落了十二厘米灰，风速六十。",
+   "signal": "通信 2：灰里有金属丝，是编队的零件。"
+  },
+  {
+   "id": "c280-lava-super_storm-anomalous",
+   "type_id": "lava",
+   "manif_id": "super_storm",
+   "form": "anomalous",
+   "name_zh": "静默火云",
+   "name_en": "Silent Firecloud",
+   "tags": [
+    "闪电 0",
+    "云温 810C",
+    "持续 15h"
+   ],
+   "observation": "火云不再放电，云内温度八百一十度，已静默十五小时。",
+   "signal": "火山站：云在慢慢转，转轴对着我们。"
+  },
+  {
+   "id": "c280-lava-dark_void-nascent",
+   "type_id": "lava",
+   "manif_id": "dark_void",
+   "form": "nascent",
+   "name_zh": "暗蚀熔面",
+   "name_en": "Dimmed Melt",
+   "tags": [
+    "光度 -0.3mag",
+    "熔面 -40C",
+    "暗物质 3%"
+   ],
+   "observation": "熔面亮度掉零点三星等，冷区边缘结出一层黑玻璃。",
+   "signal": "巡天 4：热图少了一块，那块正好在动。"
+  },
+  {
+   "id": "c280-lava-dark_void-mature",
+   "type_id": "lava",
+   "manif_id": "dark_void",
+   "form": "mature",
+   "name_zh": "透镜火环",
+   "name_en": "Bent Fire Ring",
+   "tags": [
+    "偏折 2.9as",
+    "环温 900C",
+    "暗物质 22%"
+   ],
+   "observation": "引力透镜把火环折成双影，偏折二点九角秒，暗物质两成二。",
+   "signal": "导航：火环有两个，测距只认哪一个？"
+  },
+  {
+   "id": "c280-lava-dark_void-declining",
+   "type_id": "lava",
+   "manif_id": "dark_void",
+   "form": "declining",
+   "name_zh": "冷斑退火",
+   "name_en": "Chill Patch",
+   "tags": [
+    "冷斑 41km",
+    "温度 210C",
+    "暗物质 9%"
+   ],
+   "observation": "熔面出现四十一公里冷斑，温度二百一十度，暗物质降到九。",
+   "signal": "值守 7：冷斑在扩，边缘的岩在变黑。"
+  },
+  {
+   "id": "c280-lava-dark_void-anomalous",
+   "type_id": "lava",
+   "manif_id": "dark_void",
+   "form": "anomalous",
+   "name_zh": "虚空吸热",
+   "name_en": "Thermal Sink",
+   "tags": [
+    "吸热 5.6GW",
+    "虚空径 22km",
+    "钟差 3ms"
+   ],
+   "observation": "虚空每小时吸走五点六吉瓦，直径二十二公里，钟慢三毫秒。",
+   "signal": "测地 3：别派探针，进去的信号回不来。"
+  },
+  {
+   "id": "c280-forest-skimming_water-nascent",
+   "type_id": "forest",
+   "manif_id": "skimming_water",
+   "form": "nascent",
+   "name_zh": "初潮浸根",
+   "name_en": "Flooded Root Line",
+   "tags": [
+    "水位 +1.4m",
+    "盐度 0.2%",
+    "根淹 9%"
+   ],
+   "observation": "潮水涨起一米四，只淹到红树林的根，盐度两成。",
+   "signal": "巡林 1：根在水里换气，气泡比平时密。"
+  },
+  {
+   "id": "c280-forest-skimming_water-mature",
+   "type_id": "forest",
+   "manif_id": "skimming_water",
+   "form": "mature",
+   "name_zh": "潮冠林海",
+   "name_en": "Tidal Canopy Rise",
+   "tags": [
+    "潮高 22m",
+    "冠层淹 40%",
+    "叶温 18C"
+   ],
+   "observation": "潮峰二十二米，冠层淹了四成，叶面温度十八度。",
+   "signal": "密电 F-6：冠层在水下还开着花，花期没变。"
+  },
+  {
+   "id": "c280-forest-skimming_water-declining",
+   "type_id": "forest",
+   "manif_id": "skimming_water",
+   "form": "declining",
+   "name_zh": "退水腐叶",
+   "name_en": "Ebb Rot Layer",
+   "tags": [
+    "水位 -3m",
+    "腐叶 2.1e6t",
+    "甲硫 0.8ppm"
+   ],
+   "observation": "水位退了三米，腐叶堆积二百一十万吨，甲硫醇零点八。",
+   "signal": "检疫 2：腐叶里有活的种子，还在发芽。"
+  },
+  {
+   "id": "c280-forest-skimming_water-anomalous",
+   "type_id": "forest",
+   "manif_id": "skimming_water",
+   "form": "anomalous",
+   "name_zh": "水冠倒长",
+   "name_en": "Roots in the Air",
+   "tags": [
+    "冠层倒置 120m",
+    "根露 100%",
+    "叶绿 0.4"
+   ],
+   "observation": "树冠朝水下垂了一百二十米，根全露在空气里。",
+   "signal": "观测 3：它们把叶子埋进水里，把根举向天空。"
+  },
+  {
+   "id": "c280-forest-mothership_fleet-nascent",
+   "type_id": "forest",
+   "manif_id": "mothership_fleet",
+   "form": "nascent",
+   "name_zh": "林港初设",
+   "name_en": "Forest Port Two",
+   "tags": [
+    "泊位 2",
+    "舰高 900m",
+    "冠盖 61%"
+   ],
+   "observation": "两艘母舰停在林冠上方九百米，冠盖遮住六成一地表。",
+   "signal": "港务：泊位还是两个，降落带别压树。"
+  },
+  {
+   "id": "c280-forest-mothership_fleet-mature",
+   "type_id": "forest",
+   "manif_id": "mothership_fleet",
+   "form": "mature",
+   "name_zh": "林隙护航",
+   "name_en": "Canopy Escort Wing",
+   "tags": [
+    "舰数 24",
+    "航高 300m",
+    "航速 0.4km/s"
+   ],
+   "observation": "二十四艘护航舰贴着林隙飞，高度三百米，航速零点四公里每秒。",
+   "signal": "旗舰：树在跟着航迹倒，别回头。"
+  },
+  {
+   "id": "c280-forest-mothership_fleet-declining",
+   "type_id": "forest",
+   "manif_id": "mothership_fleet",
+   "form": "declining",
+   "name_zh": "落叶覆舰",
+   "name_en": "Leaf Fall Burden",
+   "tags": [
+    "落叶 3e5t/d",
+    "舰面覆 40cm",
+    "推力 -12%"
+   ],
+   "observation": "落叶每天三十万吨，舰面覆了四十厘米，推力掉一成二。",
+   "signal": "打捞 6：落叶里裹着金属片，编号是我们的。"
+  },
+  {
+   "id": "c280-forest-mothership_fleet-anomalous",
+   "type_id": "forest",
+   "manif_id": "mothership_fleet",
+   "form": "anomalous",
+   "name_zh": "编队入林",
+   "name_en": "Silent Fleet Descent",
+   "tags": [
+    "下降 2km",
+    "冠层闭合 100%",
+    "信号 0"
+   ],
+   "observation": "编队整体下降两公里，冠层合拢，通信信号归零。",
+   "signal": "监听 8：树冠合上之前，它们自己排好了队。"
+  },
+  {
+   "id": "c280-forest-protoss_crystal-nascent",
+   "type_id": "forest",
+   "manif_id": "protoss_crystal",
+   "form": "nascent",
+   "name_zh": "晶芽破土",
+   "name_en": "Budding Spire Row",
+   "tags": [
+    "塔高 25m",
+    "林高 40m",
+    "幽能 6%"
+   ],
+   "observation": "晶芽破土二十五米，还不到林高四十米的一半。",
+   "signal": "勘测 3：晶芽周围的树在让，像被推开的。"
+  },
+  {
+   "id": "c280-forest-protoss_crystal-mature",
+   "type_id": "forest",
+   "manif_id": "protoss_crystal",
+   "form": "mature",
+   "name_zh": "晶冠林塔",
+   "name_en": "Prism Canopy Ring",
+   "tags": [
+    "塔数 144",
+    "塔高 900m",
+    "谐频 27Hz"
+   ],
+   "observation": "一百四十四座晶塔穿出林冠，塔高九百米，谐频二十七赫兹。",
+   "signal": "密电 P-12：塔顶的光在扫林，一圈四十四秒。"
+  },
+  {
+   "id": "c280-forest-protoss_crystal-declining",
+   "type_id": "forest",
+   "manif_id": "protoss_crystal",
+   "form": "declining",
+   "name_zh": "晶落归林",
+   "name_en": "Falling Shard Rain",
+   "tags": [
+    "坠落 210 片",
+    "林损 3%",
+    "余能 1%"
+   ],
+   "observation": "两百一十片晶屑落回林间，林地损毁百分之三，余能剩一。",
+   "signal": "监理会：晶屑落地就化，化了的地方树长得快。"
+  },
+  {
+   "id": "c280-forest-protoss_crystal-anomalous",
+   "type_id": "forest",
+   "manif_id": "protoss_crystal",
+   "form": "anomalous",
+   "name_zh": "林晶互生",
+   "name_en": "Grafted Crystal Limb",
+   "tags": [
+    "共生 61 处",
+    "塔高 +18m",
+    "叶绿 1.3"
+   ],
+   "observation": "六十一处塔根与树根接上，塔高多长十八米，叶绿素升一成三。",
+   "signal": "研究员 5：树在给塔供水，塔在给树发光。"
+  },
+  {
+   "id": "c280-forest-zerg_biomorphic-nascent",
+   "type_id": "forest",
+   "manif_id": "zerg_biomorphic",
+   "form": "nascent",
+   "name_zh": "菌丝入林",
+   "name_en": "Mycelial Entry Line",
+   "tags": [
+    "侵染 0.7%",
+    "菌丝 3km",
+    "孢子 400/m3"
+   ],
+   "observation": "菌丝从林缘渗入，被缠住的第一棵树停了落叶。",
+   "signal": "检疫 5：被缠的树还活着，年轮却停了。"
+  },
+  {
+   "id": "c280-forest-zerg_biomorphic-mature",
+   "type_id": "forest",
+   "manif_id": "zerg_biomorphic",
+   "form": "mature",
+   "name_zh": "紫冠菌林",
+   "name_en": "Violet Bloom Cover",
+   "tags": [
+    "覆盖 68%",
+    "冠色 410nm",
+    "孢子 2.1e4/m3"
+   ],
+   "observation": "紫色菌盖覆了六成八林冠，反射峰四百一十纳米，孢子两万。",
+   "signal": "封锁令：林里不再有虫鸣，只有囊在响。"
+  },
+  {
+   "id": "c280-forest-zerg_biomorphic-declining",
+   "type_id": "forest",
+   "manif_id": "zerg_biomorphic",
+   "form": "declining",
+   "name_zh": "菌林枯退",
+   "name_en": "Hive Withering Edge",
+   "tags": [
+    "覆盖 12%",
+    "枯立 4.1e5",
+    "塌陷 22 处"
+   ],
+   "observation": "菌盖缩回一成二，枯立木四十一万株，二十二处塌成坑。",
+   "signal": "回收组：菌盖死了，树没活过来。"
+  },
+  {
+   "id": "c280-forest-zerg_biomorphic-anomalous",
+   "type_id": "forest",
+   "manif_id": "zerg_biomorphic",
+   "form": "anomalous",
+   "name_zh": "树生菌眼",
+   "name_en": "Arboreal Eye Field",
+   "tags": [
+    "菌眼 900",
+    "宿主树 3 类",
+    "体温 34C"
+   ],
+   "observation": "九百个菌眼长在树干上，宿主三类，眼内温度三十四度。",
+   "signal": "生物站：它们在看我们，瞳孔跟着灯转。"
+  },
+  {
+   "id": "c280-forest-earth_egg-nascent",
+   "type_id": "forest",
+   "manif_id": "earth_egg",
+   "form": "nascent",
+   "name_zh": "绿陆初萌",
+   "name_en": "Greening Edge Line",
+   "tags": [
+    "植被 4%",
+    "氧 14%",
+    "夜灯 0"
+   ],
+   "observation": "林子只占百分之四陆地，空气含氧一成四，夜半全黑。",
+   "signal": "测绘 3：绿色在爬坡，一天爬两百米。"
+  },
+  {
+   "id": "c280-forest-earth_egg-mature",
+   "type_id": "forest",
+   "manif_id": "earth_egg",
+   "form": "mature",
+   "name_zh": "蓝绿陆火",
+   "name_en": "Blue-green Fire Clusters",
+   "tags": [
+    "植被 41%",
+    "氧 22%",
+    "灯 6 簇"
+   ],
+   "observation": "森林盖住四成一陆地，六个灯群都贴着林缘发亮。",
+   "signal": "外交频道：六簇灯都在林边，没有一座在城里。"
+  },
+  {
+   "id": "c280-forest-earth_egg-declining",
+   "type_id": "forest",
+   "manif_id": "earth_egg",
+   "form": "declining",
+   "name_zh": "林退火进",
+   "name_en": "Retreating Green Line",
+   "tags": [
+    "植被 19%",
+    "火点 340",
+    "氧 18%"
+   ],
+   "observation": "植被退到一成九，火点三百四十处，氧气降到一成八。",
+   "signal": "撤离令：火线在追着绿色走，不追人。"
+  },
+  {
+   "id": "c280-forest-earth_egg-anomalous",
+   "type_id": "forest",
+   "manif_id": "earth_egg",
+   "form": "anomalous",
+   "name_zh": "林纹成字",
+   "name_en": "Glyph Field Pattern",
+   "tags": [
+    "林纹 11 处",
+    "几何偏差 0.02",
+    "夜灯 2 簇"
+   ],
+   "observation": "林冠出现十一处规则纹样，几何偏差零点零二，夜灯两簇。",
+   "signal": "档案室：纹样是坐标，指向我们来的方向。"
+  },
+  {
+   "id": "c280-forest-cyber_metropolis-nascent",
+   "type_id": "forest",
+   "manif_id": "cyber_metropolis",
+   "form": "nascent",
+   "name_zh": "架线穿林",
+   "name_en": "First Cable Span",
+   "tags": [
+    "塔架 9",
+    "线长 61km",
+    "载荷 0.3GW"
+   ],
+   "observation": "九座塔架立在林间，线缆总长六十一公里，载荷零点三吉瓦。",
+   "signal": "工务 4：线缆在树上缠了三圈，没人下令。"
+  },
+  {
+   "id": "c280-forest-cyber_metropolis-mature",
+   "type_id": "forest",
+   "manif_id": "cyber_metropolis",
+   "form": "mature",
+   "name_zh": "林上环带",
+   "name_en": "Ring Above Trees",
+   "tags": [
+    "环段 14",
+    "净空 200m",
+    "供电 3.1TW"
+   ],
+   "observation": "十四段环带架在林冠上方两百米，供电三点一太瓦。",
+   "signal": "电网：环带在给树供电，不是给城。"
+  },
+  {
+   "id": "c280-forest-cyber_metropolis-declining",
+   "type_id": "forest",
+   "manif_id": "cyber_metropolis",
+   "form": "declining",
+   "name_zh": "断线枯环",
+   "name_en": "Severed Span Six",
+   "tags": [
+    "断点 6",
+    "净空 40m",
+    "残压 3%"
+   ],
+   "observation": "六处断点让环带下沉到净空四十米，残压百分之三。",
+   "signal": "抢修 1：断口是齐的，像被剪的。"
+  },
+  {
+   "id": "c280-forest-cyber_metropolis-anomalous",
+   "type_id": "forest",
+   "manif_id": "cyber_metropolis",
+   "form": "anomalous",
+   "name_zh": "城林同化",
+   "name_en": "Grid Bloom Wave",
+   "tags": [
+    "新增 31 段",
+    "树高 +6m",
+    "功率 5.5TW"
+   ],
+   "observation": "三十一段新壳从环带旁分叉，树下多长六米，功率五点五太瓦。",
+   "signal": "司令部：林在吃电，城却在长高。"
+  },
+  {
+   "id": "c280-forest-dune_arrakis-nascent",
+   "type_id": "forest",
+   "manif_id": "dune_arrakis",
+   "form": "nascent",
+   "name_zh": "沙缘初蚀",
+   "name_en": "Sand Edge Advance",
+   "tags": [
+    "沙进 400m",
+    "枯立 900",
+    "风速 19m/s"
+   ],
+   "observation": "沙缘推进四百米，枯立木九百株，风速十九米每秒。",
+   "signal": "巡林 6：沙里混着树籽，还在往北推。"
+  },
+  {
+   "id": "c280-forest-dune_arrakis-mature",
+   "type_id": "forest",
+   "manif_id": "dune_arrakis",
+   "form": "mature",
+   "name_zh": "沙埋林海",
+   "name_en": "Buried Forest Depth",
+   "tags": [
+    "埋深 30m",
+    "残林 7%",
+    "香料 0.1%"
+   ],
+   "observation": "沙埋到三十米深，残林只剩百分之七，香料微量。",
+   "signal": "采掘 3：挖出来的树干是直的，没有年轮。"
+  },
+  {
+   "id": "c280-forest-dune_arrakis-declining",
+   "type_id": "forest",
+   "manif_id": "dune_arrakis",
+   "form": "declining",
+   "name_zh": "沙退露桩",
+   "name_en": "Emerging Stump Field",
+   "tags": [
+    "露出 11km2",
+    "桩高 6m",
+    "砂温 61C"
+   ],
+   "observation": "沙退露出十一平方公里林地，桩高六米，砂温六十一度。",
+   "signal": "气象 4：露出来的桩在冒水，水是咸的。"
+  },
+  {
+   "id": "c280-forest-dune_arrakis-anomalous",
+   "type_id": "forest",
+   "manif_id": "dune_arrakis",
+   "form": "anomalous",
+   "name_zh": "逆沙成林",
+   "name_en": "Sand Grows Forest",
+   "tags": [
+    "新林 3km2",
+    "日增 0.4km2",
+    "寄生 0"
+   ],
+   "observation": "沙丘上长出三平方公里新林，每天扩零点四平方公里。",
+   "signal": "观测 7：树根扎在沙里，沙在往上托。"
+  },
+  {
+   "id": "c280-forest-shattered_cataclysm-nascent",
+   "type_id": "forest",
+   "manif_id": "shattered_cataclysm",
+   "form": "nascent",
+   "name_zh": "林裂初开",
+   "name_en": "Rift Through Trees",
+   "tags": [
+    "裂口 8km",
+    "倒木 6e4",
+    "震级 5.9"
+   ],
+   "observation": "林区裂开八公里，倒木六万株，震级五点九。",
+   "signal": "预警：裂缝沿树线走，避开林道。"
+  },
+  {
+   "id": "c280-forest-shattered_cataclysm-mature",
+   "type_id": "forest",
+   "manif_id": "shattered_cataclysm",
+   "form": "mature",
+   "name_zh": "双林断带",
+   "name_en": "Torn Forest Belt",
+   "tags": [
+    "断带 41km",
+    "漂移 2m/d",
+    "成活 44%"
+   ],
+   "observation": "断带长四十一公里，两片林每天分开两米，成活率四成四。",
+   "signal": "中继 3：断带里的树往对面伸手，伸不过去。"
+  },
+  {
+   "id": "c280-forest-shattered_cataclysm-declining",
+   "type_id": "forest",
+   "manif_id": "shattered_cataclysm",
+   "form": "declining",
+   "name_zh": "断口复绿",
+   "name_en": "Roots Across Rift",
+   "tags": [
+    "断带 9km",
+    "新芽 1.1e5",
+    "余震 3.1"
+   ],
+   "observation": "断带收窄到九公里，新芽十一万株，余震三点一级。",
+   "signal": "勘察 5：树根跨过了断口，桥一样。"
+  },
+  {
+   "id": "c280-forest-shattered_cataclysm-anomalous",
+   "type_id": "forest",
+   "manif_id": "shattered_cataclysm",
+   "form": "anomalous",
+   "name_zh": "林桥悬空",
+   "name_en": "Aerial Root Bridge",
+   "tags": [
+    "悬根 2.4km",
+    "跨裂 900m",
+    "载荷 3t"
+   ],
+   "observation": "气生根悬空二点四公里，跨过九百米裂口，承重三吨。",
+   "signal": "指挥部：树搭的桥能过车，别试第二次。"
+  },
+  {
+   "id": "c280-forest-super_storm-nascent",
+   "type_id": "forest",
+   "manif_id": "super_storm",
+   "form": "nascent",
+   "name_zh": "初风折枝",
+   "name_en": "Opening Gale Line",
+   "tags": [
+    "风速 28m/s",
+    "折枝 1.2e4",
+    "雨 90mm/h"
+   ],
+   "observation": "风速二十八米每秒，折枝一万二千处，雨强九十毫米。",
+   "signal": "气象 2：风从林隙开始，不是从海上。"
+  },
+  {
+   "id": "c280-forest-super_storm-mature",
+   "type_id": "forest",
+   "manif_id": "super_storm",
+   "form": "mature",
+   "name_zh": "木屑风暴",
+   "name_en": "Splinter Tempest Band",
+   "tags": [
+    "风速 92m/s",
+    "木屑 3.1e5t",
+    "眼径 12km"
+   ],
+   "observation": "风暴风速九十二米每秒，卷起三十一万吨木屑，眼径十二公里。",
+   "signal": "舰长：碎木打在护盾上像雨，别开窗。"
+  },
+  {
+   "id": "c280-forest-super_storm-declining",
+   "type_id": "forest",
+   "manif_id": "super_storm",
+   "form": "declining",
+   "name_zh": "倒木覆林",
+   "name_en": "Log Fall Cover",
+   "tags": [
+    "倒木 4.1e5",
+    "覆地 31%",
+    "风速 44m/s"
+   ],
+   "observation": "倒木四十一万株，覆住三成一林地，风速回落到四十四。",
+   "signal": "通信 4：倒木底下有东西在挪，不是风。"
+  },
+  {
+   "id": "c280-forest-super_storm-anomalous",
+   "type_id": "forest",
+   "manif_id": "super_storm",
+   "form": "anomalous",
+   "name_zh": "林眼成形",
+   "name_en": "Eye of Woods",
+   "tags": [
+    "眼径 41km",
+    "风速 0",
+    "树倒 0"
+   ],
+   "observation": "风暴眼定在林区上空，眼径四十一公里，风速零，树一株没倒。",
+   "signal": "林火站：眼睛底下，树自己围成了一个圈。"
+  },
+  {
+   "id": "c280-forest-dark_void-nascent",
+   "type_id": "forest",
+   "manif_id": "dark_void",
+   "form": "nascent",
+   "name_zh": "暗斑初落",
+   "name_en": "Dark Patch Landing",
+   "tags": [
+    "暗斑 3km",
+    "光合 -40%",
+    "暗物质 5%"
+   ],
+   "observation": "三公里暗斑落在林上，斑里的树影全部朝内。",
+   "signal": "巡天 1：暗斑在移，树影跟着转。"
+  },
+  {
+   "id": "c280-forest-dark_void-mature",
+   "type_id": "forest",
+   "manif_id": "dark_void",
+   "form": "mature",
+   "name_zh": "无光林海",
+   "name_en": "Lightless Crown",
+   "tags": [
+    "暗区 61%",
+    "叶温 6C",
+    "暗物质 27%"
+   ],
+   "observation": "六成一林区无光，叶温六度，暗物质占两成七。",
+   "signal": "导航：林里没有星，别靠影子辨向。"
+  },
+  {
+   "id": "c280-forest-dark_void-declining",
+   "type_id": "forest",
+   "manif_id": "dark_void",
+   "form": "declining",
+   "name_zh": "暗退返绿",
+   "name_en": "Green Return Measured",
+   "tags": [
+    "暗区 21%",
+    "叶绿 0.9",
+    "暗物质 11%"
+   ],
+   "observation": "暗区退到两成一，叶绿素回升到零点九，暗物质降到一成。",
+   "signal": "值守 2：绿回来的地方，土是热的。"
+  },
+  {
+   "id": "c280-forest-dark_void-anomalous",
+   "type_id": "forest",
+   "manif_id": "dark_void",
+   "form": "anomalous",
+   "name_zh": "林影自走",
+   "name_en": "Walking Shadow Drift",
+   "tags": [
+    "影移 1.4km/h",
+    "暗物质 33%",
+    "树损 0"
+   ],
+   "observation": "林影每小时自己挪一点四公里，暗物质三成三，树没有损。",
+   "signal": "测地 6：影子在找光，可这里没有光。"
+  },
+  {
+   "id": "c280-city-skimming_water-nascent",
+   "type_id": "city",
+   "manif_id": "skimming_water",
+   "form": "nascent",
+   "name_zh": "堤外初潮",
+   "name_en": "First Sea Wall",
+   "tags": [
+    "潮高 8m",
+    "堤高 12m",
+    "人口 4.1e5"
+   ],
+   "observation": "潮高八米，防波堤十二米，城内四十万人在等退潮。",
+   "signal": "市政 1：堤外浮标被推了三百米，锚链没断。"
+  },
+  {
+   "id": "c280-city-skimming_water-mature",
+   "type_id": "city",
+   "manif_id": "skimming_water",
+   "form": "mature",
+   "name_zh": "潮没街区",
+   "name_en": "Flooded Block Nine",
+   "tags": [
+    "潮高 34m",
+    "淹没区 19%",
+    "断电 41h"
+   ],
+   "observation": "潮峰三十四米，淹了十九个街区，断电四十一小时。",
+   "signal": "密电 C-4：水下电梯还在运行，按的是我层。"
+  },
+  {
+   "id": "c280-city-skimming_water-declining",
+   "type_id": "city",
+   "manif_id": "skimming_water",
+   "form": "declining",
+   "name_zh": "退城建堤",
+   "name_en": "Rebuilt Dike Line",
+   "tags": [
+    "退 6m",
+    "新堤 21km",
+    "灾损 4.2e9"
+   ],
+   "observation": "潮水退六米，新城堤二十一公里，损失四十二亿。",
+   "signal": "审计 2：堤线绕开一栋楼，那栋没人报建。"
+  },
+  {
+   "id": "c280-city-skimming_water-anomalous",
+   "type_id": "city",
+   "manif_id": "skimming_water",
+   "form": "anomalous",
+   "name_zh": "潮墙贴城",
+   "name_en": "Wall at Harbor",
+   "tags": [
+    "水墙 60m",
+    "距城 200m",
+    "悬停 9h"
+   ],
+   "observation": "六十米水墙停在城外两百米，九小时不落。",
+   "signal": "观测 4：墙里的鱼在往城里看，一层一层排着。"
+  },
+  {
+   "id": "c280-city-mothership_fleet-nascent",
+   "type_id": "city",
+   "manif_id": "mothership_fleet",
+   "form": "nascent",
+   "name_zh": "船坞初架",
+   "name_en": "First Dock Ring",
+   "tags": [
+    "船坞 3",
+    "舰距 2km",
+    "货 1.2e5t"
+   ],
+   "observation": "三座船坞刚架上轨道，舰距两公里，卸货十二万吨。",
+   "signal": "港务 2：货单写的是一船树苗，卸下来是钢。"
+  },
+  {
+   "id": "c280-city-mothership_fleet-mature",
+   "type_id": "city",
+   "manif_id": "mothership_fleet",
+   "form": "mature",
+   "name_zh": "要塞环城",
+   "name_en": "Sixty-six Ship Ring",
+   "tags": [
+    "舰数 66",
+    "环径 1.4e3km",
+    "警备 3 级"
+   ],
+   "observation": "六十六艘舰围成环，环径一千四百公里，警备三级。",
+   "signal": "旗舰：环里有一艘不回应呼号，别靠近。"
+  },
+  {
+   "id": "c280-city-mothership_fleet-declining",
+   "type_id": "city",
+   "manif_id": "mothership_fleet",
+   "form": "declining",
+   "name_zh": "船坞弃城",
+   "name_en": "Dock Exodus Route",
+   "tags": [
+    "撤离 2.1e6",
+    "船坞 1",
+    "残压 0.2MPa"
+   ],
+   "observation": "两百一十万人撤离，只剩一座船坞，残压零点二。",
+   "signal": "打捞 1：空船坞里还有人打卡，一天三次。"
+  },
+  {
+   "id": "c280-city-mothership_fleet-anomalous",
+   "type_id": "city",
+   "manif_id": "mothership_fleet",
+   "form": "anomalous",
+   "name_zh": "舰队不落",
+   "name_en": "Silent Hover Formation",
+   "tags": [
+    "悬停 71d",
+    "轨道 0.29AU",
+    "补给 0"
+   ],
+   "observation": "编队悬停七十一日，轨道降到零点二九天文单位，补给为零。",
+   "signal": "监听 5：它们在等城市先开口。"
+  },
+  {
+   "id": "c280-city-protoss_crystal-nascent",
+   "type_id": "city",
+   "manif_id": "protoss_crystal",
+   "form": "nascent",
+   "name_zh": "城心晶芽",
+   "name_en": "Spire at Plaza",
+   "tags": [
+    "塔高 30m",
+    "供电 0.4TW",
+    "幽能 5%"
+   ],
+   "observation": "晶芽长在市政广场，塔基周围的路灯一夜全灭。",
+   "signal": "勘测 6：塔基往下扎了三层，图纸上没有。"
+  },
+  {
+   "id": "c280-city-protoss_crystal-mature",
+   "type_id": "city",
+   "manif_id": "protoss_crystal",
+   "form": "mature",
+   "name_zh": "晶塔城轴",
+   "name_en": "Prism Axis Line",
+   "tags": [
+    "塔数 220",
+    "轴长 90km",
+    "谐频 38Hz"
+   ],
+   "observation": "两百二十座晶塔连成城轴，长九十公里，谐频三十八赫兹。",
+   "signal": "密电 P-21：塔序跟门牌号对不上，差一位。"
+  },
+  {
+   "id": "c280-city-protoss_crystal-declining",
+   "type_id": "city",
+   "manif_id": "protoss_crystal",
+   "form": "declining",
+   "name_zh": "晶轴断电",
+   "name_en": "Axial Power Loss",
+   "tags": [
+    "断电 31%",
+    "裂纹 2km",
+    "余能 2%"
+   ],
+   "observation": "城轴断电三成一，主塔裂了两公里，余能百分之二。",
+   "signal": "监理会：断电那晚，全城的钟慢了一秒。"
+  },
+  {
+   "id": "c280-city-protoss_crystal-anomalous",
+   "type_id": "city",
+   "manif_id": "protoss_crystal",
+   "form": "anomalous",
+   "name_zh": "晶网自组",
+   "name_en": "Self-wiring City Grid",
+   "tags": [
+    "新增节点 88",
+    "覆盖 61%",
+    "相位 0.2"
+   ],
+   "observation": "晶网自己接上八十八个新节点，覆盖六成一城区。",
+   "signal": "研究员 4：网在找住户，不是找电网。"
+  },
+  {
+   "id": "c280-city-zerg_biomorphic-nascent",
+   "type_id": "city",
+   "manif_id": "zerg_biomorphic",
+   "form": "nascent",
+   "name_zh": "菌落入城",
+   "name_en": "Spore Entry Drain",
+   "tags": [
+    "侵染 0.3%",
+    "街区 12",
+    "孢子 300/m3"
+   ],
+   "observation": "菌落从下水道进城，侵染零点三成，十二个街区。",
+   "signal": "检疫 4：被覆的楼还亮着灯，人不见了。"
+  },
+  {
+   "id": "c280-city-zerg_biomorphic-mature",
+   "type_id": "city",
+   "manif_id": "zerg_biomorphic",
+   "form": "mature",
+   "name_zh": "菌毯街道",
+   "name_en": "Carpet Streets Deep",
+   "tags": [
+    "覆盖 74%",
+    "囊泡 1.1e4",
+    "pH 4.9"
+   ],
+   "observation": "菌毯铺满七成四街道，囊泡一万一千个，雨水 pH 四点九。",
+   "signal": "封锁令：别踩毯面，它会记住脚步。"
+  },
+  {
+   "id": "c280-city-zerg_biomorphic-declining",
+   "type_id": "city",
+   "manif_id": "zerg_biomorphic",
+   "form": "declining",
+   "name_zh": "菌城硬化",
+   "name_en": "Petrified Hive Shell",
+   "tags": [
+    "覆盖 9%",
+    "硬化 61%",
+    "塌方 8 处"
+   ],
+   "observation": "菌毯缩到百分之九，六成一硬化成壳，八处塌方。",
+   "signal": "回收组：壳里封着人，姿势都一样。"
+  },
+  {
+   "id": "c280-city-zerg_biomorphic-anomalous",
+   "type_id": "city",
+   "manif_id": "zerg_biomorphic",
+   "form": "anomalous",
+   "name_zh": "逆向营造",
+   "name_en": "Reverse Builder Swarm",
+   "tags": [
+    "新楼 44 栋",
+    "体温 36C",
+    "有机材 61%"
+   ],
+   "observation": "菌毯自己堆起四十四栋楼，内温三十六度，材料全是有机物。",
+   "signal": "生物站：楼有窗户，窗户朝着我们。"
+  },
+  {
+   "id": "c280-city-earth_egg-nascent",
+   "type_id": "city",
+   "manif_id": "earth_egg",
+   "form": "nascent",
+   "name_zh": "初城",
+   "name_en": "First Settlement Row",
+   "tags": [
+    "城区 11km2",
+    "人口 3e4",
+    "夜灯 1 簇"
+   ],
+   "observation": "城区十一平方公里，夜面一簇灯，灯下没有路。",
+   "signal": "测绘 5：城在河边长，河是先有的。"
+  },
+  {
+   "id": "c280-city-earth_egg-mature",
+   "type_id": "city",
+   "manif_id": "earth_egg",
+   "form": "mature",
+   "name_zh": "蓝城夜网",
+   "name_en": "Night Lantern Web",
+   "tags": [
+    "城区 900km2",
+    "人口 1.1e7",
+    "灯 1.4e5"
+   ],
+   "observation": "城区九百平方公里，人口一千一百万，夜灯十四万盏。",
+   "signal": "外交频道：灯的排布跟母星旧城一样。"
+  },
+  {
+   "id": "c280-city-earth_egg-declining",
+   "type_id": "city",
+   "manif_id": "earth_egg",
+   "form": "declining",
+   "name_zh": "弃城熄灯",
+   "name_en": "Blackout Town Four",
+   "tags": [
+    "人口 4e4",
+    "灯 300",
+    "断电 9d"
+   ],
+   "observation": "人口剩四万，灯三百盏，全城断电九天。",
+   "signal": "撤离令：最后那栋楼的灯，开关在城外。"
+  },
+  {
+   "id": "c280-city-earth_egg-anomalous",
+   "type_id": "city",
+   "manif_id": "earth_egg",
+   "form": "anomalous",
+   "name_zh": "镜像城图",
+   "name_en": "Mirrored Street Map",
+   "tags": [
+    "城区 900km2",
+    "偏差 0.2°",
+    "灯 1.4e5"
+   ],
+   "observation": "街道反向铺设，偏差零点二度，灯数一模一样。",
+   "signal": "档案室：这份城建图，比我们早三年归档。"
+  },
+  {
+   "id": "c280-city-cyber_metropolis-nascent",
+   "type_id": "city",
+   "manif_id": "cyber_metropolis",
+   "form": "nascent",
+   "name_zh": "钢架初起",
+   "name_en": "Steel Rise Phase",
+   "tags": [
+    "环段 5",
+    "塔吊 41",
+    "功率 1.1TW"
+   ],
+   "observation": "五段钢架起在赤道，塔吊吊着一块不属于它的板。",
+   "signal": "工务 1：塔吊的编号是倒着排的。"
+  },
+  {
+   "id": "c280-city-cyber_metropolis-mature",
+   "type_id": "city",
+   "manif_id": "cyber_metropolis",
+   "form": "mature",
+   "name_zh": "霓虹城网",
+   "name_en": "Neon Wiring Web",
+   "tags": [
+    "环段 33",
+    "光路 2.2e6",
+    "人口 8.1e8"
+   ],
+   "observation": "三十三段环带闭合，光路二百二十万条，人口八亿一千万。",
+   "signal": "电网：人口统计比光路少一位，谁在数？"
+  },
+  {
+   "id": "c280-city-cyber_metropolis-declining",
+   "type_id": "city",
+   "manif_id": "cyber_metropolis",
+   "form": "declining",
+   "name_zh": "停机之城",
+   "name_en": "Halted Machine City",
+   "tags": [
+    "停机 27 段",
+    "人口 4e7",
+    "残压 2%"
+   ],
+   "observation": "二十七段停机，人口剩四千万，残压百分之二。",
+   "signal": "抢修 4：城里没人，电梯还在跑。"
+  },
+  {
+   "id": "c280-city-cyber_metropolis-anomalous",
+   "type_id": "city",
+   "manif_id": "cyber_metropolis",
+   "form": "anomalous",
+   "name_zh": "城自生长",
+   "name_en": "Growing Grid Shell",
+   "tags": [
+    "新增 51 段",
+    "增幅 19%",
+    "温度 700K"
+   ],
+   "observation": "环带吞掉废料堆，长出五十一段新壳，表面升到七百开。",
+   "signal": "司令部：它把废料吃了，长出新楼。"
+  },
+  {
+   "id": "c280-city-dune_arrakis-nascent",
+   "type_id": "city",
+   "manif_id": "dune_arrakis",
+   "form": "nascent",
+   "name_zh": "井城初建",
+   "name_en": "Oasis Well Field",
+   "tags": [
+    "井 9",
+    "人口 2e4",
+    "水 0.3m3/s"
+   ],
+   "observation": "九口井围出一座城，人口两万，取水零点三立方每秒。",
+   "signal": "航道 4：井水是咸的，城里人喝得挺稳。"
+  },
+  {
+   "id": "c280-city-dune_arrakis-mature",
+   "type_id": "city",
+   "manif_id": "dune_arrakis",
+   "form": "mature",
+   "name_zh": "香料商都",
+   "name_en": "Spice Exchange Row",
+   "tags": [
+    "城区 140km2",
+    "香料 4.1e3t/y",
+    "沙墙 40m"
+   ],
+   "observation": "城区一百四十平方公里，香料年产四千一百吨，沙墙四十米。",
+   "signal": "采掘 7：商队不走正门，走沙墙下的洞。"
+  },
+  {
+   "id": "c280-city-dune_arrakis-declining",
+   "type_id": "city",
+   "manif_id": "dune_arrakis",
+   "form": "declining",
+   "name_zh": "沙进弃城",
+   "name_en": "Sand Takes All",
+   "tags": [
+    "沙进 9km",
+    "人口 900",
+    "井 0"
+   ],
+   "observation": "沙推进九公里，人口剩九百，九口井全废。",
+   "signal": "气象 9：沙里有铜铃响，是驼队的。"
+  },
+  {
+   "id": "c280-city-dune_arrakis-anomalous",
+   "type_id": "city",
+   "manif_id": "dune_arrakis",
+   "form": "anomalous",
+   "name_zh": "沙下新城",
+   "name_en": "Buried New Town",
+   "tags": [
+    "沙下 60m",
+    "灯 2.4e4",
+    "出口 1"
+   ],
+   "observation": "沙下六十米有座亮着灯的新城，两万四千盏，只有一个出口。",
+   "signal": "观测 8：出口的沙在往上流，像在吐。"
+  },
+  {
+   "id": "c280-city-shattered_cataclysm-nascent",
+   "type_id": "city",
+   "manif_id": "shattered_cataclysm",
+   "form": "nascent",
+   "name_zh": "城区裂缝",
+   "name_en": "First Crack Line",
+   "tags": [
+    "裂口 2km",
+    "疏散 3e5",
+    "震级 6.1"
+   ],
+   "observation": "城区裂开两公里，疏散三十万，震级六点一。",
+   "signal": "预警：裂缝穿过地铁，站台还在报站。"
+  },
+  {
+   "id": "c280-city-shattered_cataclysm-mature",
+   "type_id": "city",
+   "manif_id": "shattered_cataclysm",
+   "form": "mature",
+   "name_zh": "断城漂移",
+   "name_en": "Drifting Block Field",
+   "tags": [
+    "断块 41",
+    "漂移 4m/d",
+    "断桥 19"
+   ],
+   "observation": "四十一块城区漂开，每天四米，十九座断桥。",
+   "signal": "中继 6：断块之间拉起了缆，没人下令。"
+  },
+  {
+   "id": "c280-city-shattered_cataclysm-declining",
+   "type_id": "city",
+   "manif_id": "shattered_cataclysm",
+   "form": "declining",
+   "name_zh": "缝合新城",
+   "name_en": "Welded District Seam",
+   "tags": [
+    "缝合 26 处",
+    "裂口 400m",
+    "余震 3.4"
+   ],
+   "observation": "二十六处断口被焊回去，主裂口剩四百米，余震三点四。",
+   "signal": "勘察 8：焊缝是我们没有的技术。"
+  },
+  {
+   "id": "c280-city-shattered_cataclysm-anomalous",
+   "type_id": "city",
+   "manif_id": "shattered_cataclysm",
+   "form": "anomalous",
+   "name_zh": "城自悬空",
+   "name_en": "Airborne Plate Row",
+   "tags": [
+    "悬空 6 块",
+    "高 900m",
+    "重力 0.3g"
+   ],
+   "observation": "六块城区悬空九百米，局部重力零点三g，楼没塌。",
+   "signal": "指挥部：从悬空块看下去，城还在原地。"
+  },
+  {
+   "id": "c280-city-super_storm-nascent",
+   "type_id": "city",
+   "manif_id": "super_storm",
+   "form": "nascent",
+   "name_zh": "风暴预警",
+   "name_en": "Warning Buoy Lost",
+   "tags": [
+    "风速 41m/s",
+    "塔倒 3",
+    "疏散 2e4"
+   ],
+   "observation": "风速四十一米每秒，三座塔倒，疏散两万。",
+   "signal": "气象 4：预警塔自己先倒了，灯还亮。"
+  },
+  {
+   "id": "c280-city-super_storm-mature",
+   "type_id": "city",
+   "manif_id": "super_storm",
+   "form": "mature",
+   "name_zh": "城防风暴",
+   "name_en": "Storm Over Streets",
+   "tags": [
+    "风速 260m/s",
+    "玻璃碎 9e5",
+    "眼径 30km"
+   ],
+   "observation": "风速二百六十米每秒，九十万块玻璃碎，眼径三十公里。",
+   "signal": "舰长：城里的灯只剩塔顶那盏。"
+  },
+  {
+   "id": "c280-city-super_storm-declining",
+   "type_id": "city",
+   "manif_id": "super_storm",
+   "form": "declining",
+   "name_zh": "风后清点",
+   "name_en": "After Storm Count",
+   "tags": [
+    "风速 70m/s",
+    "断电 61%",
+    "伤 1.4e4"
+   ],
+   "observation": "风速回落到七十，断电六成一，伤者一万四千。",
+   "signal": "通信 6：断电区里有一片灯没灭，地图上没有。"
+  },
+  {
+   "id": "c280-city-super_storm-anomalous",
+   "type_id": "city",
+   "manif_id": "super_storm",
+   "form": "anomalous",
+   "name_zh": "风暴城眼",
+   "name_en": "Cyclone Center City",
+   "tags": [
+    "眼径 44km",
+    "风速 0",
+    "灯 3e5"
+   ],
+   "observation": "风暴眼定在城区，直径四十四公里，风速零，灯三十万盏全亮。",
+   "signal": "城防站：眼里的城没被碰过，连报纸都在。"
+  },
+  {
+   "id": "c280-city-dark_void-nascent",
+   "type_id": "city",
+   "manif_id": "dark_void",
+   "form": "nascent",
+   "name_zh": "暗区初覆",
+   "name_en": "Dark District Four",
+   "tags": [
+    "暗区 4km",
+    "路灯 0",
+    "暗物质 4%"
+   ],
+   "observation": "四公里城区失光，路灯零盏，暗物质占四。",
+   "signal": "巡天 3：暗区里的人还在走路，看不见。"
+  },
+  {
+   "id": "c280-city-dark_void-mature",
+   "type_id": "city",
+   "manif_id": "dark_void",
+   "form": "mature",
+   "name_zh": "透镜夜城",
+   "name_en": "Bent Starlight City",
+   "tags": [
+    "偏折 3.1as",
+    "暗区 61%",
+    "暗物质 29%"
+   ],
+   "observation": "星光被折进城区，偏折三点一角秒，暗区六成一。",
+   "signal": "导航：城里出现了两个月亮，都是假的。"
+  },
+  {
+   "id": "c280-city-dark_void-declining",
+   "type_id": "city",
+   "manif_id": "dark_void",
+   "form": "declining",
+   "name_zh": "暗退复电",
+   "name_en": "Power Return Signal",
+   "tags": [
+    "暗区 12%",
+    "复电 71%",
+    "暗物质 8%"
+   ],
+   "observation": "暗区退到一成二，复电七成一，暗物质降到八。",
+   "signal": "值守 6：复电那刻，全城钟表差了六秒。"
+  },
+  {
+   "id": "c280-city-dark_void-anomalous",
+   "type_id": "city",
+   "manif_id": "dark_void",
+   "form": "anomalous",
+   "name_zh": "城影入虚",
+   "name_en": "City into Void",
+   "tags": [
+    "虚空径 9km",
+    "引力 0",
+    "钟差 4ms"
+   ],
+   "observation": "虚空张开九公里，盖住三个街区，重力读数为零。",
+   "signal": "测地 4：探针在虚空里看到了明天的街景。"
+  },
+  {
+   "id": "c280-ice-skimming_water-nascent",
+   "type_id": "ice",
+   "manif_id": "skimming_water",
+   "form": "nascent",
+   "name_zh": "冰下初潮",
+   "name_en": "Underice Tidal Pull",
+   "tags": [
+    "冰厚 400m",
+    "潮差 1.2m",
+    "水温 -2C"
+   ],
+   "observation": "冰壳四百米，潮差一米二；冰缝里升起一串旧气泡。",
+   "signal": "冰站 1：冰缝在冒气泡，气泡停了两秒。"
+  },
+  {
+   "id": "c280-ice-skimming_water-mature",
+   "type_id": "ice",
+   "manif_id": "skimming_water",
+   "form": "mature",
+   "name_zh": "冰架潮裂",
+   "name_en": "Tidebreak on Shelf",
+   "tags": [
+    "潮差 6m",
+    "裂冰 2.1e3km2",
+    "喷高 90m"
+   ],
+   "observation": "潮差六米，冰架裂开两千一百平方公里，冰喷高九十米。",
+   "signal": "密电 I-9：裂口朝向母港，别开雷达。"
+  },
+  {
+   "id": "c280-ice-skimming_water-declining",
+   "type_id": "ice",
+   "manif_id": "skimming_water",
+   "form": "declining",
+   "name_zh": "潮退冰合",
+   "name_en": "Freeze After Ebb",
+   "tags": [
+    "潮差 0.3m",
+    "新冰 140m",
+    "盐 0.9%"
+   ],
+   "observation": "潮差只剩零点三米，新冰长到一百四十米，含盐零点九。",
+   "signal": "值守 3：新冰里有旧船的轮廓，位置不对。"
+  },
+  {
+   "id": "c280-ice-skimming_water-anomalous",
+   "type_id": "ice",
+   "manif_id": "skimming_water",
+   "form": "anomalous",
+   "name_zh": "冰浪悬停",
+   "name_en": "Frozen Wave",
+   "tags": [
+    "冰浪 40m",
+    "悬停 14h",
+    "温度 -60C"
+   ],
+   "observation": "一道四十米冰浪停在半空，十四小时没落，温度零下六十。",
+   "signal": "观测 7：浪尖上结着一层盐，是海水的。"
+  },
+  {
+   "id": "c280-ice-mothership_fleet-nascent",
+   "type_id": "ice",
+   "manif_id": "mothership_fleet",
+   "form": "nascent",
+   "name_zh": "冰原建港",
+   "name_en": "Icefield Port",
+   "tags": [
+    "泊位 2",
+    "跑道 4km",
+    "温度 -70C"
+   ],
+   "observation": "两艘母舰停在冰原，压出四公里跑道，气温零下七十。",
+   "signal": "港务 3：跑道底下是空的，压下去会响。"
+  },
+  {
+   "id": "c280-ice-mothership_fleet-mature",
+   "type_id": "ice",
+   "manif_id": "mothership_fleet",
+   "form": "mature",
+   "name_zh": "极地护航",
+   "name_en": "Patrol Over Pole",
+   "tags": [
+    "舰数 18",
+    "航高 6km",
+    "航速 0.7km/s"
+   ],
+   "observation": "十八艘护航舰绕极地巡飞，航高六公里；航迹被极光罩住。",
+   "signal": "旗舰：极光把舰影投在冰上，多了一艘。"
+  },
+  {
+   "id": "c280-ice-mothership_fleet-declining",
+   "type_id": "ice",
+   "manif_id": "mothership_fleet",
+   "form": "declining",
+   "name_zh": "冻港弃舰",
+   "name_en": "Berth Under Frost",
+   "tags": [
+    "弃舰 7",
+    "冰封 12m",
+    "残压 0.1MPa"
+   ],
+   "observation": "七艘弃舰被冻住，冰封十二米，残压零点一。",
+   "signal": "打捞 2：舰桥灯还亮着，电池撑不了这么久。"
+  },
+  {
+   "id": "c280-ice-mothership_fleet-anomalous",
+   "type_id": "ice",
+   "manif_id": "mothership_fleet",
+   "form": "anomalous",
+   "name_zh": "舰影入冰",
+   "name_en": "Ships in Ice",
+   "tags": [
+    "冰下 300m",
+    "舰影 3 艘",
+    "温度 -90C"
+   ],
+   "observation": "冰下三百米压着三艘舰影，温度零下九十。",
+   "signal": "监听 4：它们在冰里发报，报的是我们的频。"
+  },
+  {
+   "id": "c280-ice-protoss_crystal-nascent",
+   "type_id": "ice",
+   "manif_id": "protoss_crystal",
+   "form": "nascent",
+   "name_zh": "冰晶初生",
+   "name_en": "Frost Crystal Column",
+   "tags": [
+    "塔高 18m",
+    "折射 1.31",
+    "幽能 4%"
+   ],
+   "observation": "冰晶从冰缝里长出十八米，折射率一点三一，幽能占四。",
+   "signal": "勘测 2：晶芽把周围的冰变清了，能看见底。"
+  },
+  {
+   "id": "c280-ice-protoss_crystal-mature",
+   "type_id": "ice",
+   "manif_id": "protoss_crystal",
+   "form": "mature",
+   "name_zh": "冰棱塔原",
+   "name_en": "Prism Field North",
+   "tags": [
+    "塔数 176",
+    "塔高 1.1km",
+    "谐频 52Hz"
+   ],
+   "observation": "一百七十六座冰棱塔立在冰原，塔高一点一公里，谐频五十二。",
+   "signal": "密电 P-17：塔群把极光折成一条线，落在营地。"
+  },
+  {
+   "id": "c280-ice-protoss_crystal-declining",
+   "type_id": "ice",
+   "manif_id": "protoss_crystal",
+   "form": "declining",
+   "name_zh": "晶融回冰",
+   "name_en": "Prism Melts Down",
+   "tags": [
+    "融高 3m",
+    "透光 0.44",
+    "余能 1%"
+   ],
+   "observation": "冰晶融掉三米，透光率零点四四，幽能只剩百分之一。",
+   "signal": "监理会：融下来的水是甜的，别喝。"
+  },
+  {
+   "id": "c280-ice-protoss_crystal-anomalous",
+   "type_id": "ice",
+   "manif_id": "protoss_crystal",
+   "form": "anomalous",
+   "name_zh": "极光凝晶",
+   "name_en": "Aurora Grown Towers",
+   "tags": [
+    "新生 66 塔",
+    "极光 4 环",
+    "温度 -20C"
+   ],
+   "observation": "极光在冰面上凝出六十六座新塔，四环极光，温度回升。",
+   "signal": "研究员 3：塔在跟着极光转，极光却不动。"
+  },
+  {
+   "id": "c280-ice-zerg_biomorphic-nascent",
+   "type_id": "ice",
+   "manif_id": "zerg_biomorphic",
+   "form": "nascent",
+   "name_zh": "冷菌初落",
+   "name_en": "Cold Spore Fall",
+   "tags": [
+    "耐温 -80C",
+    "覆盖 40m2",
+    "孢子 40/m3"
+   ],
+   "observation": "冷菌落在冰缝，啃出的粉末在冰面上滚成球。",
+   "signal": "检疫 6：它们在啃冰，啃出来的粉末是黑的。"
+  },
+  {
+   "id": "c280-ice-zerg_biomorphic-mature",
+   "type_id": "ice",
+   "manif_id": "zerg_biomorphic",
+   "form": "mature",
+   "name_zh": "冰毯裂原",
+   "name_en": "Frost Blanket Spread",
+   "tags": [
+    "覆盖 63%",
+    "囊泡 900",
+    "冰下 200m"
+   ],
+   "observation": "冰毯覆了六成三冰原，囊泡九百个，最深扎到冰下两百米。",
+   "signal": "封锁令：毯面温度比冰高四十度，别站上去。"
+  },
+  {
+   "id": "c280-ice-zerg_biomorphic-declining",
+   "type_id": "ice",
+   "manif_id": "zerg_biomorphic",
+   "form": "declining",
+   "name_zh": "冻毯脆化",
+   "name_en": "Brittle Hive",
+   "tags": [
+    "覆盖 7%",
+    "脆化 81%",
+    "塌陷 19 处"
+   ],
+   "observation": "冰毯缩到百分之七，脆化率八一，十九处塌陷。",
+   "signal": "回收组：脆片一碰就碎，里面是空的。"
+  },
+  {
+   "id": "c280-ice-zerg_biomorphic-anomalous",
+   "type_id": "ice",
+   "manif_id": "zerg_biomorphic",
+   "form": "anomalous",
+   "name_zh": "冰下暖核",
+   "name_en": "Warm Core",
+   "tags": [
+    "核温 41C",
+    "直径 900m",
+    "宿主 0"
+   ],
+   "observation": "冰下暖核温度四十一度，直径九百米，无宿主。",
+   "signal": "冰下站：核在往上浮，一天三米。"
+  },
+  {
+   "id": "c280-ice-earth_egg-nascent",
+   "type_id": "ice",
+   "manif_id": "earth_egg",
+   "form": "nascent",
+   "name_zh": "雪球初结",
+   "name_en": "Freeze Line North",
+   "tags": [
+    "冰盖 31%",
+    "反照 0.42",
+    "氧 19%"
+   ],
+   "observation": "冰盖覆了三成一，赤道海面结出第一层薄冰。",
+   "signal": "测绘 4：赤道还有水，颜色不对。"
+  },
+  {
+   "id": "c280-ice-earth_egg-mature",
+   "type_id": "ice",
+   "manif_id": "earth_egg",
+   "form": "mature",
+   "name_zh": "雪球全封",
+   "name_en": "Snowball Covers All",
+   "tags": [
+    "冰盖 97%",
+    "反照 0.79",
+    "氧 11%"
+   ],
+   "observation": "冰盖封住九成七，冰下传来有节律的敲击。",
+   "signal": "外交频道：冰下还有城市，灯一直亮。"
+  },
+  {
+   "id": "c280-ice-earth_egg-declining",
+   "type_id": "ice",
+   "manif_id": "earth_egg",
+   "form": "declining",
+   "name_zh": "冰退陆现",
+   "name_en": "Ice Retreats Land",
+   "tags": [
+    "冰盖 44%",
+    "露陆 2.1e6km2",
+    "氧 16%"
+   ],
+   "observation": "冰盖退到四成四，露出两百一十万平方公里陆地。",
+   "signal": "撤离令：露出的陆地上有路，笔直的。"
+  },
+  {
+   "id": "c280-ice-earth_egg-anomalous",
+   "type_id": "ice",
+   "manif_id": "earth_egg",
+   "form": "anomalous",
+   "name_zh": "冰下城影",
+   "name_en": "Grid Beneath Cap",
+   "tags": [
+    "冰下 2.4km",
+    "灯 9e4",
+    "偏差 0.1°"
+   ],
+   "observation": "冰下两公里有座城，九万盏灯，街道偏差零点一度。",
+   "signal": "档案室：城图跟母星同一版，差一个区。"
+  },
+  {
+   "id": "c280-ice-cyber_metropolis-nascent",
+   "type_id": "ice",
+   "manif_id": "cyber_metropolis",
+   "form": "nascent",
+   "name_zh": "冰下初挖",
+   "name_en": "Shaft Four Dug",
+   "tags": [
+    "井 4",
+    "深 300m",
+    "功率 0.2TW"
+   ],
+   "observation": "四口竖井挖进冰层三百米，供热零点二太瓦。",
+   "signal": "工务 5：井壁有刻痕，不是钻头留的。"
+  },
+  {
+   "id": "c280-ice-cyber_metropolis-mature",
+   "type_id": "ice",
+   "manif_id": "cyber_metropolis",
+   "form": "mature",
+   "name_zh": "冰下城网",
+   "name_en": "Subglacial Grid Works",
+   "tags": [
+    "隧道 900km",
+    "热 6.1TW",
+    "人口 2.2e6"
+   ],
+   "observation": "冰下隧道九百公里，供热六点一太瓦，人口两百二十万。",
+   "signal": "电网：隧道图上多了一段，没人报修。"
+  },
+  {
+   "id": "c280-ice-cyber_metropolis-declining",
+   "type_id": "ice",
+   "manif_id": "cyber_metropolis",
+   "form": "declining",
+   "name_zh": "融水倒灌",
+   "name_en": "Meltwater Breach",
+   "tags": [
+    "进水 1.1e7m3",
+    "停机 19",
+    "残压 3%"
+   ],
+   "observation": "融水灌进一千一百万立方米，十九处停机，残压百分三。",
+   "signal": "抢修 7：水是热的，不是冰化的。"
+  },
+  {
+   "id": "c280-ice-cyber_metropolis-anomalous",
+   "type_id": "ice",
+   "manif_id": "cyber_metropolis",
+   "form": "anomalous",
+   "name_zh": "热城融冰",
+   "name_en": "Melting City",
+   "tags": [
+    "排放 9.4TW",
+    "融冰 3.1e3km2",
+    "温度 5C"
+   ],
+   "observation": "城排热九点四太瓦，融掉冰原三千一百平方公里，地表五度。",
+   "signal": "司令部：城在给自己清出天空。"
+  },
+  {
+   "id": "c280-ice-dune_arrakis-nascent",
+   "type_id": "ice",
+   "manif_id": "dune_arrakis",
+   "form": "nascent",
+   "name_zh": "甲烷砂脊",
+   "name_en": "Methane Dune",
+   "tags": [
+    "脊高 22m",
+    "温度 -120C",
+    "甲烷 0.6%"
+   ],
+   "observation": "甲烷砂堆起二十二米沙脊，温度零下一百二十，甲烷零点六。",
+   "signal": "航道 2：砂会滑，滑下去没有声音。"
+  },
+  {
+   "id": "c280-ice-dune_arrakis-mature",
+   "type_id": "ice",
+   "manif_id": "dune_arrakis",
+   "form": "mature",
+   "name_zh": "冰砂之海",
+   "name_en": "Granule Ice Sea",
+   "tags": [
+    "面积 4.1e5km2",
+    "粒径 0.1mm",
+    "风速 24m/s"
+   ],
+   "observation": "冰砂海铺开四十一万平方公里，粒径零点一毫米，风速二十四。",
+   "signal": "采掘 4：砂里有透明颗粒，是纯的。"
+  },
+  {
+   "id": "c280-ice-dune_arrakis-declining",
+   "type_id": "ice",
+   "manif_id": "dune_arrakis",
+   "form": "declining",
+   "name_zh": "砂暴封站",
+   "name_en": "Station Sealed In",
+   "tags": [
+    "能见度 2m",
+    "风速 51m/s",
+    "封 3 站"
+   ],
+   "observation": "砂暴能见度两米，风速五十三米每秒，三座站被埋。",
+   "signal": "气象 7：埋住之前，站里的钟停了。"
+  },
+  {
+   "id": "c280-ice-dune_arrakis-anomalous",
+   "type_id": "ice",
+   "manif_id": "dune_arrakis",
+   "form": "anomalous",
+   "name_zh": "逆流冰砂",
+   "name_en": "Grit Lifts Up",
+   "tags": [
+    "砂升 90m",
+    "静电 18kV",
+    "重力 0.5g"
+   ],
+   "observation": "冰砂往上飘九十米，静电一万八千伏，重力零点五g。",
+   "signal": "观测 5：砂升起来时，影子反着落。"
+  },
+  {
+   "id": "c280-ice-shattered_cataclysm-nascent",
+   "type_id": "ice",
+   "manif_id": "shattered_cataclysm",
+   "form": "nascent",
+   "name_zh": "冰壳初裂",
+   "name_en": "Crack at Pole",
+   "tags": [
+    "裂口 60km",
+    "喷冰 2km",
+    "震级 5.7"
+   ],
+   "observation": "冰壳裂开六十公里，冰喷高两公里，震级五点七。",
+   "signal": "预警：裂口里有水，水是黑的。"
+  },
+  {
+   "id": "c280-ice-shattered_cataclysm-mature",
+   "type_id": "ice",
+   "manif_id": "shattered_cataclysm",
+   "form": "mature",
+   "name_zh": "冰碎光环",
+   "name_en": "Ice Debris Ring",
+   "tags": [
+    "碎块 4.1e4",
+    "环径 2.2e3km",
+    "反照 0.9"
+   ],
+   "observation": "四万一千块冰碎成环，半径两千二百公里，反照零点九。",
+   "signal": "中继 8：环里的碎块反光，闪得跟信号一样。"
+  },
+  {
+   "id": "c280-ice-shattered_cataclysm-declining",
+   "type_id": "ice",
+   "manif_id": "shattered_cataclysm",
+   "form": "declining",
+   "name_zh": "冰裂复冻",
+   "name_en": "Seam Freezes Shut",
+   "tags": [
+    "裂口 4km",
+    "新冰 60m",
+    "余震 2.9"
+   ],
+   "observation": "裂口收窄到四公里，新冰六十米，余震二点九。",
+   "signal": "勘察 6：冻回去的地方，冰里封着气泡。"
+  },
+  {
+   "id": "c280-ice-shattered_cataclysm-anomalous",
+   "type_id": "ice",
+   "manif_id": "shattered_cataclysm",
+   "form": "anomalous",
+   "name_zh": "冰壳重拼",
+   "name_en": "Plates Drift Home",
+   "tags": [
+    "回拼 0.4km/h",
+    "碎块 4.1e4",
+    "反照 0.3"
+   ],
+   "observation": "碎块每小时回拼零点四公里，反照跌到零点三。",
+   "signal": "指挥部：拼起来的部分不反光，像黑的。"
+  },
+  {
+   "id": "c280-ice-super_storm-nascent",
+   "type_id": "ice",
+   "manif_id": "super_storm",
+   "form": "nascent",
+   "name_zh": "极地初风",
+   "name_en": "Polar Squall Line",
+   "tags": [
+    "风速 51m/s",
+    "雪 40mm/h",
+    "温度 -80C"
+   ],
+   "observation": "极地风速五十一米每秒，雪片打在冰上不化。",
+   "signal": "气象 5：雪片是六角的，全一样大。"
+  },
+  {
+   "id": "c280-ice-super_storm-mature",
+   "type_id": "ice",
+   "manif_id": "super_storm",
+   "form": "mature",
+   "name_zh": "冰晶雷暴",
+   "name_en": "Crystal Hail Storm",
+   "tags": [
+    "风速 240m/s",
+    "闪电 1.4e4/h",
+    "冰晶 2mm"
+   ],
+   "observation": "冰晶雷暴风速二百四十米每秒，雷电计数每小时一万四千。",
+   "signal": "舰长：冰晶打穿护盾，别出舱。"
+  },
+  {
+   "id": "c280-ice-super_storm-declining",
+   "type_id": "ice",
+   "manif_id": "super_storm",
+   "form": "declining",
+   "name_zh": "风暴覆雪",
+   "name_en": "Snow Blanket",
+   "tags": [
+    "风速 60m/s",
+    "积雪 3m",
+    "闪电 300/h"
+   ],
+   "observation": "风速回落到六十，积雪三米，闪电每小时三百次。",
+   "signal": "通信 3：雪下有一层硬壳，敲起来是空的。"
+  },
+  {
+   "id": "c280-ice-super_storm-anomalous",
+   "type_id": "ice",
+   "manif_id": "super_storm",
+   "form": "anomalous",
+   "name_zh": "极光静眼",
+   "name_en": "Aurora Ring Center",
+   "tags": [
+    "眼径 38km",
+    "风速 0",
+    "极光 6 环"
+   ],
+   "observation": "风暴眼定在极点，眼径三十八公里，极光绕成六环。",
+   "signal": "冰站：眼里的雪不落，飘着。"
+  },
+  {
+   "id": "c280-ice-dark_void-nascent",
+   "type_id": "ice",
+   "manif_id": "dark_void",
+   "form": "nascent",
+   "name_zh": "暗斑落冰",
+   "name_en": "Dark on Ice",
+   "tags": [
+    "暗斑 5km",
+    "反照 0.02",
+    "暗物质 5%"
+   ],
+   "observation": "五公里暗斑落在冰面，斑里的雪不落也不化。",
+   "signal": "巡天 6：暗斑里的冰不化，也不反光。"
+  },
+  {
+   "id": "c280-ice-dark_void-mature",
+   "type_id": "ice",
+   "manif_id": "dark_void",
+   "form": "mature",
+   "name_zh": "透镜冰原",
+   "name_en": "Lensed Ice Field",
+   "tags": [
+    "偏折 4.1as",
+    "暗区 44%",
+    "暗物质 26%"
+   ],
+   "observation": "星光被折过冰原，偏折四点一角秒，暗区四成四。",
+   "signal": "导航：冰面上有两道星轨，方向相反。"
+  },
+  {
+   "id": "c280-ice-dark_void-declining",
+   "type_id": "ice",
+   "manif_id": "dark_void",
+   "form": "declining",
+   "name_zh": "暗退冰亮",
+   "name_en": "Whiteness Comes Back",
+   "tags": [
+    "暗区 9%",
+    "反照 0.71",
+    "暗物质 7%"
+   ],
+   "observation": "暗区退到百分之九，冰面反照回到零点七一。",
+   "signal": "值守 8：冰里冻着一道道黑线，方向一致。"
+  },
+  {
+   "id": "c280-ice-dark_void-anomalous",
+   "type_id": "ice",
+   "manif_id": "dark_void",
+   "form": "anomalous",
+   "name_zh": "冰下虚空",
+   "name_en": "Void Under Ice",
+   "tags": [
+    "虚空径 17km",
+    "重力 0",
+    "钟差 5ms"
+   ],
+   "observation": "冰下张开十七公里虚空，重力读数零，钟慢五毫秒。",
+   "signal": "测地 9：冰面在虚空上方悬着，不塌。"
+  },
+  {
+   "id": "c280-desert-skimming_water-nascent",
+   "type_id": "desert",
+   "manif_id": "skimming_water",
+   "form": "nascent",
+   "name_zh": "沙浪初起",
+   "name_en": "Sand Wave Rise",
+   "tags": [
+    "浪高 3m",
+    "风速 12m/s",
+    "粒径 0.3mm"
+   ],
+   "observation": "沙浪只有三米高，浪脊上滚着一层盐壳。",
+   "signal": "气象 1：沙浪在往东走，比风快。"
+  },
+  {
+   "id": "c280-desert-skimming_water-mature",
+   "type_id": "desert",
+   "manif_id": "skimming_water",
+   "form": "mature",
+   "name_zh": "千米沙潮",
+   "name_en": "Kilometre Sand Tide",
+   "tags": [
+    "浪高 1100m",
+    "移速 40m/d",
+    "温度 61C"
+   ],
+   "observation": "沙潮高一千一百米，每天移四十米，沙面六十一度。",
+   "signal": "密电 D-5：沙潮过站后，标桩全朝一个方向倒。"
+  },
+  {
+   "id": "c280-desert-skimming_water-declining",
+   "type_id": "desert",
+   "manif_id": "skimming_water",
+   "form": "declining",
+   "name_zh": "沙潮退形",
+   "name_en": "Ebb Shapes",
+   "tags": [
+    "浪高 90m",
+    "后退 2km",
+    "脊线 4000"
+   ],
+   "observation": "沙潮退成九十米矮脊，后退两公里，留下四千条脊线。",
+   "signal": "勘测 3：退出来的脊线是圆的，像年轮。"
+  },
+  {
+   "id": "c280-desert-skimming_water-anomalous",
+   "type_id": "desert",
+   "manif_id": "skimming_water",
+   "form": "anomalous",
+   "name_zh": "竖沙成墙",
+   "name_en": "Standing Sand Wall",
+   "tags": [
+    "沙壁 300m",
+    "倾角 90°",
+    "悬停 6h"
+   ],
+   "observation": "沙墙立起三百米，倾角九十度，六小时不塌。",
+   "signal": "观测 2：墙顶的沙往下流，流量是零的。"
+  },
+  {
+   "id": "c280-desert-mothership_fleet-nascent",
+   "type_id": "desert",
+   "manif_id": "mothership_fleet",
+   "form": "nascent",
+   "name_zh": "荒漠建港",
+   "name_en": "Desert Port",
+   "tags": [
+    "泊位 2",
+    "跑道 5km",
+    "温度 58C"
+   ],
+   "observation": "两艘母舰落在荒漠，压出的跑道里嵌着贝壳。",
+   "signal": "港务 1：跑道被沙填了一半，别按旧图落。"
+  },
+  {
+   "id": "c280-desert-mothership_fleet-mature",
+   "type_id": "desert",
+   "manif_id": "mothership_fleet",
+   "form": "mature",
+   "name_zh": "沙海护航",
+   "name_en": "Dune Escort Line",
+   "tags": [
+    "舰数 21",
+    "航高 2km",
+    "航速 0.5km/s"
+   ],
+   "observation": "二十一艘护航舰沿沙脊飞，高两公里，航速零点五公里每秒。",
+   "signal": "旗舰：沙脊上有灯，一串一串往前灭。"
+  },
+  {
+   "id": "c280-desert-mothership_fleet-declining",
+   "type_id": "desert",
+   "manif_id": "mothership_fleet",
+   "form": "declining",
+   "name_zh": "沙埋舰队",
+   "name_en": "Fleet Buries Over",
+   "tags": [
+    "掩埋 4 艘",
+    "沙深 30m",
+    "残压 0.1MPa"
+   ],
+   "observation": "四艘舰被沙埋三十米，残压零点零八。",
+   "signal": "打捞 3：埋住的舰还在发信标，一天两次。"
+  },
+  {
+   "id": "c280-desert-mothership_fleet-anomalous",
+   "type_id": "desert",
+   "manif_id": "mothership_fleet",
+   "form": "anomalous",
+   "name_zh": "舰队悬沙",
+   "name_en": "Hover on Sand",
+   "tags": [
+    "悬停 900m",
+    "沙柱 8 根",
+    "推力 0"
+   ],
+   "observation": "编队悬在沙海上空九百米，八根沙柱撑住舰体。",
+   "signal": "监听 6：沙柱在长，长得比舰高。"
+  },
+  {
+   "id": "c280-desert-protoss_crystal-nascent",
+   "type_id": "desert",
+   "manif_id": "protoss_crystal",
+   "form": "nascent",
+   "name_zh": "沙下晶芽",
+   "name_en": "Crystal Under Sand",
+   "tags": [
+    "塔高 12m",
+    "沙下 80m",
+    "幽能 3%"
+   ],
+   "observation": "晶体在沙下八十米抽芽，顶起的沙粒悬了半秒。",
+   "signal": "勘测 7：晶芽顶开了沙，沙没有塌。"
+  },
+  {
+   "id": "c280-desert-protoss_crystal-mature",
+   "type_id": "desert",
+   "manif_id": "protoss_crystal",
+   "form": "mature",
+   "name_zh": "沙晶塔阵",
+   "name_en": "Dune Prism Array",
+   "tags": [
+    "塔数 310",
+    "塔高 800m",
+    "谐频 29Hz"
+   ],
+   "observation": "三百一十座晶塔立在沙丘间，塔高八百米，谐频二十九赫兹。",
+   "signal": "密电 P-25：塔阵的影落在沙上，比塔长十倍。"
+  },
+  {
+   "id": "c280-desert-protoss_crystal-declining",
+   "type_id": "desert",
+   "manif_id": "protoss_crystal",
+   "form": "declining",
+   "name_zh": "晶沙互埋",
+   "name_en": "Sand Buries Prism",
+   "tags": [
+    "埋深 200m",
+    "露出 9 塔",
+    "余能 2%"
+   ],
+   "observation": "晶塔被沙埋到两百米，只剩九座露出，幽能余百分之二。",
+   "signal": "监理组：埋住的塔还在发信号，从沙里。"
+  },
+  {
+   "id": "c280-desert-protoss_crystal-anomalous",
+   "type_id": "desert",
+   "manif_id": "protoss_crystal",
+   "form": "anomalous",
+   "name_zh": "沙作透镜",
+   "name_en": "Dune Focus Beam",
+   "tags": [
+    "聚光 6.1e4",
+    "焦温 1200C",
+    "塔损 0"
+   ],
+   "observation": "沙丘间聚起六千一百万倍聚光，焦点一千二百度，塔没损。",
+   "signal": "研究员 8：沙在给塔聚焦，像在烧东西。"
+  },
+  {
+   "id": "c280-desert-zerg_biomorphic-nascent",
+   "type_id": "desert",
+   "manif_id": "zerg_biomorphic",
+   "form": "nascent",
+   "name_zh": "沙下菌丝",
+   "name_en": "Buried Mycelium",
+   "tags": [
+    "沙下 40m",
+    "覆盖 0.2%",
+    "孢子 20/m3"
+   ],
+   "observation": "菌丝在沙下四十米铺开，覆盖零点二成，孢子极少。",
+   "signal": "检疫 7：沙面没有任何痕迹，底下全是丝。"
+  },
+  {
+   "id": "c280-desert-zerg_biomorphic-mature",
+   "type_id": "desert",
+   "manif_id": "zerg_biomorphic",
+   "form": "mature",
+   "name_zh": "沙毯覆丘",
+   "name_en": "Carpet Beneath Dunes",
+   "tags": [
+    "覆盖 58%",
+    "囊泡 4100",
+    "pH 6.2"
+   ],
+   "observation": "菌毯覆了五成八沙丘，囊泡四千一百个，pH 六点二。",
+   "signal": "封锁令：毯子压在沙下三米，骆驼照样陷。"
+  },
+  {
+   "id": "c280-desert-zerg_biomorphic-declining",
+   "type_id": "desert",
+   "manif_id": "zerg_biomorphic",
+   "form": "declining",
+   "name_zh": "干毯碎散",
+   "name_en": "Dry Crumble",
+   "tags": [
+    "覆盖 6%",
+    "含水 3%",
+    "塌陷 17 处"
+   ],
+   "observation": "菌毯缩到百分之六，含水降到百分之三，十七处塌陷。",
+   "signal": "回收组：碎散的毯片能点着，烧得很稳。"
+  },
+  {
+   "id": "c280-desert-zerg_biomorphic-anomalous",
+   "type_id": "desert",
+   "manif_id": "zerg_biomorphic",
+   "form": "anomalous",
+   "name_zh": "沙生囊塔",
+   "name_en": "Sand Cyst Towers",
+   "tags": [
+    "囊塔 70",
+    "高 90m",
+    "内温 52C"
+   ],
+   "observation": "七十座囊塔从沙里长出九十米，内温五十二度。",
+   "signal": "生物站：塔在往外喷沙，喷得很准。"
+  },
+  {
+   "id": "c280-desert-earth_egg-nascent",
+   "type_id": "desert",
+   "manif_id": "earth_egg",
+   "form": "nascent",
+   "name_zh": "干海初露",
+   "name_en": "Dry Sea Floor",
+   "tags": [
+    "陆 96%",
+    "水 0.1%",
+    "氧 4%"
+   ],
+   "observation": "陆地占九成六，干海床剩一层白盐，风把盐吹成线。",
+   "signal": "测绘 6：海床上有一排脚印，方向朝北。"
+  },
+  {
+   "id": "c280-desert-earth_egg-mature",
+   "type_id": "desert",
+   "manif_id": "earth_egg",
+   "form": "mature",
+   "name_zh": "沙下旧河",
+   "name_en": "Old River Beds",
+   "tags": [
+    "河道 2.1e5km",
+    "宽 4km",
+    "盐 9%"
+   ],
+   "observation": "沙下埋着二十一万公里河道，宽四公里，盐分九。",
+   "signal": "外交频道：河道走向跟母星一条大河一样。"
+  },
+  {
+   "id": "c280-desert-earth_egg-declining",
+   "type_id": "desert",
+   "manif_id": "earth_egg",
+   "form": "declining",
+   "name_zh": "风蚀城基",
+   "name_en": "Wind-scoured Base",
+   "tags": [
+    "风蚀 3m",
+    "基座 41",
+    "沙进 12km"
+   ],
+   "observation": "风蚀剥走三米地表，露出四十一座建筑基座，沙进十二公里。",
+   "signal": "撤离令：基座上的字，是倒着刻的。"
+  },
+  {
+   "id": "c280-desert-earth_egg-anomalous",
+   "type_id": "desert",
+   "manif_id": "earth_egg",
+   "form": "anomalous",
+   "name_zh": "沙画大陆",
+   "name_en": "Sketched Continent",
+   "tags": [
+    "沙纹 9 处",
+    "尺幅 400km",
+    "吻合 0.99"
+   ],
+   "observation": "沙纹出现九处大陆轮廓，幅面四百公里，吻合度零点九九。",
+   "signal": "档案室：沙画比我们的地图早，早了多久不知道。"
+  },
+  {
+   "id": "c280-desert-cyber_metropolis-nascent",
+   "type_id": "desert",
+   "manif_id": "cyber_metropolis",
+   "form": "nascent",
+   "name_zh": "沙井初凿",
+   "name_en": "Well Number One",
+   "tags": [
+    "井 3",
+    "深 900m",
+    "功率 0.4TW"
+   ],
+   "observation": "三口井凿进九百米，抽热零点四太瓦。",
+   "signal": "工务 6：井底有风，风是凉的。"
+  },
+  {
+   "id": "c280-desert-cyber_metropolis-mature",
+   "type_id": "desert",
+   "manif_id": "cyber_metropolis",
+   "form": "mature",
+   "name_zh": "沙城光网",
+   "name_en": "Desert Light Grid",
+   "tags": [
+    "城区 210km2",
+    "人口 6e6",
+    "光路 9e4"
+   ],
+   "observation": "城区两百一十平方公里，人口六百万，光路九万条。",
+   "signal": "电网：城外的沙在夜里发光，线路图没有。"
+  },
+  {
+   "id": "c280-desert-cyber_metropolis-declining",
+   "type_id": "desert",
+   "manif_id": "cyber_metropolis",
+   "form": "declining",
+   "name_zh": "沙进机停",
+   "name_en": "Machines Held Down",
+   "tags": [
+    "停机 14 段",
+    "沙进 6km",
+    "残压 5%"
+   ],
+   "observation": "十四段停机，沙推进六公里，残压百分之五。",
+   "signal": "抢修 9：机不是坏的，是被沙按住了。"
+  },
+  {
+   "id": "c280-desert-cyber_metropolis-anomalous",
+   "type_id": "desert",
+   "manif_id": "cyber_metropolis",
+   "form": "anomalous",
+   "name_zh": "沙铸新城",
+   "name_en": "Foundry From Grit",
+   "tags": [
+    "新增 26 段",
+    "材料 沙 100%",
+    "温度 1500C"
+   ],
+   "observation": "环带用沙铸出二十六段新壳，温度一千五百，材料全是沙。",
+   "signal": "司令部：它在拿沙造城，沙不够了。"
+  },
+  {
+   "id": "c280-desert-dune_arrakis-nascent",
+   "type_id": "desert",
+   "manif_id": "dune_arrakis",
+   "form": "nascent",
+   "name_zh": "沙虫初现",
+   "name_en": "Worm Sign",
+   "tags": [
+    "脊波 40m",
+    "深 200m",
+    "香料 0.1%"
+   ],
+   "observation": "沙面出现四十米脊波，沙虫在两百米下，香料微量。",
+   "signal": "勘测 1：脊波跟着车走，不快不慢。"
+  },
+  {
+   "id": "c280-desert-dune_arrakis-mature",
+   "type_id": "desert",
+   "manif_id": "dune_arrakis",
+   "form": "mature",
+   "name_zh": "香料沙海",
+   "name_en": "Spice Field Survey",
+   "tags": [
+    "香料 4e4t",
+    "沙暴 0",
+    "虫数 31"
+   ],
+   "observation": "香料储量四万吨，沙暴为零，沙虫三十一条。",
+   "signal": "采掘 8：香料在冒热气，手放上去不烫。"
+  },
+  {
+   "id": "c280-desert-dune_arrakis-declining",
+   "type_id": "desert",
+   "manif_id": "dune_arrakis",
+   "form": "declining",
+   "name_zh": "虫走沙静",
+   "name_en": "Dunes Fall Silent",
+   "tags": [
+    "虫数 2",
+    "产量 -94%",
+    "风速 3m/s"
+   ],
+   "observation": "沙虫只剩两条，香料产量掉九成四，风速三米每秒。",
+   "signal": "气象 8：没有虫，沙丘也不动了。"
+  },
+  {
+   "id": "c280-desert-dune_arrakis-anomalous",
+   "type_id": "desert",
+   "manif_id": "dune_arrakis",
+   "form": "anomalous",
+   "name_zh": "逆沙成柱",
+   "name_en": "Pillars Made of Grit",
+   "tags": [
+    "沙柱 41",
+    "高 400m",
+    "旋转 0"
+   ],
+   "observation": "四十一根沙柱立起四百米，不旋转，也不散。",
+   "signal": "观测 1：柱子里有虫，一条一根，都不动。"
+  },
+  {
+   "id": "c280-desert-shattered_cataclysm-nascent",
+   "type_id": "desert",
+   "manif_id": "shattered_cataclysm",
+   "form": "nascent",
+   "name_zh": "沙下裂口",
+   "name_en": "Rift in Sand",
+   "tags": [
+    "裂口 30km",
+    "喷沙 2km",
+    "震级 5.4"
+   ],
+   "observation": "沙下裂开三十公里，沙柱喷起两公里高，震级五点四。",
+   "signal": "预警：裂口被沙填回去，填得比喷得快。"
+  },
+  {
+   "id": "c280-desert-shattered_cataclysm-mature",
+   "type_id": "desert",
+   "manif_id": "shattered_cataclysm",
+   "form": "mature",
+   "name_zh": "沙石碎环",
+   "name_en": "Debris Loop of Grit",
+   "tags": [
+    "碎块 7.1e4",
+    "环径 3.1e3km",
+    "砂温 90C"
+   ],
+   "observation": "七万一千块沙石成环，半径三千一百公里，砂温九十度。",
+   "signal": "中继 9：环里的沙石在磨，磨出来的粉是白的。"
+  },
+  {
+   "id": "c280-desert-shattered_cataclysm-declining",
+   "type_id": "desert",
+   "manif_id": "shattered_cataclysm",
+   "form": "declining",
+   "name_zh": "裂口填沙",
+   "name_en": "Fill That Vanishes",
+   "tags": [
+    "裂口 6km",
+    "填速 40m/d",
+    "余震 2.6"
+   ],
+   "observation": "裂口收窄到六公里，沙每天填四十米，余震二点六。",
+   "signal": "勘察 9：填进去的沙不见了，底下是空的。"
+  },
+  {
+   "id": "c280-desert-shattered_cataclysm-anomalous",
+   "type_id": "desert",
+   "manif_id": "shattered_cataclysm",
+   "form": "anomalous",
+   "name_zh": "沙拼回丘",
+   "name_en": "Dune Rewind",
+   "tags": [
+    "回拼 0.9km/h",
+    "碎块 7.1e4",
+    "风 0"
+   ],
+   "observation": "沙石每小时回拼零点九公里，风速零，丘形复原。",
+   "signal": "指挥部：沙自己在拼图，拼的还是原图。"
+  },
+  {
+   "id": "c280-desert-super_storm-nascent",
+   "type_id": "desert",
+   "manif_id": "super_storm",
+   "form": "nascent",
+   "name_zh": "沙暴初起",
+   "name_en": "Dust Storm Birth",
+   "tags": [
+    "能见度 900m",
+    "风速 22m/s",
+    "沙 0.1mg/m3"
+   ],
+   "observation": "沙暴能见度九百米，风向标指向暴心，不动。",
+   "signal": "气象 4：沙从西边来，西边没有沙。"
+  },
+  {
+   "id": "c280-desert-super_storm-mature",
+   "type_id": "desert",
+   "manif_id": "super_storm",
+   "form": "mature",
+   "name_zh": "超音速沙暴",
+   "name_en": "Supersonic Dust",
+   "tags": [
+    "风速 330m/s",
+    "高 8km",
+    "闪电 1.1e4/h"
+   ],
+   "observation": "沙暴风速三百三十米每秒，扬沙八公里高，闪电一万一千。",
+   "signal": "舰长：沙打在舰上像弹片，别开灯。"
+  },
+  {
+   "id": "c280-desert-super_storm-declining",
+   "type_id": "desert",
+   "manif_id": "super_storm",
+   "form": "declining",
+   "name_zh": "落沙如雨",
+   "name_en": "Falling Grit Sheet",
+   "tags": [
+    "风速 80m/s",
+    "落沙 2m",
+    "能见度 3km"
+   ],
+   "observation": "风速回落到八十，落沙两米厚，能见度三公里。",
+   "signal": "通信 7：落沙里混着玻璃珠，是人造的。"
+  },
+  {
+   "id": "c280-desert-super_storm-anomalous",
+   "type_id": "desert",
+   "manif_id": "super_storm",
+   "form": "anomalous",
+   "name_zh": "沙暴静眼",
+   "name_en": "Dust Eye Center",
+   "tags": [
+    "眼径 33km",
+    "风速 0",
+    "沙立 0"
+   ],
+   "observation": "沙暴眼定在沙海中央，直径三十三公里，风速零，沙不落。",
+   "signal": "沙站：眼里有风铃响，可这里没有风。"
+  },
+  {
+   "id": "c280-desert-dark_void-nascent",
+   "type_id": "desert",
+   "manif_id": "dark_void",
+   "form": "nascent",
+   "name_zh": "暗斑落沙",
+   "name_en": "Dim Patch on Dunes",
+   "tags": [
+    "暗斑 6km",
+    "反照 0.01",
+    "暗物质 6%"
+   ],
+   "observation": "六公里暗斑落在沙丘，斑里的沙粒停在半空。",
+   "signal": "巡天 5：暗斑里的沙是干的，别处是湿的。"
+  },
+  {
+   "id": "c280-desert-dark_void-mature",
+   "type_id": "desert",
+   "manif_id": "dark_void",
+   "form": "mature",
+   "name_zh": "透镜沙海",
+   "name_en": "Focus Between Dunes",
+   "tags": [
+    "偏折 2.4as",
+    "暗区 38%",
+    "暗物质 24%"
+   ],
+   "observation": "星光被沙海折弯，偏折二点四角秒，暗区三成八。",
+   "signal": "导航：沙丘出现了两层，别照着走。"
+  },
+  {
+   "id": "c280-desert-dark_void-declining",
+   "type_id": "desert",
+   "manif_id": "dark_void",
+   "form": "declining",
+   "name_zh": "暗退沙亮",
+   "name_en": "Grit Turns Pale",
+   "tags": [
+    "暗区 4%",
+    "反照 0.68",
+    "暗物质 4%"
+   ],
+   "observation": "沙面重新反光，反照零点六八，暗斑只剩四公里。",
+   "signal": "值守 1：亮回来的沙上，有环形的迹。"
+  },
+  {
+   "id": "c280-desert-dark_void-anomalous",
+   "type_id": "desert",
+   "manif_id": "dark_void",
+   "form": "anomalous",
+   "name_zh": "沙下真空",
+   "name_en": "Vacuum Below",
+   "tags": [
+    "真空 12km",
+    "重力 0.9g",
+    "钟差 2ms"
+   ],
+   "observation": "沙下张开十二公里真空，重力零点九g，钟慢两毫秒。",
+   "signal": "测地 5：沙在往真空里漏，漏不完。"
+  },
+  {
+   "id": "c280-gas-skimming_water-nascent",
+   "type_id": "gas",
+   "manif_id": "skimming_water",
+   "form": "nascent",
+   "name_zh": "云海初潮",
+   "name_en": "Cloud Tide Rise",
+   "tags": [
+    "云顶潮 0.4bar",
+    "风速 90m/s",
+    "水云 3%"
+   ],
+   "observation": "云顶气压零点四巴，潮汐把云层拉成一条直线。",
+   "signal": "气象 1：云顶在涨，涨得很平，不像是风。"
+  },
+  {
+   "id": "c280-gas-skimming_water-mature",
+   "type_id": "gas",
+   "manif_id": "skimming_water",
+   "form": "mature",
+   "name_zh": "千米云潮",
+   "name_en": "Cloud Swell",
+   "tags": [
+    "潮高 1.8km",
+    "周期 9.1h",
+    "含水 12%"
+   ],
+   "observation": "云潮高一点八公里，九小时一拍，云中含水一成二。",
+   "signal": "密电 G-4：云潮过环带时，环带抖了一下。"
+  },
+  {
+   "id": "c280-gas-skimming_water-declining",
+   "type_id": "gas",
+   "manif_id": "skimming_water",
+   "form": "declining",
+   "name_zh": "潮退云散",
+   "name_en": "Cloud Ebb",
+   "tags": [
+    "潮高 120m",
+    "含水 4%",
+    "环流 -31%"
+   ],
+   "observation": "云潮退到一百二十米，含水降到四成，环流慢三成一。",
+   "signal": "值守 5：云散开的地方，能看见下面的硬东西。"
+  },
+  {
+   "id": "c280-gas-skimming_water-anomalous",
+   "type_id": "gas",
+   "manif_id": "skimming_water",
+   "form": "anomalous",
+   "name_zh": "竖云停潮",
+   "name_en": "Standing Cloud Bank",
+   "tags": [
+    "云墙 90km",
+    "悬停 27h",
+    "温差 -60C"
+   ],
+   "observation": "云墙立起九十公里，悬停二十七小时，两侧温差六十度。",
+   "signal": "观测 9：墙里在下雨，雨往上升。"
+  },
+  {
+   "id": "c280-gas-mothership_fleet-nascent",
+   "type_id": "gas",
+   "manif_id": "mothership_fleet",
+   "form": "nascent",
+   "name_zh": "环带初泊",
+   "name_en": "Ring Docking Two",
+   "tags": [
+    "泊位 2",
+    "环距 1.1e5km",
+    "辐照 0.4Sv"
+   ],
+   "observation": "两艘母舰泊进环带，环距十一万公里，辐照零点四西弗。",
+   "signal": "港务 4：环里的冰块撞舰，撞了七次。"
+  },
+  {
+   "id": "c280-gas-mothership_fleet-mature",
+   "type_id": "gas",
+   "manif_id": "mothership_fleet",
+   "form": "mature",
+   "name_zh": "环带护航",
+   "name_en": "Escort Along Ring",
+   "tags": [
+    "舰数 39",
+    "环速 12km/s",
+    "间距 900km"
+   ],
+   "observation": "三十九艘护航舰沿环飞，环速十二公里每秒，间距九百公里。",
+   "signal": "旗舰：环带在掉渣，渣打在舰尾上。"
+  },
+  {
+   "id": "c280-gas-mothership_fleet-declining",
+   "type_id": "gas",
+   "manif_id": "mothership_fleet",
+   "form": "declining",
+   "name_zh": "脱轨弃舰",
+   "name_en": "Derelict Ring",
+   "tags": [
+    "弃舰 11",
+    "脱轨 3 艘",
+    "残压 0.1MPa"
+   ],
+   "observation": "十一艘弃舰留在环里，三艘脱轨，残压零点一。",
+   "signal": "打捞 7：脱轨那三艘，轨道算不出来。"
+  },
+  {
+   "id": "c280-gas-mothership_fleet-anomalous",
+   "type_id": "gas",
+   "manif_id": "mothership_fleet",
+   "form": "anomalous",
+   "name_zh": "环影成型",
+   "name_en": "Ring Shadow",
+   "tags": [
+    "影宽 900km",
+    "影温 -40C",
+    "环质 4.1e19kg"
+   ],
+   "observation": "环带投下九百公里宽的影，影内温度低四十度，环质四点一乘十的十九次。",
+   "signal": "监听 2：影里有人在发报，频率跟着环转。"
+  },
+  {
+   "id": "c280-gas-protoss_crystal-nascent",
+   "type_id": "gas",
+   "manif_id": "protoss_crystal",
+   "form": "nascent",
+   "name_zh": "云晶初凝",
+   "name_en": "Cloud Crystal",
+   "tags": [
+    "塔高 9km",
+    "云顶 0.7bar",
+    "幽能 3%"
+   ],
+   "observation": "晶体在云顶凝出九公里高，塔尖附近落下干雨。",
+   "signal": "勘测 3：晶芽往下长，长进云里。"
+  },
+  {
+   "id": "c280-gas-protoss_crystal-mature",
+   "type_id": "gas",
+   "manif_id": "protoss_crystal",
+   "form": "mature",
+   "name_zh": "云顶晶塔",
+   "name_en": "Prism Above Clouds",
+   "tags": [
+    "塔数 88",
+    "塔高 40km",
+    "谐频 61Hz"
+   ],
+   "observation": "八十八座晶塔立在云顶，塔高四十公里，谐频六十一赫兹。",
+   "signal": "密电 P-31：塔顶的光扫过环带，环带亮了。"
+  },
+  {
+   "id": "c280-gas-protoss_crystal-declining",
+   "type_id": "gas",
+   "manif_id": "protoss_crystal",
+   "form": "declining",
+   "name_zh": "晶落云中",
+   "name_en": "Crystal Falls",
+   "tags": [
+    "坠落 60 座",
+    "云损 0",
+    "余能 1%"
+   ],
+   "observation": "六十座晶塔沉进云里，云层没有扰动，余能百分之一。",
+   "signal": "监理会：塔沉下去时，云没有让路。"
+  },
+  {
+   "id": "c280-gas-protoss_crystal-anomalous",
+   "type_id": "gas",
+   "manif_id": "protoss_crystal",
+   "form": "anomalous",
+   "name_zh": "云晶对流",
+   "name_en": "Prism Convection",
+   "tags": [
+    "对流 14 柱",
+    "塔高 +9km",
+    "相位 0.4"
+   ],
+   "observation": "云晶引出十四根对流柱，塔高多了九公里，相位稳在零点四。",
+   "signal": "研究员 2：柱子里有闪电，闪电是站着的。"
+  },
+  {
+   "id": "c280-gas-zerg_biomorphic-nascent",
+   "type_id": "gas",
+   "manif_id": "zerg_biomorphic",
+   "form": "nascent",
+   "name_zh": "气囊初生",
+   "name_en": "First Bladder",
+   "tags": [
+    "气囊 900",
+    "直径 40m",
+    "氢 61%"
+   ],
+   "observation": "九百个气囊浮在云顶，直径四十米，氢气占六一。",
+   "signal": "检疫 2：气囊会躲，躲得比风快。"
+  },
+  {
+   "id": "c280-gas-zerg_biomorphic-mature",
+   "type_id": "gas",
+   "manif_id": "zerg_biomorphic",
+   "form": "mature",
+   "name_zh": "云毯菌落",
+   "name_en": "Hive Cloud Cover",
+   "tags": [
+    "覆盖 44%",
+    "囊泡 3.1e4",
+    "氨 2.1%"
+   ],
+   "observation": "菌毯云覆了四成四云顶，囊泡三万一千个，氨占二点一。",
+   "signal": "封锁令：别从云里穿，毯子会合拢。"
+  },
+  {
+   "id": "c280-gas-zerg_biomorphic-declining",
+   "type_id": "gas",
+   "manif_id": "zerg_biomorphic",
+   "form": "declining",
+   "name_zh": "气囊坠云",
+   "name_en": "Falling Bladders",
+   "tags": [
+    "坠落 1.4e4",
+    "云压 3bar",
+    "塌陷 0"
+   ],
+   "observation": "一万四千个气囊往云里坠，云压三个大气压，没有塌陷。",
+   "signal": "回收组：坠下去的气囊还在充气。"
+  },
+  {
+   "id": "c280-gas-zerg_biomorphic-anomalous",
+   "type_id": "gas",
+   "manif_id": "zerg_biomorphic",
+   "form": "anomalous",
+   "name_zh": "云生大囊",
+   "name_en": "Giant Cyst",
+   "tags": [
+    "囊径 9km",
+    "内压 6bar",
+    "体温 90C"
+   ],
+   "observation": "云里长出九公里大的囊，内压六个大气压，内温九十度。",
+   "signal": "生物站：囊在往下沉，沉得比云快。"
+  },
+  {
+   "id": "c280-gas-earth_egg-nascent",
+   "type_id": "gas",
+   "manif_id": "earth_egg",
+   "form": "nascent",
+   "name_zh": "云陆初形",
+   "name_en": "Cloud-drawn Land",
+   "tags": [
+    "云陆 3%",
+    "云顶 -110C",
+    "氨 0.4%"
+   ],
+   "observation": "云带勾出百分之三的陆地形，云顶零下一百一十度，氨微量。",
+   "signal": "测绘 4：云陆的岸线在变，变得很慢。"
+  },
+  {
+   "id": "c280-gas-earth_egg-mature",
+   "type_id": "gas",
+   "manif_id": "earth_egg",
+   "form": "mature",
+   "name_zh": "云图大陆",
+   "name_en": "Atlas of Cloud",
+   "tags": [
+    "云陆 41%",
+    "风切 60m/s",
+    "夜灯 0"
+   ],
+   "observation": "云陆占四成一，风切六十米每秒，夜面没有灯。",
+   "signal": "外交频道：云图上的大陆，跟母星一模一样。"
+  },
+  {
+   "id": "c280-gas-earth_egg-declining",
+   "type_id": "gas",
+   "manif_id": "earth_egg",
+   "form": "declining",
+   "name_zh": "云陆溃散",
+   "name_en": "Cloud Breakup",
+   "tags": [
+    "云陆 9%",
+    "风切 20m/s",
+    "涡 4 个"
+   ],
+   "observation": "云陆缩到百分之九，剩下四个涡，涡心都是黑的。",
+   "signal": "撤离令：云陆散开时，下面有硬壳。"
+  },
+  {
+   "id": "c280-gas-earth_egg-anomalous",
+   "type_id": "gas",
+   "manif_id": "earth_egg",
+   "form": "anomalous",
+   "name_zh": "云下轮廓",
+   "name_en": "Shape Below",
+   "tags": [
+    "云下 400km",
+    "轮廓 3 块",
+    "压强 900bar"
+   ],
+   "observation": "云下四百公里探出三块硬轮廓，压强九百巴。",
+   "signal": "档案室：轮廓是大陆，还是刻出来的，说不清。"
+  },
+  {
+   "id": "c280-gas-cyber_metropolis-nascent",
+   "type_id": "gas",
+   "manif_id": "cyber_metropolis",
+   "form": "nascent",
+   "name_zh": "浮城初架",
+   "name_en": "First Floating Deck",
+   "tags": [
+    "平台 6",
+    "海拔 60km",
+    "功率 0.8TW"
+   ],
+   "observation": "六座浮城架在云顶六十公里，锚链在往下淌水。",
+   "signal": "工务 3：浮城的锚链，比设计长了三倍。"
+  },
+  {
+   "id": "c280-gas-cyber_metropolis-mature",
+   "type_id": "gas",
+   "manif_id": "cyber_metropolis",
+   "form": "mature",
+   "name_zh": "云上城网",
+   "name_en": "City Above",
+   "tags": [
+    "平台 71",
+    "人口 1.4e7",
+    "光路 3.3e5"
+   ],
+   "observation": "七十一座浮城连成网，人口一千四百万，光路三十三万条。",
+   "signal": "电网：城南的光路自己往云下伸。"
+  },
+  {
+   "id": "c280-gas-cyber_metropolis-declining",
+   "type_id": "gas",
+   "manif_id": "cyber_metropolis",
+   "form": "declining",
+   "name_zh": "浮城沉降",
+   "name_en": "Sinking Platforms",
+   "tags": [
+    "下沉 12km",
+    "停 19 城",
+    "残压 4%"
+   ],
+   "observation": "浮城整体下沉十二公里，十九座停摆，残压百分之三点八。",
+   "signal": "抢修 2：不是浮力不够，是云变重了。"
+  },
+  {
+   "id": "c280-gas-cyber_metropolis-anomalous",
+   "type_id": "gas",
+   "manif_id": "cyber_metropolis",
+   "form": "anomalous",
+   "name_zh": "城压云层",
+   "name_en": "City Presses Cloud",
+   "tags": [
+    "下压 3km",
+    "云密度 +41%",
+    "功率 12TW"
+   ],
+   "observation": "浮城把云层下压三公里，云密度增四成一，功率十二太瓦。",
+   "signal": "司令部：城在往云里沉，沉得很有序。"
+  },
+  {
+   "id": "c280-gas-dune_arrakis-nascent",
+   "type_id": "gas",
+   "manif_id": "dune_arrakis",
+   "form": "nascent",
+   "name_zh": "硅尘初聚",
+   "name_en": "Silicate Dust",
+   "tags": [
+    "硅尘 0.02%",
+    "风速 120m/s",
+    "云顶 -80C"
+   ],
+   "observation": "硅尘云初聚，含尘零点零二，风速一百二十米每秒。",
+   "signal": "气象 5：尘云是黄的，别的云是白的。"
+  },
+  {
+   "id": "c280-gas-dune_arrakis-mature",
+   "type_id": "gas",
+   "manif_id": "dune_arrakis",
+   "form": "mature",
+   "name_zh": "沙云带",
+   "name_en": "Sand Cloud Band",
+   "tags": [
+    "带宽 4e4km",
+    "硅 9%",
+    "闪电 2.2e4/h"
+   ],
+   "observation": "硅酸盐云带宽四万公里，含硅百分之九，每小时闪电两万二。",
+   "signal": "采掘 1：云里的沙能捞，捞上来是热的。"
+  },
+  {
+   "id": "c280-gas-dune_arrakis-declining",
+   "type_id": "gas",
+   "manif_id": "dune_arrakis",
+   "form": "declining",
+   "name_zh": "尘云落尽",
+   "name_en": "Dust Settles",
+   "tags": [
+    "硅 0.3%",
+    "落速 2m/s",
+    "带 1 条"
+   ],
+   "observation": "尘云散尽，含硅零点三，落速两米每秒，只剩一条带。",
+   "signal": "气象 6：沙落下去，落在哪一层，说不清。"
+  },
+  {
+   "id": "c280-gas-dune_arrakis-anomalous",
+   "type_id": "gas",
+   "manif_id": "dune_arrakis",
+   "form": "anomalous",
+   "name_zh": "逆扬沙云",
+   "name_en": "Rising Silica",
+   "tags": [
+    "上扬 90km",
+    "硅 21%",
+    "静电 40kV"
+   ],
+   "observation": "硅尘往上扬九十公里，含硅两成一，静电四万伏。",
+   "signal": "观测 3：尘在追着闪电跑，跑不过。"
+  },
+  {
+   "id": "c280-gas-shattered_cataclysm-nascent",
+   "type_id": "gas",
+   "manif_id": "shattered_cataclysm",
+   "form": "nascent",
+   "name_zh": "气壳初裂",
+   "name_en": "Gas Shell Crack",
+   "tags": [
+    "裂口 300km",
+    "喷流 40km",
+    "震级 0"
+   ],
+   "observation": "气壳裂开三百公里，喷流高四十公里，震级无读数。",
+   "signal": "预警：裂口在补，补得比裂开快。"
+  },
+  {
+   "id": "c280-gas-shattered_cataclysm-mature",
+   "type_id": "gas",
+   "manif_id": "shattered_cataclysm",
+   "form": "mature",
+   "name_zh": "气环碎云",
+   "name_en": "Ring Torn Open",
+   "tags": [
+    "碎云 6.1e5",
+    "环径 8e4km",
+    "温度 400K"
+   ],
+   "observation": "六十一万块碎云绕成环，半径八万公里，温度四百开。",
+   "signal": "中继 4：环里的云在互相吞，吞完又散。"
+  },
+  {
+   "id": "c280-gas-shattered_cataclysm-declining",
+   "type_id": "gas",
+   "manif_id": "shattered_cataclysm",
+   "form": "declining",
+   "name_zh": "裂口复流",
+   "name_en": "Flow Returns",
+   "tags": [
+    "裂口 20km",
+    "流 300m/s",
+    "余涡 1"
+   ],
+   "observation": "裂口收窄到二十公里，气流三百米每秒，只剩一个余涡。",
+   "signal": "勘察 1：补上的地方，气的成分变了。"
+  },
+  {
+   "id": "c280-gas-shattered_cataclysm-anomalous",
+   "type_id": "gas",
+   "manif_id": "shattered_cataclysm",
+   "form": "anomalous",
+   "name_zh": "碎云回聚",
+   "name_en": "Cloud Reassembly",
+   "tags": [
+    "回聚 1.1e5",
+    "重力 2.9g",
+    "环径 -12%"
+   ],
+   "observation": "十一万块碎云回聚，重力二点九g，环径缩一成二。",
+   "signal": "指挥部：它们在往核心收，别在云里留人。"
+  },
+  {
+   "id": "c280-gas-super_storm-nascent",
+   "type_id": "gas",
+   "manif_id": "super_storm",
+   "form": "nascent",
+   "name_zh": "风暴初生",
+   "name_en": "Storm Wakes Up",
+   "tags": [
+    "风速 140m/s",
+    "眼径 3e3km",
+    "氨 0.8%"
+   ],
+   "observation": "风暴初起，风速一百四十米每秒，眼宽三千公里。",
+   "signal": "气象 3：云带在扭，扭成一股。"
+  },
+  {
+   "id": "c280-gas-super_storm-mature",
+   "type_id": "gas",
+   "manif_id": "super_storm",
+   "form": "mature",
+   "name_zh": "大红风暴",
+   "name_en": "Great Red Storm",
+   "tags": [
+    "风速 340m/s",
+    "眼径 1.4e4km",
+    "持续 400y"
+   ],
+   "observation": "风暴速度三百四十米每秒，眼径一万四千公里，已持续四百年。",
+   "signal": "舰长：风暴边缘有环，环在转，比风暴快。"
+  },
+  {
+   "id": "c280-gas-super_storm-declining",
+   "type_id": "gas",
+   "manif_id": "super_storm",
+   "form": "declining",
+   "name_zh": "风暴收边",
+   "name_en": "Storm Ebbing",
+   "tags": [
+    "风速 90m/s",
+    "眼径 9e3km",
+    "涡 6 个"
+   ],
+   "observation": "风速回落到九十，眼径缩到九千公里，剩下六个涡。",
+   "signal": "通信 1：风暴中心有回波，回波有节拍。"
+  },
+  {
+   "id": "c280-gas-super_storm-anomalous",
+   "type_id": "gas",
+   "manif_id": "super_storm",
+   "form": "anomalous",
+   "name_zh": "风暴定轴",
+   "name_en": "Fixed Axis",
+   "tags": [
+    "眼径 1.4e4km",
+    "风速 0",
+    "极光 0"
+   ],
+   "observation": "风暴眼定住不动，风速降到零，极光熄灭。",
+   "signal": "气站：风暴不动了，云带也不动了。"
+  },
+  {
+   "id": "c280-gas-dark_void-nascent",
+   "type_id": "gas",
+   "manif_id": "dark_void",
+   "form": "nascent",
+   "name_zh": "暗斑入云",
+   "name_en": "Dark into Cloud",
+   "tags": [
+    "暗斑 9km",
+    "光度 -0.5mag",
+    "暗物质 6%"
+   ],
+   "observation": "九公里暗斑没入云顶，云在斑的边缘绕行。",
+   "signal": "巡天 7：暗斑在云里没变形，云却让开了。"
+  },
+  {
+   "id": "c280-gas-dark_void-mature",
+   "type_id": "gas",
+   "manif_id": "dark_void",
+   "form": "mature",
+   "name_zh": "透镜云海",
+   "name_en": "Lensed Cloud",
+   "tags": [
+    "偏折 3.3as",
+    "暗区 51%",
+    "暗物质 31%"
+   ],
+   "observation": "星光被云海折弯，偏折三点三角秒，暗区五成一。",
+   "signal": "导航：云里出现第二颗太阳，别按它的光走。"
+  },
+  {
+   "id": "c280-gas-dark_void-declining",
+   "type_id": "gas",
+   "manif_id": "dark_void",
+   "form": "declining",
+   "name_zh": "暗退云明",
+   "name_en": "Clouds Relight",
+   "tags": [
+    "暗区 6%",
+    "反照 0.5",
+    "暗物质 5%"
+   ],
+   "observation": "暗区退到百分之六，云顶反照回到零点五，暗物质降到五。",
+   "signal": "值守 9：亮起来的云里，有黑色的条。"
+  },
+  {
+   "id": "c280-gas-dark_void-anomalous",
+   "type_id": "gas",
+   "manif_id": "dark_void",
+   "form": "anomalous",
+   "name_zh": "云下虚空",
+   "name_en": "Void Below Clouds",
+   "tags": [
+    "虚空径 41km",
+    "重力 0",
+    "钟差 8ms"
+   ],
+   "observation": "云下张开四十一公里虚空，重力零，钟慢八毫秒。",
+   "signal": "测地 2：探针穿过云就没了，云没动。"
+  }
+ ]
+}
