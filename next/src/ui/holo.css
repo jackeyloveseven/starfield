@@ -1,0 +1,153 @@
+/* next/src/ui/holo.css
+   Holographic parallax card — pure CSS transforms, no WebGL, no canvas.
+   JS only writes --holo-* custom properties; depth per layer lives here. */
+
+.sf-holo {
+  --holo-tilt-x: 0deg;
+  --holo-tilt-y: 0deg;
+  --holo-mx: 50%;
+  --holo-my: 50%;
+  --holo-glow: 0;
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: var(--hit);
+  text-align: start;
+  border-radius: var(--r-14);
+  perspective: 820px;
+  perspective-origin: 50% 50%;
+  isolation: isolate;
+  background: transparent;
+}
+
+.sf-holo__body {
+  position: relative;
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  border: var(--border-hair) solid var(--c-line);
+  border-radius: var(--r-14);
+  background: linear-gradient(165deg, var(--c-surface-3), var(--c-surface-2) 42%, transparent);
+  transform: rotateX(var(--holo-tilt-x)) rotateY(var(--holo-tilt-y));
+  transform-style: preserve-3d;
+  transition: transform var(--dur-4) var(--ease-out);
+  will-change: transform;
+}
+
+.sf-holo[data-active="true"] .sf-holo__body {
+  transition: transform var(--dur-1) var(--ease-out);
+}
+
+/* glow follows the pointer — the only thing that changes on hover */
+.sf-holo__glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--r-14);
+  background: radial-gradient(
+    240px 180px at var(--holo-mx) var(--holo-my),
+    var(--c-glow-cyan),
+    transparent 70%
+  );
+  opacity: var(--holo-glow);
+  transition: opacity var(--dur-2) var(--ease-out);
+  pointer-events: none;
+}
+
+/* fine holo grid, parallaxed on its own depth plane */
+.sf-holo__grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--r-14);
+  background-image:
+    linear-gradient(var(--c-line) var(--border-hair), transparent var(--border-hair)),
+    linear-gradient(90deg, var(--c-line) var(--border-hair), transparent var(--border-hair));
+  background-size: 22px 22px;
+  mask-image: radial-gradient(120% 90% at var(--holo-mx) var(--holo-my), rgba(0, 0, 0, 0.55), transparent 66%);
+  transform: translate3d(
+    calc((var(--holo-mx) - 50%) * 0.10),
+    calc((var(--holo-my) - 50%) * 0.10),
+    0
+  );
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.sf-holo__rim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--r-14);
+  box-shadow: inset 0 0 0 var(--border-hair) var(--c-line-strong);
+  pointer-events: none;
+}
+
+.sf-holo__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  transform: translateZ(14px);
+}
+
+.sf-holo__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: 600;
+  transform: translateZ(20px);
+}
+
+.sf-holo__body-text {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--c-ink-2);
+  transform: translateZ(10px);
+}
+
+.sf-holo__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  transform: translateZ(8px);
+}
+
+.sf-holo__art {
+  position: relative;
+  height: 96px;
+  border-radius: var(--r-10);
+  border: var(--border-hair) solid var(--c-line);
+  background:
+    radial-gradient(60% 90% at 30% 18%, rgba(143, 216, 192, 0.45), transparent 60%),
+    radial-gradient(50% 80% at 78% 82%, rgba(244, 208, 111, 0.34), transparent 62%),
+    var(--c-bg-elev);
+  overflow: hidden;
+  transform: translateZ(26px);
+}
+
+.sf-holo__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(6, 10, 16, 0.36) 0 1px,
+    transparent 1px 3px
+  );
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  .sf-holo:hover .sf-holo__glow { opacity: 1; }
+}
+
+.sf-holo:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-holo__body,
+  .sf-holo__grid { transform: none; }
+}

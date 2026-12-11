@@ -1,0 +1,270 @@
+/* next/src/ui/components.css
+   Shared controls. Every interactive box is >= var(--hit) in both axes,
+   every label is >= 11px, every micro token is 10px (>= 9.5px). */
+
+/* ── buttons ────────────────────────────────────────────────────────────── */
+.sf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: var(--hit);
+  min-width: var(--hit);
+  padding-inline: var(--sp-5);
+  padding-block: var(--sp-3);
+  border: var(--border-hair) solid var(--c-line);
+  border-radius: var(--r-10);
+  background: var(--c-surface-2);
+  color: var(--c-ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-label);
+  line-height: var(--lh-micro);
+  letter-spacing: 0.01em;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-spring),
+    color var(--dur-1) var(--ease-out);
+}
+
+.sf-btn__icon { font-size: var(--fs-body-lg); line-height: 1; }
+
+@media (hover: hover) {
+  .sf-btn:hover { background: var(--c-surface-3); border-color: var(--c-line-strong); }
+}
+
+.sf-btn:active { transform: scale(0.97); }
+
+.sf-btn[disabled] { color: var(--c-ink-3); border-color: var(--c-line); background: transparent; cursor: not-allowed; }
+
+.sf-btn--primary {
+  background: linear-gradient(180deg, rgba(244, 208, 111, 0.22), rgba(244, 208, 111, 0.08));
+  border-color: rgba(244, 208, 111, 0.42);
+  color: var(--c-accent);
+  font-weight: 600;
+}
+
+.sf-btn--primary:hover { border-color: var(--c-accent); }
+
+.sf-btn--ghost { background: transparent; border-color: transparent; color: var(--c-ink-2); }
+
+.sf-btn--danger {
+  border-color: rgba(255, 143, 122, 0.42);
+  background: rgba(255, 143, 122, 0.10);
+  color: var(--c-danger);
+}
+
+/* square icon button — 44x44 by design, never smaller */
+.sf-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-comfy);
+  height: var(--hit-comfy);
+  min-width: var(--hit-comfy);
+  min-height: var(--hit-comfy);
+  border: var(--border-hair) solid var(--c-line);
+  border-radius: var(--r-full);
+  background: var(--c-surface-2);
+  color: var(--c-ink);
+  font-size: var(--fs-body-lg);
+  line-height: 1;
+  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+
+.sf-iconbtn:hover { background: var(--c-surface-3); border-color: var(--c-line-strong); }
+
+/* ── chips / tags (informational, never the hit target) ─────────────────── */
+.sf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 22px;
+  padding-inline: var(--sp-2);
+  border: var(--border-hair) solid var(--c-line);
+  border-radius: var(--r-full);
+  background: var(--c-surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-micro);
+  letter-spacing: 0.04em;
+  color: var(--c-ink-2);
+  white-space: nowrap;
+}
+
+.sf-chip--ok      { color: var(--c-ok);     border-color: rgba(127, 227, 160, 0.42); }
+.sf-chip--warn    { color: var(--c-warn);   border-color: rgba(244, 208, 111, 0.42); }
+.sf-chip--danger  { color: var(--c-danger); border-color: rgba(255, 143, 122, 0.42); }
+.sf-chip--accent  { color: var(--c-accent); border-color: rgba(244, 208, 111, 0.42); }
+
+/* status is never carried by colour alone: shape glyph + text */
+.sf-chip--ok::before     { content: "▲"; font-size: var(--fs-micro); }
+.sf-chip--warn::before   { content: "◆"; font-size: var(--fs-micro); }
+.sf-chip--danger::before { content: "▼"; font-size: var(--fs-micro); }
+
+/* ── surfaces ───────────────────────────────────────────────────────────── */
+.sf-tile {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  border: var(--border-hair) solid var(--c-line);
+  border-radius: var(--r-14);
+  background: var(--c-surface-2);
+  box-shadow: var(--shadow-1);
+}
+
+.sf-tile__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.sf-grid {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--sp-4);
+}
+
+/* ── hero ───────────────────────────────────────────────────────────────── */
+.sf-hero { display: grid; gap: var(--sp-3); }
+
+.sf-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-block-start: var(--sp-2);
+}
+
+/* ── rows / list ────────────────────────────────────────────────────────── */
+.sf-rows { display: grid; gap: var(--sp-1); }
+
+.sf-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--hit);
+  padding-inline: var(--sp-3);
+  padding-block: var(--sp-2);
+  border-radius: var(--r-10);
+  border: var(--border-hair) solid transparent;
+  background: transparent;
+  color: var(--c-ink-2);
+  text-align: start;
+  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+
+button.sf-row:hover { background: var(--c-surface-2); border-color: var(--c-line); }
+
+/* a row inside a stack stretches to the panel width so the hit box is wide */
+.sf-panel__stack .sf-row { width: 100%; }
+
+.sf-btn[aria-pressed="true"] {
+  border-color: rgba(143, 216, 192, 0.55);
+  background: rgba(143, 216, 192, 0.14);
+  color: var(--c-cyan);
+}
+
+.sf-row__main { min-width: 0; flex: 1 1 auto; display: grid; gap: var(--sp-1); }
+.sf-row__end  { flex: 0 0 auto; }
+
+/* ── spec grid (keys are micro, values are body) ────────────────────────── */
+.sf-spec {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+}
+
+.sf-spec__k { font-family: var(--font-mono); font-size: var(--fs-micro); letter-spacing: var(--ls-micro); color: var(--c-ink-3); }
+.sf-spec__v { font-size: var(--fs-label); color: var(--c-ink); font-variant-numeric: tabular-nums; }
+
+/* ── meters ─────────────────────────────────────────────────────────────── */
+.sf-meter {
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.sf-meter__bar[role="img"] { position: relative; }
+
+.sf-meter__bar {
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--c-surface-3);
+  overflow: hidden;
+}
+
+.sf-meter__fill {
+  width: var(--fill, 50%);
+  height: 100%;
+  border-radius: var(--r-full);
+  background: linear-gradient(90deg, var(--c-cyan), var(--c-accent));
+  transform-origin: left center;
+}
+
+/* ── switch row: the whole row is the 40px+ hit target ──────────────────── */
+.sf-switch {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: var(--r-full);
+  border: var(--border-hair) solid var(--c-line-strong);
+  background: var(--c-surface-3);
+  flex: 0 0 auto;
+  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+
+.sf-switch::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-full);
+  background: var(--c-ink-3);
+  transition: transform var(--dur-2) var(--ease-spring), background-color var(--dur-2) var(--ease-out);
+}
+
+.sf-row[aria-checked="true"] .sf-switch {
+  background: rgba(143, 216, 192, 0.28);
+  border-color: var(--c-cyan);
+}
+
+.sf-row[aria-checked="true"] .sf-switch::after {
+  transform: translateX(16px);
+  background: var(--c-cyan);
+}
+
+/* ── slider row ─────────────────────────────────────────────────────────── */
+.sf-slider {
+  width: 100%;
+  height: var(--hit);
+  accent-color: var(--c-cyan);
+  background: transparent;
+  border-radius: var(--r-10);
+}
+
+/* ── captions ───────────────────────────────────────────────────────────── */
+.sf-note {
+  font-size: var(--fs-caption);
+  line-height: var(--lh-micro);
+  color: var(--c-ink-3);
+}
+
+.sf-divider {
+  height: var(--border-hair);
+  background: var(--c-line);
+  border: 0;
+  margin: 0;
+}
+
+.sf-empty {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-6) var(--sp-4);
+  border: var(--border-hair) dashed var(--c-line-strong);
+  border-radius: var(--r-14);
+  text-align: center;
+}

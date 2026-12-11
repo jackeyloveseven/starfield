@@ -1,0 +1,168 @@
+/* next/src/ui/panels.css
+   Panel chrome only: scrim, bottom sheet (portrait), side sheet (landscape),
+   header / single body scroller / footer, plus the nested confirm dialog.
+   Layer order is enforced in panels.ts; z-index tokens come from tokens.css. */
+
+.sf-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drawer);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: end;
+  justify-items: stretch;
+  padding: 0;
+  background: var(--c-scrim);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-2) var(--ease-out), visibility var(--dur-2) var(--ease-linear);
+}
+
+.sf-layer[data-state="open"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sf-layers { position: fixed; inset: 0; z-index: var(--z-drawer); pointer-events: none; }
+.sf-layers > * { pointer-events: auto; }
+
+.sf-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 88dvh;
+  border-start-start-radius: var(--r-18);
+  border-start-end-radius: var(--r-18);
+  border: var(--border-hair) solid var(--c-line-strong);
+  border-block-end: 0;
+  background: var(--c-surface);
+  box-shadow: var(--shadow-2);
+  transform: translateY(18px);
+  transition: transform var(--dur-3) var(--ease-out);
+}
+
+.sf-layer[data-state="open"] .sf-panel { transform: translateY(0); }
+
+.sf-panel__head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-inline-start: calc(var(--sp-5) + var(--safe-left));
+  padding-inline-end: calc(var(--sp-4) + var(--safe-right));
+  padding-block-start: var(--sp-5);
+  padding-block-end: var(--sp-4);
+  border-block-end: var(--border-hair) solid var(--c-line);
+}
+
+.sf-panel__heading { display: grid; gap: var(--sp-1); min-width: 0; flex: 1 1 auto; }
+
+.sf-panel__grip {
+  width: 44px;
+  height: 4px;
+  margin-inline: auto;
+  margin-block-start: var(--sp-3);
+  border-radius: var(--r-full);
+  background: var(--c-line-strong);
+}
+
+.sf-panel__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-line-strong) transparent;
+  padding-inline: calc(var(--sp-5) + var(--safe-left)) calc(var(--sp-5) + var(--safe-right));
+  padding-block: var(--sp-5);
+}
+
+.sf-panel__body::-webkit-scrollbar { width: 8px; }
+.sf-panel__body::-webkit-scrollbar-thumb { background: var(--c-line-strong); border-radius: var(--r-full); }
+
+.sf-panel__stack { display: grid; gap: var(--sp-5); }
+
+.sf-panel__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  justify-content: flex-end;
+  padding-inline: calc(var(--sp-5) + var(--safe-left)) calc(var(--sp-5) + var(--safe-right));
+  padding-block-start: var(--sp-4);
+  padding-block-end: calc(var(--sp-4) + var(--safe-bottom));
+  border-block-start: var(--border-hair) solid var(--c-line);
+}
+
+/* ── landscape / wide: side sheet, full height, own safe-area insets ────── */
+@media (orientation: landscape) and (min-width: 600px) {
+  .sf-layer {
+    align-items: stretch;
+    justify-items: end;
+  }
+
+  .sf-panel {
+    width: min(var(--w-panel), 92vw);
+    max-height: none;
+    height: 100%;
+    min-height: 0;
+    border-start-start-radius: var(--r-18);
+    border-start-end-radius: 0;
+    border-block-end: 0;
+    transform: translateX(24px);
+  }
+
+  .sf-layer[data-state="open"] .sf-panel { transform: translateX(0); }
+
+  .sf-panel__head { padding-block-start: calc(var(--sp-5) + var(--safe-top)); }
+  .sf-panel__grip { display: none; }
+  .sf-panel__body { padding-block-end: var(--sp-6); }
+}
+
+/* ── confirm dialog: one more layer on top of the panel ─────────────────── */
+.sf-dialog-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding-inline: calc(var(--sp-4) + var(--safe-left)) calc(var(--sp-4) + var(--safe-right));
+  padding-block: calc(var(--sp-4) + var(--safe-top)) calc(var(--sp-4) + var(--safe-bottom));
+  background: var(--c-scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.sf-dialog-layer[data-state="open"] { opacity: 1; pointer-events: auto; }
+
+.sf-dialog {
+  display: grid;
+  gap: var(--sp-4);
+  width: min(380px, 100%);
+  padding: var(--sp-5);
+  border: var(--border-hair) solid var(--c-line-strong);
+  border-radius: var(--r-14);
+  background: var(--c-bg-elev);
+  box-shadow: var(--shadow-2);
+  transform: scale(0.97);
+  transition: transform var(--dur-2) var(--ease-spring);
+}
+
+.sf-dialog-layer[data-state="open"] .sf-dialog { transform: scale(1); }
+
+.sf-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  justify-content: flex-end;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-layer,
+  .sf-panel,
+  .sf-dialog-layer,
+  .sf-dialog { transform: none; }
+}

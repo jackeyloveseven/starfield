@@ -1,0 +1,226 @@
+/* next/src/ui/shell.css
+   App shell: safe-area inset, portrait/landscape switch, ONE scroll container.
+   Grid areas drive the layout; media queries never rewrite positions twice. */
+
+.sf-app {
+  position: relative;
+  display: grid;
+  grid-template-areas: "top" "main" "tabs";
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(120% 78% at 50% -12%, var(--c-glow-cyan), transparent 62%),
+    radial-gradient(96% 64% at 108% 116%, var(--c-glow-accent), transparent 64%),
+    var(--c-bg);
+}
+
+/* ── header ─────────────────────────────────────────────────────────────── */
+.sf-top {
+  grid-area: top;
+  position: relative;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-inline-start: calc(var(--sp-4) + var(--safe-left));
+  padding-inline-end: calc(var(--sp-4) + var(--safe-right));
+  padding-block-start: calc(var(--sp-4) + var(--safe-top));
+  padding-block-end: var(--sp-3);
+  border-bottom: var(--border-hair) solid var(--c-line);
+  background: linear-gradient(180deg, var(--c-bg-elev), rgba(10, 16, 24, 0.62));
+  backdrop-filter: blur(14px) saturate(130%);
+}
+
+.sf-brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.sf-brand__name {
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.sf-hud {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-inline-start: auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+/* phones: two tidy header rows instead of a wrapped, ragged chip cluster */
+@media (max-width: 599px) {
+  .sf-top {
+    flex-wrap: wrap;
+    row-gap: var(--sp-2);
+  }
+
+  .sf-hud {
+    flex: 1 1 100%;
+    margin-inline-start: 0;
+    justify-content: flex-start;
+  }
+}
+
+/* ── the single scroll container ────────────────────────────────────────── */
+.sf-main {
+  grid-area: main;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-line-strong) transparent;
+  scrollbar-gutter: stable;
+  padding-inline-start: calc(var(--sp-5) + var(--safe-left));
+  padding-inline-end: calc(var(--sp-5) + var(--safe-right));
+  padding-block-start: var(--sp-6);
+  padding-block-end: var(--sp-9);
+}
+
+.sf-main::-webkit-scrollbar { width: 8px; }
+.sf-main::-webkit-scrollbar-track { background: transparent; }
+.sf-main::-webkit-scrollbar-thumb {
+  background: var(--c-line-strong);
+  border-radius: var(--r-full);
+}
+
+.sf-main__inner {
+  display: grid;
+  gap: var(--sp-7);
+  max-width: var(--w-content);
+  margin-inline: auto;
+}
+
+/* locked while a panel owns input — background is inert, covered by scrim */
+.sf-main[data-locked="true"] {
+  overflow: hidden;
+}
+
+/* ── navigation ─────────────────────────────────────────────────────────── */
+.sf-tabs {
+  grid-area: tabs;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: stretch;
+  gap: var(--sp-1);
+  padding-inline-start: calc(var(--sp-3) + var(--safe-left));
+  padding-inline-end: calc(var(--sp-3) + var(--safe-right));
+  padding-block-start: var(--sp-2);
+  padding-block-end: calc(var(--sp-2) + var(--safe-bottom));
+  border-top: var(--border-hair) solid var(--c-line);
+  background: linear-gradient(0deg, var(--c-bg-elev), rgba(10, 16, 24, 0.72));
+  backdrop-filter: blur(14px) saturate(130%);
+}
+
+.sf-tab {
+  flex: 1 1 0;
+  min-width: var(--hit);
+  min-height: var(--hit-comfy);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  padding-inline: var(--sp-2);
+  padding-block: var(--sp-2);
+  border: var(--border-hair) solid transparent;
+  border-radius: var(--r-14);
+  color: var(--c-ink-3);
+  transition:
+    color var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+
+.sf-tab__icon { font-size: var(--fs-body-lg); line-height: 1; }
+
+.sf-tab[aria-selected="true"] {
+  color: var(--c-ink);
+  background: var(--c-surface-2);
+  border-color: var(--c-line);
+}
+
+.sf-tab[aria-selected="true"] .sf-tab__icon { color: var(--c-cyan); }
+
+@media (hover: hover) {
+  .sf-tab:hover {
+    color: var(--c-ink-2);
+    background: var(--c-surface-2);
+  }
+}
+
+.sf-tab:active { transform: scale(0.97); }
+
+/* ── landscape: navigation becomes a rail, content keeps the width ──────── */
+@media (orientation: landscape) and (min-width: 600px) {
+  .sf-app {
+    grid-template-areas: "top top" "tabs main";
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .sf-top {
+    padding-block-start: calc(var(--sp-3) + var(--safe-top));
+    padding-block-end: var(--sp-2);
+  }
+
+  .sf-tabs {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: var(--sp-2);
+    border-top: 0;
+    border-inline-end: var(--border-hair) solid var(--c-line);
+    background: linear-gradient(90deg, var(--c-bg-elev), rgba(10, 16, 24, 0.62));
+    padding-inline-start: calc(var(--sp-2) + var(--safe-left));
+    padding-inline-end: var(--sp-2);
+    padding-block-start: var(--sp-3);
+    padding-block-end: calc(var(--sp-3) + var(--safe-bottom));
+  }
+
+  .sf-tab {
+    flex: 0 0 auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--sp-3);
+    width: 100%;
+    min-height: var(--hit-rail);
+    padding-inline: var(--sp-3);
+  }
+
+  .sf-tab__label {
+    display: none;
+  }
+
+  .sf-main {
+    padding-block-start: var(--sp-5);
+    padding-block-end: var(--sp-7);
+  }
+}
+
+/* wide screens: rail carries labels, so nothing needs a tooltip */
+@media (orientation: landscape) and (min-width: 1000px) {
+  .sf-tab__label { display: block; }
+  .sf-tabs { padding-inline-end: var(--sp-4); }
+  .sf-tab { padding-inline: var(--sp-4); }
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+  .sf-main { padding-block-start: var(--sp-4); }
+  .sf-main__inner { gap: var(--sp-5); }
+}

@@ -1,0 +1,263 @@
+/* next/src/ui/tokens.css
+   Starfield · unified design tokens — the single source of truth for size,
+   colour, space, motion and safe-area maths. Components only ever consume
+   var(--token); they never hard-code a magic number or a forced property.
+
+   Contract enforced by next/tools/verify_ui.py, on every viewport:
+     · body copy  >= 11px   (--fs-body 13px, --fs-label 12px, --fs-caption 11px)
+     · micro label >= 9.5px (--fs-micro 10px)
+     · hit target  >= 40px  (--hit 40px)
+     · no forced-property override (not one line in next/src/ui)            */
+
+:root {
+  color-scheme: dark;
+
+  /* ── colour · semantic roles ─────────────────────────────────────────── */
+  --c-bg:            #060a10;
+  --c-bg-elev:       #0a1018;
+  --c-surface:       rgba(12, 18, 28, 0.88);
+  --c-surface-2:     rgba(234, 240, 246, 0.045);
+  --c-surface-3:     rgba(234, 240, 246, 0.085);
+  --c-line:          rgba(234, 240, 246, 0.16);
+  --c-line-strong:   rgba(234, 240, 246, 0.30);
+  --c-ink:           #eaf0f6;
+  --c-ink-2:         rgba(234, 240, 246, 0.82);
+  --c-ink-3:         rgba(234, 240, 246, 0.68);
+  --c-cyan:          #8fd8c0;
+  --c-accent:        #f4d06f;
+  --c-ok:            #7fe3a0;
+  --c-warn:          #f4d06f;
+  --c-danger:        #ff8f7a;
+  --c-focus:         #8fd8c0;
+  --c-scrim:         rgba(3, 6, 10, 0.72);
+  --c-shadow:        rgba(0, 0, 0, 0.55);
+  --c-glow-cyan:     rgba(143, 216, 192, 0.40);
+  --c-glow-accent:   rgba(244, 208, 111, 0.32);
+  --c-glow-danger:   rgba(255, 143, 122, 0.34);
+
+  /* ── radius ladder ───────────────────────────────────────────────────── */
+  --r-0:      0px;
+  --r-6:      6px;
+  --r-10:    10px;
+  --r-14:    14px;
+  --r-18:    18px;
+  --r-full: 999px;
+
+  /* ── type scale ──────────────────────────────────────────────────────── */
+  --fs-micro:    10px;    /* never below 9.5px — micro labels, ticks      */
+  --fs-caption:  11px;    /* never below 11px — captions, legal           */
+  --fs-label:    12px;    /* controls, chips, tab labels                  */
+  --fs-body:     13px;    /* default body copy                            */
+  --fs-body-lg:  15px;
+  --fs-title:    18px;
+  --fs-display:  26px;
+  --fs-hero:     34px;
+
+  --lh-micro:   1.35;
+  --lh-body:    1.55;
+  --lh-title:   1.25;
+  --lh-display: 1.12;
+  --lh-hero:    1.02;
+
+  --ls-micro:   0.09em;
+  --ls-display: -0.01em;
+  --ls-hero:    -0.02em;
+
+  --font-sans:    "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC",
+                  system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:    "SFMono-Regular", Consolas, "Liberation Mono",
+                  "PingFang SC", "Microsoft YaHei", monospace;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Noto Serif CJK SC",
+                  "Songti SC", Georgia, serif;
+
+  /* ── space scale (4px base, 2px micro step) ──────────────────────────── */
+  --sp-1:   2px;
+  --sp-2:   4px;
+  --sp-3:   8px;
+  --sp-4:  12px;
+  --sp-5:  16px;
+  --sp-6:  20px;
+  --sp-7:  24px;
+  --sp-8:  32px;
+  --sp-9:  40px;
+  --sp-10: 56px;
+
+  /* ── sizing & hit target ─────────────────────────────────────────────── */
+  --hit:          40px;   /* absolute minimum interactive box            */
+  --hit-comfy:    44px;   /* primary actions, close buttons              */
+  --hit-rail:     52px;   /* landscape navigation rail                   */
+  --w-panel:     440px;   /* side sheet width on wide screens            */
+  --w-content:  1080px;   /* readable measure; grid fits 3 cards wide    */
+  --border-hair:   1px;
+
+  /* ── motion ──────────────────────────────────────────────────────────── */
+  --dur-0:   0ms;
+  --dur-1: 120ms;         /* micro: hover, press                          */
+  --dur-2: 200ms;         /* small state change                           */
+  --dur-3: 320ms;         /* panel enter / leave                          */
+  --dur-4: 520ms;         /* ambient, parallax settle                     */
+  --ease-out:    cubic-bezier(0.16, 1, 0.30, 1);
+  --ease-in-out: cubic-bezier(0.40, 0, 0.20, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-linear: linear;
+
+  /* ── elevation & layering ────────────────────────────────────────────── */
+  --shadow-1: 0 1px 0 var(--c-line) inset, 0 8px 24px -18px var(--c-shadow);
+  --shadow-2: 0 24px 64px -28px var(--c-shadow), 0 0 0 var(--border-hair) var(--c-line);
+  --z-base:    1;
+  --z-sticky: 10;
+  --z-drawer: 40;
+  --z-modal:  50;
+  --z-toast:  60;
+
+  /* ── safe area (notch / home indicator / rounded corners) ────────────── */
+  --safe-top:    env(safe-area-inset-top, 0px);
+  --safe-right:  env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left:   env(safe-area-inset-left, 0px);
+
+  /* ── responsive ladder (literals — custom properties cannot sit in @media)
+     portrait phone  < 600px   · bottom tab bar, 1 column
+     landscape phone >= 600px  · left icon rail, 1-2 columns
+     tablet / desktop >= 900px · labeled rail, content max --w-content        */
+  --bp-phone:  600px;
+  --bp-tablet: 900px;
+}
+
+/* ── reset ──────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img, svg { display: block; max-width: 100%; }
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: inherit;
+}
+
+a { color: var(--c-cyan); }
+
+/* ── type utilities ─────────────────────────────────────────────────────── */
+.sf-hero-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-hero);
+  line-height: var(--lh-hero);
+  letter-spacing: var(--ls-hero);
+  font-weight: 600;
+  color: var(--c-ink);
+  text-wrap: balance;
+}
+
+.sf-display {
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  letter-spacing: var(--ls-display);
+  font-weight: 600;
+}
+
+.sf-title {
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: 600;
+}
+
+.sf-body {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--c-ink-2);
+  overflow-wrap: break-word;
+}
+
+.sf-body-lg { font-size: var(--fs-body-lg); line-height: var(--lh-body); }
+
+.sf-label { font-size: var(--fs-label); line-height: var(--lh-micro); }
+
+.sf-caption {
+  font-size: var(--fs-caption);
+  line-height: var(--lh-micro);
+  color: var(--c-ink-3);
+}
+
+.sf-micro {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  letter-spacing: var(--ls-micro);
+  text-transform: uppercase;
+  color: var(--c-ink-3);
+}
+
+.sf-nowrap { white-space: nowrap; }
+.sf-measure { max-width: var(--w-content); }
+
+/* ── focus: visible, distinct from hover ────────────────────────────────── */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+  border-radius: var(--r-6);
+}
+
+.sf-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* safe-area probe: read back by shell.ts, never visible */
+.sf-safe-probe {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+           env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+::selection { background: var(--c-glow-cyan); color: var(--c-ink); }
+
+/* ── honour the OS "reduce motion" switch, once, for the whole system ───── */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 1ms;
+    --dur-2: 1ms;
+    --dur-3: 1ms;
+    --dur-4: 1ms;
+  }
+}
