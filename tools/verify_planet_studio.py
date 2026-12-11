@@ -84,12 +84,25 @@ def check(args):
             pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
             pg.goto(url, wait_until='domcontentloaded')
             pg.wait_for_timeout(3600)
+            # 修：可滚动容器（抽屉）里尚未滚入视口的子元素不算越界 ——
+            # 它们靠滚动可达，是正常布局而不是破版。判据只对「滚动容器之外」的控件生效。
             oob = pg.evaluate("""([vw, vh]) => {
               const bad = [];
+              function inScrollable(el) {
+                let p = el.parentElement;
+                while (p) {
+                  const st = getComputedStyle(p);
+                  const oy = st.overflowY;
+                  if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 1) return true;
+                  p = p.parentElement;
+                }
+                return false;
+              }
               document.querySelectorAll('button, input, .preset-card').forEach(el => {
                 const r = el.getBoundingClientRect();
                 if (r.width <= 0 || r.height <= 0) return;
                 if (r.left < -1 || r.top < -1 || r.right > vw + 1 || r.bottom > vh + 1) {
+                  if (inScrollable(el)) return;
                   bad.push((el.id || el.className || el.tagName) + ' ' + Math.round(r.left) + ',' + Math.round(r.top));
                 }
               });
