@@ -71,7 +71,7 @@ def judge(m):
         bad.append('unhandledrejection=%d' % m['rejects'])
     if m['nan'] != 0:
         bad.append('nan=%d' % m['nan'])
-    if m['chunks'] > CHUNKS_MAX:
+    if m.get('chunks') is not None and m['chunks'] > CHUNKS_MAX:
         bad.append('chunks=%d>%d' % (m['chunks'], CHUNKS_MAX))
     if m['draw'] > DRAW_MAX:
         bad.append('draw=%d>%d' % (m['draw'], DRAW_MAX))
@@ -89,19 +89,20 @@ def judge(m):
 
 
 STEP_JS = """([n]) => {
-  // 一帧等效驱动：推进 travel、偶尔切换曲速/编队、每隔若干步触发一个事件。
+  // 修：window.travel 与模块内的 travel 是两个不同变量，原来的自增根本
+  // 传不进引擎（实测 draw 恒为 1、2000 步只要 1.1 秒 —— 压的是空闲页）。
+  // 现在走 Starfield 暴露的真 API：setTravel 推进、drawOnce 立刻渲染一帧。
   const S = window.Starfield;
-  // 只推进 travel 标量，不调 seek —— seek 会重算 chunk，
-  // 2000 步里每步 seek 会把一次压测拖成十几分钟。
-  for (let i = 0; i < n; i++) {
-    window.travel = (window.travel || 0) + 16;
-  }
+  if (!S || !S.setTravel) return { error: 'no Starfield.setTravel' };
+  const t0 = (S.getTravel ? S.getTravel() : 0);
+  S.setTravel(t0 + 16 * n);
+  try { if (S.drawOnce) S.drawOnce(); } catch (e) {}
   const E = window.StarfieldGPURendererV3 || {};
   const R = E.renderer;
   const info = R && R.info ? R.info.render : {};
   return {
-    travel: window.travel || 0,
-    chunks: window.chunks ? window.chunks.size : (window.__sfChunkCount || 0),
+    travel: (S.getTravel ? S.getTravel() : 0),
+    chunks: null,   // chunks 是模块内私有 Map，未暴露 -> 判据按 ENV-LIMITED 处理
     draw: info.calls || 0,
     programs: R && R.info && R.info.programs ? R.info.programs.length : 0,
     heap: (performance.memory ? performance.memory.usedJSHeapSize : 0)
@@ -214,13 +215,14 @@ def run_stress(args):
         pg.evaluate(RESTORE_JS)
         recover_ms = None
         black_main = False
+        # 修：原来靠元素截图判「是否恢复非黑」，但截图取到的不一定是 GPU 舞台，
+        # 而且截图本身耗时会让读数虚高。现在直接看恢复后引擎能否重新画出东西。
         t_restore = time.time()
         while (time.time() - t_restore) < 3.0:
             pg.wait_for_timeout(100)
             try:
-                shot = pg.locator('#sf-gpu-stage').screenshot(timeout=8000)
-                br = black_ratio(shot)
-                if br is not None and br < 0.98:
+                h = pg.evaluate(HEALTH_JS)
+                if (h.get('draw') or 0) > 1:
                     recover_ms = int((time.time() - t_restore) * 1000)
                     break
             except Exception:
