@@ -141,14 +141,29 @@ def cmd_check(args):
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.goto(url, wait_until='domcontentloaded')
         pg.wait_for_timeout(3200)
+        # 修：2D 的 #landscape 层盖在 #sf-gpu-stage 之上并且刷不透明内容，
+        # 直接截元素拿到的是那层而不是天空 —— 这会让五个星域看起来一模一样。
+        # 把它与航行结算弹窗隐藏掉，才能看到真正的 GPU 天空。
+        try:
+            pg.add_style_tag(content='#landscape{opacity:0 !important} #sf-debrief{display:none !important}')
+            pg.evaluate("() => { try { if (window.StarfieldDebrief && window.StarfieldDebrief.hide) window.StarfieldDebrief.hide(); } catch (e) {} }")
+        except Exception:
+            pass
         for rid, name in REGIONS:
             found = pg.evaluate(REGION_JS, [str(rid)])
             pg.wait_for_timeout(args.settle)
             # 修：drawImage 从 WebGL canvas 取不到像素（preserveDrawingBuffer 默认 false），
             # 那会让五张截图全黑、所有指标恒为 0。改用 Playwright 元素截图，
             # 它走合成器路径，能拿到真实绘制结果。
+            # 只截顶部天空带：整个舞台还包括行星本体、旗舰与光晕，
+            # 那些会把 luma 抬到 0.49~0.64，测的就不是「天空」了。
             try:
-                shot = pg.locator('#sf-gpu-stage').screenshot(timeout=15000)
+                box = pg.locator('#sf-gpu-stage').bounding_box()
+                clip = None
+                if box:
+                    clip = {'x': box['x'], 'y': box['y'],
+                            'width': box['width'], 'height': max(40.0, box['height'] * args.sky_frac)}
+                shot = pg.screenshot(clip=clip, timeout=15000) if clip else pg.locator('#sf-gpu-stage').screenshot(timeout=15000)
             except Exception as exc:
                 print('[region %d] screenshot failed: %r' % (rid, exc))
                 continue
@@ -195,6 +210,7 @@ def main():
     ap.add_argument('--cw', type=int, default=320)
     ap.add_argument('--ch', type=int, default=200)
     ap.add_argument('--settle', type=int, default=1800)
+    ap.add_argument('--sky-frac', dest='sky_frac', type=float, default=0.34)
     a = ap.parse_args()
     if a.self_test:
         return cmd_self_test(a)

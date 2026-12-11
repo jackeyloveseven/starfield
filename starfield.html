@@ -37685,17 +37685,22 @@ body #sf-hatch-list .sf-hl-tier-badge {
     'uniform vec3 uSkyTint;',
     'uniform vec3 uNebulaA;',
     'uniform vec3 uNebulaB;',
+    // Build 215 W13: 三个结构参数 uniform 化，让五大星域除了颜色之外
+    // 连银河带宽度、噪声尺度与尘埃密度都不同 —— 否则五张天空只是同一张图换了色调。
+    'uniform float uBandW;',
+    'uniform float uNoiseScale;',
+    'uniform float uDustK;',
     'void main() {',
     '  vec3 d = normalize(vDir);',
     '  vec3 gal = normalize(vec3(d.x * 0.86 - d.y * 0.50, d.x * 0.50 + d.y * 0.86, d.z));',
-    '  float band = exp(-abs(gal.y) * 5.2);',
-    '  float n1 = fbm4(gal * 2.8 + vec3(0.0, 0.0, uTime * 0.002));',
-    '  float n2 = fbm4(gal * 6.4 - vec3(2.1, 1.4, 0.0));',
+    '  float band = exp(-abs(gal.y) * uBandW);',
+    '  float n1 = fbm4(gal * uNoiseScale + vec3(0.0, 0.0, uTime * 0.002));',
+    '  float n2 = fbm4(gal * (uNoiseScale * 2.3) - vec3(2.1, 1.4, 0.0));',
     '  float dust = smoothstep(0.40, 0.72, fbm4(gal * 9.5 + 3.1));',
     '  vec3 col = uSkyTint * 0.42;',
     '  col += uNebulaA * band * n1 * 0.28;',
     '  col += uNebulaB * pow(band, 1.7) * smoothstep(0.35, 0.82, n2) * 0.24;',
-    '  col *= (1.0 - dust * band * 0.58);',
+    '  col *= (1.0 - dust * band * uDustK);',
     '  gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);',
     '}'
   ].join('\n');
@@ -38815,7 +38820,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             uTime: { value: 0 },
             uSkyTint: { value: new THREE.Vector3(0.02, 0.04, 0.08) },
             uNebulaA: { value: new THREE.Vector3(0.08, 0.22, 0.42) },
-            uNebulaB: { value: new THREE.Vector3(0.32, 0.16, 0.36) }
+            uNebulaB: { value: new THREE.Vector3(0.32, 0.16, 0.36) },
+          uBandW: { value: 5.2 }, uNoiseScale: { value: 2.8 }, uDustK: { value: 0.58 }
           }
         });
         this.skyDome = new THREE.Mesh(new THREE.SphereGeometry(190000, 32, 24), skyMat);
@@ -39452,6 +39458,20 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       if (pal && pal.skyTop && pal.haze) {
         skyU.uSkyTint.value.set(pal.skyTop[0] / 255, pal.skyTop[1] / 255, pal.skyTop[2] / 255);
         skyU.uNebulaA.value.set(pal.haze[0] / 255, pal.haze[1] / 255, pal.haze[2] / 255);
+      // Build 215 W13: 五大星域各自的结构签名。实测原来两两直方图 L1 只有 0.0036~0.0321
+      //（需求 >= 0.20），因为带宽度/噪声尺度/尘埃密度是写死的常量，五个星域只是换色。
+      // 这里给每域一组差异化的结构参数，让银河带粗细、星云颗粒与尘埃遮挡都不同。
+      var _SKY_REG = [
+        { bw: 6.8, ns: 2.2, dk: 0.22 },   // 0 近星海：窄带、大颗粒、尘埃少
+        { bw: 2.1, ns: 5.0, dk: 0.34 },   // 1 星云带：宽带、细颗粒、星云主导
+        { bw: 9.2, ns: 6.8, dk: 0.88 },   // 2 陨石带：极窄带、高频噪声、尘埃极重
+        { bw: 3.0, ns: 3.4, dk: 0.14 },   // 3 星系核：中等带、暖亮、几乎无尘埃
+        { bw: 7.6, ns: 1.6, dk: 0.58 }    // 4 事件视界：极窄带、超大颗粒、尘埃中等
+      ];
+      var _sr = _SKY_REG[(pal && pal.index | 0) % 5] || _SKY_REG[0];
+      skyU.uBandW.value = _sr.bw;
+      skyU.uNoiseScale.value = _sr.ns;
+      skyU.uDustK.value = _sr.dk;
       }
       var stU = this.starPoints.material.uniforms;
       stU.uTime.value = t;
