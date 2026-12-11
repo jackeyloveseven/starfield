@@ -126,7 +126,9 @@ def check(args):
                     ok = pg.evaluate("""([k]) => { const c = document.querySelector('.preset-card[data-preset="' + k + '"]'); if (!c) return false; c.click(); return true; }""", [key])
                     if not ok:
                         continue
-                    pg.wait_for_timeout(900)
+                    # 预设切换后要给着色器一次完整编译与一次稳定帧；
+                    # 900ms 在 SwiftShader 下偶发不够，会让直方图测到过渡态 -> 假 FAIL。
+                    pg.wait_for_timeout(1500)
                     shot = pg.locator('#webgl-canvas').screenshot(timeout=15000)
                     raw = Image.open(io.BytesIO(shot)).convert('RGBA').tobytes()
                     hists[key], _ = hist16(raw)
