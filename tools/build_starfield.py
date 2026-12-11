@@ -159,6 +159,89 @@ def cmd_extract(args):
     return 0 if got else 1
 
 
+def cmd_check_drift(args):
+    """字节级漂移守门：主文件里的块必须与 src/ 副本完全一致。
+
+    第三、四波连续踩到「改了主文件忘了回写 src/，下次 build 静默回滚」的坑。
+    这里把「静默」变成「立刻失败」。
+    """
+    raw = read_main()
+    parts = split_blocks(raw)
+    rows = describe(parts)
+    checked = 0
+    drift = []
+    for r in rows:
+        if not r['id']:
+            continue
+        name = r['id'] + ('.css' if r['kind'] == 'style' else '.js')
+        path = os.path.join(SRC, name)
+        if not os.path.exists(path):
+            continue
+        checked += 1
+        with open(path, 'rb') as fh:
+            disk = fh.read()
+        block = parts[r['part_index']][2]
+        if disk != block:
+            drift.append((r['kind'], r['id'], len(block), len(disk), sha(block), sha(disk)))
+    print('DRIFT CHECK: %d block(s) carry a src/ copy' % checked)
+    for kind, bid, nb, nd, sb, sd in drift:
+        print('  DRIFT %-6s %-40s block=%d src=%d delta=%+d' % (kind, bid, nb, nd, nd - nb))
+        print('        block sha256 %s' % sb[:16])
+        print('        src   sha256 %s' % sd[:16])
+    ok = not drift
+    print('DRIFT RESULT   :', 'PASS' if ok else 'FAIL')
+    if not ok:
+        print('fix with: python tools/build_starfield.py extract ' + 
+              ','.join(sorted(set(d[1] for d in drift))))
+    return 0 if ok else 1
+
+def cmd_drift_selftest(_args):
+    """先证明检测器不是聋的：篡改副本必须报 FAIL，恢复必须报 PASS。"""
+    import shutil
+    raw = read_main()
+    rows = describe(split_blocks(raw))
+    target = None
+    for r in rows:
+        if not r['id']:
+            continue
+        name = r['id'] + ('.css' if r['kind'] == 'style' else '.js')
+        if os.path.exists(os.path.join(SRC, name)):
+            target = (r['id'], os.path.join(SRC, name))
+            break
+    if not target:
+        print('SELF-TEST: no src copy available to mutate')
+        return 1
+    bid, path = target
+    with open(path, 'rb') as fh:
+        original = fh.read()
+    print('SELF-TEST: mutating src copy %s (id=%s, %d bytes)' % (os.path.basename(path), bid, len(original)))
+    backup = path + '.selftest.bak'
+    shutil.copyfile(path, backup)
+    failures = []
+    sentinel = bytes([10]) + b'/* drift sentinel */' + bytes([10])
+    try:
+        with open(path, 'wb') as fh:
+            fh.write(original + sentinel)
+        ok_mutated = cmd_check_drift(None) != 0
+        print('SELF-TEST: mutated copy detected as DRIFT ->', 'PASS' if ok_mutated else 'FAIL')
+        if not ok_mutated:
+            failures.append('mutated copy was NOT detected')
+        with open(path, 'wb') as fh:
+            fh.write(original)
+        ok_restored = cmd_check_drift(None) == 0
+        print('SELF-TEST: restored copy reads as clean ->', 'PASS' if ok_restored else 'FAIL')
+        if not ok_restored:
+            failures.append('restored copy still reported as drift')
+    finally:
+        if os.path.exists(backup):
+            shutil.copyfile(backup, path)
+            os.remove(backup)
+    ok = not failures
+    print('SELF-TEST RESULT:', 'PASS' if ok else 'FAIL')
+    for f in failures:
+        print('  -', f)
+    return 0 if ok else 1
+
 def cmd_build(args):
     out_path = args.out or os.path.join(ROOT, 'starfield.built.html')
     raw = read_main()
@@ -194,6 +277,10 @@ def main():
     sub = ap.add_subparsers(dest='cmd')
     sub.add_parser('verify')
     sub.add_parser('list')
+    pc = sub.add_parser('check-drift')
+    pc.set_defaults(func=cmd_check_drift)
+    pst = sub.add_parser('drift-self-test')
+    pst.set_defaults(func=cmd_drift_selftest)
     pe = sub.add_parser('extract')
     pe.add_argument('ids')
     pb = sub.add_parser('build')
@@ -204,6 +291,8 @@ def main():
         return cmd_verify(args)
     if args.cmd == 'list':
         return cmd_list(args)
+    if args.cmd in ('check-drift', 'drift-self-test'):
+        return args.func(args)
     if args.cmd == 'extract':
         return cmd_extract(args)
     if args.cmd == 'build':

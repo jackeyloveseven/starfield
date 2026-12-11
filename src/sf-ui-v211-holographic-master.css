@@ -188,7 +188,7 @@ body #sf-hatch .sf-card-specs {
   margin-top: 2px !important;
 }
 body #sf-hatch .sf-card-evolution {
-  font-size: 9.5px !important;
+  font-size:11px !important;
   line-height: 1.45 !important;
   color: rgba(143, 216, 192, 0.88) !important;
   margin-top: 2px !important;
@@ -233,7 +233,7 @@ body #sf-hatch .sf-card-actions .sf-card-act-btn {
   border: 1px solid rgba(234, 240, 246, 0.16) !important;
   background: rgba(234, 240, 246, 0.05) !important;
   color: rgba(240, 245, 250, 0.90) !important;
-  font-size: 10.5px !important;
+  font-size:11px !important;
   letter-spacing: 0.08em !important;
   font-weight: 500 !important;
   white-space: nowrap !important;
@@ -356,7 +356,7 @@ body #sf-hatch-list .sf-hl-tier-badge {
     max-width: 52vw !important;
   }
   .flying #region-name {
-    font-size: 10px !important;
+    font-size:11px !important;
     letter-spacing: 0.12em !important;
     opacity: 0.72 !important;
   }

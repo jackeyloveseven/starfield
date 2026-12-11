@@ -399,6 +399,231 @@
     '}'
   ].join('\n');
 
+
+  // ===== Build 214 W10-B: 冰晶流星雨（单 Points，1 draw）=====
+
+  // ===== Build 214 W10-A: 脉冲星双极喷流（星体+6叶片合一份 geometry，1 draw）=====
+  // ===== Build 214 W10-C: 古戴森断环（1 槽 torus，断口角向 discard）=====
+  var DYSON_FRAG = [
+    'varying vec3 vLocalPos;',
+    'varying vec3 vWorldPos;',
+    'uniform float uTime;',
+    'uniform float uFade;',
+    'uniform float uSeed;',
+    'uniform vec3 uArcStart;      // 三段弧起始角（弧度）',
+    'uniform vec3 uArcLen;        // 三段弧张角（弧度）',
+    'uniform vec3 uMetalA;',
+    'uniform vec3 uMetalB;',
+    'uniform vec3 uPower;',
+    'uniform vec3 uLightDir;',
+    '',
+    'float hash13(vec3 p3) {',
+    '  p3 = fract(p3 * 0.1031);',
+    '  p3 += dot(p3, p3.zyx + 31.32);',
+    '  return fract((p3.x + p3.y) * p3.z);',
+    '}',
+    'float noise3(vec3 x) {',
+    '  vec3 i = floor(x);',
+    '  vec3 f = fract(x);',
+    '  f = f * f * (3.0 - 2.0 * f);',
+    '  return mix(',
+    '    mix(mix(hash13(i + vec3(0.0, 0.0, 0.0)), hash13(i + vec3(1.0, 0.0, 0.0)), f.x),',
+    '        mix(hash13(i + vec3(0.0, 1.0, 0.0)), hash13(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),',
+    '    mix(mix(hash13(i + vec3(0.0, 0.0, 1.0)), hash13(i + vec3(1.0, 0.0, 1.0)), f.x),',
+    '        mix(hash13(i + vec3(0.0, 1.0, 1.0)), hash13(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),',
+    '    f.z);',
+    '}',
+    'float fbm3(vec3 p) {',
+    '  float v = 0.0;',
+    '  float a = 0.5;',
+    '  for (int i = 0; i < 3; i++) { v += a * noise3(p); p = p * 2.11 + 5.7; a *= 0.5; }',
+    '  return v;',
+    '}',
+    '',
+    'vec2 arcBand(float aRad, float sRad, float lRad) {',
+    '  float l = max(lRad, 0.02);',
+    '  float d = abs(aRad - sRad);',
+    '  d = min(d, 6.2831853 - d);',
+    '  float mask = 1.0 - smoothstep(l - 0.012, l, d);',
+    '  float rim  = smoothstep(l - 0.090, l, d);',
+    '  return vec2(mask, rim);',
+    '}',
+    '',
+    'void main() {',
+    '  float rr = length(vLocalPos.xy);',
+    '  float ang = atan(vLocalPos.y, vLocalPos.x);',
+    '  float aRad = mod(ang + 6.2831853, 6.2831853);',
+    '  vec2 b0 = arcBand(aRad, uArcStart.x, uArcLen.x);',
+    '  vec2 b1 = arcBand(aRad, uArcStart.y, uArcLen.y);',
+    '  vec2 b2 = arcBand(aRad, uArcStart.z, uArcLen.z);',
+    '  float mask = max(b0.x, max(b1.x, b2.x));',
+    '  float rim = max(b0.y, max(b1.y, b2.y)) * mask;',
+    '  if (mask < 0.02) discard;                     // 断口',
+    '',
+    '  // 环管的截面角：内缘 = 供电导管，外缘 = 装甲带',
+    '  float tubeA = atan(vLocalPos.z, rr - 1.0);',
+    '  float c = cos(tubeA);',
+    '  float inner = 1.0 - smoothstep(-0.92, -0.10, c);',
+    '  vec3 nrm = normalize(vec3(cos(tubeA) * cos(ang), cos(tubeA) * sin(ang), sin(tubeA)));',
+    '  vec3 L = normalize(uLightDir);',
+    '  vec3 V = normalize(cameraPosition - vWorldPos);',
+    '  float diff = 0.30 + 0.70 * max(0.0, dot(nrm, L));',
+    '  float spec = pow(max(0.0, dot(reflect(-L, nrm), V)), 28.0);',
+    '',
+    '  float panels = 0.70 + 0.30 * (0.5 + 0.5 * cos(aRad * 64.0 + uSeed * 6.0));',
+    '  float grime = 0.62 + 0.38 * fbm3(vec3(ang * 2.6, tubeA * 1.8, uSeed * 23.0));',
+    '  float surgePh = fract(aRad * 2.6 - uTime * 0.28 + uSeed);',
+    '  float surge = exp(-surgePh * surgePh * 26.0);',
+    '  float conduit = inner * (0.55 + 0.75 * surge);',
+    '',
+    '  vec3 col = mix(uMetalA, uMetalB, grime) * panels * diff;',
+    '  col += uMetalB * spec * 1.35;',
+    '  col += uPower * conduit * 1.25;',
+    '  col += vec3(1.0, 0.80, 0.50) * rim * 1.45;',
+    '  float a = clamp((panels * (0.34 + 0.62 * diff) + spec * 0.85',
+    '                   + conduit * 0.55 + rim * 0.90) * mask * uFade, 0.0, 1.0);',
+    '  if (a < 0.006) discard;',
+    '  gl_FragColor = vec4(col * a * 1.15, a);',
+    '}'
+  ].join('\n');
+
+  var PULSAR_JET_VERT = [
+    'attribute float aPart;          // 0.0 = 中子星本体, 1.0 = 喷流叶片',
+    'attribute vec2 aUV;             // x: 横向 -1..1, y: 轴向 0..1',
+    'varying vec3 vLocalPos;',
+    'varying vec3 vWorldPos;',
+    'varying float vPart;',
+    'varying vec2 vUV;',
+    'void main() {',
+    '  vLocalPos = position;',
+    '  vWorldPos = (modelMatrix * vec4(position, 1.0)).xyz;',
+    '  vPart = aPart;',
+    '  vUV = aUV;',
+    '  gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);',
+    '}'
+  ].join('\n');
+  var PULSAR_JET_FRAG = [
+    'varying vec3 vLocalPos;',
+    'varying vec3 vWorldPos;',
+    'varying float vPart;',
+    'varying vec2 vUV;',
+    'uniform float uTime;',
+    'uniform float uFade;',
+    'uniform float uSeed;',
+    'uniform float uSpinPhase;',
+    'uniform vec3 uJetColA;',
+    'uniform vec3 uJetColB;',
+    'uniform vec3 uCoreCol;',
+    '',
+    'float hash13(vec3 p3) {',
+    '  p3 = fract(p3 * 0.1031);',
+    '  p3 += dot(p3, p3.zyx + 31.32);',
+    '  return fract((p3.x + p3.y) * p3.z);',
+    '}',
+    'float noise3(vec3 x) {',
+    '  vec3 i = floor(x);',
+    '  vec3 f = fract(x);',
+    '  f = f * f * (3.0 - 2.0 * f);',
+    '  return mix(',
+    '    mix(mix(hash13(i + vec3(0.0, 0.0, 0.0)), hash13(i + vec3(1.0, 0.0, 0.0)), f.x),',
+    '        mix(hash13(i + vec3(0.0, 1.0, 0.0)), hash13(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),',
+    '    mix(mix(hash13(i + vec3(0.0, 0.0, 1.0)), hash13(i + vec3(1.0, 0.0, 1.0)), f.x),',
+    '        mix(hash13(i + vec3(0.0, 1.0, 1.0)), hash13(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),',
+    '    f.z);',
+    '}',
+    'float fbm3(vec3 p) {',
+    '  float v = 0.0;',
+    '  float a = 0.5;',
+    '  for (int i = 0; i < 3; i++) { v += a * noise3(p); p = p * 2.11 + 5.7; a *= 0.5; }',
+    '  return v;',
+    '}',
+    '',
+    'void main() {',
+    '  if (vPart > 0.5) {',
+    '    // ---- 双极喷流：三张交叉叶片，横向剖面在片内是实心的 ----',
+    '    float ax = clamp(vUV.y, 0.0, 1.0);          // 0 = 星面, 1 = 喷流末端',
+    '    float vU = vUV.x;                            // -1..1 横向',
+    '    float am = abs(vU);',
+    '    float axisCore = exp(-vU * vU * 5.2);',
+    '    float sheath = 1.0 - smoothstep(0.34, 1.0, am);',
+    '    float ang = atan(vU, 0.35);',
+    '    vec3 np = vec3(cos(ang) * 2.4, sin(ang) * 2.4, ax * 5.5 - uTime * 1.10 + uSeed * 17.0);',
+    '    float fil = fbm3(np);',
+    '    float helix = 0.5 + 0.5 * sin(ax * 7.2 - uTime * 3.15 + vU * 2.1 + fil * 6.0);',
+    '    float travel = ax * 0.85 - uTime * 0.55 + uSeed;',
+    '    float p1 = fract(travel);',
+    '    float p2 = fract(travel + 0.5);',
+    '    float pulse = exp(-p1 * p1 * 40.0) * 1.30 + exp(-p2 * p2 * 62.0) * 0.55;',
+    '    float tip = 1.0 - smoothstep(0.58, 1.0, ax);',
+    '    float root = smoothstep(0.0, 0.10, ax);',
+    '    float a = (axisCore * 1.20 + sheath * 0.42 * (0.35 + 0.65 * helix))',
+    '            * (0.34 + pulse) * tip * root * uFade;',
+    '    vec3 col = mix(uJetColA, uJetColB, axisCore * 0.85 + pulse * 0.35);',
+    '    a = clamp(a, 0.0, 1.0);',
+    '    if (a < 0.004) discard;',
+    '    gl_FragColor = vec4(col * a * 1.45, a);',
+    '    return;',
+    '  }',
+    '  // ---- 中子星本体：双磁极热斑 + 赤道带 + 自转亮斑 ----',
+    '  vec3 n = normalize(vLocalPos);',
+    '  float polar = abs(n.y);',
+    '  float cap = smoothstep(0.70, 0.995, polar);',
+    '  float band = 1.0 - smoothstep(0.0, 0.58, polar);',
+    '  float spot = 0.5 + 0.5 * sin(atan(n.z, n.x + 0.0005) * 2.0 + uSpinPhase);',
+    '  vec3 col = uCoreCol * (0.55 + 0.45 * spot) + uJetColB * cap * 1.35;',
+    '  float a = clamp((0.62 + cap * 1.10 + band * 0.22 * spot) * uFade, 0.0, 1.0);',
+    '  gl_FragColor = vec4(col * a, a);',
+    '}'
+  ].join('\n');
+  var METEOR_VERT = [
+    'attribute float aPhase;',
+    'attribute float aSpeed;',
+    'attribute float aSize;',
+    'attribute float aSeed;',
+    'uniform float uTime;',
+    'uniform float uSpan;',
+    'uniform float uRadius;',
+    'uniform float uScale;',
+    'varying float vHead;',
+    'varying float vSeed;',
+    'void main() {',
+    '  float t = fract(aPhase + uTime * aSpeed * 0.115);',
+    '  vec3 p = vec3(position.x * uRadius * 2.0, (position.y - t) * uSpan, position.z * uRadius * 2.0);',
+    '  p.x += sin(uTime * 0.55 + aSeed * 6.2831) * uRadius * 0.18;',
+    '  p.z += cos(uTime * 0.47 + aSeed * 5.1000) * uRadius * 0.16;',
+    '  vHead = t;',
+    '  vSeed = aSeed;',
+    '  vec4 mv = modelViewMatrix * vec4(p, 1.0);',
+    '  gl_Position = projectionMatrix * mv;',
+    '  gl_PointSize = clamp(aSize * uScale * (1.0 - t * 0.55) / max(8.0, -mv.z), 1.0, 44.0);',
+    '}'
+  ].join('\n');
+  var METEOR_FRAG = [
+    'uniform float uFade;',
+    'uniform float uOpacity;',
+    'uniform vec3 uIceCol;',
+    'uniform vec3 uTrailCol;',
+    'varying float vHead;',
+    'varying float vSeed;',
+    'void main() {',
+    '  vec2 q = gl_PointCoord - vec2(0.5);',
+    '  vec2 st = vec2(q.x * 2.9, q.y * 1.05);',
+    '  float d = length(st);',
+    '  if (d > 0.62) discard;',
+    '  float halo = 1.0 - smoothstep(0.05, 0.60, d);',
+    '  float core = 1.0 - smoothstep(0.02, 0.26, d);',
+    '  vec2 hq = vec2(q.x * 4.6, (q.y + 0.10) * 4.6);',
+    '  float head = 1.0 - smoothstep(0.10, 0.46, length(hq));',
+    '  float ang = atan(q.y, q.x + 0.0005);',
+    '  float spokes = 0.5 + 0.5 * cos(ang * 6.0 + vSeed * 8.0);',
+    '  spokes = spokes * spokes * spokes * (1.0 - smoothstep(0.12, 0.52, length(q)));',
+    '  float life = smoothstep(0.0, 0.08, vHead) * (1.0 - smoothstep(0.62, 1.0, vHead));',
+    '  float a = clamp((halo * 0.42 + core * 0.55 + head * 0.75 + spokes * 0.30) * life * uOpacity * uFade, 0.0, 1.0);',
+    '  if (a < 0.005) discard;',
+    '  vec3 col = mix(uTrailCol, uIceCol, core * 0.70 + head * 0.60 + spokes * 0.30);',
+    '  gl_FragColor = vec4(col * a * 1.30, a);',
+    '}'
+  ].join('\n');
   var BH_DISK_FRAG = [
     NOISE_GLSL,
     'varying vec3 vLocalPos;',
@@ -730,6 +955,85 @@
   }
 
   // Build authentic 18-triangle sculptural folded Origami Crane geometry
+  // Build 214 W10-B: 流星雨几何（96 颗，单 Points 一次 draw）
+
+  // Build 214 W10-A: 脉冲星几何（312 tri / 936 verts，星体与喷流叶片合一份）
+// Build 214 W10-C: 戴森环几何（TorusGeometry 2400 tri，复用主文件已有 RING_VERT）
+function buildDysonGeometry() {
+  return new THREE.TorusGeometry(1, 0.020, 8, 150);
+}
+
+function buildPulsarGeometry(radialRibbons, axialSegs) {
+    var JET_LEN = 26.0;   // 本地单位：喷流半长 = 26 x 星体半径
+    var CONE = 0.105;     // 喷流半角 tan：顶端半宽 = 26 x 0.105 = 2.73 x 星体半径
+    var CORE = 1.0;       // 中子星半径 = 1 本地单位（组 scale = w.r 时星体正好 r 世界单位）
+    var pos = [], part = [], uvs = [];
+    function tri(ax, ay, az, bx, by, bz, cx, cy, cz, uv0, uv1, uv2, p) {
+      pos.push(ax, ay, az, bx, by, bz, cx, cy, cz);
+      uvs.push(uv0[0], uv0[1], uv1[0], uv1[1], uv2[0], uv2[1]);
+      part.push(p, p, p);
+    }
+    for (var s = -1; s <= 1; s += 2) {
+      for (var k = 0; k < radialRibbons; k++) {
+        var th = (k / radialRibbons) * Math.PI;
+        var dx = Math.cos(th), dz = Math.sin(th);
+        for (var i = 0; i < axialSegs; i++) {
+          var y0 = (i / axialSegs) * JET_LEN, y1 = ((i + 1) / axialSegs) * JET_LEN;
+          var w0 = y0 * CONE, w1 = y1 * CONE;
+          var Y0 = y0 * s, Y1 = y1 * s;
+          var u0 = y0 / JET_LEN, u1 = y1 / JET_LEN;
+          var A = [dx * w0, Y0, dz * w0], B = [-dx * w0, Y0, -dz * w0];
+          var C = [-dx * w1, Y1, -dz * w1], D = [dx * w1, Y1, dz * w1];
+          tri(A[0], A[1], A[2], B[0], B[1], B[2], C[0], C[1], C[2], [1, u0], [-1, u0], [-1, u1], 1.0);
+          tri(A[0], A[1], A[2], C[0], C[1], C[2], D[0], D[1], D[2], [1, u0], [-1, u1], [1, u1], 1.0);
+        }
+      }
+    }
+    var SEG = 12, RING = 8;
+    function sph(th, ph) {
+      return [Math.sin(th) * Math.cos(ph) * CORE, Math.cos(th) * CORE, Math.sin(th) * Math.sin(ph) * CORE];
+    }
+    for (var iy = 0; iy < RING; iy++) {
+      var t0 = iy / RING, t1 = (iy + 1) / RING;
+      for (var ix = 0; ix < SEG; ix++) {
+        var f0 = ix / SEG, f1 = (ix + 1) / SEG;
+        var P00 = sph(t0 * Math.PI, f0 * Math.PI * 2), P01 = sph(t0 * Math.PI, f1 * Math.PI * 2);
+        var P11 = sph(t1 * Math.PI, f1 * Math.PI * 2), P10 = sph(t1 * Math.PI, f0 * Math.PI * 2);
+        tri(P00[0], P00[1], P00[2], P01[0], P01[1], P01[2], P11[0], P11[1], P11[2], [0, 0], [0, 0], [0, 0], 0.0);
+        tri(P00[0], P00[1], P00[2], P11[0], P11[1], P11[2], P10[0], P10[1], P10[2], [0, 0], [0, 0], [0, 0], 0.0);
+      }
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+    g.setAttribute('aPart', new THREE.BufferAttribute(new Float32Array(part), 1));
+    g.setAttribute('aUV', new THREE.BufferAttribute(new Float32Array(uvs), 2));
+    return g;
+  }
+  function buildMeteorGeometry(count) {
+    var n = count || 96;
+    var pos = new Float32Array(n * 3), ph = new Float32Array(n);
+    var sp = new Float32Array(n), sz = new Float32Array(n), sd = new Float32Array(n);
+    var st = 0x9E3779B9 >>> 0;
+    function rnd() { st = (Math.imul(st, 1664525) + 1013904223) >>> 0; return st / 4294967296; }
+    for (var i = 0; i < n; i++) {
+      var a = rnd() * Math.PI * 2, rho = Math.sqrt(rnd()) * 0.5;
+      pos[i * 3 + 0] = Math.cos(a) * rho;
+      pos[i * 3 + 1] = rnd() - 0.5;
+      pos[i * 3 + 2] = Math.sin(a) * rho;
+      ph[i] = rnd();
+      sp[i] = 0.55 + rnd() * 0.90;
+      sz[i] = 0.55 + rnd() * 0.85;
+      sd[i] = rnd();
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('aPhase', new THREE.BufferAttribute(ph, 1));
+    g.setAttribute('aSpeed', new THREE.BufferAttribute(sp, 1));
+    g.setAttribute('aSize', new THREE.BufferAttribute(sz, 1));
+    g.setAttribute('aSeed', new THREE.BufferAttribute(sd, 1));
+    return g;
+  }
+
   function createOrigamiCraneGeometry() {
     var geo = new THREE.BufferGeometry();
     // 18 triangles * 3 vertices * 3 floats = 162 floats
@@ -812,6 +1116,10 @@
     planetPool: [],
     galaxyPool: [],
     stationPool: [],
+    // Build 214 W10: 三种深空奇观的对象池（总增量 4 draw call）
+    meteorPool: [],
+    pulsarPool: [],
+    dysonPool: [],
     gatePool: [],
     relicPool: [],
     craneMeshes: [],
@@ -1272,6 +1580,72 @@
         // 出现时才编译），真机上就是一次性卡顿。引擎 init 结束时一次性 compile 是唯一能在
         // 这一侧覆盖的做法；gl.finish() 确保编译真的落地而不是被延迟到下次 draw。
         try {
+          // Build 214 W10-B: 流星雨池（1 槽 = 1 draw）。必须在 renderer.compile 之前建好，
+          // 否则首帧现编译会让 bench_perf_gc 的 new_programs==0 闸破。
+          try {
+            var meteorGeo = buildMeteorGeometry(96);
+            var meteorMat = new THREE.ShaderMaterial({
+              vertexShader: METEOR_VERT, fragmentShader: METEOR_FRAG,
+              transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+              uniforms: {
+                uTime: { value: 0 }, uFade: { value: 1.0 }, uOpacity: { value: 0.95 },
+                uSpan: { value: 1.0 }, uRadius: { value: 1.0 }, uScale: { value: 430 },
+                uIceCol: { value: new THREE.Vector3(0.78, 0.94, 1.00) },
+                uTrailCol: { value: new THREE.Vector3(0.36, 0.62, 0.96) }
+              }
+            });
+            var meteorPts = new THREE.Points(meteorGeo, meteorMat);
+            meteorPts.visible = false;
+            meteorPts.frustumCulled = false;
+            sc.add(meteorPts);
+            this.meteorPool.push({ points: meteorPts, U: meteorMat.uniforms });
+            // Build 214 W10-A: 脉冲星池（2 槽）。星体 + 6 张喷流叶片合在同一份 geometry、
+            // 同一个 material（aPart 分支），所以每槽仍是 1 draw。
+            var pulsarGeo = buildPulsarGeometry(3, 10);
+            for (var ps = 0; ps < 2; ps++) {
+              var pGrp = new THREE.Group();
+              pGrp.visible = false;
+              var pMat = new THREE.ShaderMaterial({
+                vertexShader: PULSAR_JET_VERT, fragmentShader: PULSAR_JET_FRAG,
+                transparent: true, depthWrite: false, side: THREE.DoubleSide,
+                blending: THREE.AdditiveBlending,
+                uniforms: {
+                  uTime: { value: 0 }, uFade: { value: 1.0 }, uSeed: { value: 0.0 },
+                  uSpinPhase: { value: 0.0 },
+                  uJetColA: { value: new THREE.Vector3(0.30, 0.62, 1.00) },
+                  uJetColB: { value: new THREE.Vector3(0.88, 0.96, 1.00) },
+                  uCoreCol: { value: new THREE.Vector3(0.72, 0.88, 1.00) }
+                }
+              });
+              var pMesh = new THREE.Mesh(pulsarGeo, pMat);
+              pMesh.frustumCulled = false;
+              pGrp.add(pMesh);
+              sc.add(pGrp);
+              this.pulsarPool.push({ group: pGrp, mesh: pMesh, U: pMat.uniforms });
+              // Build 214 W10-C: 戴森环池（1 槽，TorusGeometry 2400 tri，1 draw）
+              var dysonGeo = buildDysonGeometry();
+              var dMat = new THREE.ShaderMaterial({
+                vertexShader: RING_VERT, fragmentShader: DYSON_FRAG,
+                transparent: true, depthWrite: false, side: THREE.DoubleSide,
+                blending: THREE.AdditiveBlending,
+                uniforms: {
+                  uTime: { value: 0 }, uFade: { value: 1.0 }, uSeed: { value: 0.0 },
+                  uArcStart: { value: new THREE.Vector3(0.00, 1.92, 4.10) },
+                  uArcLen: { value: new THREE.Vector3(0.93, 1.07, 0.88) },
+                  uMetalA: { value: new THREE.Vector3(0.92, 0.72, 0.28) },
+                  uMetalB: { value: new THREE.Vector3(0.42, 0.30, 0.12) },
+                  uPower: { value: new THREE.Vector3(1.00, 0.72, 0.24) },
+                  uLightDir: { value: new THREE.Vector3(0.4, 0.6, 0.7).normalize() }
+                }
+              });
+              var dMesh = new THREE.Mesh(dysonGeo, dMat);
+              dMesh.visible = false;
+              dMesh.frustumCulled = false;
+              sc.add(dMesh);
+              this.dysonPool.push({ mesh: dMesh, U: dMat.uniforms });
+            }
+          } catch (eMeteor) {}
+
           this.renderer.compile(sc, cam);
           this.renderer.getContext().finish();
         } catch (e) {}
@@ -1381,9 +1755,15 @@
     },
 
     captureToCanvas: function (ctx2d, targetW, targetH) {
-      if (!this.inited || this.failed || !this.renderer || !this._lastEnv) return;
-      this.renderFrame(this._lastEnv);
-      ctx2d.drawImage(this.renderer.domElement, 0, 0, targetW, targetH);
+      // Build 214 W8: 原来这里是静默 return —— 调用方无法区分「画成功了」和
+      // 「引擎没初始化/没跑过帧」两种情况，于是导出可能悄悄产出全黑图。
+      // 现在返回 boolean，让 exportWallpaper 能判断并给出提示。
+      if (!this.inited || this.failed || !this.renderer || !this._lastEnv) return false;
+      if (!this.renderFrame(this._lastEnv)) return false;
+      try {
+        ctx2d.drawImage(this.renderer.domElement, 0, 0, targetW, targetH);
+        return true;
+      } catch (e) { return false; }
     },
 
     renderFrame: function (env) {
@@ -1541,6 +1921,138 @@
 
       for (var gHide = galIdx; gHide < this.galaxyPool.length; gHide++) this.galaxyPool[gHide].visible = false;
       for (var sHide = stIdx; sHide < this.stationPool.length; sHide++) this.stationPool[sHide].group.visible = false;
+
+      // ---- Build 214 W10-B: 冰晶流星雨绑定（距离门限 + 两端柔化 + 穿过奖励）----
+
+      try {
+
+        if (this.meteorPool && this.meteorPool.length) {
+
+          var mpB = this.meteorPool[0];
+
+          var chM;
+    if (window.__sfForceWonder && window.__sfForceWonder.kind === 'meteor_shower') {
+      chM = [window.__sfForceWonder.data];
+    } else { chM = (ch && ch.iceMeteors) ? ch.iceMeteors : []; }
+
+          var bestM = null, bestMD = 1e9;
+
+          for (var miB = 0; miB < chM.length; miB++) {
+
+            var mmB = chM[miB];
+
+            var mdx = mmB.x - gc.eye[0], mdy = mmB.y - gc.eye[1], mdz = mmB.z - gc.eye[2];
+
+            var mdB = Math.sqrt(mdx * mdx + mdy * mdy + mdz * mdz);
+
+            if (mdB < 26000 && mdB < bestMD) { bestMD = mdB; bestM = mmB; }
+
+          }
+
+          if (bestM) {
+
+            mpB.points.visible = true;
+
+            mpB.points.position.set(bestM.x, bestM.y, -bestM.z);
+
+            mpB.points.scale.setScalar(bestM.r);
+
+            mpB.U.uTime.value = t;
+
+            mpB.U.uFade.value = Math.min(1, Math.max(0, (bestMD - 1600) / 2600));
+
+            mpB.U.uSpan.value = bestM.span / bestM.r;
+
+            if (!bestM.announced && bestMD < 6000) {
+
+              bestM.announced = true;
+
+              try { if (window.StarfieldTrauma) window.StarfieldTrauma.bump('small'); } catch (eT) {}
+
+              try { if (window.StarfieldInFlightExtraction && window.StarfieldInFlightExtraction.addSecuredCredits) {
+
+                window.StarfieldInFlightExtraction.addSecuredCredits(120, true); } } catch (eC) {}
+
+              try { if (window.SFProbe) window.SFProbe.meteors = (window.SFProbe.meteors || 0) + 1; } catch (eP) {}
+
+            }
+
+          } else { mpB.points.visible = false; }
+
+        }
+
+      } catch (eMB) {}
+        // ---- Build 214 W10-A: 脉冲星双极喷流绑定 ----
+        try {
+          if (this.pulsarPool && this.pulsarPool.length) {
+            var pCands = [];
+            var chP = (window.__sfForceWonder && window.__sfForceWonder.kind === 'pulsar_jet')
+              ? [window.__sfForceWonder.data]
+              : ((ch && ch.pulsars) ? ch.pulsars : []);
+            for (var piB = 0; piB < chP.length; piB++) {
+              var ppB = chP[piB];
+              var pax = ppB.x - gc.eye[0], pay = ppB.y - gc.eye[1], paz = ppB.z - gc.eye[2];
+              var pdB = Math.sqrt(pax * pax + pay * pay + paz * paz);
+              if (pdB < 42000) pCands.push({ w: ppB, d: pdB });
+            }
+            pCands.sort(function (a, b) { return a.d - b.d; });
+            for (var psl = 0; psl < this.pulsarPool.length; psl++) {
+              var slotP = this.pulsarPool[psl];
+              var cdP = pCands[psl];
+              if (!cdP) { slotP.group.visible = false; continue; }
+              slotP.group.visible = true;
+              slotP.group.position.set(cdP.w.x, cdP.w.y, -cdP.w.z);
+              slotP.mesh.scale.setScalar(cdP.w.r);
+              slotP.mesh.rotation.z = cdP.w.tilt || 0;
+              var pU = slotP.U;
+              pU.uTime.value = t;
+              pU.uSeed.value = cdP.w.seed || 0;
+              pU.uSpinPhase.value = t * (cdP.w.spin || 0.8);
+              pU.uFade.value = Math.min(1, Math.max(0, (cdP.d - 900) / 2200));
+              if (!cdP.w.announced && cdP.d < 9000) {
+                cdP.w.announced = true;
+                try { if (window.StarfieldInFlightExtraction && window.StarfieldInFlightExtraction.addSecuredCredits) {
+                  window.StarfieldInFlightExtraction.addSecuredCredits(150, true); } } catch (eP2) {}
+                try { if (window.SFProbe) window.SFProbe.pulsars = (window.SFProbe.pulsars || 0) + 1; } catch (eP3) {}
+              }
+            }
+          }
+        } catch (ePB) {}
+        // ---- Build 214 W10-C: 古戴森断环绑定 ----
+        try {
+          if (this.dysonPool && this.dysonPool.length) {
+            var dm = this.dysonPool[0];
+            var chD = (window.__sfForceWonder && window.__sfForceWonder.kind === 'dyson_ring')
+              ? [window.__sfForceWonder.data]
+              : ((ch && ch.dysonRings) ? ch.dysonRings : []);
+            var bestD = null, bestDD = 1e9;
+            for (var diB = 0; diB < chD.length; diB++) {
+              var dd = chD[diB];
+              var ddx = dd.x - gc.eye[0], ddy = dd.y - gc.eye[1], ddz = dd.z - gc.eye[2];
+              var ddB = Math.sqrt(ddx * ddx + ddy * ddy + ddz * ddz);
+              if (ddB < 42000 && ddB < bestDD) { bestDD = ddB; bestD = dd; }
+            }
+            if (bestD) {
+              dm.mesh.visible = true;
+              dm.mesh.position.set(bestD.x, bestD.y, -bestD.z);
+              dm.mesh.scale.setScalar(bestD.r);
+              dm.mesh.rotation.x = Math.PI * 0.5 - 0.3;
+              dm.mesh.rotation.z = bestD.tilt || 0;
+              dm.U.uTime.value = t;
+              dm.U.uSeed.value = bestD.seed || 0;
+              if (bestD.arcs && dm.U.uArcStart) { dm.U.uArcStart.value.set(bestD.arcs[0], bestD.arcs[1], bestD.arcs[2]); }
+              if (bestD.arcLen && dm.U.uArcLen) { dm.U.uArcLen.value.set(bestD.arcLen[0], bestD.arcLen[1], bestD.arcLen[2]); }
+              dm.U.uFade.value = Math.min(1, Math.max(0, (bestDD - 1800) / 3000));
+              if (!bestD.announced && bestDD < 7000) {
+                bestD.announced = true;
+                try { if (window.StarfieldHatch && window.StarfieldHatch.addCores) window.StarfieldHatch.addCores(1); } catch (eD2) {}
+                try { if (window.StarfieldTrauma) window.StarfieldTrauma.bump('medium'); } catch (eD3) {}
+                try { if (window.SFProbe) window.SFProbe.dyson = (window.SFProbe.dyson || 0) + 1; } catch (eD4) {}
+              }
+            } else { dm.mesh.visible = false; }
+          }
+        } catch (eDB) {}
+
 
       // Gargantua Black Hole Update
       if (bhFound) {
@@ -1901,6 +2413,12 @@
         var cv = document.createElement('canvas');
         cv.width = 420; cv.height = 420;
         var r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, premultipliedAlpha: false });
+        // Build 214 W8: 补上全页其它渲染器都有、唯独这里缺失的 contextlost 监听。
+        // 没有它时上下文一旦丢失，卡面会静默变黑且再也不恢复。
+        try {
+          cv.addEventListener('webglcontextlost', function (ev) { ev.preventDefault(); CardOrbGL.ok = false; }, false);
+          cv.addEventListener('webglcontextrestored', function () { CardOrbGL.ok = false; CardOrbGL.failed = false; }, false);
+        } catch (eCv) {}
         r.setClearColor(0x000000, 0);
         var sc = new THREE.Scene();
         var cam = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
@@ -2044,6 +2562,10 @@
       return true;
     }
   };
+
+  // Build 214 W8: 暴露 CardOrbGL —— Codex 的实时星球预览要复用它（全页唯一的卡面渲染器），
+  // 复用它新增 WebGL 上下文为 0；新建一个专用渲染器则会撞上 verify_mobile_layout 的上下文上限。
+  try { window.CardOrbGL = CardOrbGL; } catch (e) {}
 
   if (window.SFPlanetGL) {
     var origFrame = window.SFPlanetGL.frame;
