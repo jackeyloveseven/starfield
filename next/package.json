@@ -1,0 +1,16 @@
+{
+  "name": "starfield-next-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Starfield Wave 6 / M1 engine base (TypeScript sources, browser bundle).",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "typecheck": "npx -y -p typescript@5.6.3 tsc -p tsconfig.json --noEmit",
+    "verify": "D:\\software\\miniconda\\python.exe tools\\verify_engine.py --self-test"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^5.6.3"
+  }
+}
