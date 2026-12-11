@@ -1151,6 +1151,14 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
     init: function () {
       if (this.inited) return !this.failed;
+      // Build 215 W17：上下文丢失后 webglcontextrestored 会把 inited 置回 false，
+      // 下一次 renderFrame 会再走一遍这里重新建 renderer。原来没有释放旧的，
+      // 于是同一个 canvas 上会挂上第二个 WebGLRenderer —— 既泄漏，旧上下文
+      // 也继续占着 GPU 资源。重启前先把它释放掉。
+      if (this.renderer && typeof this.renderer.dispose === 'function') {
+        try { this.renderer.dispose(); } catch (eDispose) {}
+      }
+      this.renderer = null;
       this.inited = true;
       try {
         var cv = document.getElementById('sf-gpu-stage');
