@@ -1,6 +1,6 @@
 {
   "schema": "starfield.androidBridgeAudit/1.0",
-  "generated_at": "2026-12-10T16:00:24Z",
+  "generated_at": "2026-12-11T21:58:43Z",
   "repo": {
     "root": "D:/items/code/projects/starfield/starfield-pub",
     "page": "starfield.html",
@@ -9,8 +9,8 @@
   "provenance": {
     "page": {
       "path": "starfield.html",
-      "bytes": 8717232,
-      "sha256": "68ecbd439dd56761b7355b213b64d1f024bb933ee589fa6e6037b7cbd346a019"
+      "bytes": 9037657,
+      "sha256": "9a64ea6fe2c8d1c23e02a72928e4ffaa5d59de1441e00557e5b252d1761fa2f1"
     },
     "java_files": {
       "android/app/src/main/java/com/starfield/focus/MainActivity.java": {
@@ -25,18 +25,18 @@
     "manifest": "android/app/src/main/AndroidManifest.xml"
   },
   "distribution": {
-    "versionCode": "214",
-    "versionName": "2.3.0.0",
+    "versionCode": "215",
+    "versionName": "3.0.0.0",
     "compileSdk": "34",
     "targetSdk": "34",
     "minSdk": "24",
     "version.json": {
-      "version": "2.3.0.0",
-      "build": 214
+      "version": "3.0.0.0",
+      "build": 215
     },
     "android/app/src/main/assets/version.json": {
-      "version": "2.3.0.0",
-      "build": 214
+      "version": "3.0.0.0",
+      "build": 215
     }
   },
   "native": {
@@ -303,63 +303,63 @@
         "method": "saveImageToGallery",
         "argc": 2,
         "source": "starfield.html",
-        "line": 12205,
+        "line": 12441,
         "snippet": "window.StarfieldNative.saveImageToGallery(dataUrl, filename); if (saved) { toast('✦ 壁纸已保存至"
       },
       {
         "method": "getBuildNumber",
         "argc": 0,
         "source": "starfield.html",
-        "line": 12547,
+        "line": 12817,
         "snippet": "window.StarfieldNative.getBuildNumber() + ')'; } } catch (e) { /* older APK */ }"
       },
       {
         "method": "getOtaBuild",
         "argc": 0,
         "source": "starfield.html",
-        "line": 12555,
+        "line": 12825,
         "snippet": "window.StarfieldNative.getOtaBuild(); if (b > 0) ota = ' · 页面 ' + b; } } catc"
       },
       {
         "method": "getAppVersion",
         "argc": 0,
         "source": "starfield.html",
-        "line": 12559,
+        "line": 12829,
         "snippet": "window.StarfieldNative.getAppVersion() + build + ota; } // No native bridge (browser / PWA): lea"
       },
       {
         "method": "setOrientation",
         "argc": 1,
         "source": "starfield.html",
-        "line": 24316,
+        "line": 24612,
         "snippet": "window.StarfieldNative.setOrientation(target); } // 2. Standard Screen Orientation API if (scre"
       },
       {
         "method": "reloadApp",
         "argc": 0,
         "source": "starfield.html",
-        "line": 24367,
+        "line": 24663,
         "snippet": "window.StarfieldNative.reloadApp(); } else { location.reload(); } }); docum"
       },
       {
         "method": "checkOtaUpdate",
         "argc": 0,
         "source": "starfield.html",
-        "line": 24396,
+        "line": 24692,
         "snippet": "window.StarfieldNative.checkOtaUpdate(); if (manual && window.toast) window.toast('正在向云端查询最新版本...');"
       },
       {
         "method": "triggerHaptic",
         "argc": 1,
         "source": "starfield.html",
-        "line": 35826,
+        "line": 36122,
         "snippet": "window.StarfieldNative.triggerHaptic(kind); return true; } if (window.StarfieldNa"
       },
       {
         "method": "getDeviceInfo",
         "argc": 0,
         "source": "starfield.html",
-        "line": 35922,
+        "line": 36218,
         "snippet": "window.StarfieldNative.getDeviceInfo(); return typeof raw === 'string' ? JSON.parse(raw) : raw;"
       }
     ],
@@ -773,13 +773,13 @@
         {
           "id": "B3",
           "ok": true,
-          "detail": "page defines window.onStarfieldAppLifecycle at line 35933",
+          "detail": "page defines window.onStarfieldAppLifecycle at line 36229",
           "severity": "fail"
         },
         {
           "id": "B4",
           "ok": true,
-          "detail": "onBackPressed probes JS modal stack __sfBack (page line 31509)",
+          "detail": "onBackPressed probes JS modal stack __sfBack (page line 31805)",
           "severity": "fail"
         },
         {
