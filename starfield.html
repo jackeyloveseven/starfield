@@ -24707,7 +24707,7 @@ window.addEventListener('resize', () => {
       })
       .then(data => {
         if (data && data.build) {
-          const localBuild = 215;
+          const localBuild = 216;
           if (data.build > localBuild) {
             showOtaNotification(data);
           } else if (manual && window.toast) {
@@ -38897,14 +38897,20 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         this.renderer = r;
 
         var self = this;
-        cv.addEventListener('webglcontextlost', function (ev) {
-          ev.preventDefault();
-          self.failed = true;
-        }, false);
-        cv.addEventListener('webglcontextrestored', function () {
-          self.failed = false;
-          self.inited = false;
-        }, false);
+        if (!cv.__sfCtxBound) {
+          cv.__sfCtxBound = true;
+          cv.addEventListener('webglcontextlost', function (ev) {
+            ev.preventDefault();
+            self.failed = true;
+            try { cv.style.display = 'none'; } catch (_) {}
+          }, false);
+          cv.addEventListener('webglcontextrestored', function () {
+            self.failed = false;
+            self.inited = false;
+            self._gpuFrameN = 0;
+            self._blackStage = 0;
+          }, false);
+        }
 
         var sc = new THREE.Scene();
         this.scene = sc;
@@ -39283,10 +39289,14 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
               // ← setProgram ← renderBufferDirect ← WebGLRenderer.render ← renderFrame）。
               // three 的 compile 对材质走 scene.traverse（不是 traverseVisible），
               // 所以 stationPool 此刻 visible=false 也能一次覆盖到。
-              try {
-                self.renderer.compile(self.scene, self.cam);
-                self.renderer.getContext().finish();
-              } catch (_) {}
+              // Build 216: 移动端跳过同步 compile+gl.finish()，防止 Android WebView GPU 看门狗超时丢上下文黑屏
+              var _isMobGlb = !!(window._isMobileDevice || (typeof navigator !== 'undefined' && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '')));
+              if (!_isMobGlb) {
+                try {
+                  self.renderer.compile(self.scene, self.cam);
+                  self.renderer.getContext().finish();
+                } catch (_) {}
+              }
             });
           } catch (e) {}
         }
@@ -39384,13 +39394,20 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             }
           } catch (eMeteor) {}
 
-          this.renderer.compile(sc, cam);
-          this.renderer.getContext().finish();
+          // Build 216: 移动端跳过同步全量 compile+gl.finish()，防止 Android WebView GPU 看门狗超时黑屏
+          var _isMobInit = !!(window._isMobileDevice || (typeof navigator !== 'undefined' && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '')));
+          if (!_isMobInit) {
+            this.renderer.compile(sc, cam);
+            this.renderer.getContext().finish();
+          }
         } catch (e) {}
+        this._gpuFrameN = 0;
+        this._blackStage = 0;
         return true;
       } catch (err) {
         console.warn('[StarfieldGPURendererV3] Init fallback:', err);
         this.failed = true;
+        try { if (this.canvas) this.canvas.style.display = 'none'; } catch (_) {}
         return false;
       }
     },
@@ -39399,7 +39416,10 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       try {
         var r = this.renderer;
         var gl = r.getContext();
-        var canHalf = !!(r.capabilities && r.capabilities.isWebGL2 &&
+        var isMob = !!(window._isMobileDevice || (typeof navigator !== 'undefined' && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '')));
+        // Build 216: 移动端 Mali/Adreno WebView 上 RGBA16F(HalfFloatType) FBO 线性采样常出现静默全黑，
+        // 移动端统一优先 UnsignedByteType（带宽减半且 100% 兼容）；桌面保留 HalfFloatType。
+        var canHalf = !!(!isMob && r.capabilities && r.capabilities.isWebGL2 &&
           (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')));
         var texType = (canHalf && THREE.HalfFloatType) ? THREE.HalfFloatType : THREE.UnsignedByteType;
 
@@ -39432,15 +39452,28 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           return;
         }
 
+        var bloomA = new THREE.WebGLRenderTarget(blW, blH, {
+          minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+          format: THREE.RGBAFormat, type: texType, depthBuffer: false, stencilBuffer: false
+        });
+        var bloomB = new THREE.WebGLRenderTarget(blW, blH, {
+          minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+          format: THREE.RGBAFormat, type: texType, depthBuffer: false, stencilBuffer: false
+        });
+        r.setRenderTarget(bloomA);
+        var stA = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+        r.setRenderTarget(bloomB);
+        var stB = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+        r.setRenderTarget(null);
+        if (stA !== gl.FRAMEBUFFER_COMPLETE || stB !== gl.FRAMEBUFFER_COMPLETE) {
+          testRT.dispose(); bloomA.dispose(); bloomB.dispose();
+          this.useBloom = false;
+          return;
+        }
+
         this.rtScene = testRT;
-        this.rtBloomA = new THREE.WebGLRenderTarget(blW, blH, {
-          minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
-          format: THREE.RGBAFormat, type: texType, depthBuffer: false, stencilBuffer: false
-        });
-        this.rtBloomB = new THREE.WebGLRenderTarget(blW, blH, {
-          minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
-          format: THREE.RGBAFormat, type: texType, depthBuffer: false, stencilBuffer: false
-        });
+        this.rtBloomA = bloomA;
+        this.rtBloomB = bloomB;
 
         this.postScene = new THREE.Scene();
         this.postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -39507,13 +39540,25 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     renderFrame: function (env) {
       if (!this.enabled) return false;
       if (!this.inited && !this.init()) return false;
-      if (this.failed || !this.renderer) return false;
+      if (this.failed || !this.renderer) {
+        try { if (this.canvas && this.canvas.style.display !== 'none') this.canvas.style.display = 'none'; } catch (_) {}
+        return false;
+      }
+      try {
+        var _glCtx = this.renderer.getContext();
+        if (_glCtx && _glCtx.isContextLost && _glCtx.isContextLost()) {
+          this.failed = true;
+          if (this.canvas) this.canvas.style.display = 'none';
+          return false;
+        }
+      } catch (_) {}
       if (window.SFSurface && window.SFSurface.isActive && window.SFSurface.isActive()) {
         if (this.canvas.style.display !== 'none') this.canvas.style.display = 'none';
         return false;
       }
       if (this.canvas.style.display === 'none') this.canvas.style.display = 'block';
 
+      try {
       this._lastEnv = env;
       var W = env.W || window.innerWidth;
       var H = env.H || window.innerHeight;
@@ -39573,7 +39618,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       // 函数而不是颜色。于是这个 if 从 W2 加天空穹顶那天起就恒为 false ——
       // 五个星域的天空一直用的是 uniform 初始值，难怪两两差异只有 0.03。
       // 现在改用真实存在的 sky / horizon / fog 三个字段。
-      if (pal && pal.sky) {
+      if (pal && pal.sky && pal.horizon) {
         skyU.uSkyTint.value.set(pal.sky[0] / 255, pal.sky[1] / 255, pal.sky[2] / 255);
         skyU.uNebulaA.value.set(pal.horizon[0] / 255, pal.horizon[1] / 255, pal.horizon[2] / 255);
       }
@@ -40108,44 +40153,88 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       }
 
       if (this.useBloom && this.rtScene) {
-        r.setRenderTarget(this.rtScene);
-        r.clear();
-        r.render(this.scene, cam);
+        try {
+          r.setRenderTarget(this.rtScene);
+          r.clear();
+          r.render(this.scene, cam);
 
-        // Quarter-res Bright-Pass
-        this.postQuad.material = this.matPrefilter;
-        this.matPrefilter.uniforms.tDiffuse.value = this.rtScene.texture;
-        r.setRenderTarget(this.rtBloomA);
-        r.render(this.postScene, this.postCam);
+          // Quarter-res Bright-Pass
+          this.postQuad.material = this.matPrefilter;
+          this.matPrefilter.uniforms.tDiffuse.value = this.rtScene.texture;
+          r.setRenderTarget(this.rtBloomA);
+          r.render(this.postScene, this.postCam);
 
-        // Horizontal Blur
-        var blW2 = Math.max(2, this.rtBloomA.width);
-        var blH2 = Math.max(2, this.rtBloomA.height);
-        this.postQuad.material = this.matBlur;
-        this.matBlur.uniforms.tDiffuse.value = this.rtBloomA.texture;
-        this.matBlur.uniforms.uStep.value.set(1.0 / blW2, 0.0);
-        r.setRenderTarget(this.rtBloomB);
-        r.render(this.postScene, this.postCam);
+          // Horizontal Blur
+          var blW2 = Math.max(2, this.rtBloomA.width);
+          var blH2 = Math.max(2, this.rtBloomA.height);
+          this.postQuad.material = this.matBlur;
+          this.matBlur.uniforms.tDiffuse.value = this.rtBloomA.texture;
+          this.matBlur.uniforms.uStep.value.set(1.0 / blW2, 0.0);
+          r.setRenderTarget(this.rtBloomB);
+          r.render(this.postScene, this.postCam);
 
-        // Vertical Blur (2nd octave wider spread for lush cinema halation)
-        this.matBlur.uniforms.tDiffuse.value = this.rtBloomB.texture;
-        this.matBlur.uniforms.uStep.value.set(0.0, 1.0 / blH2);
-        r.setRenderTarget(this.rtBloomA);
-        r.render(this.postScene, this.postCam);
+          // Vertical Blur (2nd octave wider spread for lush cinema halation)
+          this.matBlur.uniforms.tDiffuse.value = this.rtBloomB.texture;
+          this.matBlur.uniforms.uStep.value.set(0.0, 1.0 / blH2);
+          r.setRenderTarget(this.rtBloomA);
+          r.render(this.postScene, this.postCam);
 
-        // Final ACES Filmic Composite to Screen
-        this.postQuad.material = this.matComposite;
-        this.matComposite.uniforms.tScene.value = this.rtScene.texture;
-        this.matComposite.uniforms.tBloom.value = this.rtBloomA.texture;
-        this.matComposite.uniforms.uBloomStrength.value = 0.78 + Math.min(0.45, (env.warp + env.sling) * 0.08);
-        this.matComposite.uniforms.uFlashAmt.value = flashAmt;
-        r.setRenderTarget(null);
-        r.render(this.postScene, this.postCam);
+          // Final ACES Filmic Composite to Screen
+          this.postQuad.material = this.matComposite;
+          this.matComposite.uniforms.tScene.value = this.rtScene.texture;
+          this.matComposite.uniforms.tBloom.value = this.rtBloomA.texture;
+          this.matComposite.uniforms.uBloomStrength.value = 0.78 + Math.min(0.45, (env.warp + env.sling) * 0.08);
+          this.matComposite.uniforms.uFlashAmt.value = flashAmt;
+          r.setRenderTarget(null);
+          r.render(this.postScene, this.postCam);
+        } catch (eBloom) {
+          this.useBloom = false;
+          r.setRenderTarget(null);
+          r.render(this.scene, cam);
+        }
       } else {
         r.setRenderTarget(null);
         r.render(this.scene, cam);
       }
+
+      // Build 216: 双级黑屏自愈看门狗（零日常开销，仅在第 18 / 36 帧做一次 3 点 1x1 采样）
+      // 若 Bloom FBO 在真机驱动上产出纯黑，自动降级为直出 3D；若直出 3D 仍纯黑，自动切回 2D 引擎。
+      this._gpuFrameN = (this._gpuFrameN || 0) + 1;
+      if (this._gpuFrameN === 18 || this._gpuFrameN === 36) {
+        try {
+          var glW = r.getContext();
+          if (glW && glW.drawingBufferWidth > 4 && glW.drawingBufferHeight > 4) {
+            var px = new Uint8Array(4);
+            var bw = glW.drawingBufferWidth, bh = glW.drawingBufferHeight;
+            var pts = [[bw >> 1, bh >> 1], [bw >> 2, bh >> 2], [(bw * 3) >> 2, (bh * 3) >> 2]];
+            var maxSum = 0;
+            for (var pi = 0; pi < pts.length; pi++) {
+              glW.readPixels(pts[pi][0], pts[pi][1], 1, 1, glW.RGBA, glW.UNSIGNED_BYTE, px);
+              var s = px[0] + px[1] + px[2];
+              if (s > maxSum) maxSum = s;
+            }
+            if (maxSum <= 2) {
+              if (this.useBloom) {
+                console.warn('[StarfieldGPURendererV3] Black FBO detected on frame ' + this._gpuFrameN + ', disabling Bloom to direct 3D');
+                this.useBloom = false;
+                this._gpuFrameN = 19; // re-check direct 3D at frame 36
+              } else {
+                console.warn('[StarfieldGPURendererV3] Black WebGL output detected, falling back to 2D renderer');
+                this.failed = true;
+                if (this.canvas) this.canvas.style.display = 'none';
+                return false;
+              }
+            }
+          }
+        } catch (_) {}
+      }
       return true;
+      } catch (renderErr) {
+        console.warn('[StarfieldGPURendererV3] renderFrame fallback to 2D:', renderErr);
+        this.failed = true;
+        try { if (this.canvas) this.canvas.style.display = 'none'; } catch (_) {}
+        return false;
+      }
     }
   };
 

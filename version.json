@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.0",
-  "build": 215,
-  "updated_at": "2026-12-11T17:30:00+08:00",
+  "version": "3.0.0.1",
+  "build": 216,
+  "updated_at": "2026-12-16T00:20:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.0 (Build 215): 五阵型战术 + 三处真机崩溃修复 + 280 档案与 30 事件链资产（未挂载）",
-  "changelog": "1. 五阵型战术差异：楔形突防曲速油耗 -12%、梯次雁行声呐与牵引半径 +25%、双环护航高危事件减伤 +35%、长蛇针列共振门宽容 +20%、银翼天鹏弹弓与星尘 +18%；数据层与 getTactics() 已就位，消费点接线进行中；\n2. 混沌压测抓出并修掉三处真机必崩缺陷：上下文丢失后旧 renderer 未 dispose、图鉴「航行手记」页对数组元素调 .replace() 必崩、曲速档位取值越界读到 undefined；\n3. 零漂移守门：build_starfield.py 新增 check-drift 并接入 guard --ci，主文件与 src 副本差 1 字节即失败，上线前已拦下 24976 字节的奇观回滚；\n4. 内容资产：280 条纯手写星球档案（3-gram 相似度上限 0.1552、AI 套话 0 命中）与 30 条三阶段分支考古事件链（240 条路径、图论无环、经济区间强校验）已入库，但**尚未挂载进运行时**；\n5. 现代 TS 版 next/ 七大模块与 Godot 4 玩法移植已落地（本版未并入主文件）。",
+  "title": "Starfield v3.0.0.1 (Build 216): 移动端黑屏紧急修复 + GPU 双级自愈看门狗",
+  "changelog": "1. 修复移动端 Mali/Adreno WebView 上 RGBA16F(HalfFloatType) FBO 线性采样静默全黑问题：移动端 FBO 统一改用 UnsignedByteType 并校验全部三个 RenderTarget 的 FRAMEBUFFER_COMPLETE；\n2. 移动端跳过 init/GLB 回调中的同步 compile+gl.finish()，避免 Android WebView GPU 看门狗超时触发 webglcontextlost 黑屏；\n3. 为 StarfieldGPURendererV3.renderFrame 补全顶层 try/catch、contextLost 隐藏画布与第 18/36 帧双级黑屏自愈看门狗（Bloom FBO -> 直出 3D -> 2D 兜底），彻底杜绝永久黑屏。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 215 (v3.0.0.0): five formation tactics, three real crash fixes, drift gate, plus 280 codex records and 30 anomaly chains (assets only, not yet mounted)",
-  "timestamp": "2026-12-11T09:30:00Z"
+  "description": "Build 216 (v3.0.0.1): emergency mobile black-screen fix with UnsignedByteType mobile FBO, non-blocking shader compile, and two-stage black-frame self-healing watchdog",
+  "timestamp": "2026-12-15T16:20:00Z"
 }
