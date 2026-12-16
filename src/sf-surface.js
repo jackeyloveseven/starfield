@@ -318,10 +318,33 @@
       var hue = opts.hue || 200;
 
       makeUI();
+      var mySession = (window.__sfSurfaceSession = (window.__sfSurfaceSession || 0) + 1);
       var cv = container.querySelector('#sf-surface-canvas');
-      renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
+      } catch (eGl) {
+        if (window.console) console.warn('[SFSurface] WebGLRenderer init failed:', eGl);
+        removeUI();
+        return false;
+      }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight, false);
+      try {
+        cv.addEventListener('webglcontextlost', function (ev) {
+          ev.preventDefault();
+          if (active) window.SFSurface.exit();
+        }, false);
+      } catch (_) {}
+      var _onSurfResize = function () {
+        if (!active || !renderer || !camera) return;
+        var rw = Math.max(1, window.innerWidth), rh = Math.max(1, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(rw, rh, false);
+        camera.aspect = rw / rh;
+        camera.updateProjectionMatrix();
+      };
+      window.__sfSurfaceResize = _onSurfResize;
+      window.addEventListener('resize', _onSurfResize);
 
       scene = new THREE.Scene();
 
@@ -467,7 +490,7 @@
       /* 星灵环境：sand3d 折光水晶簇地标（使用预编译缓存） */
       if (manif === 'protoss_crystal' && window.__crystalGLB) {
         getParsedGLB('crystal', window.__crystalGLB, { metal: 0.2, emis: 1.0 }, function (c) {
-          if (!c) return;
+          if (!c || !active || !scene || !planet || mySession !== window.__sfSurfaceSession) return;
           c.scale.setScalar(100);
           /* 星灵的建筑是浮空的，不是立在地上 */
           var cp = sph(0.16, 1.12, 36 + 9);
@@ -503,7 +526,7 @@
       /* 母舰：sand3d 建模，悬停在地表上方，舰艏朝前方（使用预编译缓存） */
       if (env.dock && window.__mothershipGLB) {
         getParsedGLB('mothership', window.__mothershipGLB, { metal: 0.32, emis: 1.0 }, function (ship) {
-          if (!ship) return;
+          if (!ship || !active || !scene || !planet || mySession !== window.__sfSurfaceSession) return;
           ship.scale.setScalar(70);
           var dir = sph(0.16, 1.12, 1).normalize();
           var R0 = planet.cfg.radius;
@@ -558,6 +581,11 @@
       if (!active) return;
       if (container) { container.style.transition = 'opacity .35s ease'; container.style.opacity = '0'; }
       active = false;
+      window.__sfSurfaceSession = (window.__sfSurfaceSession || 0) + 1;
+      if (window.__sfSurfaceResize) {
+        window.removeEventListener('resize', window.__sfSurfaceResize);
+        window.__sfSurfaceResize = null;
+      }
       cancelAnimationFrame(raf);
       if (renderer) {
         try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {}

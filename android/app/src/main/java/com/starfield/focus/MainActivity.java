@@ -661,20 +661,28 @@ public class MainActivity extends AppCompatActivity {
                     return;
                 }
 
-                // 4. Atomically commit new active version
+                // 4. Atomically commit new active version (with rollback to previous on any failure)
                 stage = "写入新版本";
                 File activeFile = new File(getFilesDir(), "starfield_active.html");
                 File previous = new File(getFilesDir(), "starfield_prev.html");
                 if (previous.exists()) previous.delete();
                 if (activeFile.exists()) activeFile.renameTo(previous);
-                if (!tempFile.renameTo(activeFile)) {
+                boolean committed = tempFile.renameTo(activeFile);
+                if (!committed) {
                     try (FileInputStream fis = new FileInputStream(tempFile)) {
                         copyStream(fis, activeFile);
+                    } catch (Exception copyErr) {
+                        if (activeFile.exists()) activeFile.delete();
+                        if (previous.exists()) previous.renameTo(activeFile);
+                        if (tempFile.exists()) tempFile.delete();
+                        throw copyErr;
                     }
                     tempFile.delete();
                 }
                 if (activeFile.length() < MIN_HTML_BYTES) {
-                    fail(isManual, "写入失败，保留旧版本");
+                    if (activeFile.exists()) activeFile.delete();
+                    if (previous.exists()) previous.renameTo(activeFile);
+                    fail(isManual, "写入失败，已回滚旧版本");
                     return;
                 }
 

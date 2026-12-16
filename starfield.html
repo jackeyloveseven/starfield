@@ -9652,7 +9652,7 @@ body:has(#photo-ui.active) .sf-touch-cluster{
     <div class="shortcut-list">
       <div class="shortcut-row">
         <span>客户端版本</span>
-        <span class="shortcut-key" id="sf-version-tag">v2.0.1.0 (Build 210)</span>
+        <span class="shortcut-key" id="sf-version-tag">v3.0.0.2 (Build 217)</span>
       </div>
       <div class="shortcut-row">
         <span>OTA 实时热更新</span>
@@ -18328,7 +18328,12 @@ const StarfieldInFlightExtraction = {
       const _m = window.StarfieldCodexMilestone.get();
       if (_m && Number.isFinite(_m.bonus) && _m.bonus > 0) codexMul = 1 + _m.bonus;
     }
-    const finalAmount = Math.max(0, Math.round(amount * validBonus * codexMul));
+    // Build 217: 接通银翼天鹏(phoenix)阵型星尘收益加成（dustReward: +18%）
+    let tacticDustMul = 1.0;
+    if (!ignoreMultiplier && window.__sfTactics && Number.isFinite(window.__sfTactics.dustReward) && window.__sfTactics.dustReward > 0) {
+      tacticDustMul = 1 + window.__sfTactics.dustReward;
+    }
+    const finalAmount = Math.max(0, Math.round(amount * validBonus * codexMul * tacticDustMul));
     this.securedCredits = Math.max(0, this.securedCredits + finalAmount);
     this.saveSecuredCredits();
     // Build 213 W4: 航行结算简报（事件驱动正反馈）。只在「撤离级」收益时弹一次，
@@ -24707,7 +24712,7 @@ window.addEventListener('resize', () => {
       })
       .then(data => {
         if (data && data.build) {
-          const localBuild = 216;
+          const localBuild = 217;
           if (data.build > localBuild) {
             showOtaNotification(data);
           } else if (manual && window.toast) {
@@ -31803,6 +31808,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('contextmenu',function(e){ e.preventDefault(); },{passive:false});
   // One place for system Back: close whatever is on top, else let the app exit.
   window.__sfBack=function(){
+    if(window.SFSurface && typeof window.SFSurface.isActive === 'function' && window.SFSurface.isActive()){
+      window.SFSurface.exit();
+      return true;
+    }
     var tray=document.getElementById('sf-touch-more-tray');
     if(tray&&tray.classList.contains('open')){
       tray.classList.remove('open');
@@ -34855,10 +34864,33 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
       var hue = opts.hue || 200;
 
       makeUI();
+      var mySession = (window.__sfSurfaceSession = (window.__sfSurfaceSession || 0) + 1);
       var cv = container.querySelector('#sf-surface-canvas');
-      renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
+      } catch (eGl) {
+        if (window.console) console.warn('[SFSurface] WebGLRenderer init failed:', eGl);
+        removeUI();
+        return false;
+      }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight, false);
+      try {
+        cv.addEventListener('webglcontextlost', function (ev) {
+          ev.preventDefault();
+          if (active) window.SFSurface.exit();
+        }, false);
+      } catch (_) {}
+      var _onSurfResize = function () {
+        if (!active || !renderer || !camera) return;
+        var rw = Math.max(1, window.innerWidth), rh = Math.max(1, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(rw, rh, false);
+        camera.aspect = rw / rh;
+        camera.updateProjectionMatrix();
+      };
+      window.__sfSurfaceResize = _onSurfResize;
+      window.addEventListener('resize', _onSurfResize);
 
       scene = new THREE.Scene();
 
@@ -35004,7 +35036,7 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
       /* 星灵环境：sand3d 折光水晶簇地标（使用预编译缓存） */
       if (manif === 'protoss_crystal' && window.__crystalGLB) {
         getParsedGLB('crystal', window.__crystalGLB, { metal: 0.2, emis: 1.0 }, function (c) {
-          if (!c) return;
+          if (!c || !active || !scene || !planet || mySession !== window.__sfSurfaceSession) return;
           c.scale.setScalar(100);
           /* 星灵的建筑是浮空的，不是立在地上 */
           var cp = sph(0.16, 1.12, 36 + 9);
@@ -35040,7 +35072,7 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
       /* 母舰：sand3d 建模，悬停在地表上方，舰艏朝前方（使用预编译缓存） */
       if (env.dock && window.__mothershipGLB) {
         getParsedGLB('mothership', window.__mothershipGLB, { metal: 0.32, emis: 1.0 }, function (ship) {
-          if (!ship) return;
+          if (!ship || !active || !scene || !planet || mySession !== window.__sfSurfaceSession) return;
           ship.scale.setScalar(70);
           var dir = sph(0.16, 1.12, 1).normalize();
           var R0 = planet.cfg.radius;
@@ -35095,6 +35127,11 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
       if (!active) return;
       if (container) { container.style.transition = 'opacity .35s ease'; container.style.opacity = '0'; }
       active = false;
+      window.__sfSurfaceSession = (window.__sfSurfaceSession || 0) + 1;
+      if (window.__sfSurfaceResize) {
+        window.removeEventListener('resize', window.__sfSurfaceResize);
+        window.__sfSurfaceResize = null;
+      }
       cancelAnimationFrame(raf);
       if (renderer) {
         try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {}
@@ -37080,7 +37117,10 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
         if (!g.passed && leadPos && Math.abs(leadPos[2] - g.z) < 220) {
           var dx = leadPos[0] - g.x;
           var dy = leadPos[1] - g.y;
-          if (Math.hypot(dx, dy) < g.r + 125) {
+          // Build 217: 接通长蛇针列(needle)阵型共振门宽容度加成（resonanceTolerance: +20%）
+          var _resTol = (window.__sfTactics && Number.isFinite(window.__sfTactics.resonanceTolerance) && window.__sfTactics.resonanceTolerance > 0)
+            ? window.__sfTactics.resonanceTolerance : 0;
+          if (Math.hypot(dx, dy) < (g.r + 125) * (1 + _resTol)) {
             g.passed = true;
             this.combo = Math.min(12, this.combo + 1);
             var _gateBonus = (window.StarfieldHatch && typeof window.StarfieldHatch.getTraitBonuses === 'function')
@@ -38863,6 +38903,10 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     _placed: [],
 
     toggle: function () {
+      if (!this.enabled && this.failed) {
+        this.failed = false;
+        this.inited = false;
+      }
       this.enabled = !this.enabled;
       if (this.canvas) this.canvas.style.display = this.enabled ? 'block' : 'none';
       if (window.LivingPlanetEngine) window.LivingPlanetEngine.enabled = !this.enabled;
@@ -38871,6 +38915,29 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
     init: function () {
       if (this.inited) return !this.failed;
+      // Build 217: 重建前释放旧 FBO 并清空全部 12 个场景对象池，
+      // 防止 webglcontextrestored 重建 Scene 后 renderFrame 仍操作旧 Scene 游离 Mesh 导致全场景 3D 物体消失。
+      try { if (this.rtScene) this.rtScene.dispose(); } catch (_) {}
+      try { if (this.rtBloomA) this.rtBloomA.dispose(); } catch (_) {}
+      try { if (this.rtBloomB) this.rtBloomB.dispose(); } catch (_) {}
+      this.rtScene = null; this.rtBloomA = null; this.rtBloomB = null; this.useBloom = false;
+      this.planetPool.length = 0;
+      this.galaxyPool.length = 0;
+      this.stationPool.length = 0;
+      this.meteorPool.length = 0;
+      this.pulsarPool.length = 0;
+      this.dysonPool.length = 0;
+      this.gatePool.length = 0;
+      this.relicPool.length = 0;
+      this.craneMeshes.length = 0;
+      this.trailLines.length = 0;
+      this.trailHist.length = 0;
+      this.escortMeshes.length = 0;
+      this.bhGroup = null;
+      this.skyDome = null;
+      this.starPoints = null;
+      this.tractorLine = null;
+      this.slingshotLine = null;
       // Build 215 W17：上下文丢失后 webglcontextrestored 会把 inited 置回 false，
       // 下一次 renderFrame 会再走一遍这里重新建 renderer。原来没有释放旧的，
       // 于是同一个 canvas 上会挂上第二个 WebGLRenderer —— 既泄漏，旧上下文
@@ -40267,6 +40334,11 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       if (this.ok) return true;
       if (this.failed) return false;
       try {
+        // Build 217: webglcontextlost 后重建前先释放旧 WebGLRenderer，防止上下文泄漏
+        if (this.renderer && typeof this.renderer.dispose === 'function') {
+          try { this.renderer.dispose(); } catch (_) {}
+        }
+        this.renderer = null;
         var cv = document.createElement('canvas');
         cv.width = 420; cv.height = 420;
         var r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, premultipliedAlpha: false });
@@ -40346,8 +40418,11 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         this.glCanvas = cv; this.renderer = r; this.scene = sc; this.cam = cam;
         this.group = grp; this.body = body; this.atmo = atmo; this.ring = ring;
         this.wonder = wonder; this.moon = moon; this.pU = pU; this.aU = aU; this.rU = rU;
-        // Build 213 W6: 卡面渲染器同样预热编译（这是 bench 里剩下的最后 1 个惰性 program）。
-        try { r.compile(sc, cam); r.getContext().finish(); } catch (e) {}
+        // Build 213 W6 + Build 217: 移动端跳过同步 compile+gl.finish()，防止 Android WebView GPU 看门狗阻塞
+        var _isMobOrb = !!(window._isMobileDevice || (typeof navigator !== 'undefined' && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '')));
+        if (!_isMobOrb) {
+          try { r.compile(sc, cam); r.getContext().finish(); } catch (e) {}
+        }
         this.ok = true;
         return true;
       } catch (e) {
@@ -40509,17 +40584,21 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         if (_sub && _cs.nodeText) _sub.textContent = _cs.nodeText.zh || _cs.nodeText.en || '';
         if (_bR && _cs.branches[0]) {
           var _rB = _bR.querySelector('b');
+          var _rSm = _bR.querySelector('small');
           if (_rB) _rB.textContent = (_cs.branches[0].text && _cs.branches[0].text.zh) || '险棋';
+          if (_rSm) _rSm.textContent = (_cs.branches[0].hint && _cs.branches[0].hint.zh) || '高风险推进 · 触发深层事件';
         }
         if (_bS && _cs.branches[1]) {
           var _sB = _bS.querySelector('b');
+          var _sSm = _bS.querySelector('small');
           if (_sB) _sB.textContent = (_cs.branches[1].text && _cs.branches[1].text.zh) || '保守';
+          if (_sSm) _sSm.textContent = (_cs.branches[1].hint && _cs.branches[1].hint.zh) || '稳健推进 · 保存编队状态';
         }
       } else {
         if (_head) _head.textContent = 'DEEP SPACE DECISION';
         if (_sub) _sub.textContent = '前方巨行星引力井 · 战术抉择';
-        if (_bR) { var _rB2 = _bR.querySelector('b'); if (_rB2) _rB2.textContent = '切入近轨淬炼'; }
-        if (_bS) { var _sB2 = _bS.querySelector('b'); if (_sB2) _sB2.textContent = '安全绕飞回能'; }
+        if (_bR) { var _rB2 = _bR.querySelector('b'); var _rSm2 = _bR.querySelector('small'); if (_rB2) _rB2.textContent = '切入近轨淬炼'; if (_rSm2) _rSm2.textContent = '下一次结算 ×2.0 · 触发海盗追击'; }
+        if (_bS) { var _sB2 = _bS.querySelector('b'); var _sSm2 = _bS.querySelector('small'); if (_sB2) _sB2.textContent = '安全绕飞回能'; if (_sSm2) _sSm2.textContent = '立即补给 +180 星尘 · 无风险'; }
       }
     } catch (eUi) {}
     deadline = Date.now() + DURATION;
@@ -40548,7 +40627,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           var _r = C.choose(_bid);
           if (typeof showToast === 'function') {
             if (_r && _r.done) {
-              showToast('✦ 事件链终结 · 星核碎片与航行手记已归档 ✦', 5);
+              var _endTitle = (_r.ending && (_r.ending.title_zh || _r.ending.title || _r.ending.name)) ? (' · ' + (_r.ending.title_zh || _r.ending.title || _r.ending.name)) : '';
+              showToast('✦ 事件链终结' + _endTitle + ' · 已归档 ✦', 5);
             } else {
               showToast('✦ 事件链推进 · 第 ' + ((C.state().depth) + 1) + ' 阶段 ✦', 3);
             }
@@ -40775,9 +40855,12 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       // 数值后果：星尘正负、燃料、淬炼倍率、星核、海盗、羁绊
       try {
         if (typeof eff.dust === 'number' && eff.dust) {
-          if (eff.dust >= 0 && ext && ext.addSecuredCredits) ext.addSecuredCredits(eff.dust, true);
+          if (eff.dust > 0 && ext && ext.addSecuredCredits) ext.addSecuredCredits(eff.dust, true);
+          else if (eff.dust < 0 && ext && ext.spendSecuredCredits) ext.spendSecuredCredits(-eff.dust);
         }
-        if (typeof eff.fuel === 'number' && eff.fuel && ext && ext.refuel) ext.refuel(eff.fuel);
+        if (typeof eff.fuel === 'number' && eff.fuel && window.StarfieldFuelEngine && typeof window.StarfieldFuelEngine.refuel === 'function') {
+          window.StarfieldFuelEngine.refuel(eff.fuel);
+        }
         if (typeof eff.refineMult === 'number' && eff.refineMult > 1) window.__sfDeepRefine = eff.refineMult;
         if (typeof eff.cores === 'number' && eff.cores > 0 && window.StarfieldHatch && window.StarfieldHatch.addCores) {
           window.StarfieldHatch.addCores(eff.cores);
@@ -40794,7 +40877,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       const nextId = br.next;
       const done = (!nextId || nextId === 'END');
       if (done) {
-        const ending = br.ending || br.hiddenEnding || null;
+        const _hidReq = (br.hiddenEnding && typeof br.hiddenEnding.requiresBond === 'number') ? br.hiddenEnding.requiresBond : 2;
+        const ending = (br.hiddenEnding && this.active.bond >= _hidReq) ? br.hiddenEnding : (br.ending || br.hiddenEnding || null);
         const out = { ok: true, done: true, ending: ending, bond: this.active.bond, log: this.active.log.slice() };
         this.active = null;
         this._save();

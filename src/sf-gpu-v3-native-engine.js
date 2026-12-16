@@ -1143,6 +1143,10 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     _placed: [],
 
     toggle: function () {
+      if (!this.enabled && this.failed) {
+        this.failed = false;
+        this.inited = false;
+      }
       this.enabled = !this.enabled;
       if (this.canvas) this.canvas.style.display = this.enabled ? 'block' : 'none';
       if (window.LivingPlanetEngine) window.LivingPlanetEngine.enabled = !this.enabled;
@@ -1151,6 +1155,29 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
     init: function () {
       if (this.inited) return !this.failed;
+      // Build 217: 重建前释放旧 FBO 并清空全部 12 个场景对象池，
+      // 防止 webglcontextrestored 重建 Scene 后 renderFrame 仍操作旧 Scene 游离 Mesh 导致全场景 3D 物体消失。
+      try { if (this.rtScene) this.rtScene.dispose(); } catch (_) {}
+      try { if (this.rtBloomA) this.rtBloomA.dispose(); } catch (_) {}
+      try { if (this.rtBloomB) this.rtBloomB.dispose(); } catch (_) {}
+      this.rtScene = null; this.rtBloomA = null; this.rtBloomB = null; this.useBloom = false;
+      this.planetPool.length = 0;
+      this.galaxyPool.length = 0;
+      this.stationPool.length = 0;
+      this.meteorPool.length = 0;
+      this.pulsarPool.length = 0;
+      this.dysonPool.length = 0;
+      this.gatePool.length = 0;
+      this.relicPool.length = 0;
+      this.craneMeshes.length = 0;
+      this.trailLines.length = 0;
+      this.trailHist.length = 0;
+      this.escortMeshes.length = 0;
+      this.bhGroup = null;
+      this.skyDome = null;
+      this.starPoints = null;
+      this.tractorLine = null;
+      this.slingshotLine = null;
       // Build 215 W17：上下文丢失后 webglcontextrestored 会把 inited 置回 false，
       // 下一次 renderFrame 会再走一遍这里重新建 renderer。原来没有释放旧的，
       // 于是同一个 canvas 上会挂上第二个 WebGLRenderer —— 既泄漏，旧上下文
@@ -2547,6 +2574,11 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       if (this.ok) return true;
       if (this.failed) return false;
       try {
+        // Build 217: webglcontextlost 后重建前先释放旧 WebGLRenderer，防止上下文泄漏
+        if (this.renderer && typeof this.renderer.dispose === 'function') {
+          try { this.renderer.dispose(); } catch (_) {}
+        }
+        this.renderer = null;
         var cv = document.createElement('canvas');
         cv.width = 420; cv.height = 420;
         var r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, premultipliedAlpha: false });
@@ -2626,8 +2658,11 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         this.glCanvas = cv; this.renderer = r; this.scene = sc; this.cam = cam;
         this.group = grp; this.body = body; this.atmo = atmo; this.ring = ring;
         this.wonder = wonder; this.moon = moon; this.pU = pU; this.aU = aU; this.rU = rU;
-        // Build 213 W6: 卡面渲染器同样预热编译（这是 bench 里剩下的最后 1 个惰性 program）。
-        try { r.compile(sc, cam); r.getContext().finish(); } catch (e) {}
+        // Build 213 W6 + Build 217: 移动端跳过同步 compile+gl.finish()，防止 Android WebView GPU 看门狗阻塞
+        var _isMobOrb = !!(window._isMobileDevice || (typeof navigator !== 'undefined' && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '')));
+        if (!_isMobOrb) {
+          try { r.compile(sc, cam); r.getContext().finish(); } catch (e) {}
+        }
         this.ok = true;
         return true;
       } catch (e) {

@@ -23,6 +23,9 @@ Copy-Item (Join-Path $ProjectRoot "planet_studio.html") (Join-Path $AssetsDir "p
 Copy-Item (Join-Path $ProjectRoot "version.json") (Join-Path $AssetsDir "version.json") -Force -ErrorAction SilentlyContinue
 Copy-Item (Join-Path $ProjectRoot "icon-192.png") (Join-Path $AssetsDir "icon-192.png") -Force -ErrorAction SilentlyContinue
 Copy-Item (Join-Path $ProjectRoot "icon-512.png") (Join-Path $AssetsDir "icon-512.png") -Force -ErrorAction SilentlyContinue
+if (Test-Path (Join-Path $ProjectRoot "libs")) {
+    Copy-Item (Join-Path $ProjectRoot "libs") $AssetsDir -Recurse -Force
+}
 
 Write-Host "   >>> Assets synchronized: starfield.html, manifest.json, service-worker.js" -ForegroundColor Green
 

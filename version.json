@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.1",
-  "build": 216,
-  "updated_at": "2026-12-16T00:20:00+08:00",
+  "version": "3.0.0.2",
+  "build": 217,
+  "updated_at": "2026-12-16T09:20:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.1 (Build 216): 移动端黑屏紧急修复 + GPU 双级自愈看门狗",
-  "changelog": "1. 修复移动端 Mali/Adreno WebView 上 RGBA16F(HalfFloatType) FBO 线性采样静默全黑问题：移动端 FBO 统一改用 UnsignedByteType 并校验全部三个 RenderTarget 的 FRAMEBUFFER_COMPLETE；\n2. 移动端跳过 init/GLB 回调中的同步 compile+gl.finish()，避免 Android WebView GPU 看门狗超时触发 webglcontextlost 黑屏；\n3. 为 StarfieldGPURendererV3.renderFrame 补全顶层 try/catch、contextLost 隐藏画布与第 18/36 帧双级黑屏自愈看门狗（Bloom FBO -> 直出 3D -> 2D 兜底），彻底杜绝永久黑屏。",
+  "title": "Starfield v3.0.0.2 (Build 217): 遗留 P0/P1 缺陷全量清零（WebGL 上下文恢复 + 事件链 + 地表安全 + 安卓资产同步）",
+  "changelog": "1. 修复 WebGL 上下文恢复（切后台/锁屏）后 12 个场景对象池未清空与旧 FBO 未释放导致全 3D 实体消失的高危缺陷；\n2. 修复 30 条事件链状态机：燃料改调 StarfieldFuelEngine.refuel、补全负星尘扣除、解锁 30 个 hiddenEnding 羁绊结局判定并同步选项胶囊副标题与终结结局提示；\n3. 修复地表 3D 模式：Android 返回键优先退出地表、WebGL 初始化与 contextlost 兜底、异步 GLB 回调防竞态守卫与横竖屏 resize 监听；\n4. 补全 CardOrbGL 移动端跳过阻塞式 compile+gl.finish() 与旧渲染器释放；接通五阵型剩余两项加成（needle 共振门宽容 +20%、phoenix 星尘 +18%）；\n5. 同步 android/app/src/main/assets/（解决本地打包锁死 Build 205 风险）、补全 MainActivity OTA 异常回滚与 build_apk.ps1 的 libs/ 同步。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 216 (v3.0.0.1): emergency mobile black-screen fix with UnsignedByteType mobile FBO, non-blocking shader compile, and two-stage black-frame self-healing watchdog",
-  "timestamp": "2026-12-15T16:20:00Z"
+  "description": "Build 217 (v3.0.0.2): clear remaining P0/P1 defects (WebGL context-restore pool reset, anomaly chain logic, surface safety, CardOrbGL mobile fix, formation tactics wiring, Android assets sync & OTA rollback)",
+  "timestamp": "2026-12-16T01:20:00Z"
 }
