@@ -24,12 +24,100 @@
   };
   var DEFAULT_ENV = { label: '原始生态', preset: 'archipelago', trees: 1600, buildings: 0, kind: 'rock', sky: 0x0e1a24, fog: 0x1c2c38 };
 
-  var oceanMesh = null, oceanBase = null, dockGroup = null;
+  var oceanMesh = null, oceanBase = null, oceanInvLen = null, dockGroup = null;
   var crystalGroup = null, crystalBase = null, crystalNodes = [], crystalBeams = [];
   var cityLandmark = null, dockBase = null, dockNormal = null;
+  var skyMat = null;
   var active = false, renderer = null, scene = null, camera = null,
       planet = null, cityGroup = null, raf = 0, t0 = 0,
       container = null, titleEl = null, curEnv = null;
+  var autoTh = 0, userTh = 0, userPhi = 1.12,
+      targetUserTh = 0, targetUserPhi = 1.12,
+      velTh = 0, velPhi = 0, bankRoll = 0,
+      lastT = 0, dragging = false, dragMoved = false, dragX = 0, dragY = 0,
+      boundCv = null, handlers = null, contextLostHandler = null,
+      frameCount = 0, isMobile = false;
+
+  /* 帧循环复用临时向量，避免每帧分配 THREE.Vector3 触发 GC */
+  var _vPos = null, _vAhead = null, _vUp = null, _vFwd = null, _vRight = null;
+  function ensureScratch() {
+    if (!_vPos && typeof THREE !== 'undefined') {
+      _vPos = new THREE.Vector3();
+      _vAhead = new THREE.Vector3();
+      _vUp = new THREE.Vector3();
+      _vFwd = new THREE.Vector3();
+      _vRight = new THREE.Vector3();
+    }
+  }
+
+  function detectMobile() {
+    return (typeof window !== 'undefined' && (
+      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+      /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')
+    ));
+  }
+
+  var MAT_TEX_KEYS = [
+    'map', 'lightMap', 'bumpMap', 'normalMap', 'specularMap', 'envMap',
+    'alphaMap', 'aoMap', 'displacementMap', 'emissiveMap', 'gradientMap',
+    'metalnessMap', 'roughnessMap', 'clearcoatMap', 'clearcoatNormalMap',
+    'clearcoatRoughnessMap'
+  ];
+
+  function markSharedResource(res) {
+    if (!res) return;
+    res.userData = res.userData || {};
+    res.userData.__sfSharedGLB = true;
+  }
+
+  function isSharedResource(res) {
+    return !!(res && res.userData && (res.userData.__sfSharedGLB || res.userData.shared));
+  }
+
+  function disposeMaterial(mat, disposedMats, disposedTexs) {
+    if (!mat || isSharedResource(mat) || disposedMats.has(mat)) return;
+    disposedMats.add(mat);
+    for (var ti = 0; ti < MAT_TEX_KEYS.length; ti++) {
+      var tex = mat[MAT_TEX_KEYS[ti]];
+      if (tex && typeof tex.dispose === 'function' && !isSharedResource(tex) && !disposedTexs.has(tex)) {
+        disposedTexs.add(tex);
+        try { tex.dispose(); } catch (_) {}
+      }
+    }
+    if (mat.userData && mat.userData.causticShader) {
+      mat.userData.causticShader = null;
+    }
+    if (typeof mat.dispose === 'function') {
+      try { mat.dispose(); } catch (_) {}
+    }
+  }
+
+  function disposeScene(rootScene) {
+    if (!rootScene) return;
+    var disposedGeos = new Set();
+    var disposedMats = new Set();
+    var disposedTexs = new Set();
+    rootScene.traverse(function (obj) {
+      if (obj.geometry && typeof obj.geometry.dispose === 'function') {
+        if (!isSharedResource(obj.geometry) && !disposedGeos.has(obj.geometry)) {
+          disposedGeos.add(obj.geometry);
+          try { obj.geometry.dispose(); } catch (_) {}
+        }
+      }
+      if (obj.material) {
+        if (Array.isArray(obj.material)) {
+          for (var mi = 0; mi < obj.material.length; mi++) {
+            disposeMaterial(obj.material[mi], disposedMats, disposedTexs);
+          }
+        } else {
+          disposeMaterial(obj.material, disposedMats, disposedTexs);
+        }
+      }
+    });
+    while (rootScene.children && rootScene.children.length > 0) {
+      rootScene.remove(rootScene.children[0]);
+    }
+  }
 
   /* GLB 缓存与空闲期预编译，消除切入地表时的 atob 与 parse 帧骤降 */
   var _glbCache = {};
@@ -94,10 +182,15 @@
     var metalCap = opt.metal !== undefined ? opt.metal : 0.38;
     var emis = opt.emis !== undefined ? opt.emis : 1.4;
     root.traverse(function (o) {
+      if (o.geometry) markSharedResource(o.geometry);
       if (!o.isMesh || !o.material) return;
       var mats = Array.isArray(o.material) ? o.material : [o.material];
       for (var i = 0; i < mats.length; i++) {
         var m = mats[i];
+        markSharedResource(m);
+        for (var ti = 0; ti < MAT_TEX_KEYS.length; ti++) {
+          if (m[MAT_TEX_KEYS[ti]]) markSharedResource(m[MAT_TEX_KEYS[ti]]);
+        }
         /* 一个材质被多个网格共用，这里必须去重：
            convertLinearToSRGB 不是幂等操作，重复 N 次颜色会被推到纯白。 */
         if (m.__sfFixed) continue;
@@ -116,67 +209,108 @@
 
   function buildCity(env, R, rng, landVertices) {
     var group = new THREE.Group();
+    var count = env.buildings | 0;
+    if (count <= 0) return group;
+
+    /* 用 InstancedMesh 将同类建筑合批为单次 Draw Call + 单份 Geometry/Material，
+       大幅降低移动端显存占用与切换场景时的释放开销。 */
+    var geo, mat;
+    if (env.kind === 'tower') {
+      geo = new THREE.BoxGeometry(1, 1, 1);
+      mat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.6, metalness: 0.35,
+        emissive: new THREE.Color().setHSL(0.55, 0.7, 0.10), flatShading: true
+      });
+    } else if (env.kind === 'crystal') {
+      geo = new THREE.OctahedronGeometry(1, 0);
+      mat = new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color().setHSL(0.54, 0.85, 0.6),
+        roughness: 0.06, metalness: 0.1, clearcoat: 1,
+        emissive: new THREE.Color().setHSL(0.54, 0.9, 0.24), flatShading: true
+      });
+    } else if (env.kind === 'cyst') {
+      geo = new THREE.SphereGeometry(1, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.6);
+      mat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color().setHSL(0.9, 0.7, 0.32),
+        roughness: 0.5, emissive: new THREE.Color().setHSL(0.92, 0.8, 0.08), flatShading: true
+      });
+    } else { /* rock / ruin */
+      geo = new THREE.DodecahedronGeometry(0.6, 0);
+      mat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color().setHSL(0.08, 0.2, 0.26),
+        roughness: 0.95, flatShading: true
+      });
+    }
+
+    var inst = new THREE.InstancedMesh(geo, mat, count);
     var up = new THREE.Vector3(0, 1, 0);
+    var n = new THREE.Vector3();
+    var pos = new THREE.Vector3();
+    var quat = new THREE.Quaternion();
+    var scl = new THREE.Vector3();
+    var mtx = new THREE.Matrix4();
+    var col = new THREE.Color();
+    var usePerColor = (env.kind === 'tower' && typeof inst.setColorAt === 'function');
+
     /* 用地形实际顶点，建筑才立在地上；固定 R+4.2 会浮空或埋进山里 */
     var spots = (landVertices && landVertices.length) ? landVertices : null;
-    function spotFor() {
-      if (!spots) return null;
-      return spots[Math.floor(rng() * spots.length)];
-    }
-    for (var i = 0; i < env.buildings; i++) {
+    for (var i = 0; i < count; i++) {
       var u = rng() * Math.PI * 2, v = Math.acos(2 * rng() - 1);
-      var n = new THREE.Vector3(Math.sin(v) * Math.cos(u), Math.cos(v), Math.sin(v) * Math.sin(u));
-      var g, m;
+      n.set(Math.sin(v) * Math.cos(u), Math.cos(v), Math.sin(v) * Math.sin(u));
+      var sp = spots ? spots[Math.floor(rng() * spots.length)] : null;
+
       if (env.kind === 'tower') {
         var h = 1.5 + rng() * 5.5, w = 0.5 + rng() * 0.7;
-        g = new THREE.BoxGeometry(w, h, w);
-        m = new THREE.MeshStandardMaterial({
-          color: new THREE.Color().setHSL(0.58, 0.18, 0.30 + rng() * 0.2),
-          roughness: 0.6, metalness: 0.35,
-          emissive: new THREE.Color().setHSL(0.55, 0.7, 0.10), flatShading: true
-        });
+        scl.set(w, h, w);
+        if (sp) {
+          pos.copy(sp.pos);
+          n.copy(sp.pos).normalize();
+        } else {
+          pos.copy(n).multiplyScalar(R + 4.2);
+        }
+        if (usePerColor) {
+          col.setHSL(0.58, 0.18, 0.30 + rng() * 0.2);
+          inst.setColorAt(i, col);
+        }
       } else if (env.kind === 'crystal') {
         var hh = 2 + rng() * 5;
-        g = new THREE.OctahedronGeometry(1, 0);
-        m = new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color().setHSL(0.54, 0.85, 0.6),
-          roughness: 0.06, metalness: 0.1, clearcoat: 1,
-          emissive: new THREE.Color().setHSL(0.54, 0.9, 0.24), flatShading: true
-        });
-        var mesh0 = new THREE.Mesh(g, m);
-        mesh0.scale.set(0.8 + rng() * 0.6, hh, 0.8 + rng() * 0.6);
-        var sp0 = spotFor();
-        mesh0.position.copy(sp0 ? sp0.pos : n.clone().multiplyScalar(R + hh * 0.4 + 4));
-        mesh0.quaternion.setFromUnitVectors(up, n);
-        group.add(mesh0);
-        continue;
+        scl.set(0.8 + rng() * 0.6, hh, 0.8 + rng() * 0.6);
+        if (sp) {
+          pos.copy(sp.pos);
+          n.copy(sp.pos).normalize();
+        } else {
+          pos.copy(n).multiplyScalar(R + hh * 0.4 + 4);
+        }
       } else if (env.kind === 'cyst') {
         var cr = 0.8 + rng() * 1.4;
-        g = new THREE.SphereGeometry(cr, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.6);
-        m = new THREE.MeshStandardMaterial({
-          color: new THREE.Color().setHSL(0.9, 0.7, 0.32),
-          roughness: 0.5, emissive: new THREE.Color().setHSL(0.92, 0.8, 0.08), flatShading: true
-        });
-        var cm = new THREE.Mesh(g, m);
-        var spc = spotFor();
-        cm.position.copy(spc ? spc.pos : n.clone().multiplyScalar(R + 4.4));
-        cm.quaternion.setFromUnitVectors(up, n);
-        group.add(cm);
-        continue;
+        scl.set(cr, cr, cr);
+        if (sp) {
+          pos.copy(sp.pos);
+          n.copy(sp.pos).normalize();
+        } else {
+          pos.copy(n).multiplyScalar(R + 4.4);
+        }
       } else { /* rock / ruin */
         var rh = 0.8 + rng() * 2.4;
-        g = new THREE.DodecahedronGeometry(rh * 0.6, 0);
-        m = new THREE.MeshStandardMaterial({
-          color: new THREE.Color().setHSL(0.08, 0.2, 0.26),
-          roughness: 0.95, flatShading: true
-        });
+        scl.set(rh, rh, rh);
+        if (sp) {
+          pos.copy(sp.pos);
+          n.copy(sp.pos).normalize();
+        } else {
+          pos.copy(n).multiplyScalar(R + 4.2);
+        }
       }
-      var mesh = new THREE.Mesh(g, m);
-      var sp = spotFor();
-      mesh.position.copy(sp ? sp.pos : n.clone().multiplyScalar(R + 4.2));
-      mesh.quaternion.setFromUnitVectors(up, n);
-      group.add(mesh);
+
+      quat.setFromUnitVectors(up, n);
+      mtx.compose(pos, quat, scl);
+      inst.setMatrixAt(i, mtx);
     }
+
+    inst.instanceMatrix.needsUpdate = true;
+    if (usePerColor && inst.instanceColor) inst.instanceColor.needsUpdate = true;
+    inst.frustumCulled = false;
+    group.add(inst);
     return group;
   }
 
@@ -203,6 +337,7 @@
       down: function (e) {
         dragging = true; dragMoved = false;
         dragX = e.clientX; dragY = e.clientY;
+        velTh = 0; velPhi = 0;
         if (boundCv.setPointerCapture) { try { boundCv.setPointerCapture(e.pointerId); } catch (err) {} }
       },
       move: function (e) {
@@ -210,10 +345,15 @@
         var dx = e.clientX - dragX, dy = e.clientY - dragY;
         dragX = e.clientX; dragY = e.clientY;
         if (Math.abs(dx) + Math.abs(dy) > 2) dragMoved = true;
-        userTh -= dx * 0.0045;
-        userPhi -= dy * 0.0030;
-        if (userPhi < 0.42) userPhi = 0.42;
-        if (userPhi > 2.55) userPhi = 2.55;
+        var dTh = -dx * 0.0045;
+        var dPhi = -dy * 0.0030;
+        targetUserTh += dTh;
+        targetUserPhi += dPhi;
+        if (targetUserPhi < 0.42) targetUserPhi = 0.42;
+        if (targetUserPhi > 2.55) targetUserPhi = 2.55;
+        /* 记录平滑角速度用于松手惯性滑行 */
+        velTh = velTh * 0.55 + dTh * 16.0 * 0.45;
+        velPhi = velPhi * 0.55 + dPhi * 16.0 * 0.45;
       },
       up: function () { dragging = false; }
     };
@@ -232,37 +372,87 @@
   function frame() {
     if (!active) return;
     raf = requestAnimationFrame(frame);
-    var t = (performance.now() - t0) / 1000;
+    frameCount++;
+    ensureScratch();
+
+    var now = performance.now();
+    var t = (now - t0) / 1000;
     var dt = Math.min(0.05, Math.max(0.001, t - lastT));
     lastT = t;
     var R = planet.cfg.radius;
+
     /* 下降过渡：前 2.4 秒从高空 60 降到 9，ease-out。
        直接进入会硬切，没有"穿过大气层"的感觉。 */
-    var sinceEnter = (performance.now() - t0) / 1000;
-    var dp = Math.min(1, sinceEnter / 2.4);
+    var dp = Math.min(1, t / 2.4);
     var ease = 1 - Math.pow(1 - dp, 3);
     var alt = 60 - (60 - 9.0) * ease;
-    if (!dragging && dp >= 1) autoTh += dt * 0.055;
+
+    /* 松手后的惯性阻尼滑行 + 帧率无关指数平滑 */
+    if (!dragging) {
+      if (dp >= 1) autoTh += dt * 0.055;
+      if (Math.abs(velTh) > 0.0005 || Math.abs(velPhi) > 0.0005) {
+        targetUserTh += velTh * dt;
+        targetUserPhi += velPhi * dt;
+        if (targetUserPhi < 0.42) { targetUserPhi = 0.42; velPhi = 0; }
+        if (targetUserPhi > 2.55) { targetUserPhi = 2.55; velPhi = 0; }
+        var coastDecay = Math.exp(-dt * 4.5);
+        velTh *= coastDecay;
+        velPhi *= coastDecay;
+      } else {
+        velTh = 0;
+        velPhi = 0;
+      }
+    }
+
+    var camDamp = 1 - Math.exp(-dt * 8.5);
+    var prevUserTh = userTh;
+    userTh += (targetUserTh - userTh) * camDamp;
+    userPhi += (targetUserPhi - userPhi) * camDamp;
+    var turnRate = (userTh - prevUserTh) / dt;
+    var targetRoll = Math.max(-0.075, Math.min(0.075, -turnRate * 0.14));
+    bankRoll += (targetRoll - bankRoll) * (1 - Math.exp(-dt * 6.0));
+
     var th = autoTh + userTh, ph = userPhi;
 
-    /* 相机贴球面低空前进，up 取球面法线。
-       视线指向「前方的地表」而不是同高度的水平线，
-       否则上 2/3 屏幕是空的，地形全挤在底部一条。 */
-    var pos = sph(th, ph, R + alt);
-    var ahead = sph(th + 0.16, ph, R * 0.985);
-    camera.position.copy(pos);
-    camera.up.copy(pos).normalize();
-    camera.lookAt(ahead);
+    /* 相机贴球面低空前进，up 取球面法线并叠加轻微飞行压坡。
+       降轨阶段视线从俯瞰星球平滑过渡到贴地前视地平线。 */
+    sph(th, ph, R + alt, _vPos);
+    var lookRadius = R * (0.94 + 0.045 * ease);
+    sph(th + 0.16, ph, lookRadius, _vAhead);
+    camera.position.copy(_vPos);
+    _vUp.copy(_vPos).normalize();
+    if (Math.abs(bankRoll) > 0.0004) {
+      _vFwd.subVectors(_vAhead, _vPos).normalize();
+      _vRight.crossVectors(_vFwd, _vUp).normalize();
+      _vUp.addScaledVector(_vRight, bankRoll).normalize();
+    }
+    camera.up.copy(_vUp);
+    camera.lookAt(_vAhead);
 
-    if (oceanMesh && oceanBase) {
+    /* 随降轨高度动态平滑雾距：高空通透看清地貌，贴地时地平线薄雾更柔美 */
+    if (scene && scene.fog) {
+      scene.fog.near = 36 + (1 - ease) * 32;
+      scene.fog.far = 185 + (1 - ease) * 85;
+    }
+    if (skyMat && skyMat.uniforms && skyMat.uniforms.uTime) {
+      skyMat.uniforms.uTime.value = t;
+    }
+
+    /* 海洋顶点波浪：预存 invLen 省去每帧数千次 Math.sqrt，直写 TypedArray；
+       移动端降频到隔帧 30Hz（shader 焦散仍保持 60Hz），稳住移动端帧率。 */
+    if (oceanMesh && oceanBase && oceanInvLen && (!isMobile || (frameCount & 1) === 0)) {
       var op = oceanMesh.geometry.attributes.position;
-      for (var oi = 0; oi < op.count; oi++) {
-        var bx = oceanBase[oi * 3], by = oceanBase[oi * 3 + 1], bz = oceanBase[oi * 3 + 2];
-        var w = Math.sin(t * 1.7 + bx * 0.32 + bz * 0.26) * 0.42
-              + Math.sin(t * 2.6 + by * 0.4) * 0.18;
-        var len = Math.sqrt(bx * bx + by * by + bz * bz) || 1;
-        var sc = (len + w) / len;
-        op.setXYZ(oi, bx * sc, by * sc, bz * sc);
+      var arr = op.array;
+      var count = op.count;
+      var t1 = t * 1.7, t2 = t * 2.6;
+      for (var oi = 0, o3 = 0; oi < count; oi++, o3 += 3) {
+        var bx = oceanBase[o3], by = oceanBase[o3 + 1], bz = oceanBase[o3 + 2];
+        var w = Math.sin(t1 + bx * 0.32 + bz * 0.26) * 0.42
+              + Math.sin(t2 + by * 0.4) * 0.18;
+        var sc = 1 + w * oceanInvLen[oi];
+        arr[o3] = bx * sc;
+        arr[o3 + 1] = by * sc;
+        arr[o3 + 2] = bz * sc;
       }
       op.needsUpdate = true;
     }
@@ -286,7 +476,7 @@
       var cs = oceanMesh.material.userData.causticShader;
       if (cs && cs.uniforms && cs.uniforms.uCausticTime) cs.uniforms.uCausticTime.value = t;
     }
-    if (planet) planet.update(t, 1 / 60);
+    if (planet) planet.update(t, dt);
     renderer.render(scene, camera);
   }
 
@@ -318,27 +508,35 @@
       var hue = opts.hue || 200;
 
       makeUI();
+      isMobile = detectMobile();
+      var dprCap = isMobile ? 1.5 : 2;
       var mySession = (window.__sfSurfaceSession = (window.__sfSurfaceSession || 0) + 1);
       var cv = container.querySelector('#sf-surface-canvas');
       try {
-        renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
+        renderer = new THREE.WebGLRenderer({
+          canvas: cv,
+          antialias: !isMobile,
+          alpha: false,
+          powerPreference: 'high-performance'
+        });
       } catch (eGl) {
         if (window.console) console.warn('[SFSurface] WebGLRenderer init failed:', eGl);
         removeUI();
         return false;
       }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
       renderer.setSize(window.innerWidth, window.innerHeight, false);
+      contextLostHandler = function (ev) {
+        ev.preventDefault();
+        if (active) window.SFSurface.exit();
+      };
       try {
-        cv.addEventListener('webglcontextlost', function (ev) {
-          ev.preventDefault();
-          if (active) window.SFSurface.exit();
-        }, false);
+        cv.addEventListener('webglcontextlost', contextLostHandler, false);
       } catch (_) {}
       var _onSurfResize = function () {
         if (!active || !renderer || !camera) return;
         var rw = Math.max(1, window.innerWidth), rh = Math.max(1, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
         renderer.setSize(rw, rh, false);
         camera.aspect = rw / rh;
         camera.updateProjectionMatrix();
@@ -348,20 +546,23 @@
 
       scene = new THREE.Scene();
 
-      /* Build 213 W2: 天空穹顶 —— 晨昏地平线渐变 + 高空星辰，替代原来的静态纯色背景。
-         地平线一侧混入 fog 色（暖），天顶压暗，高空按 hash 撒星点；
+      /* Build 213 W2 + 地平线大气升级：天空穹顶 —— 晨昏地平线渐变 + 太阳散射辉光 + 微烁星辰。
          球半径 400 远大于相机所处的 R+9..R+60，保证相机始终在球内。 */
       (function () {
-        var skyGeo = new THREE.SphereGeometry(400, 32, 24);
-        var skyMat = new THREE.ShaderMaterial({
+        var skyGeo = new THREE.SphereGeometry(400, isMobile ? 24 : 32, isMobile ? 16 : 24);
+        var sunDir = new THREE.Vector3(-70, 90, 60).normalize();
+        skyMat = new THREE.ShaderMaterial({
           side: THREE.BackSide,
           depthWrite: false,
           fog: false,
           uniforms: {
-            uHorizon: { value: new THREE.Color(env.sky).offsetHSL(0, 0.02, 0.12) },
-            uZenith: { value: new THREE.Color(env.sky).multiplyScalar(0.42) },
+            uHorizon: { value: new THREE.Color(env.sky).offsetHSL(0, 0.04, 0.14) },
+            uZenith: { value: new THREE.Color(env.sky).multiplyScalar(0.38) },
             uFog: { value: new THREE.Color(env.fog) },
-            uStars: { value: 0.55 }
+            uSunDir: { value: sunDir },
+            uSunCol: { value: new THREE.Color(0xffdcb8) },
+            uStars: { value: 0.58 },
+            uTime: { value: 0 }
           },
           vertexShader: [
             'varying vec3 vDir;',
@@ -374,18 +575,29 @@
             'uniform vec3 uHorizon;',
             'uniform vec3 uZenith;',
             'uniform vec3 uFog;',
+            'uniform vec3 uSunDir;',
+            'uniform vec3 uSunCol;',
             'uniform float uStars;',
+            'uniform float uTime;',
             'varying vec3 vDir;',
             'float skyHash(vec3 p) {',
             '  return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453);',
             '}',
             'void main() {',
-            '  float h = clamp(vDir.y * 0.5 + 0.5, 0.0, 1.0);',
-            '  vec3 col = mix(uFog, uHorizon, smoothstep(0.40, 0.52, h));',
+            '  vec3 d = normalize(vDir);',
+            '  float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);',
+            '  vec3 col = mix(uFog, uHorizon, smoothstep(0.38, 0.52, h));',
             '  col = mix(col, uZenith, smoothstep(0.52, 0.94, h));',
-            '  vec3 q = floor(vDir * 220.0);',
-            '  float star = step(0.9986, skyHash(q));',
-            '  col += vec3(0.88, 0.94, 1.0) * star * smoothstep(0.62, 0.88, h) * uStars;',
+            '  float horizonBand = exp(-abs(d.y) * 5.2);',
+            '  col = mix(col, uHorizon * 1.18 + uFog * 0.22, horizonBand * 0.42);',
+            '  float sunAmt = max(dot(d, uSunDir), 0.0);',
+            '  float sunGlow = pow(sunAmt, 7.0) * 0.24 + pow(sunAmt, 42.0) * 0.35;',
+            '  col += uSunCol * sunGlow * (0.45 + 0.55 * horizonBand);',
+            '  vec3 q = floor(d * 220.0);',
+            '  float sh = skyHash(q);',
+            '  float star = step(0.9985, sh);',
+            '  float twinkle = 0.72 + 0.28 * sin(uTime * (1.8 + sh * 3.0) + sh * 62.8);',
+            '  col += vec3(0.88, 0.94, 1.0) * star * twinkle * smoothstep(0.60, 0.88, h) * uStars;',
             '  gl_FragColor = vec4(col, 1.0);',
             '}'
           ].join('\n')
@@ -426,23 +638,32 @@
         oceanMesh.material.metalness = 0.45;
         oceanMesh.material.clearcoat = 1.0;
         oceanMesh.material.opacity = 0.92;
-        /* Build 213 W2: 海岸焦散（复用 W1 在 PLANET_FRAG 验证过的 caustic 公式）。
+        /* Build 213 W2 + 海岸菲涅尔氛围：双层动态焦散 + 掠射角天光反射。
            用 onBeforeCompile 注入，不重建材质、不改地形生成链。
            注意：下面所有 \n 都必须是 JS 转义序列，不能写成真实换行（上一版就死在这里）。 */
-        (function (mat) {
+        (function (mat, fogHex) {
+          var sheenCol = new THREE.Color(fogHex).offsetHSL(0, 0.06, 0.22);
           mat.onBeforeCompile = function (shader) {
             shader.uniforms.uCausticTime = { value: 0 };
+            shader.uniforms.uShoreSheen = { value: sheenCol };
             shader.vertexShader = shader.vertexShader
-              .replace('#include <common>', '#include <common>\nvarying vec3 vCausticWorld;')
-              .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvCausticWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+              .replace('#include <common>', '#include <common>\nvarying vec3 vCausticWorld;\nvarying vec3 vOceanNormalW;')
+              .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvCausticWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvOceanNormalW = normalize(mat3(modelMatrix) * objectNormal);');
             shader.fragmentShader = shader.fragmentShader
-              .replace('#include <common>', '#include <common>\nuniform float uCausticTime;\nvarying vec3 vCausticWorld;')
-              .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nfloat cWave = sin(vCausticWorld.x * 26.0 + uCausticTime * 1.6) * sin(vCausticWorld.z * 24.0 - uCausticTime * 1.25);\nfloat cCaustic = pow(max(0.0, cWave), 3.0);\ngl_FragColor.rgb += vec3(0.34, 0.58, 0.74) * cCaustic * 0.38;');
+              .replace('#include <common>', '#include <common>\nuniform float uCausticTime;\nuniform vec3 uShoreSheen;\nvarying vec3 vCausticWorld;\nvarying vec3 vOceanNormalW;')
+              .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nfloat cWave1 = sin(vCausticWorld.x * 26.0 + uCausticTime * 1.6) * sin(vCausticWorld.z * 24.0 - uCausticTime * 1.25);\nfloat cWave2 = sin((vCausticWorld.x + vCausticWorld.y) * 18.0 - uCausticTime * 1.1) * cos(vCausticWorld.z * 19.0 + uCausticTime * 0.95);\nfloat cCaustic = pow(max(0.0, cWave1), 3.0) + pow(max(0.0, cWave2), 4.0) * 0.45;\nvec3 viewW = normalize(cameraPosition - vCausticWorld);\nfloat fresnel = pow(1.0 - max(dot(normalize(vOceanNormalW), viewW), 0.0), 3.2);\ngl_FragColor.rgb += vec3(0.34, 0.58, 0.74) * cCaustic * 0.36 + uShoreSheen * fresnel * 0.34;');
             mat.userData.causticShader = shader;
           };
           mat.needsUpdate = true;
-        })(oceanMesh.material);
+        })(oceanMesh.material, env.fog);
         oceanBase = oceanMesh.geometry.attributes.position.array.slice(0);
+        var oCount = oceanMesh.geometry.attributes.position.count;
+        oceanInvLen = new Float32Array(oCount);
+        for (var ii = 0, i3 = 0; ii < oCount; ii++, i3 += 3) {
+          var ox = oceanBase[i3], oy = oceanBase[i3 + 1], oz = oceanBase[i3 + 2];
+          var olen = Math.sqrt(ox * ox + oy * oy + oz * oz);
+          oceanInvLen[ii] = olen > 1e-6 ? (1 / olen) : 1;
+        }
       }
       if (planet.atmosphereMesh) planet.atmosphereMesh.visible = false;
 
@@ -453,7 +674,7 @@
       /* 发达城市：sand3d 建筑群地标（使用预编译缓存） */
       if (manif === 'cyber_metropolis' && window.__cityGLB) {
         getParsedGLB('city', window.__cityGLB, { metal: 0.34, emis: 1.0 }, function (y) {
-          if (!y) return;
+          if (!y || !active || !scene || !planet || mySession !== window.__sfSurfaceSession) return;
           y.scale.setScalar(72);
           var dir = sph(0.16, 1.18, 1).normalize();
           var R0 = planet.cfg.radius;
@@ -478,7 +699,7 @@
       /* 灾变废墟：sand3d 断裂纪念碑（使用预编译缓存） */
       if (manif === 'shattered_cataclysm' && window.__monumentGLB) {
         getParsedGLB('monument', window.__monumentGLB, { metal: 0.22, emis: 1.0 }, function (m) {
-          if (!m) return;
+          if (!m || !active || !scene || !planet || mySession !== window.__sfSurfaceSession) return;
           m.scale.setScalar(150);
           var mp = sph(0.16, 1.12, 36 + 3);
           m.position.copy(mp);
@@ -568,7 +789,10 @@
 
       if (window.SFAmbience) window.SFAmbience.start(manif);
       active = true;
-      autoTh = 0; userTh = 0; userPhi = 1.12; lastT = 0; dragging = false;
+      autoTh = 0; userTh = 0; userPhi = 1.12;
+      targetUserTh = 0; targetUserPhi = 1.12;
+      velTh = 0; velPhi = 0; bankRoll = 0;
+      lastT = 0; frameCount = 0; dragging = false; dragMoved = false;
       t0 = performance.now();
       if (typeof currentMode !== 'undefined') { try { currentMode = 'surface'; } catch (e) {} }
       window.currentMode = 'surface';
@@ -587,19 +811,39 @@
         window.__sfSurfaceResize = null;
       }
       cancelAnimationFrame(raf);
+      raf = 0;
+
+      /* 彻底释放 scene 内所有非 GLB 缓存共享的 BufferGeometry、Material 与 Texture，
+         防止多次进出地表在移动端累积 GPU 显存泄漏，同时保护 _glbCache 原型。 */
+      if (scene) {
+        disposeScene(scene);
+      }
       if (renderer) {
-        try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {}
+        try {
+          if (renderer.renderLists && typeof renderer.renderLists.dispose === 'function') {
+            renderer.renderLists.dispose();
+          }
+          renderer.dispose();
+          renderer.forceContextLoss();
+        } catch (e) {}
       }
-      if (boundCv && handlers) {
-        boundCv.removeEventListener('pointerdown', handlers.down);
-        boundCv.removeEventListener('pointermove', handlers.move);
-        boundCv.removeEventListener('pointerup', handlers.up);
-        boundCv.removeEventListener('pointercancel', handlers.up);
+      if (boundCv) {
+        if (handlers) {
+          boundCv.removeEventListener('pointerdown', handlers.down);
+          boundCv.removeEventListener('pointermove', handlers.move);
+          boundCv.removeEventListener('pointerup', handlers.up);
+          boundCv.removeEventListener('pointercancel', handlers.up);
+        }
+        if (contextLostHandler) {
+          boundCv.removeEventListener('webglcontextlost', contextLostHandler, false);
+        }
       }
-      boundCv = null; handlers = null;
-      oceanMesh = null; oceanBase = null; dockGroup = null;
+      boundCv = null; handlers = null; contextLostHandler = null;
+      oceanMesh = null; oceanBase = null; oceanInvLen = null; dockGroup = null;
+      cityLandmark = null; dockBase = null; dockNormal = null; skyMat = null;
       crystalGroup = null; crystalBase = null; crystalNodes = []; crystalBeams = [];
       renderer = null; scene = null; camera = null; planet = null; cityGroup = null;
+      curEnv = null; titleEl = null;
       removeUI();
       if (typeof currentMode !== 'undefined') { try { currentMode = 'cruise'; } catch (e) {} }
       window.currentMode = 'cruise';

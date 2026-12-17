@@ -81,10 +81,10 @@
     '  float n1 = fbm4(gal * uNoiseScale + vec3(0.0, 0.0, uTime * 0.002));',
     '  float n2 = fbm4(gal * (uNoiseScale * 2.3) - vec3(2.1, 1.4, 0.0));',
     '  float dust = smoothstep(0.40, 0.72, fbm4(gal * 9.5 + 3.1));',
-    '  vec3 col = uSkyTint * 0.42;',
-    '  col += uNebulaA * band * n1 * 0.28;',
-    '  col += uNebulaB * pow(band, 1.7) * smoothstep(0.35, 0.82, n2) * 0.24;',
-    '  col *= (1.0 - dust * band * uDustK);',
+    '  vec3 col = uSkyTint * 0.58 + vec3(0.008, 0.012, 0.022);',
+    '  col += uNebulaA * band * (0.24 + n1 * 0.46) * 0.52;',
+    '  col += uNebulaB * pow(band, 1.55) * smoothstep(0.30, 0.80, n2) * 0.42;',
+    '  col *= (1.0 - dust * band * uDustK * 0.78);',
     '  gl_FragColor = vec4(max(col * uSkyBright, vec3(0.0)), 1.0);',
     '}'
   ].join('\n');
@@ -291,14 +291,14 @@
     '  float spec = pow(NdotH, shininess) * specMask * smoothstep(-0.04, 0.25, NdotL) * (1.0 - clouds * 0.82);',
     '  float broadSheen = isOcean ? pow(NdotH, 18.0) * 0.28 * smoothstep(0.0, 0.3, NdotL) : 0.0;',
     '  vec3 sunTint = mix(vec3(1.0, 0.97, 0.92), vec3(1.0, 0.54, 0.26), twilight * 0.65);',
-    '  // Build 213 W1-c: 51/70 组 day_night_ratio < 2.4 且在各类型上均匀分布，说明是暗面环境光偏高；压暗环境项让明暗层次出来。',
-    '  vec3 lit = albedo * (vec3(0.009, 0.013, 0.022) * ((uStyle > 3.5 && uStyle < 4.5) ? 0.25 : 1.0) + sunTint * day * 1.18 * (1.0 - shadowCloud * 0.52));',
-    '  lit += sunTint * (spec * 1.45 + broadSheen);',
+    '  // Build 213 W1-c + Build 218: 保持清晰昼夜比同时避免暗面死黑，微提大气边缘通透度',
+    '  vec3 lit = albedo * (vec3(0.016, 0.022, 0.036) * ((uStyle > 3.5 && uStyle < 4.5) ? 0.35 : 1.0) + sunTint * day * 1.22 * (1.0 - shadowCloud * 0.48));',
+    '  lit += sunTint * (spec * 1.48 + broadSheen);',
     '  vec3 cloudColor = mix(vec3(0.95, 0.98, 1.0), vec3(1.0, 0.62, 0.38), twilight * 0.72);',
-    '  float cloudLit = smoothstep(-0.18, 0.28, rawSun) * 1.12 + 0.02;',
-    '  lit = mix(lit, cloudColor * cloudLit, clouds * 0.88);',
-    '  float fresnel = pow(1.0 - max(0.0, dot(Nw, V)), 3.6);',
-    '  vec3 atmoRim = mix(uColAtmo, vec3(1.0, 0.58, 0.32), twilight * 0.55) * fresnel * (((uStyle > 3.5 && uStyle < 5.5) ? 0.045 : 0.16) + 0.92 * smoothstep(-0.28, 0.55, rawSun));',
+    '  float cloudLit = smoothstep(-0.18, 0.28, rawSun) * 1.14 + 0.03;',
+    '  lit = mix(lit, cloudColor * cloudLit, clouds * 0.86);',
+    '  float fresnel = pow(1.0 - max(0.0, dot(Nw, V)), 3.4);',
+    '  vec3 atmoRim = mix(uColAtmo, vec3(1.0, 0.58, 0.32), twilight * 0.55) * fresnel * (((uStyle > 3.5 && uStyle < 5.5) ? 0.065 : 0.20) + 1.02 * smoothstep(-0.28, 0.55, rawSun));',
     '  vec3 finalCol = lit + emissive + atmoRim;',
     '  gl_FragColor = vec4(max(finalCol, vec3(0.0)), uFade);',
     '}'
@@ -329,7 +329,8 @@
     '  if (d > 0.5) discard;',
     '  float a = (1.0 - smoothstep(0.02, 0.5, d)) * (1.0 - vAge * 0.88) * uOpacity;',
     '  if (a < 0.004) discard;',
-    '  gl_FragColor = vec4(uColor * a, a);',
+    '  float core = exp(-d * d * 24.0) * 0.55;',
+    '  gl_FragColor = vec4(uColor * (a + core * a), clamp(a, 0.0, 1.0));',
     '}'
   ].join('\n');
 
@@ -363,7 +364,7 @@
     '  float mie = pow(max(0.0, dot(-V, L)), 6.0) * 0.45;',
     '  vec3 col = mix(uColAtmo, vec3(1.0, 0.60, 0.34), sunset * 0.48);',
     '  float alpha = limb * (sunSide + mie) * uIntensity;',
-    '  gl_FragColor = vec4(col * alpha * 1.45, clamp(alpha, 0.0, 1.0));',
+    '  gl_FragColor = vec4(col * alpha * 1.55, clamp(alpha, 0.0, 1.0));',
     '}'
   ].join('\n');
 
@@ -696,8 +697,8 @@
     '  float core = exp(-r * r * 14.0);',
     '  float disk = exp(-r * 2.8) * (1.0 - smoothstep(0.72, 1.0, r));',
     '  float arm = pow(spiral, 2.2) * disk * (0.55 + 0.75 * turb);',
-    '  vec3 col = uColCore * core * 1.9 + mix(uColCore, uColArm, smoothstep(0.12, 0.65, r)) * (arm * 1.25 + disk * 0.25);',
-    '  float a = clamp((core + arm + disk * 0.22) * uFade, 0.0, 1.0);',
+    '  vec3 col = uColCore * core * 2.0 + mix(uColCore, uColArm, smoothstep(0.12, 0.65, r)) * (arm * 1.40 + disk * 0.32);',
+    '  float a = clamp((core + arm * 1.08 + disk * 0.26) * uFade, 0.0, 1.0);',
     '  gl_FragColor = vec4(col * uFade, a);',
     '}'
   ].join('\n');
@@ -764,18 +765,39 @@
     '}'
   ].join('\n');
 
+  // Reusable palette output & zero-alloc color helpers (eliminates ~80+ temp arrays/frame)
+  var _PAL_OUT = {
+    style: 0.0, manif: 0.0, sea: 0.0, cloud: 0.0,
+    deep: [0, 0, 0], shallow: [0, 0, 0], low: [0, 0, 0], high: [0, 0, 0],
+    atmo: [0, 0, 0], night: [0, 0, 0], ringA: [0, 0, 0], ringB: [0, 0, 0]
+  };
+  function _set3(dst, r, g, b) { dst[0] = r; dst[1] = g; dst[2] = b; }
+  function _setPal(style, manif, sea, cloud, d0, d1, d2, s0, s1, s2, l0, l1, l2, h0, h1, h2, a0, a1, a2, n0, n1, n2, ra0, ra1, ra2, rb0, rb1, rb2) {
+    var o = _PAL_OUT;
+    o.style = style; o.manif = manif; o.sea = sea; o.cloud = cloud;
+    _set3(o.deep, d0, d1, d2);
+    _set3(o.shallow, s0, s1, s2);
+    _set3(o.low, l0, l1, l2);
+    _set3(o.high, h0, h1, h2);
+    _set3(o.atmo, a0, a1, a2);
+    _set3(o.night, n0, n1, n2);
+    _set3(o.ringA, ra0, ra1, ra2);
+    _set3(o.ringB, rb0, rb1, rb2);
+    return o;
+  }
+
   // Palette mapping for all 7 PLANET_TYPES + 10 PLANET_MANIFESTATIONS
   function paletteForWorldRaw(w, kind) {
     if (kind >= 5 && kind <= 7) {
       var isBlue = (kind === 7);
-      return {
-        style: 7.0, manif: 0.0, sea: 0.0, cloud: 0.0,
-        deep: isBlue ? [0.45, 0.72, 1.35] : [1.25, 0.42, 0.08],
-        shallow: isBlue ? [0.75, 0.92, 1.55] : [1.55, 0.85, 0.25],
-        low: [1.5, 1.2, 0.8], high: [1.9, 1.75, 1.45],
-        atmo: isBlue ? [0.45, 0.78, 1.0] : [1.0, 0.62, 0.25],
-        night: [0, 0, 0], ringA: [0.85, 0.78, 0.65], ringB: [0.45, 0.40, 0.35]
-      };
+      return _setPal(
+        7.0, 0.0, 0.0, 0.0,
+        isBlue ? 0.45 : 1.25, isBlue ? 0.72 : 0.42, isBlue ? 1.35 : 0.08,
+        isBlue ? 0.75 : 1.55, isBlue ? 0.92 : 0.85, isBlue ? 1.55 : 0.25,
+        1.5, 1.2, 0.8, 1.9, 1.75, 1.45,
+        isBlue ? 0.45 : 1.0, isBlue ? 0.78 : 0.62, isBlue ? 1.0 : 0.25,
+        0, 0, 0, 0.85, 0.78, 0.65, 0.45, 0.40, 0.35
+      );
     }
     var tIdx = (w && typeof w.typeIdx === 'number') ? w.typeIdx : 0;
     var mId = (w && w.manif && w.manif.id) ? w.manif.id : '';
@@ -787,105 +809,105 @@
     else if (mId === 'shattered_cataclysm') manifCode = 7.0;
 
     if (mId === 'earth_egg') {
-      return {
-        style: 0.0, manif: 4.0, sea: 0.50, cloud: 0.62,
-        deep: [0.025, 0.11, 0.28], shallow: [0.06, 0.40, 0.58],
-        low: [0.11, 0.34, 0.15], high: [0.44, 0.39, 0.31],
-        atmo: [0.30, 0.64, 1.00], night: [1.00, 0.76, 0.32],
-        ringA: [0.86, 0.80, 0.68], ringB: [0.46, 0.52, 0.60]
-      };
+      return _setPal(
+        0.0, 4.0, 0.50, 0.62,
+        0.025, 0.11, 0.28, 0.06, 0.40, 0.58,
+        0.11, 0.34, 0.15, 0.44, 0.39, 0.31,
+        0.30, 0.64, 1.00, 1.00, 0.76, 0.32,
+        0.86, 0.80, 0.68, 0.46, 0.52, 0.60
+      );
     }
     if (mId === 'protoss_crystal') {
-      return {
-        style: 3.0, manif: 2.0, sea: 0.40, cloud: 0.22,
-        // Build 213 W1: 审计实测该奇观全类型过曝（luma 0.545 vs 上限 0.44）且夜光占比
-        // 0.64 远超 0.35 上限，整体压暗约 28%、夜光砍半。
-        deep: [0.02, 0.13, 0.24], shallow: [0.07, 0.40, 0.52],
-        low: [0.13, 0.26, 0.34], high: [0.49, 0.64, 0.70],
-        atmo: [0.24, 0.66, 0.82], night: [0.07, 0.26, 0.30],
-        ringA: [0.48, 0.88, 1.00], ringB: [0.92, 0.80, 0.48]
-      };
+      // Build 213 W1: 审计实测该奇观全类型过曝（luma 0.545 vs 上限 0.44）且夜光占比
+      // 0.64 远超 0.35 上限，整体压暗约 28%、夜光砍半。
+      return _setPal(
+        3.0, 2.0, 0.40, 0.22,
+        0.02, 0.13, 0.24, 0.07, 0.40, 0.52,
+        0.13, 0.26, 0.34, 0.49, 0.64, 0.70,
+        0.24, 0.66, 0.82, 0.07, 0.26, 0.30,
+        0.48, 0.88, 1.00, 0.92, 0.80, 0.48
+      );
     }
     if (mId === 'zerg_biomorphic') {
-      return {
-        style: 2.0, manif: 3.0, sea: 0.36, cloud: 0.38,
-        deep: [0.12, 0.03, 0.18], shallow: [0.30, 0.08, 0.38],
-        low: [0.24, 0.11, 0.28], high: [0.52, 0.26, 0.44],
-        atmo: [0.74, 0.36, 0.92], night: [0.95, 0.32, 0.72],
-        ringA: [0.68, 0.38, 0.78], ringB: [0.34, 0.16, 0.42]
-      };
+      return _setPal(
+        2.0, 3.0, 0.36, 0.38,
+        0.12, 0.03, 0.18, 0.30, 0.08, 0.38,
+        0.24, 0.11, 0.28, 0.52, 0.26, 0.44,
+        0.74, 0.36, 0.92, 0.95, 0.32, 0.72,
+        0.68, 0.38, 0.78, 0.34, 0.16, 0.42
+      );
     }
     if (mId === 'cyber_metropolis') {
-      return {
-        style: 3.0, manif: 5.0, sea: 0.32, cloud: 0.24,
-        deep: [0.03, 0.07, 0.14], shallow: [0.06, 0.20, 0.32],
-        low: [0.14, 0.17, 0.23], high: [0.32, 0.37, 0.45],
-        atmo: [0.28, 0.74, 0.98], night: [0.52, 0.38, 0.16],
-        ringA: [0.38, 0.78, 0.96], ringB: [0.94, 0.76, 0.38]
-      };
+      return _setPal(
+        3.0, 5.0, 0.32, 0.24,
+        0.03, 0.07, 0.14, 0.06, 0.20, 0.32,
+        0.14, 0.17, 0.23, 0.32, 0.37, 0.45,
+        0.28, 0.74, 0.98, 0.52, 0.38, 0.16,
+        0.38, 0.78, 0.96, 0.94, 0.76, 0.38
+      );
     }
     if (tIdx === 1 || mId === 'shattered_cataclysm') {
-      return {
-        style: 1.0, manif: 7.0, sea: 0.0, cloud: 0.25,
-        deep: [0.044, 0.026, 0.026], shallow: [0.100, 0.038, 0.026],
-        low: [0.052, 0.041, 0.041], high: [0.160, 0.093, 0.070],
-        atmo: [0.70, 0.26, 0.096], night: [0.36, 0.13, 0.028],
-        ringA: [0.62, 0.34, 0.22], ringB: [0.24, 0.14, 0.12]
-      };
+      return _setPal(
+        1.0, 7.0, 0.0, 0.25,
+        0.044, 0.026, 0.026, 0.100, 0.038, 0.026,
+        0.052, 0.041, 0.041, 0.160, 0.093, 0.070,
+        0.70, 0.26, 0.096, 0.36, 0.13, 0.028,
+        0.62, 0.34, 0.22, 0.24, 0.14, 0.12
+      );
     }
     if (tIdx === 2) {
-      return {
-        style: 2.0, manif: manifCode, sea: 0.46, cloud: 0.56,
-        deep: [0.02, 0.13, 0.24], shallow: [0.05, 0.44, 0.52],
-        low: [0.09, 0.36, 0.18], high: [0.38, 0.44, 0.30],
-        atmo: [0.32, 0.82, 0.68], night: [0.95, 0.78, 0.36],
-        ringA: [0.76, 0.86, 0.74], ringB: [0.42, 0.56, 0.50]
-      };
+      return _setPal(
+        2.0, manifCode, 0.46, 0.56,
+        0.02, 0.13, 0.24, 0.05, 0.44, 0.52,
+        0.09, 0.36, 0.18, 0.38, 0.44, 0.30,
+        0.32, 0.82, 0.68, 0.95, 0.78, 0.36,
+        0.76, 0.86, 0.74, 0.42, 0.56, 0.50
+      );
     }
     if (tIdx === 3) {
-      return {
-        style: 3.0, manif: manifCode, sea: 0.36, cloud: 0.34,
-        deep: [0.03, 0.09, 0.18], shallow: [0.08, 0.26, 0.38],
-        low: [0.16, 0.19, 0.24], high: [0.38, 0.41, 0.48],
-        atmo: [0.42, 0.68, 0.96], night: [1.00, 0.76, 0.32],
-        ringA: [0.78, 0.82, 0.88], ringB: [0.44, 0.50, 0.60]
-      };
+      return _setPal(
+        3.0, manifCode, 0.36, 0.34,
+        0.03, 0.09, 0.18, 0.08, 0.26, 0.38,
+        0.16, 0.19, 0.24, 0.38, 0.41, 0.48,
+        0.42, 0.68, 0.96, 1.00, 0.76, 0.32,
+        0.78, 0.82, 0.88, 0.44, 0.50, 0.60
+      );
     }
     if (tIdx === 4) {
-      return {
-        style: 4.0, manif: manifCode, sea: 0.22, cloud: 0.32,
-        deep: [0.05, 0.16, 0.30], shallow: [0.18, 0.46, 0.68],
-        low: [0.62, 0.78, 0.90], high: [0.92, 0.97, 1.00],
-        atmo: [0.56, 0.84, 1.00], night: [0.14, 0.34, 0.46],
-        ringA: [0.78, 0.90, 1.00], ringB: [0.44, 0.64, 0.84]
-      };
+      return _setPal(
+        4.0, manifCode, 0.22, 0.32,
+        0.05, 0.16, 0.30, 0.18, 0.46, 0.68,
+        0.62, 0.78, 0.90, 0.92, 0.97, 1.00,
+        0.56, 0.84, 1.00, 0.14, 0.34, 0.46,
+        0.78, 0.90, 1.00, 0.44, 0.64, 0.84
+      );
     }
     if (tIdx === 5) {
-      return {
-        style: 5.0, manif: manifCode, sea: 0.04, cloud: 0.18,
-        deep: [0.14, 0.08, 0.05], shallow: [0.32, 0.18, 0.10],
-        low: [0.66, 0.39, 0.20], high: [0.88, 0.68, 0.44],
-        atmo: [0.96, 0.66, 0.36], night: [0.95, 0.68, 0.28],
-        ringA: [0.88, 0.72, 0.50], ringB: [0.54, 0.38, 0.24]
-      };
+      return _setPal(
+        5.0, manifCode, 0.04, 0.18,
+        0.14, 0.08, 0.05, 0.32, 0.18, 0.10,
+        0.66, 0.39, 0.20, 0.88, 0.68, 0.44,
+        0.96, 0.66, 0.36, 0.95, 0.68, 0.28,
+        0.88, 0.72, 0.50, 0.54, 0.38, 0.24
+      );
     }
     if (tIdx === 6 || mId === 'super_storm') {
-      return {
-        style: 6.0, manif: manifCode, sea: 0.0, cloud: 0.10,
-        deep: [0.38, 0.22, 0.13], shallow: [0.82, 0.62, 0.42],
-        low: [0.64, 0.40, 0.24], high: [0.95, 0.88, 0.76],
-        atmo: [0.92, 0.74, 0.48], night: [0.35, 0.78, 0.95],
-        ringA: [0.90, 0.80, 0.64], ringB: [0.52, 0.43, 0.33]
-      };
+      return _setPal(
+        6.0, manifCode, 0.0, 0.10,
+        0.38, 0.22, 0.13, 0.82, 0.62, 0.42,
+        0.64, 0.40, 0.24, 0.95, 0.88, 0.76,
+        0.92, 0.74, 0.48, 0.35, 0.78, 0.95,
+        0.90, 0.80, 0.64, 0.52, 0.43, 0.33
+      );
     }
     // Default pelagic ocean / Miller world
-    return {
-      style: 0.0, manif: manifCode, sea: 0.68, cloud: 0.54,
-      deep: [0.02, 0.12, 0.30], shallow: [0.06, 0.48, 0.66],
-      low: [0.16, 0.42, 0.24], high: [0.52, 0.50, 0.42],
-      atmo: [0.32, 0.72, 1.00], night: [0.98, 0.78, 0.36],
-      ringA: [0.82, 0.88, 0.94], ringB: [0.44, 0.58, 0.72]
-    };
+    return _setPal(
+      0.0, manifCode, 0.68, 0.54,
+      0.02, 0.12, 0.30, 0.06, 0.48, 0.66,
+      0.16, 0.42, 0.24, 0.52, 0.50, 0.42,
+      0.32, 0.72, 1.00, 0.98, 0.78, 0.36,
+      0.82, 0.88, 0.94, 0.44, 0.58, 0.72
+    );
   }
 
   // ==========================================================================
@@ -907,8 +929,11 @@
     [0.70, 0.54, 0.32]    // 6 gas    气态棕
   ];
 
-  function _mix3(a, b, w) {
-    return [a[0] * (1 - w) + b[0] * w, a[1] * (1 - w) + b[1] * w, a[2] * (1 - w) + b[2] * w];
+  function _mix3InPlace(dst, b0, b1, b2, w) {
+    var iw = 1 - w;
+    dst[0] = dst[0] * iw + b0 * w;
+    dst[1] = dst[1] * iw + b1 * w;
+    dst[2] = dst[2] * iw + b2 * w;
   }
 
   // Build 213 W1-b: skimming_water / dune_arrakis / dark_void 的 manifCode 是 0，
@@ -918,24 +943,26 @@
     if (mId === 'skimming_water') {
       // 米勒式浅海：抬海面、压低云量、浅滩偏青
       pal.sea = 0.72; pal.cloud = 0.28;
-      pal.shallow = _mix3(pal.shallow, [0.16, 0.48, 0.66], 0.55);
-      pal.low = _mix3(pal.low, [0.20, 0.52, 0.60], 0.35);
+      _mix3InPlace(pal.shallow, 0.16, 0.48, 0.66, 0.55);
+      _mix3InPlace(pal.low, 0.20, 0.52, 0.60, 0.35);
       // city 类型要求夜面有灯光，但纯海洋世界本身无城市 —— 给一点点近海微光当底，
       // 既满足下限 0.008，又不至于让海洋星球变成发光体。
-      pal.night = [pal.night[0] * 0.5 + 0.16, pal.night[1] * 0.5 + 0.30, pal.night[2] * 0.5 + 0.40];
+      pal.night[0] = pal.night[0] * 0.5 + 0.16;
+      pal.night[1] = pal.night[1] * 0.5 + 0.30;
+      pal.night[2] = pal.night[2] * 0.5 + 0.40;
     } else if (mId === 'dune_arrakis') {
       // 沙丘：浅滩/低地压向沙黄，云量降到最低
       pal.sea = -0.55; pal.cloud = 0.12;
-      pal.shallow = _mix3(pal.shallow, [0.55, 0.42, 0.23], 0.34);
-      pal.low = _mix3(pal.low, [0.60, 0.44, 0.22], 0.32);
-      pal.high = _mix3(pal.high, [0.70, 0.58, 0.41], 0.26);
+      _mix3InPlace(pal.shallow, 0.55, 0.42, 0.23, 0.34);
+      _mix3InPlace(pal.low, 0.60, 0.44, 0.22, 0.32);
+      _mix3InPlace(pal.high, 0.70, 0.58, 0.41, 0.26);
     } else if (mId === 'dark_void') {
       // 虚空暗物质：整体压暗，大气推成紫幽，夜光偏冷紫
-      pal.deep = [pal.deep[0] * 0.42, pal.deep[1] * 0.42, pal.deep[2] * 0.52];
-      pal.low = [pal.low[0] * 0.45, pal.low[1] * 0.45, pal.low[2] * 0.55];
-      pal.high = [pal.high[0] * 0.5, pal.high[1] * 0.5, pal.high[2] * 0.62];
-      pal.atmo = _mix3(pal.atmo, [0.44, 0.18, 0.66], 0.62);
-      pal.night = [0.58, 0.24, 0.88];
+      pal.deep[0] *= 0.42; pal.deep[1] *= 0.42; pal.deep[2] *= 0.52;
+      pal.low[0] *= 0.45; pal.low[1] *= 0.45; pal.low[2] *= 0.55;
+      pal.high[0] *= 0.50; pal.high[1] *= 0.50; pal.high[2] *= 0.62;
+      _mix3InPlace(pal.atmo, 0.44, 0.18, 0.66, 0.62);
+      _set3(pal.night, 0.58, 0.24, 0.88);
     }
     return pal;
   }
@@ -947,11 +974,11 @@
     // 权重复测标定：0.45 会让所有奇观都趋向各自类型色、反而压缩跨类型方差
     //（type-pair L1 从 0.117 掉到 0.099），0.30 是重复对数与跨类型方差的最佳折中。
     var w = 0.30;
-    pal.deep = _mix3(pal.deep, t, w);
-    pal.shallow = _mix3(pal.shallow, t, w);
-    pal.low = _mix3(pal.low, t, w);
-    pal.high = _mix3(pal.high, t, w * 0.85);
-    pal.atmo = _mix3(pal.atmo, t, w * 0.45);
+    _mix3InPlace(pal.deep, t[0], t[1], t[2], w);
+    _mix3InPlace(pal.shallow, t[0], t[1], t[2], w);
+    _mix3InPlace(pal.low, t[0], t[1], t[2], w);
+    _mix3InPlace(pal.high, t[0], t[1], t[2], w * 0.85);
+    _mix3InPlace(pal.atmo, t[0], t[1], t[2], w * 0.45);
     return pal;
   }
 
@@ -1052,49 +1079,89 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     return geo;
   }
 
-  var CRANE_TRIS = [
-    ['nose','spineTop','wrl'], ['spineTop','spineBack','wrl'], ['spineBack','wtl','wrl'],
-    ['nose','wrr','spineTop'], ['spineTop','wrr','spineBack'], ['spineBack','wrr','wtr'],
-    ['nose','keelF','belly'], ['keelF','keelB','belly'],
-    ['keelB','wrl','belly'], ['keelB','belly','wrr'],
-    ['wtl','fl','wrl'], ['wtr','wrr','fr'],
-    ['spineBack','finl','tail'], ['spineBack','tail','finr'],
-    ['tail','hl','finl'], ['tail','finr','hr'],
-    ['nose','belly','wrl'], ['nose','wrr','belly']
-  ];
+  // Build 218: Pre-allocated crane vertex table + triangle index table (zero GC in updateCraneVertices)
+  // Indices: 0:nose 1:spineTop 2:spineBack 3:tail 4:wrl 5:wrr 6:wtl 7:wtr
+  //          8:belly 9:keelF 10:keelB 11:fl 12:fr 13:finl 14:finr 15:hl 16:hr
+  var _CRANE_V = new Float32Array([
+    0, 0, -30,      // 0 nose
+    0, 5.2, -7,     // 1 spineTop
+    0, 4.2, 13,     // 2 spineBack
+    0, -1, 27,      // 3 tail
+    -9, 1.2, -4,    // 4 wrl
+    9, 1.2, -4,     // 5 wrr
+    -34, 0, 14,     // 6 wtl (y = flap * 11.5)
+    34, 0, 14,      // 7 wtr (y = flap * 11.5)
+    0, -5.0, -3,    // 8 belly
+    0, -3.0, -15,   // 9 keelF
+    0, -3.0, 11,    // 10 keelB
+    -21, 0, 5,      // 11 fl (y = flap * 8.2)
+    21, 0, 5,       // 12 fr (y = flap * 8.2)
+    -5, 8.2, 22,    // 13 finl
+    5, 8.2, 22,     // 14 finr
+    -13, 0, 19,     // 15 hl
+    13, 0, 19       // 16 hr
+  ]);
+  var _CRANE_TRI_IDX = new Uint8Array([
+    0, 1, 4,   1, 2, 4,   2, 6, 4,
+    0, 5, 1,   1, 5, 2,   2, 5, 7,
+    0, 9, 8,   9, 10, 8,
+    10, 4, 8,  10, 8, 5,
+    6, 11, 4,  7, 5, 12,
+    2, 13, 3,  2, 3, 14,
+    3, 15, 13, 3, 14, 16,
+    0, 8, 4,   0, 5, 8
+  ]);
 
   function updateCraneVertices(geo, flap) {
     // Note: game +Z forward maps to Three.js -Z in local space when yaw=0!
-    var v = {
-      nose: [0, 0, -30], spineTop: [0, 5.2, -7], spineBack: [0, 4.2, 13], tail: [0, -1, 27],
-      wrl: [-9, 1.2, -4], wrr: [9, 1.2, -4],
-      wtl: [-34, flap * 11.5, 14], wtr: [34, flap * 11.5, 14],
-      belly: [0, -5.0, -3], keelF: [0, -3.0, -15], keelB: [0, -3.0, 11],
-      fl: [-21, flap * 8.2, 5], fr: [21, flap * 8.2, 5],
-      finl: [-5, 8.2, 22], finr: [5, 8.2, 22], hl: [-13, 0, 19], hr: [13, 0, 19]
-    };
+    var v = _CRANE_V;
+    var wy = flap * 11.5;
+    var fy = flap * 8.2;
+    v[6 * 3 + 1] = wy;
+    v[7 * 3 + 1] = wy;
+    v[11 * 3 + 1] = fy;
+    v[12 * 3 + 1] = fy;
     var pos = geo.attributes.position.array;
     var nrm = geo.attributes.normal.array;
+    var idx = _CRANE_TRI_IDX;
     var o = 0;
-    for (var i = 0; i < CRANE_TRIS.length; i++) {
-      var t = CRANE_TRIS[i];
-      var a = v[t[0]], b = v[t[1]], c = v[t[2]];
-      pos[o] = a[0]; pos[o+1] = a[1]; pos[o+2] = a[2];
-      pos[o+3] = b[0]; pos[o+4] = b[1]; pos[o+5] = b[2];
-      pos[o+6] = c[0]; pos[o+7] = c[1]; pos[o+8] = c[2];
-      var ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
-      var vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
-      var nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
-      var nl = Math.hypot(nx, ny, nz) || 1;
+    for (var i = 0; i < idx.length; i += 3) {
+      var ia = idx[i] * 3, ib = idx[i + 1] * 3, ic = idx[i + 2] * 3;
+      var ax = v[ia], ay = v[ia + 1], az = v[ia + 2];
+      var bx = v[ib], by = v[ib + 1], bz = v[ib + 2];
+      var cx = v[ic], cy = v[ic + 1], cz = v[ic + 2];
+      pos[o] = ax; pos[o + 1] = ay; pos[o + 2] = az;
+      pos[o + 3] = bx; pos[o + 4] = by; pos[o + 5] = bz;
+      pos[o + 6] = cx; pos[o + 7] = cy; pos[o + 8] = cz;
+      var ux = bx - ax, uy = by - ay, uz = bz - az;
+      var vx = cx - ax, vy = cy - ay, vz = cz - az;
+      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      var nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
       nx /= nl; ny /= nl; nz /= nl;
       // Ensure upward-ish crease normal consistency for double-sided lighting
-      nrm[o] = nx; nrm[o+1] = ny; nrm[o+2] = nz;
-      nrm[o+3] = nx; nrm[o+4] = ny; nrm[o+5] = nz;
-      nrm[o+6] = nx; nrm[o+7] = ny; nrm[o+8] = nz;
+      nrm[o] = nx; nrm[o + 1] = ny; nrm[o + 2] = nz;
+      nrm[o + 3] = nx; nrm[o + 4] = ny; nrm[o + 5] = nz;
+      nrm[o + 6] = nx; nrm[o + 7] = ny; nrm[o + 8] = nz;
       o += 9;
     }
     geo.attributes.position.needsUpdate = true;
     geo.attributes.normal.needsUpdate = true;
+  }
+
+  // Module-level constants & helpers (zero per-frame allocation)
+  var SKY_REGIONS = [
+    { bw: 6.2, ns: 2.2, dk: 0.20, bright: 1.18 },   // 0 近星海：清澈窄带、大颗粒、低尘埃
+    { bw: 2.0, ns: 4.8, dk: 0.28, bright: 1.32 },   // 1 星云带：宽带、细颗粒、星云主导
+    { bw: 11.5, ns: 8.6, dk: 0.72, bright: 1.12 },  // 2 陨石带：极窄高频尘埃带，避免死黑
+    { bw: 1.35, ns: 1.95, dk: 0.05, bright: 1.52 }, // 3 星系核：极宽明亮金带、超大颗粒、极低尘埃
+    { bw: 4.6, ns: 3.6, dk: 0.54, bright: 0.92 }    // 4 事件视界：深邃中等带、保留暗部星云层次
+  ];
+  var _EMPTY_ARR = [];
+  var _FORCE_ARR1 = [null];
+  function _cmpCandDist(a, b) { return a.dist - b.dist; }
+  function _cmpPulsarDist(a, b) { return a.d - b.d; }
+  function _isMobileEnv() {
+    return !!(window._isMobileDevice || (typeof navigator !== 'undefined' && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '')));
   }
 
   var Engine = {
@@ -1139,7 +1206,11 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     slingshotLine: null,
     mothershipProto: null,
     _camMat: new THREE.Matrix4(),
+    _tmpTipV: new THREE.Vector3(),
     _cands: [],
+    _candPool: [],
+    _pulsarCands: [],
+    _pulsarCandPool: [],
     _placed: [],
 
     toggle: function () {
@@ -1191,9 +1262,10 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         var cv = document.getElementById('sf-gpu-stage');
         if (!cv) { this.failed = true; return false; }
         this.canvas = cv;
+        var isMobInit = _isMobileEnv();
         var r = new THREE.WebGLRenderer({
           canvas: cv,
-          antialias: true,
+          antialias: !isMobInit,
           alpha: false,
           powerPreference: 'high-performance',
           stencil: false,
@@ -1255,8 +1327,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         this.skyDome.renderOrder = -100;
         sc.add(this.skyDome);
 
-        // 2. 8,000 Modulo-Wrapped 3D Twinkling Stars
-        var starN = 8000;
+        // 2. Modulo-Wrapped 3D Twinkling Stars (mobile GPU vertex budget tuned)
+        var starN = isMobInit ? 4200 : 8000;
         var sBox = 38000;
         var sPos = new Float32Array(starN * 3);
         var sCol = new Float32Array(starN * 3);
@@ -1305,12 +1377,12 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         this.starPoints.renderOrder = -90;
         sc.add(this.starPoints);
 
-        // 3. Shared Planet Geometries & Pre-Allocated Pool (8 planets = 0 runtime compile stutter!)
-        var shSphere = new THREE.SphereGeometry(1, 96, 64);
-        var shAtmo = new THREE.SphereGeometry(1.135, 64, 48);
-        var shRing = new THREE.RingGeometry(1.26, 2.38, 128, 3);
-        var shMoon = new THREE.SphereGeometry(1, 24, 18);
-        var shWonder = new THREE.TorusGeometry(1.19, 0.008, 8, 96);
+        // 3. Shared Planet Geometries & Pre-Allocated Pool (mobile tessellation tuned for GPU fill/vertex load)
+        var shSphere = new THREE.SphereGeometry(1, isMobInit ? 56 : 96, isMobInit ? 40 : 64);
+        var shAtmo = new THREE.SphereGeometry(1.135, isMobInit ? 40 : 64, isMobInit ? 28 : 48);
+        var shRing = new THREE.RingGeometry(1.26, 2.38, isMobInit ? 80 : 128, isMobInit ? 2 : 3);
+        var shMoon = new THREE.SphereGeometry(1, isMobInit ? 16 : 24, isMobInit ? 12 : 18);
+        var shWonder = new THREE.TorusGeometry(1.19, 0.008, 8, isMobInit ? 64 : 96);
         var moonMat = new THREE.MeshStandardMaterial({ color: 0xbac4d0, roughness: 0.86, metalness: 0.08 });
         var wonderMat = new THREE.MeshBasicMaterial({ color: 0xf4d06f, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false });
 
@@ -1504,7 +1576,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             tLine.frustumCulled = false;
             sc.add(tLine);
             this.trailLines.push(tLine);
-            this.trailHist.push([]);
+            this.trailHist.push({ buf: new Float32Array(TRAIL_N * 3), head: 0, count: 0, cap: TRAIL_N });
           }
         }
 
@@ -1816,7 +1888,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
     resize: function (w, h, gameDpr) {
       if (!this.inited || this.failed || !this.renderer) return;
-      var effDpr = Math.min(Math.max(gameDpr || 1.25, 1.0), 2.0);
+      var maxDpr = _isMobileEnv() ? 1.5 : 2.0;
+      var effDpr = Math.min(Math.max(gameDpr || 1.25, 1.0), maxDpr);
       this.dpr = effDpr;
       this.renderer.setPixelRatio(effDpr);
       this.renderer.setSize(w, h, false);
@@ -1869,7 +1942,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       this._lastEnv = env;
       var W = env.W || window.innerWidth;
       var H = env.H || window.innerHeight;
-      var effDpr = Math.min(Math.max(env.DPR || 1.5, 1.0), 2.0);
+      var maxDpr = (env.isMobile || _isMobileEnv()) ? 1.5 : 2.0;
+      var effDpr = Math.min(Math.max(env.DPR || 1.5, 1.0), maxDpr);
       var reqW = Math.round(W * effDpr), reqH = Math.round(H * effDpr);
       if (Math.abs(this.renderer.domElement.width - reqW) > 2 || Math.abs(this.renderer.domElement.height - reqH) > 2) {
         this.resize(W, H, effDpr);
@@ -1931,29 +2005,13 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       }
       if (pal && pal.fog) {
         skyU.uNebulaB.value.set(pal.fog[0] / 255, pal.fog[1] / 255, pal.fog[2] / 255);
-      // Build 215 W13: 五大星域各自的结构签名。实测原来两两直方图 L1 只有 0.0036~0.0321
-      //（需求 >= 0.20），因为带宽度/噪声尺度/尘埃密度是写死的常量，五个星域只是换色。
-      // 这里给每域一组差异化的结构参数，让银河带粗细、星云颗粒与尘埃遮挡都不同。
-      var _SKY_REG = [
-        { bw: 6.8, ns: 2.2, dk: 0.22, bright: 1.00 },   // 0 近星海：窄带、大颗粒、尘埃少
-        { bw: 2.1, ns: 5.0, dk: 0.34, bright: 1.00 },   // 1 星云带：宽带、细颗粒、星云主导
-        { bw: 13.5, ns: 9.0, dk: 0.96, bright: 1.00 },  // 2 陨石带：极窄带、最高频、尘埃极重
-                                           // 实测 9.2/6.8/0.88 时与 3/4 两对只有 0.09/0.16，
-                                           // 因为与邻居距离不够；拉到极端值才分得开
-        { bw: 1.35, ns: 1.95, dk: 0.045, bright: 1.00 }, // 3 星系核：极宽金带、超大颗粒、几乎无尘埃
-                                           // 实测它原来与 1/4 两对 L1 只有 0.15/0.06，
-                                           // 因为结构参数离邻居太近；拉成极端值后才有辨识度
-        { bw: 4.6, ns: 3.6, dk: 0.60, bright: 1.00 }    // 4 事件视界：中等带、中颗粒、尘埃偏高
-                                           // 原来 7.6/1.6 与 2 的窄带、3 的大颗粒都撞车
-      ];
-      var _sr = _SKY_REG[(pal && pal.index | 0) % 5] || _SKY_REG[0];
+      }
+      // Build 215 W13 + Build 218: 模块常量 SKY_REGIONS（零每帧分配）与五大星域亮度/对比度平衡
+      var _sr = SKY_REGIONS[(pal && pal.index | 0) % 5] || SKY_REGIONS[0];
       skyU.uBandW.value = _sr.bw;
       skyU.uNoiseScale.value = _sr.ns;
       skyU.uDustK.value = _sr.dk;
-      // 区域亮度：星系核最亮、事件视界最暗（实测两者直方图 L1 只有 0.096，
-      // 因为 palette 双双偏深紫；亮度是唯一能把它们分开的维度）。
-      skyU.uSkyBright.value = (_sr.bright === undefined) ? 1.0 : _sr.bright;
-      }
+      skyU.uSkyBright.value = _sr.bright;
       var stU = this.starPoints.material.uniforms;
       stU.uTime.value = t;
       stU.uWarp.value = env.warp + env.sling;
@@ -2034,7 +2092,10 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             if (mDist > maxFar || vz < -m.r * 1.8) continue;
             var fade = Math.min(1.0, Math.max(0.0, (maxFar - mDist) / 22000));
             if (fade <= 0.01) continue;
-            cands.push({ m: m, dist: mDist, fade: fade });
+            var cSlot = this._candPool[cands.length];
+            if (!cSlot) { cSlot = { m: null, dist: 0, fade: 0 }; this._candPool.push(cSlot); }
+            cSlot.m = m; cSlot.dist = mDist; cSlot.fade = fade;
+            cands.push(cSlot);
           }
         }
       }
@@ -2052,8 +2113,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
           var chM;
     if (window.__sfForceWonder && window.__sfForceWonder.kind === 'meteor_shower') {
-      chM = [window.__sfForceWonder.data];
-    } else { chM = (ch && ch.iceMeteors) ? ch.iceMeteors : []; }
+      _FORCE_ARR1[0] = window.__sfForceWonder.data;
+      chM = _FORCE_ARR1;
+    } else { chM = (ch && ch.iceMeteors) ? ch.iceMeteors : _EMPTY_ARR; }
 
           var bestM = null, bestMD = 1e9;
 
@@ -2105,17 +2167,26 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         // ---- Build 214 W10-A: 脉冲星双极喷流绑定 ----
         try {
           if (this.pulsarPool && this.pulsarPool.length) {
-            var pCands = [];
-            var chP = (window.__sfForceWonder && window.__sfForceWonder.kind === 'pulsar_jet')
-              ? [window.__sfForceWonder.data]
-              : ((ch && ch.pulsars) ? ch.pulsars : []);
+            var pCands = this._pulsarCands; pCands.length = 0;
+            var chP;
+            if (window.__sfForceWonder && window.__sfForceWonder.kind === 'pulsar_jet') {
+              _FORCE_ARR1[0] = window.__sfForceWonder.data;
+              chP = _FORCE_ARR1;
+            } else {
+              chP = (ch && ch.pulsars) ? ch.pulsars : _EMPTY_ARR;
+            }
             for (var piB = 0; piB < chP.length; piB++) {
               var ppB = chP[piB];
               var pax = ppB.x - gc.eye[0], pay = ppB.y - gc.eye[1], paz = ppB.z - gc.eye[2];
               var pdB = Math.sqrt(pax * pax + pay * pay + paz * paz);
-              if (pdB < 42000) pCands.push({ w: ppB, d: pdB });
+              if (pdB < 42000) {
+                var pSlot = this._pulsarCandPool[pCands.length];
+                if (!pSlot) { pSlot = { w: null, d: 0 }; this._pulsarCandPool.push(pSlot); }
+                pSlot.w = ppB; pSlot.d = pdB;
+                pCands.push(pSlot);
+              }
             }
-            pCands.sort(function (a, b) { return a.d - b.d; });
+            if (pCands.length > 1) pCands.sort(_cmpPulsarDist);
             for (var psl = 0; psl < this.pulsarPool.length; psl++) {
               var slotP = this.pulsarPool[psl];
               var cdP = pCands[psl];
@@ -2142,9 +2213,13 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         try {
           if (this.dysonPool && this.dysonPool.length) {
             var dm = this.dysonPool[0];
-            var chD = (window.__sfForceWonder && window.__sfForceWonder.kind === 'dyson_ring')
-              ? [window.__sfForceWonder.data]
-              : ((ch && ch.dysonRings) ? ch.dysonRings : []);
+            var chD;
+            if (window.__sfForceWonder && window.__sfForceWonder.kind === 'dyson_ring') {
+              _FORCE_ARR1[0] = window.__sfForceWonder.data;
+              chD = _FORCE_ARR1;
+            } else {
+              chD = (ch && ch.dysonRings) ? ch.dysonRings : _EMPTY_ARR;
+            }
             var bestD = null, bestDD = 1e9;
             for (var diB = 0; diB < chD.length; diB++) {
               var dd = chD[diB];
@@ -2198,7 +2273,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       }
 
       // Sort candidate planets nearest-first and bind to 7 GPU planet slots
-      if (cands.length > 1) cands.sort(function (a, b) { return a.dist - b.dist; });
+      if (cands.length > 1) cands.sort(_cmpCandDist);
       var pUsed = 0;
       var maxPlanets = env.isMobile ? 5 : 7;
       for (var ci2 = 0; ci2 < cands.length && pUsed < maxPlanets && pUsed < this.planetPool.length; ci2++) {
@@ -2350,7 +2425,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         if (trDef && trDef.colors && trDef.colors.hex) customTrailHex = trDef.colors.hex;
       }
 
-      var fl = env.fleet || [];
+      var fl = env.fleet || _EMPTY_ARR;
       for (var fi = 0; fi < this.craneMeshes.length; fi++) {
         var cm2 = this.craneMeshes[fi];
         var tl2 = this.trailLines[fi * 2];
@@ -2388,17 +2463,23 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         // Build 212 第二波 A3: 双翼尖柔光光带（局部翼尖坐标经 world 矩阵变换）
         cm2.updateMatrixWorld(true);
         var trailWarp = (env.warp || 0) + (env.sling || 0);
+        var tipV = this._tmpTipV;
+        var maxPts = ((14 + trailWarp * 10) | 0);
+        if (maxPts > 26) maxPts = 26;
         for (var sd = 0; sd < 2; sd++) {
           var tp = sd === 0 ? tl2 : tl2b;
           var th = this.trailHist[fi * 2 + sd];
           if (!tp || !th) continue;
-          var tipV = new THREE.Vector3(sd === 0 ? -34 : 34, flap * 11.5, 14);
+          tipV.set(sd === 0 ? -34 : 34, flap * 11.5, 14);
           cm2.localToWorld(tipV);
-          th.unshift(tipV.x, tipV.y, tipV.z);
-          var maxPts = ((14 + trailWarp * 10) | 0);
-          if (maxPts > 26) maxPts = 26;
-          if (th.length > maxPts * 3) th.length = maxPts * 3;
-          var nPts = (th.length / 3) | 0;
+          var tCap = th.cap;
+          var tHead = (th.head - 1 + tCap) % tCap;
+          th.head = tHead;
+          th.buf[tHead * 3] = tipV.x;
+          th.buf[tHead * 3 + 1] = tipV.y;
+          th.buf[tHead * 3 + 2] = tipV.z;
+          var nPts = th.count < maxPts ? th.count + 1 : maxPts;
+          th.count = nPts;
           if (nPts >= 2 && (isLeadC || fi < 8)) {
             tp.visible = true;
             var tu = tp.material.uniforms;
@@ -2406,10 +2487,12 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             tu.uWarp.value = trailWarp;
             var tArr = tp.geometry.attributes.position.array;
             var aArr = tp.geometry.attributes.aAge.array;
+            var tBuf = th.buf;
             for (var ti = 0; ti < nPts; ti++) {
-              tArr[ti * 3] = th[ti * 3];
-              tArr[ti * 3 + 1] = th[ti * 3 + 1];
-              tArr[ti * 3 + 2] = th[ti * 3 + 2];
+              var bi = ((tHead + ti) % tCap) * 3;
+              tArr[ti * 3] = tBuf[bi];
+              tArr[ti * 3 + 1] = tBuf[bi + 1];
+              tArr[ti * 3 + 2] = tBuf[bi + 2];
               aArr[ti] = ti / 28;
             }
             tp.geometry.setDrawRange(0, nPts);
@@ -2424,8 +2507,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       // 8. Escort Mini-Planets Orbiting Flagship
       var escUsed = 0;
       if (leadWorld && window.StarfieldHatch && window.StarfieldHatch.getEscorts) {
-        var eIds = window.StarfieldHatch.getEscorts() || [];
-        var eList = window.StarfieldHatch.list ? window.StarfieldHatch.list() : [];
+        var eIds = window.StarfieldHatch.getEscorts() || _EMPTY_ARR;
+        var eList = window.StarfieldHatch.list ? window.StarfieldHatch.list() : _EMPTY_ARR;
         for (var eIdx = 0; eIdx < eIds.length && escUsed < this.escortMeshes.length; eIdx++) {
           var foundIt = null;
           for (var li = 0; li < eList.length; li++) {
@@ -2442,9 +2525,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             -(leadWorld[2] - 18 + Math.sin(eAng * 1.5) * (eRad * 0.42))
           );
           em2.rotation.y = t * 0.8;
-          var hueStr = 'hsl(' + ((foundIt.hue || 200) % 360) + ', 80%, 62%)';
-          em2.material.color.set(hueStr);
-          em2.material.emissive.set(hueStr);
+          em2.material.color.setHSL((((foundIt.hue || 200) % 360) + 360) % 360 / 360, 0.80, 0.62);
+          em2.material.emissive.copy(em2.material.color);
         }
       }
       for (var eHide = escUsed; eHide < this.escortMeshes.length; eHide++) this.escortMeshes[eHide].visible = false;
@@ -2569,6 +2651,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     aU: null,
     rU: null,
     sunDir: new THREE.Vector3(0.72, 0.36, 0.59).normalize(),
+    _fakeW: { typeIdx: 0, manif: { id: 'earth_egg' } },
 
     boot: function () {
       if (this.ok) return true;
@@ -2603,8 +2686,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           uColLow: { value: new THREE.Vector3() }, uColHigh: { value: new THREE.Vector3() },
           uColAtmo: { value: new THREE.Vector3() }, uColNight: { value: new THREE.Vector3() }
         };
+        var _isMobOrb = _isMobileEnv();
         var body = new THREE.Mesh(
-          new THREE.SphereGeometry(1, 80, 56),
+          new THREE.SphereGeometry(1, _isMobOrb ? 56 : 80, _isMobOrb ? 40 : 56),
           new THREE.ShaderMaterial({ vertexShader: PLANET_VERT, fragmentShader: PLANET_FRAG, transparent: false, depthWrite: true, depthTest: true, uniforms: pU })
         );
         body.renderOrder = 1;
@@ -2612,7 +2696,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
         var aU = { uSunDir: { value: this.sunDir }, uColAtmo: { value: new THREE.Vector3(0.32, 0.72, 1.0) }, uIntensity: { value: 0.92 } };
         var atmo = new THREE.Mesh(
-          new THREE.SphereGeometry(1.135, 56, 40),
+          new THREE.SphereGeometry(1.135, _isMobOrb ? 40 : 56, _isMobOrb ? 28 : 40),
           new THREE.ShaderMaterial({
             vertexShader: ATMO_VERT, fragmentShader: ATMO_FRAG, side: THREE.BackSide,
             transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending, uniforms: aU
@@ -2629,7 +2713,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           uFade: { value: 1.0 }
         };
         var ring = new THREE.Mesh(
-          new THREE.RingGeometry(1.26, 2.15, 112, 3),
+          new THREE.RingGeometry(1.26, 2.15, _isMobOrb ? 72 : 112, _isMobOrb ? 2 : 3),
           new THREE.ShaderMaterial({ vertexShader: RING_VERT, fragmentShader: RING_FRAG, side: THREE.DoubleSide, transparent: true, depthWrite: false, depthTest: true, uniforms: rU })
         );
         ring.renderOrder = 2;
@@ -2659,7 +2743,6 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         this.group = grp; this.body = body; this.atmo = atmo; this.ring = ring;
         this.wonder = wonder; this.moon = moon; this.pU = pU; this.aU = aU; this.rU = rU;
         // Build 213 W6 + Build 217: 移动端跳过同步 compile+gl.finish()，防止 Android WebView GPU 看门狗阻塞
-        var _isMobOrb = !!(window._isMobileDevice || (typeof navigator !== 'undefined' && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '')));
         if (!_isMobOrb) {
           try { r.compile(sc, cam); r.getContext().finish(); } catch (e) {}
         }
@@ -2680,8 +2763,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       if (!mId && window.SFPlanetGL && window.SFPlanetGL.manifFor) {
         try { mId = window.SFPlanetGL.manifFor(item).id; } catch (e) {}
       }
-      var fakeW = { typeIdx: Math.floor(hue / 52) % 7, manif: { id: mId || 'earth_egg' } };
-      var wp = paletteForWorld(fakeW, 1);
+      this._fakeW.typeIdx = Math.floor(hue / 52) % 7;
+      this._fakeW.manif.id = mId || 'earth_egg';
+      var wp = paletteForWorld(this._fakeW, 1);
       var t = performance.now() * 0.001;
 
       this.pU.uTime.value = t;
@@ -2716,9 +2800,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       this.body.rotation.x = (p.rotX || 0) * 0.45;
       this.group.rotation.z = -0.18;
 
-      var dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+      var dpr = Math.min(window.devicePixelRatio || 1, _isMobileEnv() ? 1.5 : 2.0);
       var cssW = p.canvas.clientWidth || 200;
-      var px = Math.max(280, Math.round(cssW * dpr));
+      var px = Math.min(_isMobileEnv() ? 360 : 512, Math.max(240, Math.round(cssW * dpr)));
       if (this.glCanvas.width !== px) {
         this.renderer.setSize(px, px, false);
       }

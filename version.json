@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.2",
-  "build": 217,
-  "updated_at": "2026-12-16T09:20:00+08:00",
+  "version": "3.0.0.3",
+  "build": 218,
+  "updated_at": "2026-12-17T11:00:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.2 (Build 217): 遗留 P0/P1 缺陷全量清零（WebGL 上下文恢复 + 事件链 + 地表安全 + 安卓资产同步）",
-  "changelog": "1. 修复 WebGL 上下文恢复（切后台/锁屏）后 12 个场景对象池未清空与旧 FBO 未释放导致全 3D 实体消失的高危缺陷；\n2. 修复 30 条事件链状态机：燃料改调 StarfieldFuelEngine.refuel、补全负星尘扣除、解锁 30 个 hiddenEnding 羁绊结局判定并同步选项胶囊副标题与终结结局提示；\n3. 修复地表 3D 模式：Android 返回键优先退出地表、WebGL 初始化与 contextlost 兜底、异步 GLB 回调防竞态守卫与横竖屏 resize 监听；\n4. 补全 CardOrbGL 移动端跳过阻塞式 compile+gl.finish() 与旧渲染器释放；接通五阵型剩余两项加成（needle 共振门宽容 +20%、phoenix 星尘 +18%）；\n5. 同步 android/app/src/main/assets/（解决本地打包锁死 Build 205 风险）、补全 MainActivity OTA 异常回滚与 build_apk.ps1 的 libs/ 同步。",
+  "title": "Starfield v3.0.0.3 (Build 218): 深度优化（GPU 零每帧 GC + 地表显存释放与合批 + 移动端 HUD 减负 + 280 档案与远征闭环）",
+  "changelog": "1. GPU 渲染管线深度优化：消除 renderFrame() 与辅助函数每帧临时分配与 GC 抖动，平衡五大星域天空亮度与对比度，移动端星数/DPR/MSAA 降耗并完整保留 Build 216/217 防黑屏与 12 池清零兜底；\n2. 地表 3D 探索优化：exit() 彻底 dispose 非共享 Geometry/Material/纹理并保护 _glbCache 原型，buildCity 改用 InstancedMesh 单 Draw Call 合批，新增帧率无关相机阻尼与压坡手感；\n3. 移动端 UI 与合成性能优化：移除移动端全屏大半径 backdrop-filter，统一 body.sf-modal-open/body.modal-open 零 :has() 隐藏 HUD，打磨横屏矮屏适配；\n4. 玩法闭环补齐：接通 SF_CODEX_280 探索/孵化双入口解锁与联合筛选（未解锁加密不剧透），接通 window.SF_Expeditions 3 档动态远征契约全生命周期与结算领取。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 217 (v3.0.0.2): clear remaining P0/P1 defects (WebGL context-restore pool reset, anomaly chain logic, surface safety, CardOrbGL mobile fix, formation tactics wiring, Android assets sync & OTA rollback)",
-  "timestamp": "2026-12-16T01:20:00Z"
+  "description": "Build 218 (v3.0.0.3): deep optimization (GPU zero-GC & sky contrast, surface VRAM dispose & InstancedMesh, mobile UI perf & zero :has(), Codex 280 & Expeditions runtime)",
+  "timestamp": "2026-12-17T03:00:00Z"
 }

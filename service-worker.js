@@ -1,6 +1,6 @@
 // Bump CACHE_VERSION together with version.json on every web release.
 const CACHE_PREFIX = 'starfield-focus-';
-const CACHE_VERSION = 'v3.0.0.2-b217';
+const CACHE_VERSION = 'v3.0.0.3-b218';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const AUDIO_CACHE = 'starfield-audio-v1';
 const SHELL = './starfield.html';

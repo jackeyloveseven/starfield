@@ -1,11 +1,13 @@
-
 /* ============================================================================
- * BUILD 211 (v2.1.0.0):
+ * BUILD 218 (v2.1.8.0):
  * 1. Full-Screen Native GPU Stage Layering (#sf-gpu-stage under #landscape)
- * 2. True 3D-Tilting Holographic Collector Card (#sf-hatch) — Fixes off-screen
- *    buttons (left:50%+transform:none bug), broken card flip, & text collisions
- * 3. Unified Minimalist Android/Mobile Flight HUD (Zero Clutter, 100% CI Safe)
+ * 2. Legacy Android WebView Modal Compatibility (body.sf-modal-open & body.modal-open,
+ *    zero :has() dependency)
+ * 3. True 3D-Tilting Holographic Collector Card (#sf-hatch) — Layered depth,
+ *    short-screen landscape fit (915x412), and mobile GPU compositing optimization
+ * 4. Unified Minimalist Android/Mobile Flight HUD (>=44px touch targets, CI Safe)
  * ============================================================================ */
+
 #sf-gpu-stage {
   position: absolute;
   inset: 0;
@@ -14,13 +16,37 @@
   display: block;
   pointer-events: none;
   z-index: 0;
+  contain: layout style paint;
 }
 #landscape {
   z-index: 1;
   background: transparent !important;
 }
 
-/* --- CEREMONIAL HOLOGRAPHIC COLLECTOR CARD OVERHAUL --- */
+/* --- LEGACY ANDROID WEBVIEW MODAL COMPATIBILITY (NO :has() DEPENDENCY) --- */
+body.sf-modal-open #sf-contract-hud,
+body.modal-open #sf-contract-hud,
+body.sf-modal-open #comms-hud,
+body.modal-open #comms-hud,
+body.sf-modal-open #sf-perf-hud,
+body.modal-open #sf-perf-hud,
+body.sf-modal-open #slingshot-toast,
+body.modal-open #slingshot-toast,
+body.sf-modal-open #sf-deep-choice,
+body.modal-open #sf-deep-choice,
+body.sf-modal-open .sf-touch-cluster,
+body.modal-open .sf-touch-cluster,
+body.sf-modal-open #sf-touch-more-tray,
+body.modal-open #sf-touch-more-tray {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+#sf-contract-hud {
+  contain: layout style;
+}
+
+/* --- CEREMONIAL HOLOGRAPHIC COLLECTOR CARD --- */
 #sf-hatch {
   display: none;
   flex-direction: column !important;
@@ -28,12 +54,13 @@
   justify-content: center !important;
   gap: 12px !important;
   padding: max(env(safe-area-inset-top, 0px), 14px) 16px max(env(safe-area-inset-bottom, 0px), 14px) !important;
-  background: radial-gradient(ellipse at 50% 42%, rgba(12, 20, 36, 0.90) 0%, rgba(4, 7, 13, 0.97) 100%) !important;
-  backdrop-filter: blur(18px) !important;
-  -webkit-backdrop-filter: blur(18px) !important;
+  background: radial-gradient(ellipse at 50% 40%, rgba(14, 24, 44, 0.90) 0%, rgba(4, 7, 13, 0.975) 100%) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
   border: 0 !important;
   border-radius: 0 !important;
   perspective: 1200px !important;
+  contain: layout style paint;
 }
 #sf-hatch.on {
   display: flex !important;
@@ -56,16 +83,21 @@ body #sf-hatch .sf-hatch-card {
   justify-content: space-between !important;
   gap: 6px !important;
   border-radius: 18px !important;
-  background: linear-gradient(155deg, rgba(17, 26, 42, 0.96) 0%, rgba(7, 11, 20, 0.99) 62%, rgba(12, 19, 32, 0.98) 100%) !important;
-  border: 1.5px solid var(--tier-border, rgba(244, 208, 111, 0.48)) !important;
+  background: linear-gradient(155deg, rgba(19, 29, 48, 0.97) 0%, rgba(7, 11, 20, 0.99) 58%, rgba(13, 21, 36, 0.98) 100%) !important;
+  border: 1.5px solid var(--tier-border, rgba(244, 208, 111, 0.50)) !important;
   box-shadow:
-    0 28px 72px rgba(0, 0, 0, 0.88),
-    0 0 38px var(--tier-glow, rgba(244, 208, 111, 0.22)),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    0 24px 56px rgba(0, 0, 0, 0.84),
+    0 0 32px var(--tier-glow, rgba(244, 208, 111, 0.22)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(244, 208, 111, 0.10) !important;
   overflow: hidden !important;
+  contain: layout style;
   transform-style: preserve-3d !important;
   transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) !important;
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease !important;
+}
+body #sf-hatch.on .sf-hatch-card {
+  will-change: transform;
 }
 
 body #sf-hatch .sf-hatch-card .sf-card-holo {
@@ -77,13 +109,13 @@ body #sf-hatch .sf-hatch-card .sf-card-holo {
     var(--holo-angle, 125deg),
     transparent 12%,
     rgba(255, 255, 255, 0.06) 28%,
-    rgba(143, 216, 192, 0.18) 42%,
-    rgba(96, 165, 250, 0.20) 50%,
-    rgba(244, 208, 111, 0.22) 60%,
+    rgba(143, 216, 192, 0.17) 42%,
+    rgba(96, 165, 250, 0.19) 50%,
+    rgba(244, 208, 111, 0.21) 60%,
     transparent 82%
   ) !important;
   mix-blend-mode: screen !important;
-  opacity: 0.62 !important;
+  opacity: 0.58 !important;
   pointer-events: none !important;
   z-index: 4 !important;
 }
@@ -97,14 +129,15 @@ body #sf-hatch .sf-hatch-card > .sf-card-header {
   justify-content: space-between !important;
   padding: 0 0 8px 0 !important;
   margin: 0 !important;
-  border-bottom: 1px solid rgba(234, 240, 246, 0.10) !important;
+  border-bottom: 1px solid rgba(234, 240, 246, 0.11) !important;
   flex-shrink: 0 !important;
   z-index: 8 !important;
 }
 body #sf-hatch .sf-card-header .sf-card-serial {
   font-size: 10px !important;
   letter-spacing: 0.20em !important;
-  color: rgba(226, 234, 244, 0.64) !important;
+  color: rgba(226, 234, 244, 0.68) !important;
+  font-variant-numeric: tabular-nums !important;
 }
 body #sf-hatch .sf-card-header .sf-card-tier-badge {
   padding: 3px 10px !important;
@@ -114,20 +147,22 @@ body #sf-hatch .sf-card-header .sf-card-tier-badge {
   font-weight: 600 !important;
   color: var(--tier, #f4d06f) !important;
   border: 1px solid var(--tier-border, rgba(244, 208, 111, 0.52)) !important;
-  background: rgba(255, 255, 255, 0.05) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
 }
 
 body #sf-hatch .sf-hatch-card > .sf-card-coords {
   position: relative !important;
   inset: auto !important;
   transform: none !important;
-  font-size:9.5px !important;
+  font-size: 9.5px !important;
   letter-spacing: 0.22em !important;
-  color: rgba(226, 234, 244, 0.42) !important;
+  color: rgba(226, 234, 244, 0.46) !important;
   text-align: center !important;
   margin: 0 !important;
   flex-shrink: 0 !important;
   z-index: 8 !important;
+  font-variant-numeric: tabular-nums !important;
 }
 
 body #sf-hatch .sf-hatch-card > .sf-card-orb-stage {
@@ -145,13 +180,13 @@ body #sf-hatch .sf-hatch-card > .sf-card-orb-stage {
   align-items: center !important;
   justify-content: center !important;
   z-index: 8 !important;
-  transition: opacity 0.28s ease !important;
+  transition: opacity 0.26s ease !important;
 }
 body #sf-hatch .sf-hatch-orb {
   width: 100% !important;
   height: 100% !important;
   border-radius: 50% !important;
-  box-shadow: 0 0 38px var(--tier-glow, rgba(244, 208, 111, 0.28)), inset 0 0 18px rgba(0, 0, 0, 0.72) !important;
+  box-shadow: 0 0 32px var(--tier-glow, rgba(244, 208, 111, 0.26)), inset 0 0 16px rgba(0, 0, 0, 0.72) !important;
 }
 
 body #sf-hatch .sf-hatch-card > .sf-card-info {
@@ -167,7 +202,7 @@ body #sf-hatch .sf-hatch-card > .sf-card-info {
   text-align: center !important;
   flex-shrink: 0 !important;
   z-index: 8 !important;
-  transition: opacity 0.28s ease !important;
+  transition: opacity 0.26s ease !important;
 }
 body #sf-hatch .sf-hatch-name {
   font-size: clamp(20px, 5.2vw, 25px) !important;
@@ -175,6 +210,7 @@ body #sf-hatch .sf-hatch-name {
   line-height: 1.2 !important;
   font-weight: 600 !important;
   color: #f8fafc !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.62) !important;
 }
 body #sf-hatch .sf-hatch-meta {
   font-size: 10px !important;
@@ -182,15 +218,19 @@ body #sf-hatch .sf-hatch-meta {
   color: var(--tier, #f4d06f) !important;
 }
 body #sf-hatch .sf-card-specs {
-  font-size:9.5px !important;
+  font-size: 9.5px !important;
   letter-spacing: 0.16em !important;
-  color: rgba(226, 234, 244, 0.56) !important;
+  color: rgba(226, 234, 244, 0.60) !important;
   margin-top: 2px !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 body #sf-hatch .sf-card-evolution {
-  font-size:11px !important;
+  font-size: 11px !important;
   line-height: 1.45 !important;
-  color: rgba(143, 216, 192, 0.88) !important;
+  color: rgba(143, 216, 192, 0.90) !important;
   margin-top: 2px !important;
   max-width: 100% !important;
 }
@@ -199,7 +239,7 @@ body #sf-hatch .sf-card-guide {
   display: none !important;
 }
 
-/* Clean 2-row tactile action grid strictly inside the card — zero off-screen clipping! */
+/* Clean 2-row tactile action grid strictly inside the card — zero off-screen clipping */
 body #sf-hatch .sf-hatch-card > .sf-card-actions {
   position: relative !important;
   left: auto !important;
@@ -226,19 +266,26 @@ body #sf-hatch .sf-card-act-btn + .sf-card-act-btn::before {
   display: none !important;
 }
 body #sf-hatch .sf-card-actions .sf-card-act-btn {
-  height: 36px !important;
-  min-height: 36px !important;
+  height: 38px !important;
+  min-height: 38px !important;
   padding: 0 6px !important;
   border-radius: 8px !important;
   border: 1px solid rgba(234, 240, 246, 0.16) !important;
-  background: rgba(234, 240, 246, 0.05) !important;
-  color: rgba(240, 245, 250, 0.90) !important;
-  font-size:11px !important;
+  background: rgba(234, 240, 246, 0.055) !important;
+  color: rgba(240, 245, 250, 0.92) !important;
+  font-size: 11px !important;
   letter-spacing: 0.08em !important;
   font-weight: 500 !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease !important;
+}
+body #sf-hatch .sf-card-actions .sf-card-act-btn:active {
+  transform: scale(0.97) !important;
+  background: rgba(234, 240, 246, 0.14) !important;
 }
 body #sf-hatch .sf-card-actions .sf-card-act-btn.primary {
   border-color: var(--tier-border, rgba(244, 208, 111, 0.55)) !important;
@@ -247,13 +294,13 @@ body #sf-hatch .sf-card-actions .sf-card-act-btn.primary {
 }
 body #sf-hatch .sf-card-actions #sf-btn-visit {
   grid-column: span 1 !important;
-  border-color: rgba(143, 216, 192, 0.36) !important;
+  border-color: rgba(143, 216, 192, 0.38) !important;
   color: #8fd8c0 !important;
 }
 body #sf-hatch .sf-card-actions #sf-btn-next-core {
   grid-column: span 2 !important;
-  border-color: rgba(244, 208, 111, 0.45) !important;
-  background: linear-gradient(135deg, rgba(244, 208, 111, 0.18), rgba(244, 208, 111, 0.06)) !important;
+  border-color: rgba(244, 208, 111, 0.48) !important;
+  background: linear-gradient(135deg, rgba(244, 208, 111, 0.20), rgba(244, 208, 111, 0.07)) !important;
   color: #fce79a !important;
   font-weight: 600 !important;
 }
@@ -265,19 +312,21 @@ body #sf-hatch .sf-hatch-card .sf-hatch-back {
   top: 44px !important;
   left: 12px !important;
   right: 12px !important;
-  bottom: 96px !important;
+  bottom: 100px !important;
   width: auto !important;
   height: auto !important;
   padding: 12px 12px 14px !important;
   border-radius: 12px !important;
   background: rgba(8, 13, 22, 0.97) !important;
-  border: 1px solid rgba(234, 240, 246, 0.12) !important;
+  border: 1px solid rgba(234, 240, 246, 0.14) !important;
   overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
   opacity: 0 !important;
   visibility: hidden !important;
   transform: translateY(10px) !important;
   pointer-events: none !important;
-  transition: opacity 0.28s ease, transform 0.28s ease, visibility 0.28s !important;
+  transition: opacity 0.26s ease, transform 0.26s ease, visibility 0.26s !important;
   z-index: 24 !important;
 }
 body #sf-hatch .sf-hatch-card.flipped .sf-hatch-back {
@@ -301,113 +350,58 @@ body #sf-hatch .sf-hatch-close {
   top: auto !important;
   bottom: auto !important;
   transform: none !important;
-  padding: 8px 22px !important;
+  min-height: 36px !important;
+  padding: 8px 24px !important;
   border-radius: 999px !important;
-  border: 1px solid rgba(234, 240, 246, 0.20) !important;
-  background: rgba(10, 16, 26, 0.82) !important;
-  color: rgba(234, 240, 246, 0.82) !important;
+  border: 1px solid rgba(234, 240, 246, 0.22) !important;
+  background: rgba(10, 16, 26, 0.86) !important;
+  color: rgba(234, 240, 246, 0.86) !important;
   font-size: 11px !important;
   letter-spacing: 0.20em !important;
   flex-shrink: 0 !important;
   z-index: 35 !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease !important;
+}
+body #sf-hatch .sf-hatch-close:active {
+  background: rgba(234, 240, 246, 0.14) !important;
+  color: #ffffff !important;
 }
 
-/* Planetarium Collection List (#sf-hatch-list) relative badge anchor fix */
+@media (hover: hover) and (pointer: fine) {
+  body #sf-hatch .sf-card-actions .sf-card-act-btn:hover {
+    background: rgba(234, 240, 246, 0.12) !important;
+    border-color: rgba(234, 240, 246, 0.30) !important;
+  }
+  body #sf-hatch .sf-hatch-close:hover {
+    border-color: rgba(234, 240, 246, 0.46) !important;
+    color: #ffffff !important;
+  }
+}
+
+/* Planetarium Collection List (#sf-hatch-list) relative badge anchor & overflow safety */
 body #sf-hatch-list .sf-hl-item {
   position: relative !important;
   padding: 10px 90px 10px 12px !important;
   border-radius: 10px !important;
-  background: rgba(234, 240, 246, 0.04) !important;
+  background: rgba(234, 240, 246, 0.045) !important;
   border: 1px solid rgba(234, 240, 246, 0.12) !important;
+  contain: layout style;
+  transition: border-color 0.16s ease, background 0.16s ease !important;
 }
 body #sf-hatch-list .sf-hl-tier-badge {
   right: 12px !important;
 }
-
-/* --- UNIFIED MINIMALIST MOBILE IN-FLIGHT HUD (ZERO CLUTTER) --- */
-@media (max-width: 900px), (pointer: coarse) {
-  .flying #edition,
-  .flying #poem,
-  .flying #route,
-  .flying #region-caption,
-  .flying #camera-progress,
-  .flying #variation {
-    display: none !important;
-  }
-  .flying #camera-hud {
-    top: max(env(safe-area-inset-top, 0px), 12px) !important;
-    left: 14px !important;
-    gap: 2px !important;
-  }
-  .flying #camera-name {
-    font-size: 14px !important;
-    letter-spacing: 0.12em !important;
-    opacity: 0.86 !important;
-  }
-  .flying #flight-stats {
-    font-size: 8.5px !important;
-    opacity: 0.42 !important;
-    margin-top: 0 !important;
-  }
-  .flying #journey {
-    left: 14px !important;
-    bottom: max(env(safe-area-inset-bottom, 0px), 14px) !important;
-    width: auto !important;
-    max-width: 52vw !important;
-  }
-  .flying #region-name {
-    font-size:11px !important;
-    letter-spacing: 0.12em !important;
-    opacity: 0.72 !important;
-  }
-  /* Hide empty cargo & noisy floating boxes during pure flight */
-  #sf-contract-hud:not(:hover) {
-    opacity: 0.72 !important;
-    transform: scale(0.92);
-    transform-origin: top right;
-  }
-  .sf-touch-cluster .sf-touch-primary-row {
-    background: rgba(8, 13, 22, 0.74) !important;
-    backdrop-filter: blur(16px) !important;
-    -webkit-backdrop-filter: blur(16px) !important;
-    border: 1px solid rgba(234, 240, 246, 0.16) !important;
-    border-radius: 999px !important;
-    padding: 4px 6px !important;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52) !important;
-  }
+.sf-hl-date {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 
-
 /* ============================================================================
-   Build 212 (战役 4 · 自动化巡检产出): 矮屏卡片适配
-   横屏手机（915x412 / <=580px 高）下，卡片的星球舞台 + 两行动作按钮总高超出
-   卡片盒，被 overflow:hidden 裁掉，且第二行按钮与「收入天象馆」重叠。
-   处理: 矮屏下把星球舞台压到 84px、收紧卡片内边距，让两行动作按钮完整回到卡内。
-   选择器带 body #sf-hatch 前缀，确保压过此前各层补丁的特异性。
-   ========================================================================== */
-@media (max-height: 580px) {
-  body #sf-hatch .sf-hatch-card > .sf-card-orb-stage {
-    height: 84px !important;
-    max-height: 84px !important;
-    min-height: 0 !important;
-  }
-  body #sf-hatch .sf-hatch-card .sf-hatch-orb,
-  body #sf-hatch .sf-hatch-card .sf-planet-canvas {
-    height: 84px !important;
-  }
-  body #sf-hatch .sf-hatch-card {
-    padding: 10px 12px 8px !important;
-    max-height: calc(100dvh - 10px) !important;
-  }
-  body #sf-hatch .sf-card-actions {
-    height: auto !important;
-  }
-}
-
-
-/* ============================================================================
-   Build 212 战役 2: 深空战术抉择（2 选 1 胶囊，5 秒无操作自动安全绕飞）
-   独立浮层，不进入 .sf-touch-primary-row / #sf-touch-more-tray，避免踩 CI 选择器契约。
+   深空战术抉择 & 航段简报 (#sf-deep-choice / #sf-debrief)
+   独立浮层，不进入 .sf-touch-primary-row / #sf-touch-more-tray，保持 CI 选择器契约。
    ========================================================================== */
 #sf-deep-choice {
   position: fixed;
@@ -422,7 +416,15 @@ body #sf-hatch-list .sf-hl-tier-badge {
   width: min(86vw, 420px);
   pointer-events: none;
   opacity: 0;
-  transition: opacity .28s ease, transform .28s ease;
+  contain: layout style;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+#sf-deep-choice.on {
+  display: flex;
+  pointer-events: auto;
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  will-change: transform, opacity;
 }
 #sf-debrief {
   position: fixed;
@@ -435,76 +437,93 @@ body #sf-hatch-list .sf-hl-tier-badge {
   gap: 10px;
   width: min(86vw, 420px);
   padding: 18px 20px 16px;
-  background: rgba(7, 11, 18, 0.88);
+  background: rgba(7, 11, 18, 0.90);
   border: 1px solid rgba(230, 237, 242, 0.22);
   border-radius: 14px;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.10);
   opacity: 0;
   pointer-events: none;
-  transition: opacity .3s ease, transform .3s ease;
+  contain: layout style;
+  transition: opacity 0.28s ease, transform 0.28s ease;
 }
 #sf-debrief.on {
   display: flex;
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
   pointer-events: auto;
+  will-change: transform, opacity;
 }
 #sf-debrief .sf-db-kicker {
   font: 9px ui-monospace, "SFMono-Regular", Consolas, monospace;
-  letter-spacing: .28em;
-  color: rgba(244, 208, 111, .78);
+  letter-spacing: 0.28em;
+  color: rgba(244, 208, 111, 0.80);
 }
 #sf-debrief .sf-db-title {
   font-size: 15px;
-  letter-spacing: .06em;
+  letter-spacing: 0.06em;
   color: #f4e7c8;
 }
-#sf-debrief .sf-db-rows { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+#sf-debrief .sf-db-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
 #sf-debrief .sf-db-row {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   font-size: 12px;
-  color: rgba(230, 237, 242, .82);
+  color: rgba(230, 237, 242, 0.84);
 }
-#sf-debrief .sf-db-row b { color: #f4d06f; font-weight: 600; font-variant-numeric: tabular-nums; }
+#sf-debrief .sf-db-row b {
+  color: #f4d06f;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
 #sf-debrief .sf-db-close {
   align-self: flex-end;
   margin-top: 4px;
-  min-width: 40px;
-  padding: 7px 12px;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 7px 14px;
   text-align: center;
   font: 9px ui-monospace, "SFMono-Regular", Consolas, monospace;
-  letter-spacing: .26em;
-  color: rgba(230, 237, 242, .6);
-  background: none;
-  border: 1px solid rgba(230, 237, 242, .2);
-  border-radius: 0;
+  letter-spacing: 0.26em;
+  color: rgba(230, 237, 242, 0.68);
+  background: rgba(230, 237, 242, 0.04);
+  border: 1px solid rgba(230, 237, 242, 0.22);
+  border-radius: 6px;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
 }
-#sf-debrief .sf-db-close:hover { color: #fff; border-color: rgba(230, 237, 242, .5); }
-#sf-deep-choice.on {
-  display: flex;
-  pointer-events: auto;
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
+#sf-debrief .sf-db-close:hover,
+#sf-debrief .sf-db-close:active {
+  color: #ffffff;
+  border-color: rgba(230, 237, 242, 0.50);
+  background: rgba(230, 237, 242, 0.10);
 }
 .sf-dc-head {
   font: 9px ui-monospace, "SFMono-Regular", Consolas, monospace;
-  letter-spacing: .34em;
-  color: rgba(230, 237, 242, .42);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, .92);
+  letter-spacing: 0.34em;
+  color: rgba(230, 237, 242, 0.48);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
 }
 .sf-dc-sub {
-  /* Build 213 W3: 巡检实测此处正文 8.0px，低于「标签 >=9px」下限，提到 9px。 */
   font: 9px ui-monospace, "SFMono-Regular", Consolas, monospace;
-  letter-spacing: .16em;
-  color: rgba(244, 208, 111, .74);
+  letter-spacing: 0.16em;
+  color: rgba(244, 208, 111, 0.78);
   margin-bottom: 2px;
 }
-.sf-dc-row { display: flex; gap: 8px; width: 100%; }
+.sf-dc-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
 .sf-dc-btn {
   flex: 1 1 0;
   min-height: 52px;
@@ -513,53 +532,292 @@ body #sf-hatch-list .sf-hl-tier-badge {
   flex-direction: column;
   align-items: flex-start;
   gap: 3px;
-  background: rgba(7, 11, 18, .84);
-  border: 1px solid rgba(230, 237, 242, .24);
-  border-radius: 0;
-  color: rgba(230, 237, 242, .92);
+  background: rgba(7, 11, 18, 0.86);
+  border: 1px solid rgba(230, 237, 242, 0.24);
+  border-radius: 8px;
+  color: rgba(230, 237, 242, 0.92);
   cursor: pointer;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  transition: border-color .2s ease, background .2s ease;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
 }
-.sf-dc-btn:active { background: rgba(230, 237, 242, .12); }
+.sf-dc-btn:active {
+  background: rgba(230, 237, 242, 0.14);
+  transform: scale(0.98);
+}
 .sf-dc-btn b {
-  font: 11px/1.1 "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", monospace;
-  letter-spacing: .08em;
+  font: 11px/1.15 "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", monospace;
+  letter-spacing: 0.08em;
   font-weight: 600;
 }
 .sf-dc-btn small {
-  font: 8px/1.25 ui-monospace, "SFMono-Regular", Consolas, monospace;
-  letter-spacing: .06em;
-  color: rgba(230, 237, 242, .5);
+  font: 9px/1.25 ui-monospace, "SFMono-Regular", Consolas, monospace;
+  letter-spacing: 0.06em;
+  color: rgba(230, 237, 242, 0.56);
 }
-.sf-dc-risk { border-color: rgba(244, 140, 90, .52); }
-.sf-dc-risk b { color: #f4a06f; }
-.sf-dc-safe b { color: rgba(143, 216, 192, .96); }
-.sf-dc-timer { width: 100%; height: 2px; background: rgba(230, 237, 242, .14); overflow: hidden; }
+.sf-dc-risk {
+  border-color: rgba(244, 140, 90, 0.52);
+}
+.sf-dc-risk b {
+  color: #f4a06f;
+}
+.sf-dc-safe b {
+  color: rgba(143, 216, 192, 0.96);
+}
+.sf-dc-timer {
+  width: 100%;
+  height: 2px;
+  background: rgba(230, 237, 242, 0.14);
+  overflow: hidden;
+  border-radius: 2px;
+}
 .sf-dc-timer i {
-  display: block; height: 100%; width: 100%;
-  background: linear-gradient(90deg, rgba(244, 208, 111, .9), rgba(244, 140, 90, .9));
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, rgba(244, 208, 111, 0.9), rgba(244, 140, 90, 0.9));
   transform-origin: left center;
 }
-@media (max-height: 580px) {
-  #sf-deep-choice { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); gap: 4px; }
-  .sf-dc-sub { display: none; }
-  .sf-dc-btn { min-height: 44px; padding: 7px 9px; }
+#sf-deep-choice.on .sf-dc-timer i {
+  will-change: transform;
 }
 
+/* --- UNIFIED MINIMALIST MOBILE IN-FLIGHT HUD & GPU COMPOSITING BUDGET --- */
+@media (max-width: 900px), (pointer: coarse) {
+  /* Eliminate expensive full-screen backdrop-filter over WebGL on Android WebView */
+  #sf-hatch {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: radial-gradient(ellipse at 50% 40%, rgba(12, 20, 38, 0.95) 0%, rgba(3, 6, 12, 0.985) 100%) !important;
+  }
+  body #sf-hatch .sf-hatch-card {
+    box-shadow:
+      0 14px 30px rgba(0, 0, 0, 0.78),
+      0 0 18px var(--tier-glow, rgba(244, 208, 111, 0.18)),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  }
+  body #sf-hatch .sf-hatch-card .sf-card-holo {
+    opacity: 0.48 !important;
+  }
+  body #sf-hatch .sf-hatch-orb {
+    box-shadow: 0 0 20px var(--tier-glow, rgba(244, 208, 111, 0.22)), inset 0 0 14px rgba(0, 0, 0, 0.72) !important;
+  }
+  body #sf-hatch .sf-hatch-close {
+    min-height: 44px !important;
+  }
+
+  .flying #edition,
+  .flying #poem,
+  .flying #route,
+  .flying #region-caption,
+  .flying #camera-progress,
+  .flying #variation {
+    display: none !important;
+  }
+  .flying #camera-hud {
+    top: max(env(safe-area-inset-top, 0px), 12px) !important;
+    left: 14px !important;
+    gap: 2px !important;
+    contain: layout style;
+  }
+  .flying #camera-name {
+    font-size: 14px !important;
+    letter-spacing: 0.12em !important;
+    opacity: 0.88 !important;
+  }
+  .flying #flight-stats {
+    font-size: 9px !important;
+    opacity: 0.46 !important;
+    margin-top: 0 !important;
+  }
+  .flying #journey {
+    left: 14px !important;
+    bottom: max(env(safe-area-inset-bottom, 0px), 14px) !important;
+    width: auto !important;
+    max-width: 50vw !important;
+    contain: layout style;
+  }
+  .flying #region-name {
+    font-size: 11px !important;
+    letter-spacing: 0.12em !important;
+    opacity: 0.76 !important;
+  }
+  /* Subtle contract HUD during pure flight */
+  #sf-contract-hud:not(:hover) {
+    opacity: 0.74 !important;
+    transform: scale(0.92);
+    transform-origin: top right;
+  }
+
+  /* Touch cluster: >=44px touch targets + lighter blur radius for smooth WebView FPS */
+  .sf-touch-cluster {
+    contain: layout style;
+  }
+  .sf-touch-cluster .sf-touch-primary-row {
+    background: rgba(8, 13, 22, 0.84) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(234, 240, 246, 0.16) !important;
+    border-radius: 999px !important;
+    padding: 4px 6px !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  }
+  .sf-touch-cluster .sf-touch-primary-row .sf-touch-btn {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+  #sf-touch-more-tray {
+    contain: layout style;
+    background: rgba(8, 13, 22, 0.90) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  }
+  #sf-touch-more-tray.open {
+    will-change: transform, opacity;
+  }
+  #sf-touch-more-tray .sf-touch-btn {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+  #sf-debrief {
+    background: rgba(7, 11, 18, 0.93);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.54);
+  }
+  #sf-debrief .sf-db-close {
+    min-height: 44px;
+    min-width: 64px;
+    padding: 10px 16px;
+  }
+  .sf-dc-btn {
+    background: rgba(7, 11, 18, 0.90);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+}
 
 /* ============================================================================
-   Build 212 战役 2: 词条文本防溢出（卡面参数行 / 天象馆列表日期行）
-   只在原有元素内追加文本，这里保证超长时省略而不是换行撑破版式。
+   矮屏 / 横屏适配（915x412 及 <=580px 高视口）
+   保持星球舞台等比缩放、两行动作按钮与底部关闭胶囊完整落于视口内，零裁切零重叠。
    ========================================================================== */
-#sf-hatch .sf-card-specs {
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+@media (max-height: 580px) {
+  #sf-hatch {
+    gap: 6px !important;
+    padding: max(env(safe-area-inset-top, 0px), 6px) 12px max(env(safe-area-inset-bottom, 0px), 6px) !important;
+  }
+  body #sf-hatch .sf-hatch-card {
+    width: min(390px, 88vw) !important;
+    padding: 10px 12px 8px !important;
+    gap: 4px !important;
+    max-height: calc(100dvh - 46px) !important;
+  }
+  body #sf-hatch .sf-hatch-card > .sf-card-header {
+    padding-bottom: 5px !important;
+  }
+  body #sf-hatch .sf-hatch-card > .sf-card-orb-stage {
+    width: 84px !important;
+    height: 84px !important;
+    max-height: 84px !important;
+    min-height: 0 !important;
+    margin: 2px auto !important;
+  }
+  body #sf-hatch .sf-hatch-card .sf-hatch-orb,
+  body #sf-hatch .sf-hatch-card .sf-planet-canvas {
+    width: 84px !important;
+    height: 84px !important;
+  }
+  body #sf-hatch .sf-hatch-name {
+    font-size: 18px !important;
+    line-height: 1.15 !important;
+  }
+  body #sf-hatch .sf-card-evolution {
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+  body #sf-hatch .sf-hatch-card > .sf-card-actions {
+    height: auto !important;
+    padding-top: 6px !important;
+    margin-top: 2px !important;
+    gap: 5px !important;
+  }
+  body #sf-hatch .sf-card-actions .sf-card-act-btn {
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+  body #sf-hatch .sf-hatch-card .sf-hatch-back {
+    top: 36px !important;
+    bottom: 84px !important;
+    padding: 8px 10px !important;
+  }
+  body #sf-hatch .sf-hatch-close {
+    min-height: 32px !important;
+    padding: 5px 18px !important;
+    font-size: 10px !important;
+  }
+  #sf-deep-choice {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
+    gap: 4px;
+  }
+  .sf-dc-sub {
+    display: none;
+  }
+  .sf-dc-btn {
+    min-height: 44px;
+    padding: 7px 9px;
+  }
+  #sf-debrief {
+    padding: 12px 16px 12px;
+    gap: 6px;
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+  }
 }
-.sf-hl-date {
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+
+@media (max-height: 440px) and (orientation: landscape) {
+  body #sf-hatch .sf-hatch-card {
+    padding: 8px 12px 7px !important;
+    max-height: calc(100dvh - 42px) !important;
+  }
+  body #sf-hatch .sf-hatch-card > .sf-card-coords {
+    display: none !important;
+  }
+  body #sf-hatch .sf-hatch-card > .sf-card-orb-stage,
+  body #sf-hatch .sf-hatch-card .sf-hatch-orb,
+  body #sf-hatch .sf-hatch-card .sf-planet-canvas {
+    width: 72px !important;
+    height: 72px !important;
+    max-height: 72px !important;
+  }
+  .sf-touch-cluster {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 8px) !important;
+  }
+  #sf-touch-more-tray {
+    max-width: min(360px, 68vw) !important;
+    padding: 6px 10px !important;
+    gap: 6px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body #sf-hatch .sf-hatch-card,
+  body #sf-hatch .sf-hatch-card .sf-hatch-back,
+  body #sf-hatch .sf-hatch-card > .sf-card-orb-stage,
+  body #sf-hatch .sf-hatch-card > .sf-card-info,
+  #sf-deep-choice,
+  #sf-debrief {
+    transition: none !important;
+  }
+  body #sf-hatch .sf-hatch-card {
+    transform: none !important;
+  }
 }

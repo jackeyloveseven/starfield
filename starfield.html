@@ -8139,6 +8139,9 @@ input.range-slider::-moz-range-thumb{
 
 /* Build 214 W8: 图鉴筛选条（与 tabs 同为发丝下划线语言，不引入新圆角/新底色） */
 #codex-modal .codex-filterbar{display:flex !important;align-items:center !important;flex-wrap:nowrap !important;gap:18px !important;overflow-x:auto !important;scrollbar-width:none !important;padding:10px 0 12px 0 !important;border-bottom:1px solid rgba(230,237,242,.08) !important}
+#codex-modal .codex-filterbar[data-tab="notes"],#codex-modal .codex-filterbar[data-tab="milestones"]{display:none !important}
+#codex-modal .codex-filterbar[data-tab="celestial"] .codex-fgroup[data-axis="wonder"]{display:none !important}
+#codex-modal .codex-filterbar[data-tab="wonders"] .codex-fgroup[data-axis="type"],#codex-modal .codex-filterbar[data-tab="wonders"] .codex-fgroup[data-axis="manif"]{display:none !important}
 #codex-modal .codex-filterbar::-webkit-scrollbar{display:none}
 #codex-modal .codex-fgroup{display:flex !important;align-items:center !important;gap:2px !important;flex:0 0 auto !important}
 #codex-modal .codex-flabel{font-family:var(--ui-mono) !important;font-size:9.5px !important;letter-spacing:.24em !important;color:rgba(230,237,242,.30) !important;margin-right:6px !important}
@@ -9404,6 +9407,20 @@ body:has(#photo-ui.active) .sf-touch-cluster{
         <button type="button" class="codex-fchip" data-axis="type" data-val="gas">气态</button>
         <button type="button" class="codex-fchip" data-axis="type" data-val="other">其他</button>
       </div>
+      <div class="codex-fgroup" data-axis="manif">
+        <span class="codex-flabel mono">异象</span>
+        <button type="button" class="codex-fchip active" data-axis="manif" data-val="all">全部</button>
+        <button type="button" class="codex-fchip" data-axis="manif" data-val="skimming_water">米勒潮汐</button>
+        <button type="button" class="codex-fchip" data-axis="manif" data-val="mothership_fleet">母舰编队</button>
+        <button type="button" class="codex-fchip" data-axis="manif" data-val="protoss_crystal">星灵晶塔</button>
+        <button type="button" class="codex-fchip" data-axis="manif" data-val="zerg_biomorphic">虫巢菌毯</button>
+        <button type="button" class="codex-fchip" data-axis="manif" data-val="earth_egg">母星彩蛋</button>
+        <button type="button" class="codex-fchip" data-axis="manif" data-val="cyber_metropolis">赛博环城</button>
+        <button type="button" class="codex-fchip" data-axis="manif" data-val="dune_arrakis">沙丘荒漠</button>
+        <button type="button" class="codex-fchip" data-axis="manif" data-val="shattered_cataclysm">灾变裂解</button>
+        <button type="button" class="codex-fchip" data-axis="manif" data-val="super_storm">超级雷暴</button>
+        <button type="button" class="codex-fchip" data-axis="manif" data-val="dark_void">虚空幽冥</button>
+      </div>
       <div class="codex-fgroup" data-axis="wonder">
         <span class="codex-flabel mono">奇观</span>
         <button type="button" class="codex-fchip active" data-axis="wonder" data-val="all">全部</button>
@@ -9652,7 +9669,7 @@ body:has(#photo-ui.active) .sf-touch-cluster{
     <div class="shortcut-list">
       <div class="shortcut-row">
         <span>客户端版本</span>
-        <span class="shortcut-key" id="sf-version-tag">v3.0.0.2 (Build 217)</span>
+        <span class="shortcut-key" id="sf-version-tag">v3.0.0.3 (Build 218)</span>
       </div>
       <div class="shortcut-row">
         <span>OTA 实时热更新</span>
@@ -11506,6 +11523,7 @@ window.StarfieldDebrief = {
       '<div class="sf-db-kicker">VOYAGE DEBRIEF // 航行结算</div>' +
       '<div class="sf-db-title">本趟航程已归档</div>' +
       '<div class="sf-db-rows"></div>' +
+      '<div class="sf-db-exp" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(230,237,242,.12);display:flex;flex-direction:column;gap:6px"></div>' +
       '<button class="sf-db-close" type="button">收下 [ESC]</button>';
     document.body.appendChild(d);
     var self = this;
@@ -11530,10 +11548,64 @@ window.StarfieldDebrief = {
     ];
     var m = (window.StarfieldCodexMilestone && window.StarfieldCodexMilestone.get) ? window.StarfieldCodexMilestone.get() : null;
     if (m && m.bonus > 0) rows.push(['图鉴里程碑', m.label + ' +' + Math.round(m.bonus * 100) + '%']);
+    var expApi = window.SF_Expeditions;
+    var expProg = (expApi && typeof expApi.check === 'function') ? expApi.check() : (expApi && typeof expApi.progress === 'function' ? expApi.progress() : null);
+    if (expProg && expApi && expApi.active && !expApi.active.claimed) {
+      var expText = (typeof expApi.formatSummary === 'function') ? expApi.formatSummary(expProg) : (expProg.done ? '已达成' : '进行中');
+      rows.push([expProg.label || '远征契约', expText]);
+    }
     var box = this.el();
     box.querySelector('.sf-db-rows').innerHTML = rows.map(function (r) {
       return '<div class="sf-db-row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
     }).join('');
+    var expBox = box.querySelector('.sf-db-exp');
+    if (expBox && expApi) {
+      var selfDb = this;
+      expBox.innerHTML = '';
+      if (expProg && expApi.active && !expApi.active.claimed) {
+        if (expProg.done) {
+          var claimBtn = document.createElement('button');
+          claimBtn.type = 'button';
+          claimBtn.className = 'sf-db-close';
+          claimBtn.style.borderColor = 'rgba(244,208,111,.65)';
+          claimBtn.style.color = '#f4d06f';
+          var rewText = '+' + (expProg.reward.dust || 0) + ' ST' + (expProg.reward.cores ? (' · +' + expProg.reward.cores + ' 星核') : '');
+          claimBtn.textContent = '✦ 领取远征奖励 (' + rewText + ')';
+          claimBtn.addEventListener('click', function () {
+            var res = expApi.claim();
+            if (res && res.ok) selfDb.show(o);
+          });
+          expBox.appendChild(claimBtn);
+        } else {
+          var hint = document.createElement('div');
+          hint.style.cssText = 'font-size:11px;color:rgba(230,237,242,.58);display:flex;justify-content:space-between;align-items:center;gap:8px';
+          hint.textContent = '契约推进中 · 达成后可领取 ' + (expProg.reward.dust || 0) + ' ST' + (expProg.reward.cores ? (' + ' + expProg.reward.cores + ' 星核') : '');
+          expBox.appendChild(hint);
+        }
+      } else {
+        var pickLbl = document.createElement('div');
+        pickLbl.style.cssText = 'font-size:10px;letter-spacing:.14em;color:rgba(230,237,242,.55)';
+        pickLbl.textContent = '接取下一档动态远征契约：';
+        expBox.appendChild(pickLbl);
+        var btnRow = document.createElement('div');
+        btnRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
+        (expApi.TIERS || []).forEach(function (t) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'sf-db-close';
+          b.style.flex = '1 1 auto';
+          b.style.marginTop = '0';
+          b.textContent = t.minutes + 'm · +' + t.reward.dust + 'ST' + (t.reward.cores ? ('/' + t.reward.cores + '核') : '');
+          b.addEventListener('click', function () {
+            expApi.begin(t.id);
+            if (typeof window.toast === 'function') window.toast('✦ 已接取远征契约：' + t.label, 2.4);
+            selfDb.show(o);
+          });
+          btnRow.appendChild(b);
+        });
+        expBox.appendChild(btnRow);
+      }
+    }
     if (window.StarfieldTrauma) window.StarfieldTrauma.bump('medium');
     box.classList.add('on');
     return true;
@@ -11924,7 +11996,7 @@ window.WarpDrive = WarpDrive;
 const Codex = {
   activeTab: 'celestial',
   // Build 214 W8: 图鉴筛选状态（按 tab 记忆）
-  filter: { type: 'all', wonder: 'all', unlockedOnly: false },
+  filter: { type: 'all', manif: 'all', wonder: 'all', unlockedOnly: false },
   discovered: {},
   database: {
     celestial: [
@@ -12033,21 +12105,58 @@ const Codex = {
     const container = document.createElement('div');
     container.className = 'codex-grid';
 
+    const _bar = $('codex-filterbar');
+    if (_bar) _bar.setAttribute('data-tab', this.activeTab || 'celestial');
+
+    // Build 214 W8: 筛选条绑定（只绑一次；委托到容器，chip 随状态重建也不需要重绑）
+    if (!this._filterBound && _bar) {
+      const _self2 = this;
+      this._filterBound = true;
+      _bar.addEventListener('click', function (ev) {
+        const chip = ev.target.closest ? ev.target.closest('.codex-fchip') : null;
+        if (!chip) return;
+        var axis = chip.getAttribute('data-axis');
+        var val = chip.getAttribute('data-val');
+        if (!axis) return;
+        _self2.filter[axis] = val;
+        var sibs = _bar.querySelectorAll('.codex-fchip[data-axis="' + axis + '"]');
+        for (var _si = 0; _si < sibs.length; _si++) sibs[_si].classList.toggle('active', sibs[_si] === chip);
+        _self2.render();
+      });
+      var tog = document.getElementById('codex-unlocked-only');
+      if (tog) {
+        tog.addEventListener('click', function () {
+          _self2.filter.unlockedOnly = !_self2.filter.unlockedOnly;
+          tog.setAttribute('aria-pressed', _self2.filter.unlockedOnly ? 'true' : 'false');
+          _self2.render();
+        });
+      }
+    }
+
     let totalCount = 0;
     let discCount = 0;
+    const _fcountEl = document.getElementById('codex-filter-count');
 
     if (this.activeTab === 'celestial' || this.activeTab === 'wonders') {
-      let list = this.database[this.activeTab];
-      // Build 214 W8: 三维度筛选 —— 类型 / 奇观 / 仅看已解锁。
-      // 类型判定用 cond 探针：给一个虚构 masses 记录，看哪个类型命中的就是它。
+      const _baseAll = this.database[this.activeTab] || [];
+      let list = _baseAll.slice();
+      // 基础图鉴完成度始终按基础列表计算，不被 280 条扩展观测档案虚降
+      totalCount = _baseAll.length;
+      discCount = _baseAll.filter(item => !!this.discovered[item.id]).length;
+
       const _f = this.filter || {};
-      // 类型判定改为按卡片 tag 映射：cond 探针不可靠（各卡检查的字段不同，
-      // super_earth 看 manif.id、colossus 看 kind、europa_ice 才看 type.id），
-      // 用合成 mass 无法区分。tag 是每张卡的固定分类标签，映射稳定。
       const _TAG_TYPE = {
         '类地': 'ocean', '气态': 'gas', '地质': 'lava', '冰原': 'ice',
         '荒漠': 'desert', '人工': 'city',
         '奇点': 'other', '深海': 'other', '晶体': 'other', '有机': 'other'
+      };
+      const _BASE_MANIF = {
+        miller: 'skimming_water',
+        super_earth: 'earth_egg',
+        dune_arrakis: 'dune_arrakis',
+        cyber_metropolis: 'cyber_metropolis',
+        protoss_crystal: 'protoss_crystal',
+        zerg_biomorphic: 'zerg_biomorphic'
       };
       const _typeOf = function (it) {
         if (!it || !it.tag) return 'other';
@@ -12057,6 +12166,9 @@ const Codex = {
       if (_f.type && _f.type !== 'all' && this.activeTab === 'celestial') {
         list = list.filter(function (it) { return _typeOf(it) === _f.type; });
       }
+      if (_f.manif && _f.manif !== 'all' && this.activeTab === 'celestial') {
+        list = list.filter(function (it) { return _BASE_MANIF[it.id] === _f.manif; });
+      }
       if (_f.wonder && _f.wonder !== 'all' && this.activeTab === 'wonders') {
         list = list.filter(function (it) { return it.id === _f.wonder; });
       }
@@ -12064,10 +12176,8 @@ const Codex = {
         const _self = this;
         list = list.filter(function (it) { return !!_self.discovered[it.id]; });
       }
-      totalCount = list.length;
       list.forEach(item => {
         const isDisc = !!this.discovered[item.id];
-        if (isDisc) discCount++;
         const card = document.createElement('div');
         card.className = `codex-card ${isDisc ? 'unlocked' : 'locked'}`;
         card.innerHTML = `
@@ -12085,84 +12195,64 @@ const Codex = {
         }
       });
 
-      // Build 215 W14：类型筛选时展开 280 条组合观测档案（7 类型 x 10 奇观 x 4 形态）。
-      // 只有按下类型筛选才铺开，否则 280 张卡会把面板一次撑爆。
-      if (this.activeTab === 'celestial' && window.SF_CODEX_280) {
-        const _ft = (this.filter && this.filter.type) || 'all';
-        if (_ft !== 'all') {
-          const _selfX = this;
-          const _extra = (window.SF_CODEX_280.entries || []).filter(function (e) { return e.type_id === _ft; });
+      // Build 218：接通 SF_CODEX_280（7 类型 x 10 异象 x 4 形态）真实解锁、按 type/manif/unlocked 筛选与未解锁加密占位
+      if (this.activeTab === 'celestial' && window.SF_CODEX_280 && Array.isArray(window.SF_CODEX_280.entries)) {
+        const _all280 = window.SF_CODEX_280.entries;
+        const _selfX = this;
+        const _ft = (_f.type) || 'all';
+        const _fm = (_f.manif) || 'all';
+        const _only = !!_f.unlockedOnly;
+        const _disc280Total = _all280.filter(function (e) { return !!_selfX.discovered[e.id]; }).length;
+        let _extra = [];
+        if (_ft !== 'all' || _fm !== 'all' || _only) {
+          _extra = _all280.filter(function (e) {
+            if (_ft !== 'all' && e.type_id !== _ft) return false;
+            if (_fm !== 'all' && e.manif_id !== _fm) return false;
+            if (_only && !_selfX.discovered[e.id]) return false;
+            return true;
+          });
           _extra.forEach(function (e) {
             const c2 = document.createElement('div');
             const known = !!_selfX.discovered[e.id];
             c2.className = 'codex-card ' + (known ? 'unlocked' : 'locked');
+            c2.setAttribute('data-codex280', e.id);
+            const _tagText = String(e.form || '').toUpperCase() + ' · ' + String(e.type_id || '') + (known ? ' · DISCOVERED' : ' · LOCKED');
+            const _titleText = known ? (e.name_zh || '未名天体') : '加密观测档案';
+            const _descText = known
+              ? ((e.observation || '') + (e.signal ? ' [' + e.signal + ']' : ''))
+              : '观测正文加密中，探索或孵化对应生态星球后解封。';
+            const _footText = known ? (e.tags || []).join(' · ') : '坐标与参数加密中';
             c2.innerHTML = '<div class="codex-card-tag mono">'
-              + String(e.form || '').toUpperCase() + ' · ' + String(e.type_id || '')
-              + '</div><h4 class="codex-card-title serif">' + (e.name_zh || '未名天体')
-              + '</h4><p class="codex-card-desc serif">' + (e.observation || '')
-              + '</p><div class="codex-card-foot mono">' + (e.tags || []).join(' · ') + '</div>';
+              + _tagText
+              + '</div><h4 class="codex-card-title serif">' + _titleText
+              + '</h4><p class="codex-card-desc serif">' + _descText
+              + '</p><div class="codex-card-foot mono">' + _footText + '</div>';
+            if (known) {
+              c2.style.cursor = 'pointer';
+              c2.addEventListener('click', function () {
+                if (window.Codex && window.Codex._showPreview) {
+                  window.Codex._showPreview({ id: e.id, name: e.name_zh, tag: e.type_id + ' / ' + e.manif_id, manif: e.manif_id });
+                }
+              });
+            }
             container.appendChild(c2);
           });
-          totalCount += _extra.length;
-          discCount += _extra.filter(function (e) { return !!_selfX.discovered[e.id]; }).length;
         }
+        if (_fcountEl) {
+          _fcountEl.textContent = (_ft !== 'all' || _fm !== 'all' || _only)
+            ? ('命中 ' + (list.length + _extra.length) + ' · 观测档案 ' + _disc280Total + '/' + _all280.length)
+            : ('观测档案 ' + _disc280Total + '/' + _all280.length + ' · 选类型/异象检视');
+        }
+      } else if (_fcountEl) {
+        _fcountEl.textContent = '显示 ' + list.length + ' / ' + _baseAll.length;
       }
-    }
-
-  // Build 214 W8: 筛选条绑定（只绑一次；委托到容器，chip 随状态重建也不需要重绑）
-
-  if (!this._filterBound) {
-
-    const _self2 = this;
-
-    const bar = $('codex-filterbar');
-
-    if (bar) {
-
-      this._filterBound = true;
-
-      bar.addEventListener('click', function (ev) {
-
-        const chip = ev.target.closest ? ev.target.closest('.codex-fchip') : null;
-
-        if (!chip) return;
-
-        var axis = chip.getAttribute('data-axis');
-
-        var val = chip.getAttribute('data-val');
-
-        if (!axis) return;
-
-        _self2.filter[axis] = val;
-
-        var sibs = bar.querySelectorAll('.codex-fchip[data-axis="' + axis + '"]');
-
-        for (var _si = 0; _si < sibs.length; _si++) sibs[_si].classList.toggle('active', sibs[_si] === chip);
-
-        _self2.render();
-
-      });
-
-      var tog = document.getElementById('codex-unlocked-only');
-
-      if (tog) {
-
-        tog.addEventListener('click', function () {
-
-          _self2.filter.unlockedOnly = !_self2.filter.unlockedOnly;
-
-          tog.setAttribute('aria-pressed', _self2.filter.unlockedOnly ? 'true' : 'false');
-
-          _self2.render();
-
-        });
-
+      if (!container.children.length) {
+        const empty = document.createElement('div');
+        empty.className = 'codex-empty';
+        empty.textContent = _f.unlockedOnly ? '当前筛选下暂无已解锁档案' : '当前筛选下暂无匹配档案';
+        container.appendChild(empty);
       }
-
-    }
-
-  }
- else if (this.activeTab === 'notes') {
+    } else if (this.activeTab === 'notes') {
       totalCount = POEMS.length;
       discCount = Math.min(POEMS.length, Math.floor(travel / 3000) + 1);
       POEMS.forEach((poem, idx) => {
@@ -12231,6 +12321,41 @@ const Codex = {
     } catch (e) { box.classList.remove('on'); return false; }
   },
 
+  discover280(typeId, manifId, form) {
+    if (!window.SF_CODEX_280 || !Array.isArray(window.SF_CODEX_280.entries)) return null;
+    if (typeId && typeof typeId === 'object') {
+      var _o = typeId;
+      typeId = (_o.w && _o.w.type && _o.w.type.id) || (_o.type && _o.type.id) || _o.type_id || _o.codexType || null;
+      manifId = (_o.w && _o.w.manif && _o.w.manif.id) || (_o.manif && _o.manif.id) || _o.manif_id || _o.codexManif || null;
+      var _sIdx = (_o.w && typeof _o.w.shapeIdx === 'number') ? _o.w.shapeIdx : null;
+      form = _o.form || _o.codexForm || (_sIdx !== null ? ['nascent', 'mature', 'declining', 'anomalous'][Math.abs(_sIdx) % 4] : null);
+    }
+    if (!typeId || !manifId) return null;
+    var entries = window.SF_CODEX_280.entries;
+    var hit = null;
+    if (form) {
+      for (var i = 0; i < entries.length; i++) {
+        var e = entries[i];
+        if (e.type_id === typeId && e.manif_id === manifId && e.form === form) {
+          if (!this.discovered[e.id]) { hit = e; }
+          break;
+        }
+      }
+    }
+    if (!hit) {
+      for (var j = 0; j < entries.length; j++) {
+        var e2 = entries[j];
+        if (e2.type_id === typeId && e2.manif_id === manifId && !this.discovered[e2.id]) {
+          hit = e2;
+          break;
+        }
+      }
+    }
+    if (!hit) return null;
+    this.discover(hit.id, hit.name_zh || hit.id);
+    return hit;
+  },
+
   checkCelestialEncounter(m) {
     /* 渐进式揭示：远处掠过不算发现，靠得足够近才录入。
        用航线距离而不是屏幕半径——project 在主 IIFE 内，这里未必拿得到；
@@ -12250,6 +12375,8 @@ const Codex = {
         }
       } catch (_) {}
     }
+    // 同步解锁 SF_CODEX_280 对应 type + manif + form 观测档案
+    try { this.discover280(m); } catch (_) {}
   },
 
   checkWonderEncounter(ev) {
@@ -19633,7 +19760,10 @@ const StarfieldShipUpgrades = {
     this.isOpen = true;
     const modal = document.getElementById('sf-upgrades-modal');
     if (modal) modal.classList.add('open');
-    if (typeof document !== 'undefined' && document.body) document.body.classList.add('modal-open');
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.add('modal-open');
+      document.body.classList.add('sf-modal-open');
+    }
     this.renderCards();
   },
 
@@ -19641,7 +19771,13 @@ const StarfieldShipUpgrades = {
     this.isOpen = false;
     const modal = document.getElementById('sf-upgrades-modal');
     if (modal) modal.classList.remove('open');
-    if (typeof document !== 'undefined' && document.body) document.body.classList.remove('modal-open');
+    if (typeof document !== 'undefined' && document.body) {
+      const stillOpen = !!(window.Starfield && typeof window.Starfield.isModalOpen === 'function' && window.Starfield.isModalOpen());
+      if (!stillOpen) {
+        document.body.classList.remove('modal-open');
+        document.body.classList.remove('sf-modal-open');
+      }
+    }
   },
 
   toggleModal() {
@@ -24201,6 +24337,11 @@ $('begin').addEventListener('click',()=>{
  // Preserve the original gesture for audio and fullscreen: no await before these.
  sound.init();fullscreen(false);requestWake();canvas.focus({preventScroll:true});
 Codex.init(); PhotoStudio.init(); GameSettings.init();
+try {
+  if (window.SF_Expeditions && (!window.SF_Expeditions.active || window.SF_Expeditions.active.claimed)) {
+    window.SF_Expeditions.begin('short');
+  }
+} catch (_) {}
 if(typeof FleetCustomizer !== 'undefined' && FleetCustomizer.init){
  FleetCustomizer.init({
   fleet, LEAD, craftWorld, craftTransform, poly, line, sprite, glow,
@@ -24712,7 +24853,7 @@ window.addEventListener('resize', () => {
       })
       .then(data => {
         if (data && data.build) {
-          const localBuild = 217;
+          const localBuild = 218;
           if (data.build > localBuild) {
             showOtaNotification(data);
           } else if (manual && window.toast) {
@@ -24787,7 +24928,7 @@ function frame(now){
  // Any sheet on top of the scene outranks the comms card (z 1000 > 400).
  {const _S=window.Starfield;const _mo=!!(_S&&_S.isModalOpen&&_S.isModalOpen());
   window._frameModalOpen=_mo;
-  if(_mo!==__modalOpen){__modalOpen=_mo;document.body.classList.toggle('modal-open',_mo);}}
+  if(_mo!==__modalOpen){__modalOpen=_mo;document.body.classList.toggle('modal-open',_mo);document.body.classList.toggle('sf-modal-open',_mo);}}
  const dt=paused?0:realDt;   // 视觉/子系统：平滑 + <=50ms
  const simDt=paused?0:elapsed; // 航程/飞行时钟：按墙钟积分，不丢毫秒
  if(dt){time+=dt;if(started){WarpDrive.update(simDt);
@@ -30660,6 +30801,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const hue = (bound && isFinite(Number(pending.hue)))
       ? ((Math.round(Number(pending.hue)) % 360) + 360) % 360
       : Math.round(u(5) * 360);
+    const _cTypes = ['ocean', 'lava', 'forest', 'city', 'ice', 'desert', 'gas'];
+    const _cManifs = ['skimming_water', 'mothership_fleet', 'protoss_crystal', 'zerg_biomorphic', 'earth_egg', 'cyber_metropolis', 'dune_arrakis', 'shattered_cataclysm', 'super_storm', 'dark_void'];
+    const _cForms = ['nascent', 'mature', 'declining', 'anomalous'];
+    let _cManif = (bound && pending.manif) ? String(pending.manif) : null;
+    if (!_cManif && window.SFPlanetGL && typeof window.SFPlanetGL.manifFor === 'function') {
+      try { const _mf = window.SFPlanetGL.manifFor({ id: 'p' + idx, hue: hue, tier: tier }); if (_mf && _mf.id) _cManif = _mf.id; } catch (e) {}
+    }
+    if (!_cManif || _cManifs.indexOf(_cManif) < 0) _cManif = _cManifs[Math.floor(u(6) * _cManifs.length) % _cManifs.length];
+    let _cType = (bound && pending.type && _cTypes.indexOf(String(pending.type)) >= 0)
+      ? String(pending.type)
+      : _cTypes[Math.floor(u(7) * _cTypes.length) % _cTypes.length];
+    const _cForm = _cForms[Math.floor(u(8) * _cForms.length) % _cForms.length];
     const item = {
       id: bound ? 'b' + kindTag + '-' + Date.now().toString(36) + idx
                 : 'p' + Date.now().toString(36) + idx,
@@ -30667,6 +30820,9 @@ document.addEventListener('DOMContentLoaded', () => {
       name: name,
       minutes: minutes,
       hue: hue,
+      codexType: _cType,
+      codexManif: _cManif,
+      codexForm: _cForm,
       at: new Date().toISOString().slice(0, 10), ts: Date.now(),
     focusAtBirth: (function(){ try { return parseInt(localStorage.getItem('sf_total_focus_v1')||'0',10)||0; } catch(e){ return 0; } })(),
       bound: bound,
@@ -30675,6 +30831,11 @@ document.addEventListener('DOMContentLoaded', () => {
     list.push(item);
     write(list);
     if (bound) { try { localStorage.removeItem('sf_pending_planet_v1'); } catch (e) {} }
+    try {
+      if (window.Codex && typeof window.Codex.discover280 === 'function') {
+        window.Codex.discover280(_cType, _cManif, _cForm);
+      }
+    } catch (e) {}
     return item;
   }
 
@@ -31475,6 +31636,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function openFor(item, isNewHatch){
     build(); cur = item;
+    if (document.body) { document.body.classList.add('sf-modal-open'); document.body.classList.add('modal-open'); }
   if (window.SFAmbience) {
     var mid = item.manif;
     if (!mid && window.SFPlanetGL && window.SFPlanetGL.manifFor) {
@@ -31641,6 +31803,13 @@ document.addEventListener('DOMContentLoaded', () => {
       root.classList.remove('on');
       if (card) card.classList.remove('sf-in', 'revealed', 'flipped');
     }
+    if (document.body) {
+      var stillOpen = !!(window.Starfield && typeof window.Starfield.isModalOpen === 'function' && window.Starfield.isModalOpen());
+      if (!stillOpen) {
+        document.body.classList.remove('sf-modal-open');
+        document.body.classList.remove('modal-open');
+      }
+    }
   }
   function show(){ var it=window.StarfieldHatch.roll(15); openFor(it, false); return it; }
 
@@ -31700,7 +31869,16 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="sf-hl-grid"></div>
     `;
 
-    root.querySelector('.sf-hl-close').addEventListener('click', function(){ root.classList.remove('on'); });
+    root.querySelector('.sf-hl-close').addEventListener('click', function(){
+      root.classList.remove('on');
+      if (document.body) {
+        var stillOpen = !!(window.Starfield && typeof window.Starfield.isModalOpen === 'function' && window.Starfield.isModalOpen());
+        if (!stillOpen) {
+          document.body.classList.remove('sf-modal-open');
+          document.body.classList.remove('modal-open');
+        }
+      }
+    });
 
     var btnOpen = root.querySelector('#sf-hl-btn-open-core');
     if (btnOpen) {
@@ -31799,7 +31977,7 @@ document.addEventListener('DOMContentLoaded', () => {
       g.appendChild(d);
     });
   }
-  function openList(){ render(); root.classList.add('on'); }
+  function openList(){ render(); root.classList.add('on'); if (document.body) { document.body.classList.add('sf-modal-open'); document.body.classList.add('modal-open'); } }
   window.StarfieldHatch=Object.assign(window.StarfieldHatch||{},{openList:openList});
 })();
 </script>
@@ -32410,7 +32588,7 @@ document.addEventListener('DOMContentLoaded', () => {
   var style = document.createElement('style');
   style.id = 'sf-contract-style';
   style.textContent = [
-    'body.sf-modal-open #sf-contract-hud,body:has(#sf-upgrades-modal.open) #sf-contract-hud{display:none !important}',
+    'body.sf-modal-open #sf-contract-hud,body.modal-open #sf-contract-hud{display:none !important}',
     '#sf-contract-hud{position:fixed;right:var(--pad,40px);top:calc(var(--pad,40px) + 34px);z-index:820;pointer-events:none;text-align:right;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;opacity:0;transform:translateY(-3px);transition:opacity .45s ease,transform .45s ease;text-shadow:0 2px 10px rgba(0,0,0,.85)}',
     '#sf-contract-hud.show{opacity:1;transform:none}',
     '#sf-contract-hud .sc-head{display:flex;align-items:baseline;justify-content:flex-end;gap:12px}',
@@ -32525,6 +32703,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   var last = performance.now();
+  var _expCheckTick = 0;
   function step() {
     var now = performance.now();
     var dt = Math.min(0.5, (now - last) / 1000);
@@ -32533,6 +32712,20 @@ document.addEventListener('DOMContentLoaded', () => {
     var started = false;
     try { started = !!window.Starfield.getState().started; } catch (e) {}
     if (!started || pausedNow() || document.hidden) { hud.classList.remove('show'); return; }
+
+    // 节流推进 3 档动态远征契约（约 1Hz，零帧率负担）
+    _expCheckTick = (_expCheckTick + 1) % 5;
+    if (_expCheckTick === 0 && window.SF_Expeditions && typeof window.SF_Expeditions.check === 'function') {
+      try {
+        var _ep = window.SF_Expeditions.check();
+        var _expBtn = document.getElementById('sf-contract-exp-btn');
+        if (_expBtn) {
+          var _canClaim = !!(_ep && _ep.done && window.SF_Expeditions.active && !window.SF_Expeditions.active.claimed);
+          _expBtn.textContent = _canClaim ? '✦ 领远征' : '远征 ↗';
+          _expBtn.classList.toggle('primary', _canClaim);
+        }
+      } catch (eExp) {}
+    }
 
     if (state.flashUntil && now < state.flashUntil) { hud.classList.add('show'); return; }
     if (state.flashUntil && now >= state.flashUntil) {
@@ -34570,12 +34763,100 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
   };
   var DEFAULT_ENV = { label: '原始生态', preset: 'archipelago', trees: 1600, buildings: 0, kind: 'rock', sky: 0x0e1a24, fog: 0x1c2c38 };
 
-  var oceanMesh = null, oceanBase = null, dockGroup = null;
+  var oceanMesh = null, oceanBase = null, oceanInvLen = null, dockGroup = null;
   var crystalGroup = null, crystalBase = null, crystalNodes = [], crystalBeams = [];
   var cityLandmark = null, dockBase = null, dockNormal = null;
+  var skyMat = null;
   var active = false, renderer = null, scene = null, camera = null,
       planet = null, cityGroup = null, raf = 0, t0 = 0,
       container = null, titleEl = null, curEnv = null;
+  var autoTh = 0, userTh = 0, userPhi = 1.12,
+      targetUserTh = 0, targetUserPhi = 1.12,
+      velTh = 0, velPhi = 0, bankRoll = 0,
+      lastT = 0, dragging = false, dragMoved = false, dragX = 0, dragY = 0,
+      boundCv = null, handlers = null, contextLostHandler = null,
+      frameCount = 0, isMobile = false;
+
+  /* 帧循环复用临时向量，避免每帧分配 THREE.Vector3 触发 GC */
+  var _vPos = null, _vAhead = null, _vUp = null, _vFwd = null, _vRight = null;
+  function ensureScratch() {
+    if (!_vPos && typeof THREE !== 'undefined') {
+      _vPos = new THREE.Vector3();
+      _vAhead = new THREE.Vector3();
+      _vUp = new THREE.Vector3();
+      _vFwd = new THREE.Vector3();
+      _vRight = new THREE.Vector3();
+    }
+  }
+
+  function detectMobile() {
+    return (typeof window !== 'undefined' && (
+      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+      /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')
+    ));
+  }
+
+  var MAT_TEX_KEYS = [
+    'map', 'lightMap', 'bumpMap', 'normalMap', 'specularMap', 'envMap',
+    'alphaMap', 'aoMap', 'displacementMap', 'emissiveMap', 'gradientMap',
+    'metalnessMap', 'roughnessMap', 'clearcoatMap', 'clearcoatNormalMap',
+    'clearcoatRoughnessMap'
+  ];
+
+  function markSharedResource(res) {
+    if (!res) return;
+    res.userData = res.userData || {};
+    res.userData.__sfSharedGLB = true;
+  }
+
+  function isSharedResource(res) {
+    return !!(res && res.userData && (res.userData.__sfSharedGLB || res.userData.shared));
+  }
+
+  function disposeMaterial(mat, disposedMats, disposedTexs) {
+    if (!mat || isSharedResource(mat) || disposedMats.has(mat)) return;
+    disposedMats.add(mat);
+    for (var ti = 0; ti < MAT_TEX_KEYS.length; ti++) {
+      var tex = mat[MAT_TEX_KEYS[ti]];
+      if (tex && typeof tex.dispose === 'function' && !isSharedResource(tex) && !disposedTexs.has(tex)) {
+        disposedTexs.add(tex);
+        try { tex.dispose(); } catch (_) {}
+      }
+    }
+    if (mat.userData && mat.userData.causticShader) {
+      mat.userData.causticShader = null;
+    }
+    if (typeof mat.dispose === 'function') {
+      try { mat.dispose(); } catch (_) {}
+    }
+  }
+
+  function disposeScene(rootScene) {
+    if (!rootScene) return;
+    var disposedGeos = new Set();
+    var disposedMats = new Set();
+    var disposedTexs = new Set();
+    rootScene.traverse(function (obj) {
+      if (obj.geometry && typeof obj.geometry.dispose === 'function') {
+        if (!isSharedResource(obj.geometry) && !disposedGeos.has(obj.geometry)) {
+          disposedGeos.add(obj.geometry);
+          try { obj.geometry.dispose(); } catch (_) {}
+        }
+      }
+      if (obj.material) {
+        if (Array.isArray(obj.material)) {
+          for (var mi = 0; mi < obj.material.length; mi++) {
+            disposeMaterial(obj.material[mi], disposedMats, disposedTexs);
+          }
+        } else {
+          disposeMaterial(obj.material, disposedMats, disposedTexs);
+        }
+      }
+    });
+    while (rootScene.children && rootScene.children.length > 0) {
+      rootScene.remove(rootScene.children[0]);
+    }
+  }
 
   /* GLB 缓存与空闲期预编译，消除切入地表时的 atob 与 parse 帧骤降 */
   var _glbCache = {};
@@ -34640,10 +34921,15 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
     var metalCap = opt.metal !== undefined ? opt.metal : 0.38;
     var emis = opt.emis !== undefined ? opt.emis : 1.4;
     root.traverse(function (o) {
+      if (o.geometry) markSharedResource(o.geometry);
       if (!o.isMesh || !o.material) return;
       var mats = Array.isArray(o.material) ? o.material : [o.material];
       for (var i = 0; i < mats.length; i++) {
         var m = mats[i];
+        markSharedResource(m);
+        for (var ti = 0; ti < MAT_TEX_KEYS.length; ti++) {
+          if (m[MAT_TEX_KEYS[ti]]) markSharedResource(m[MAT_TEX_KEYS[ti]]);
+        }
         /* 一个材质被多个网格共用，这里必须去重：
            convertLinearToSRGB 不是幂等操作，重复 N 次颜色会被推到纯白。 */
         if (m.__sfFixed) continue;
@@ -34662,67 +34948,108 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
 
   function buildCity(env, R, rng, landVertices) {
     var group = new THREE.Group();
+    var count = env.buildings | 0;
+    if (count <= 0) return group;
+
+    /* 用 InstancedMesh 将同类建筑合批为单次 Draw Call + 单份 Geometry/Material，
+       大幅降低移动端显存占用与切换场景时的释放开销。 */
+    var geo, mat;
+    if (env.kind === 'tower') {
+      geo = new THREE.BoxGeometry(1, 1, 1);
+      mat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.6, metalness: 0.35,
+        emissive: new THREE.Color().setHSL(0.55, 0.7, 0.10), flatShading: true
+      });
+    } else if (env.kind === 'crystal') {
+      geo = new THREE.OctahedronGeometry(1, 0);
+      mat = new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color().setHSL(0.54, 0.85, 0.6),
+        roughness: 0.06, metalness: 0.1, clearcoat: 1,
+        emissive: new THREE.Color().setHSL(0.54, 0.9, 0.24), flatShading: true
+      });
+    } else if (env.kind === 'cyst') {
+      geo = new THREE.SphereGeometry(1, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.6);
+      mat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color().setHSL(0.9, 0.7, 0.32),
+        roughness: 0.5, emissive: new THREE.Color().setHSL(0.92, 0.8, 0.08), flatShading: true
+      });
+    } else { /* rock / ruin */
+      geo = new THREE.DodecahedronGeometry(0.6, 0);
+      mat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color().setHSL(0.08, 0.2, 0.26),
+        roughness: 0.95, flatShading: true
+      });
+    }
+
+    var inst = new THREE.InstancedMesh(geo, mat, count);
     var up = new THREE.Vector3(0, 1, 0);
+    var n = new THREE.Vector3();
+    var pos = new THREE.Vector3();
+    var quat = new THREE.Quaternion();
+    var scl = new THREE.Vector3();
+    var mtx = new THREE.Matrix4();
+    var col = new THREE.Color();
+    var usePerColor = (env.kind === 'tower' && typeof inst.setColorAt === 'function');
+
     /* 用地形实际顶点，建筑才立在地上；固定 R+4.2 会浮空或埋进山里 */
     var spots = (landVertices && landVertices.length) ? landVertices : null;
-    function spotFor() {
-      if (!spots) return null;
-      return spots[Math.floor(rng() * spots.length)];
-    }
-    for (var i = 0; i < env.buildings; i++) {
+    for (var i = 0; i < count; i++) {
       var u = rng() * Math.PI * 2, v = Math.acos(2 * rng() - 1);
-      var n = new THREE.Vector3(Math.sin(v) * Math.cos(u), Math.cos(v), Math.sin(v) * Math.sin(u));
-      var g, m;
+      n.set(Math.sin(v) * Math.cos(u), Math.cos(v), Math.sin(v) * Math.sin(u));
+      var sp = spots ? spots[Math.floor(rng() * spots.length)] : null;
+
       if (env.kind === 'tower') {
         var h = 1.5 + rng() * 5.5, w = 0.5 + rng() * 0.7;
-        g = new THREE.BoxGeometry(w, h, w);
-        m = new THREE.MeshStandardMaterial({
-          color: new THREE.Color().setHSL(0.58, 0.18, 0.30 + rng() * 0.2),
-          roughness: 0.6, metalness: 0.35,
-          emissive: new THREE.Color().setHSL(0.55, 0.7, 0.10), flatShading: true
-        });
+        scl.set(w, h, w);
+        if (sp) {
+          pos.copy(sp.pos);
+          n.copy(sp.pos).normalize();
+        } else {
+          pos.copy(n).multiplyScalar(R + 4.2);
+        }
+        if (usePerColor) {
+          col.setHSL(0.58, 0.18, 0.30 + rng() * 0.2);
+          inst.setColorAt(i, col);
+        }
       } else if (env.kind === 'crystal') {
         var hh = 2 + rng() * 5;
-        g = new THREE.OctahedronGeometry(1, 0);
-        m = new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color().setHSL(0.54, 0.85, 0.6),
-          roughness: 0.06, metalness: 0.1, clearcoat: 1,
-          emissive: new THREE.Color().setHSL(0.54, 0.9, 0.24), flatShading: true
-        });
-        var mesh0 = new THREE.Mesh(g, m);
-        mesh0.scale.set(0.8 + rng() * 0.6, hh, 0.8 + rng() * 0.6);
-        var sp0 = spotFor();
-        mesh0.position.copy(sp0 ? sp0.pos : n.clone().multiplyScalar(R + hh * 0.4 + 4));
-        mesh0.quaternion.setFromUnitVectors(up, n);
-        group.add(mesh0);
-        continue;
+        scl.set(0.8 + rng() * 0.6, hh, 0.8 + rng() * 0.6);
+        if (sp) {
+          pos.copy(sp.pos);
+          n.copy(sp.pos).normalize();
+        } else {
+          pos.copy(n).multiplyScalar(R + hh * 0.4 + 4);
+        }
       } else if (env.kind === 'cyst') {
         var cr = 0.8 + rng() * 1.4;
-        g = new THREE.SphereGeometry(cr, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.6);
-        m = new THREE.MeshStandardMaterial({
-          color: new THREE.Color().setHSL(0.9, 0.7, 0.32),
-          roughness: 0.5, emissive: new THREE.Color().setHSL(0.92, 0.8, 0.08), flatShading: true
-        });
-        var cm = new THREE.Mesh(g, m);
-        var spc = spotFor();
-        cm.position.copy(spc ? spc.pos : n.clone().multiplyScalar(R + 4.4));
-        cm.quaternion.setFromUnitVectors(up, n);
-        group.add(cm);
-        continue;
+        scl.set(cr, cr, cr);
+        if (sp) {
+          pos.copy(sp.pos);
+          n.copy(sp.pos).normalize();
+        } else {
+          pos.copy(n).multiplyScalar(R + 4.4);
+        }
       } else { /* rock / ruin */
         var rh = 0.8 + rng() * 2.4;
-        g = new THREE.DodecahedronGeometry(rh * 0.6, 0);
-        m = new THREE.MeshStandardMaterial({
-          color: new THREE.Color().setHSL(0.08, 0.2, 0.26),
-          roughness: 0.95, flatShading: true
-        });
+        scl.set(rh, rh, rh);
+        if (sp) {
+          pos.copy(sp.pos);
+          n.copy(sp.pos).normalize();
+        } else {
+          pos.copy(n).multiplyScalar(R + 4.2);
+        }
       }
-      var mesh = new THREE.Mesh(g, m);
-      var sp = spotFor();
-      mesh.position.copy(sp ? sp.pos : n.clone().multiplyScalar(R + 4.2));
-      mesh.quaternion.setFromUnitVectors(up, n);
-      group.add(mesh);
+
+      quat.setFromUnitVectors(up, n);
+      mtx.compose(pos, quat, scl);
+      inst.setMatrixAt(i, mtx);
     }
+
+    inst.instanceMatrix.needsUpdate = true;
+    if (usePerColor && inst.instanceColor) inst.instanceColor.needsUpdate = true;
+    inst.frustumCulled = false;
+    group.add(inst);
     return group;
   }
 
@@ -34749,6 +35076,7 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
       down: function (e) {
         dragging = true; dragMoved = false;
         dragX = e.clientX; dragY = e.clientY;
+        velTh = 0; velPhi = 0;
         if (boundCv.setPointerCapture) { try { boundCv.setPointerCapture(e.pointerId); } catch (err) {} }
       },
       move: function (e) {
@@ -34756,10 +35084,15 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
         var dx = e.clientX - dragX, dy = e.clientY - dragY;
         dragX = e.clientX; dragY = e.clientY;
         if (Math.abs(dx) + Math.abs(dy) > 2) dragMoved = true;
-        userTh -= dx * 0.0045;
-        userPhi -= dy * 0.0030;
-        if (userPhi < 0.42) userPhi = 0.42;
-        if (userPhi > 2.55) userPhi = 2.55;
+        var dTh = -dx * 0.0045;
+        var dPhi = -dy * 0.0030;
+        targetUserTh += dTh;
+        targetUserPhi += dPhi;
+        if (targetUserPhi < 0.42) targetUserPhi = 0.42;
+        if (targetUserPhi > 2.55) targetUserPhi = 2.55;
+        /* 记录平滑角速度用于松手惯性滑行 */
+        velTh = velTh * 0.55 + dTh * 16.0 * 0.45;
+        velPhi = velPhi * 0.55 + dPhi * 16.0 * 0.45;
       },
       up: function () { dragging = false; }
     };
@@ -34778,37 +35111,87 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
   function frame() {
     if (!active) return;
     raf = requestAnimationFrame(frame);
-    var t = (performance.now() - t0) / 1000;
+    frameCount++;
+    ensureScratch();
+
+    var now = performance.now();
+    var t = (now - t0) / 1000;
     var dt = Math.min(0.05, Math.max(0.001, t - lastT));
     lastT = t;
     var R = planet.cfg.radius;
+
     /* 下降过渡：前 2.4 秒从高空 60 降到 9，ease-out。
        直接进入会硬切，没有"穿过大气层"的感觉。 */
-    var sinceEnter = (performance.now() - t0) / 1000;
-    var dp = Math.min(1, sinceEnter / 2.4);
+    var dp = Math.min(1, t / 2.4);
     var ease = 1 - Math.pow(1 - dp, 3);
     var alt = 60 - (60 - 9.0) * ease;
-    if (!dragging && dp >= 1) autoTh += dt * 0.055;
+
+    /* 松手后的惯性阻尼滑行 + 帧率无关指数平滑 */
+    if (!dragging) {
+      if (dp >= 1) autoTh += dt * 0.055;
+      if (Math.abs(velTh) > 0.0005 || Math.abs(velPhi) > 0.0005) {
+        targetUserTh += velTh * dt;
+        targetUserPhi += velPhi * dt;
+        if (targetUserPhi < 0.42) { targetUserPhi = 0.42; velPhi = 0; }
+        if (targetUserPhi > 2.55) { targetUserPhi = 2.55; velPhi = 0; }
+        var coastDecay = Math.exp(-dt * 4.5);
+        velTh *= coastDecay;
+        velPhi *= coastDecay;
+      } else {
+        velTh = 0;
+        velPhi = 0;
+      }
+    }
+
+    var camDamp = 1 - Math.exp(-dt * 8.5);
+    var prevUserTh = userTh;
+    userTh += (targetUserTh - userTh) * camDamp;
+    userPhi += (targetUserPhi - userPhi) * camDamp;
+    var turnRate = (userTh - prevUserTh) / dt;
+    var targetRoll = Math.max(-0.075, Math.min(0.075, -turnRate * 0.14));
+    bankRoll += (targetRoll - bankRoll) * (1 - Math.exp(-dt * 6.0));
+
     var th = autoTh + userTh, ph = userPhi;
 
-    /* 相机贴球面低空前进，up 取球面法线。
-       视线指向「前方的地表」而不是同高度的水平线，
-       否则上 2/3 屏幕是空的，地形全挤在底部一条。 */
-    var pos = sph(th, ph, R + alt);
-    var ahead = sph(th + 0.16, ph, R * 0.985);
-    camera.position.copy(pos);
-    camera.up.copy(pos).normalize();
-    camera.lookAt(ahead);
+    /* 相机贴球面低空前进，up 取球面法线并叠加轻微飞行压坡。
+       降轨阶段视线从俯瞰星球平滑过渡到贴地前视地平线。 */
+    sph(th, ph, R + alt, _vPos);
+    var lookRadius = R * (0.94 + 0.045 * ease);
+    sph(th + 0.16, ph, lookRadius, _vAhead);
+    camera.position.copy(_vPos);
+    _vUp.copy(_vPos).normalize();
+    if (Math.abs(bankRoll) > 0.0004) {
+      _vFwd.subVectors(_vAhead, _vPos).normalize();
+      _vRight.crossVectors(_vFwd, _vUp).normalize();
+      _vUp.addScaledVector(_vRight, bankRoll).normalize();
+    }
+    camera.up.copy(_vUp);
+    camera.lookAt(_vAhead);
 
-    if (oceanMesh && oceanBase) {
+    /* 随降轨高度动态平滑雾距：高空通透看清地貌，贴地时地平线薄雾更柔美 */
+    if (scene && scene.fog) {
+      scene.fog.near = 36 + (1 - ease) * 32;
+      scene.fog.far = 185 + (1 - ease) * 85;
+    }
+    if (skyMat && skyMat.uniforms && skyMat.uniforms.uTime) {
+      skyMat.uniforms.uTime.value = t;
+    }
+
+    /* 海洋顶点波浪：预存 invLen 省去每帧数千次 Math.sqrt，直写 TypedArray；
+       移动端降频到隔帧 30Hz（shader 焦散仍保持 60Hz），稳住移动端帧率。 */
+    if (oceanMesh && oceanBase && oceanInvLen && (!isMobile || (frameCount & 1) === 0)) {
       var op = oceanMesh.geometry.attributes.position;
-      for (var oi = 0; oi < op.count; oi++) {
-        var bx = oceanBase[oi * 3], by = oceanBase[oi * 3 + 1], bz = oceanBase[oi * 3 + 2];
-        var w = Math.sin(t * 1.7 + bx * 0.32 + bz * 0.26) * 0.42
-              + Math.sin(t * 2.6 + by * 0.4) * 0.18;
-        var len = Math.sqrt(bx * bx + by * by + bz * bz) || 1;
-        var sc = (len + w) / len;
-        op.setXYZ(oi, bx * sc, by * sc, bz * sc);
+      var arr = op.array;
+      var count = op.count;
+      var t1 = t * 1.7, t2 = t * 2.6;
+      for (var oi = 0, o3 = 0; oi < count; oi++, o3 += 3) {
+        var bx = oceanBase[o3], by = oceanBase[o3 + 1], bz = oceanBase[o3 + 2];
+        var w = Math.sin(t1 + bx * 0.32 + bz * 0.26) * 0.42
+              + Math.sin(t2 + by * 0.4) * 0.18;
+        var sc = 1 + w * oceanInvLen[oi];
+        arr[o3] = bx * sc;
+        arr[o3 + 1] = by * sc;
+        arr[o3 + 2] = bz * sc;
       }
       op.needsUpdate = true;
     }
@@ -34832,7 +35215,7 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
       var cs = oceanMesh.material.userData.causticShader;
       if (cs && cs.uniforms && cs.uniforms.uCausticTime) cs.uniforms.uCausticTime.value = t;
     }
-    if (planet) planet.update(t, 1 / 60);
+    if (planet) planet.update(t, dt);
     renderer.render(scene, camera);
   }
 
@@ -34864,27 +35247,35 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
       var hue = opts.hue || 200;
 
       makeUI();
+      isMobile = detectMobile();
+      var dprCap = isMobile ? 1.5 : 2;
       var mySession = (window.__sfSurfaceSession = (window.__sfSurfaceSession || 0) + 1);
       var cv = container.querySelector('#sf-surface-canvas');
       try {
-        renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
+        renderer = new THREE.WebGLRenderer({
+          canvas: cv,
+          antialias: !isMobile,
+          alpha: false,
+          powerPreference: 'high-performance'
+        });
       } catch (eGl) {
         if (window.console) console.warn('[SFSurface] WebGLRenderer init failed:', eGl);
         removeUI();
         return false;
       }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
       renderer.setSize(window.innerWidth, window.innerHeight, false);
+      contextLostHandler = function (ev) {
+        ev.preventDefault();
+        if (active) window.SFSurface.exit();
+      };
       try {
-        cv.addEventListener('webglcontextlost', function (ev) {
-          ev.preventDefault();
-          if (active) window.SFSurface.exit();
-        }, false);
+        cv.addEventListener('webglcontextlost', contextLostHandler, false);
       } catch (_) {}
       var _onSurfResize = function () {
         if (!active || !renderer || !camera) return;
         var rw = Math.max(1, window.innerWidth), rh = Math.max(1, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
         renderer.setSize(rw, rh, false);
         camera.aspect = rw / rh;
         camera.updateProjectionMatrix();
@@ -34894,20 +35285,23 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
 
       scene = new THREE.Scene();
 
-      /* Build 213 W2: 天空穹顶 —— 晨昏地平线渐变 + 高空星辰，替代原来的静态纯色背景。
-         地平线一侧混入 fog 色（暖），天顶压暗，高空按 hash 撒星点；
+      /* Build 213 W2 + 地平线大气升级：天空穹顶 —— 晨昏地平线渐变 + 太阳散射辉光 + 微烁星辰。
          球半径 400 远大于相机所处的 R+9..R+60，保证相机始终在球内。 */
       (function () {
-        var skyGeo = new THREE.SphereGeometry(400, 32, 24);
-        var skyMat = new THREE.ShaderMaterial({
+        var skyGeo = new THREE.SphereGeometry(400, isMobile ? 24 : 32, isMobile ? 16 : 24);
+        var sunDir = new THREE.Vector3(-70, 90, 60).normalize();
+        skyMat = new THREE.ShaderMaterial({
           side: THREE.BackSide,
           depthWrite: false,
           fog: false,
           uniforms: {
-            uHorizon: { value: new THREE.Color(env.sky).offsetHSL(0, 0.02, 0.12) },
-            uZenith: { value: new THREE.Color(env.sky).multiplyScalar(0.42) },
+            uHorizon: { value: new THREE.Color(env.sky).offsetHSL(0, 0.04, 0.14) },
+            uZenith: { value: new THREE.Color(env.sky).multiplyScalar(0.38) },
             uFog: { value: new THREE.Color(env.fog) },
-            uStars: { value: 0.55 }
+            uSunDir: { value: sunDir },
+            uSunCol: { value: new THREE.Color(0xffdcb8) },
+            uStars: { value: 0.58 },
+            uTime: { value: 0 }
           },
           vertexShader: [
             'varying vec3 vDir;',
@@ -34920,18 +35314,29 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
             'uniform vec3 uHorizon;',
             'uniform vec3 uZenith;',
             'uniform vec3 uFog;',
+            'uniform vec3 uSunDir;',
+            'uniform vec3 uSunCol;',
             'uniform float uStars;',
+            'uniform float uTime;',
             'varying vec3 vDir;',
             'float skyHash(vec3 p) {',
             '  return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453);',
             '}',
             'void main() {',
-            '  float h = clamp(vDir.y * 0.5 + 0.5, 0.0, 1.0);',
-            '  vec3 col = mix(uFog, uHorizon, smoothstep(0.40, 0.52, h));',
+            '  vec3 d = normalize(vDir);',
+            '  float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);',
+            '  vec3 col = mix(uFog, uHorizon, smoothstep(0.38, 0.52, h));',
             '  col = mix(col, uZenith, smoothstep(0.52, 0.94, h));',
-            '  vec3 q = floor(vDir * 220.0);',
-            '  float star = step(0.9986, skyHash(q));',
-            '  col += vec3(0.88, 0.94, 1.0) * star * smoothstep(0.62, 0.88, h) * uStars;',
+            '  float horizonBand = exp(-abs(d.y) * 5.2);',
+            '  col = mix(col, uHorizon * 1.18 + uFog * 0.22, horizonBand * 0.42);',
+            '  float sunAmt = max(dot(d, uSunDir), 0.0);',
+            '  float sunGlow = pow(sunAmt, 7.0) * 0.24 + pow(sunAmt, 42.0) * 0.35;',
+            '  col += uSunCol * sunGlow * (0.45 + 0.55 * horizonBand);',
+            '  vec3 q = floor(d * 220.0);',
+            '  float sh = skyHash(q);',
+            '  float star = step(0.9985, sh);',
+            '  float twinkle = 0.72 + 0.28 * sin(uTime * (1.8 + sh * 3.0) + sh * 62.8);',
+            '  col += vec3(0.88, 0.94, 1.0) * star * twinkle * smoothstep(0.60, 0.88, h) * uStars;',
             '  gl_FragColor = vec4(col, 1.0);',
             '}'
           ].join('\n')
@@ -34972,23 +35377,32 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
         oceanMesh.material.metalness = 0.45;
         oceanMesh.material.clearcoat = 1.0;
         oceanMesh.material.opacity = 0.92;
-        /* Build 213 W2: 海岸焦散（复用 W1 在 PLANET_FRAG 验证过的 caustic 公式）。
+        /* Build 213 W2 + 海岸菲涅尔氛围：双层动态焦散 + 掠射角天光反射。
            用 onBeforeCompile 注入，不重建材质、不改地形生成链。
            注意：下面所有 \n 都必须是 JS 转义序列，不能写成真实换行（上一版就死在这里）。 */
-        (function (mat) {
+        (function (mat, fogHex) {
+          var sheenCol = new THREE.Color(fogHex).offsetHSL(0, 0.06, 0.22);
           mat.onBeforeCompile = function (shader) {
             shader.uniforms.uCausticTime = { value: 0 };
+            shader.uniforms.uShoreSheen = { value: sheenCol };
             shader.vertexShader = shader.vertexShader
-              .replace('#include <common>', '#include <common>\nvarying vec3 vCausticWorld;')
-              .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvCausticWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+              .replace('#include <common>', '#include <common>\nvarying vec3 vCausticWorld;\nvarying vec3 vOceanNormalW;')
+              .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvCausticWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvOceanNormalW = normalize(mat3(modelMatrix) * objectNormal);');
             shader.fragmentShader = shader.fragmentShader
-              .replace('#include <common>', '#include <common>\nuniform float uCausticTime;\nvarying vec3 vCausticWorld;')
-              .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nfloat cWave = sin(vCausticWorld.x * 26.0 + uCausticTime * 1.6) * sin(vCausticWorld.z * 24.0 - uCausticTime * 1.25);\nfloat cCaustic = pow(max(0.0, cWave), 3.0);\ngl_FragColor.rgb += vec3(0.34, 0.58, 0.74) * cCaustic * 0.38;');
+              .replace('#include <common>', '#include <common>\nuniform float uCausticTime;\nuniform vec3 uShoreSheen;\nvarying vec3 vCausticWorld;\nvarying vec3 vOceanNormalW;')
+              .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nfloat cWave1 = sin(vCausticWorld.x * 26.0 + uCausticTime * 1.6) * sin(vCausticWorld.z * 24.0 - uCausticTime * 1.25);\nfloat cWave2 = sin((vCausticWorld.x + vCausticWorld.y) * 18.0 - uCausticTime * 1.1) * cos(vCausticWorld.z * 19.0 + uCausticTime * 0.95);\nfloat cCaustic = pow(max(0.0, cWave1), 3.0) + pow(max(0.0, cWave2), 4.0) * 0.45;\nvec3 viewW = normalize(cameraPosition - vCausticWorld);\nfloat fresnel = pow(1.0 - max(dot(normalize(vOceanNormalW), viewW), 0.0), 3.2);\ngl_FragColor.rgb += vec3(0.34, 0.58, 0.74) * cCaustic * 0.36 + uShoreSheen * fresnel * 0.34;');
             mat.userData.causticShader = shader;
           };
           mat.needsUpdate = true;
-        })(oceanMesh.material);
+        })(oceanMesh.material, env.fog);
         oceanBase = oceanMesh.geometry.attributes.position.array.slice(0);
+        var oCount = oceanMesh.geometry.attributes.position.count;
+        oceanInvLen = new Float32Array(oCount);
+        for (var ii = 0, i3 = 0; ii < oCount; ii++, i3 += 3) {
+          var ox = oceanBase[i3], oy = oceanBase[i3 + 1], oz = oceanBase[i3 + 2];
+          var olen = Math.sqrt(ox * ox + oy * oy + oz * oz);
+          oceanInvLen[ii] = olen > 1e-6 ? (1 / olen) : 1;
+        }
       }
       if (planet.atmosphereMesh) planet.atmosphereMesh.visible = false;
 
@@ -34999,7 +35413,7 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
       /* 发达城市：sand3d 建筑群地标（使用预编译缓存） */
       if (manif === 'cyber_metropolis' && window.__cityGLB) {
         getParsedGLB('city', window.__cityGLB, { metal: 0.34, emis: 1.0 }, function (y) {
-          if (!y) return;
+          if (!y || !active || !scene || !planet || mySession !== window.__sfSurfaceSession) return;
           y.scale.setScalar(72);
           var dir = sph(0.16, 1.18, 1).normalize();
           var R0 = planet.cfg.radius;
@@ -35024,7 +35438,7 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
       /* 灾变废墟：sand3d 断裂纪念碑（使用预编译缓存） */
       if (manif === 'shattered_cataclysm' && window.__monumentGLB) {
         getParsedGLB('monument', window.__monumentGLB, { metal: 0.22, emis: 1.0 }, function (m) {
-          if (!m) return;
+          if (!m || !active || !scene || !planet || mySession !== window.__sfSurfaceSession) return;
           m.scale.setScalar(150);
           var mp = sph(0.16, 1.12, 36 + 3);
           m.position.copy(mp);
@@ -35114,7 +35528,10 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
 
       if (window.SFAmbience) window.SFAmbience.start(manif);
       active = true;
-      autoTh = 0; userTh = 0; userPhi = 1.12; lastT = 0; dragging = false;
+      autoTh = 0; userTh = 0; userPhi = 1.12;
+      targetUserTh = 0; targetUserPhi = 1.12;
+      velTh = 0; velPhi = 0; bankRoll = 0;
+      lastT = 0; frameCount = 0; dragging = false; dragMoved = false;
       t0 = performance.now();
       if (typeof currentMode !== 'undefined') { try { currentMode = 'surface'; } catch (e) {} }
       window.currentMode = 'surface';
@@ -35133,19 +35550,39 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
         window.__sfSurfaceResize = null;
       }
       cancelAnimationFrame(raf);
+      raf = 0;
+
+      /* 彻底释放 scene 内所有非 GLB 缓存共享的 BufferGeometry、Material 与 Texture，
+         防止多次进出地表在移动端累积 GPU 显存泄漏，同时保护 _glbCache 原型。 */
+      if (scene) {
+        disposeScene(scene);
+      }
       if (renderer) {
-        try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {}
+        try {
+          if (renderer.renderLists && typeof renderer.renderLists.dispose === 'function') {
+            renderer.renderLists.dispose();
+          }
+          renderer.dispose();
+          renderer.forceContextLoss();
+        } catch (e) {}
       }
-      if (boundCv && handlers) {
-        boundCv.removeEventListener('pointerdown', handlers.down);
-        boundCv.removeEventListener('pointermove', handlers.move);
-        boundCv.removeEventListener('pointerup', handlers.up);
-        boundCv.removeEventListener('pointercancel', handlers.up);
+      if (boundCv) {
+        if (handlers) {
+          boundCv.removeEventListener('pointerdown', handlers.down);
+          boundCv.removeEventListener('pointermove', handlers.move);
+          boundCv.removeEventListener('pointerup', handlers.up);
+          boundCv.removeEventListener('pointercancel', handlers.up);
+        }
+        if (contextLostHandler) {
+          boundCv.removeEventListener('webglcontextlost', contextLostHandler, false);
+        }
       }
-      boundCv = null; handlers = null;
-      oceanMesh = null; oceanBase = null; dockGroup = null;
+      boundCv = null; handlers = null; contextLostHandler = null;
+      oceanMesh = null; oceanBase = null; oceanInvLen = null; dockGroup = null;
+      cityLandmark = null; dockBase = null; dockNormal = null; skyMat = null;
       crystalGroup = null; crystalBase = null; crystalNodes = []; crystalBeams = [];
       renderer = null; scene = null; camera = null; planet = null; cityGroup = null;
+      curEnv = null; titleEl = null;
       removeUI();
       if (typeof currentMode !== 'undefined') { try { currentMode = 'cruise'; } catch (e) {} }
       window.currentMode = 'cruise';
@@ -36402,6 +36839,7 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
       actRow.innerHTML =
         '<button type="button" class="sc-act-btn primary" id="sf-contract-act-btn" title="一键响应并推进当前远征指令">✦ 执行指令</button>' +
         '<button type="button" class="sc-act-btn" id="sf-contract-next-btn" title="切换下一项远征指令">切换 ↗</button>' +
+        '<button type="button" class="sc-act-btn" id="sf-contract-exp-btn" title="查看或领取动态远征契约奖励">远征 ↗</button>' +
         '<button type="button" class="sc-act-btn" id="sf-contract-upg-btn" title="打开舰载装备工坊">工坊 ↗</button>' +
         '<button type="button" class="sc-act-btn" id="sf-contract-core-btn" title="打开星核孵化与天象馆">星核 ↗</button>';
       contractHud.appendChild(actRow);
@@ -36415,6 +36853,20 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
         AppShell.haptic('tick');
         if (window.SFVoyage && typeof window.SFVoyage.next === 'function') {
           window.SFVoyage.next();
+        }
+      });
+      document.getElementById('sf-contract-exp-btn').addEventListener('click', function (e) {
+        e.stopPropagation();
+        AppShell.haptic('tick');
+        var expApi = window.SF_Expeditions;
+        if (expApi) {
+          var p = (typeof expApi.check === 'function') ? expApi.check() : expApi.progress();
+          if (p && p.done && expApi.active && !expApi.active.claimed) {
+            expApi.claim();
+          }
+        }
+        if (window.StarfieldDebrief && typeof window.StarfieldDebrief.show === 'function') {
+          window.StarfieldDebrief.show();
         }
       });
       document.getElementById('sf-contract-upg-btn').addEventListener('click', function (e) {
@@ -37191,14 +37643,16 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
 </script>
 
 
-<style id="sf-ui-v211-holographic-master">
-/* ============================================================================
- * BUILD 211 (v2.1.0.0):
+<style id="sf-ui-v211-holographic-master">/* ============================================================================
+ * BUILD 218 (v2.1.8.0):
  * 1. Full-Screen Native GPU Stage Layering (#sf-gpu-stage under #landscape)
- * 2. True 3D-Tilting Holographic Collector Card (#sf-hatch) — Fixes off-screen
- *    buttons (left:50%+transform:none bug), broken card flip, & text collisions
- * 3. Unified Minimalist Android/Mobile Flight HUD (Zero Clutter, 100% CI Safe)
+ * 2. Legacy Android WebView Modal Compatibility (body.sf-modal-open & body.modal-open,
+ *    zero :has() dependency)
+ * 3. True 3D-Tilting Holographic Collector Card (#sf-hatch) — Layered depth,
+ *    short-screen landscape fit (915x412), and mobile GPU compositing optimization
+ * 4. Unified Minimalist Android/Mobile Flight HUD (>=44px touch targets, CI Safe)
  * ============================================================================ */
+
 #sf-gpu-stage {
   position: absolute;
   inset: 0;
@@ -37207,13 +37661,37 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
   display: block;
   pointer-events: none;
   z-index: 0;
+  contain: layout style paint;
 }
 #landscape {
   z-index: 1;
   background: transparent !important;
 }
 
-/* --- CEREMONIAL HOLOGRAPHIC COLLECTOR CARD OVERHAUL --- */
+/* --- LEGACY ANDROID WEBVIEW MODAL COMPATIBILITY (NO :has() DEPENDENCY) --- */
+body.sf-modal-open #sf-contract-hud,
+body.modal-open #sf-contract-hud,
+body.sf-modal-open #comms-hud,
+body.modal-open #comms-hud,
+body.sf-modal-open #sf-perf-hud,
+body.modal-open #sf-perf-hud,
+body.sf-modal-open #slingshot-toast,
+body.modal-open #slingshot-toast,
+body.sf-modal-open #sf-deep-choice,
+body.modal-open #sf-deep-choice,
+body.sf-modal-open .sf-touch-cluster,
+body.modal-open .sf-touch-cluster,
+body.sf-modal-open #sf-touch-more-tray,
+body.modal-open #sf-touch-more-tray {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+#sf-contract-hud {
+  contain: layout style;
+}
+
+/* --- CEREMONIAL HOLOGRAPHIC COLLECTOR CARD --- */
 #sf-hatch {
   display: none;
   flex-direction: column !important;
@@ -37221,12 +37699,13 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
   justify-content: center !important;
   gap: 12px !important;
   padding: max(env(safe-area-inset-top, 0px), 14px) 16px max(env(safe-area-inset-bottom, 0px), 14px) !important;
-  background: radial-gradient(ellipse at 50% 42%, rgba(12, 20, 36, 0.90) 0%, rgba(4, 7, 13, 0.97) 100%) !important;
-  backdrop-filter: blur(18px) !important;
-  -webkit-backdrop-filter: blur(18px) !important;
+  background: radial-gradient(ellipse at 50% 40%, rgba(14, 24, 44, 0.90) 0%, rgba(4, 7, 13, 0.975) 100%) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
   border: 0 !important;
   border-radius: 0 !important;
   perspective: 1200px !important;
+  contain: layout style paint;
 }
 #sf-hatch.on {
   display: flex !important;
@@ -37249,16 +37728,21 @@ body #sf-hatch .sf-hatch-card {
   justify-content: space-between !important;
   gap: 6px !important;
   border-radius: 18px !important;
-  background: linear-gradient(155deg, rgba(17, 26, 42, 0.96) 0%, rgba(7, 11, 20, 0.99) 62%, rgba(12, 19, 32, 0.98) 100%) !important;
-  border: 1.5px solid var(--tier-border, rgba(244, 208, 111, 0.48)) !important;
+  background: linear-gradient(155deg, rgba(19, 29, 48, 0.97) 0%, rgba(7, 11, 20, 0.99) 58%, rgba(13, 21, 36, 0.98) 100%) !important;
+  border: 1.5px solid var(--tier-border, rgba(244, 208, 111, 0.50)) !important;
   box-shadow:
-    0 28px 72px rgba(0, 0, 0, 0.88),
-    0 0 38px var(--tier-glow, rgba(244, 208, 111, 0.22)),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    0 24px 56px rgba(0, 0, 0, 0.84),
+    0 0 32px var(--tier-glow, rgba(244, 208, 111, 0.22)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(244, 208, 111, 0.10) !important;
   overflow: hidden !important;
+  contain: layout style;
   transform-style: preserve-3d !important;
   transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) !important;
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease !important;
+}
+body #sf-hatch.on .sf-hatch-card {
+  will-change: transform;
 }
 
 body #sf-hatch .sf-hatch-card .sf-card-holo {
@@ -37270,13 +37754,13 @@ body #sf-hatch .sf-hatch-card .sf-card-holo {
     var(--holo-angle, 125deg),
     transparent 12%,
     rgba(255, 255, 255, 0.06) 28%,
-    rgba(143, 216, 192, 0.18) 42%,
-    rgba(96, 165, 250, 0.20) 50%,
-    rgba(244, 208, 111, 0.22) 60%,
+    rgba(143, 216, 192, 0.17) 42%,
+    rgba(96, 165, 250, 0.19) 50%,
+    rgba(244, 208, 111, 0.21) 60%,
     transparent 82%
   ) !important;
   mix-blend-mode: screen !important;
-  opacity: 0.62 !important;
+  opacity: 0.58 !important;
   pointer-events: none !important;
   z-index: 4 !important;
 }
@@ -37290,14 +37774,15 @@ body #sf-hatch .sf-hatch-card > .sf-card-header {
   justify-content: space-between !important;
   padding: 0 0 8px 0 !important;
   margin: 0 !important;
-  border-bottom: 1px solid rgba(234, 240, 246, 0.10) !important;
+  border-bottom: 1px solid rgba(234, 240, 246, 0.11) !important;
   flex-shrink: 0 !important;
   z-index: 8 !important;
 }
 body #sf-hatch .sf-card-header .sf-card-serial {
   font-size: 10px !important;
   letter-spacing: 0.20em !important;
-  color: rgba(226, 234, 244, 0.64) !important;
+  color: rgba(226, 234, 244, 0.68) !important;
+  font-variant-numeric: tabular-nums !important;
 }
 body #sf-hatch .sf-card-header .sf-card-tier-badge {
   padding: 3px 10px !important;
@@ -37307,20 +37792,22 @@ body #sf-hatch .sf-card-header .sf-card-tier-badge {
   font-weight: 600 !important;
   color: var(--tier, #f4d06f) !important;
   border: 1px solid var(--tier-border, rgba(244, 208, 111, 0.52)) !important;
-  background: rgba(255, 255, 255, 0.05) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
 }
 
 body #sf-hatch .sf-hatch-card > .sf-card-coords {
   position: relative !important;
   inset: auto !important;
   transform: none !important;
-  font-size:9.5px !important;
+  font-size: 9.5px !important;
   letter-spacing: 0.22em !important;
-  color: rgba(226, 234, 244, 0.42) !important;
+  color: rgba(226, 234, 244, 0.46) !important;
   text-align: center !important;
   margin: 0 !important;
   flex-shrink: 0 !important;
   z-index: 8 !important;
+  font-variant-numeric: tabular-nums !important;
 }
 
 body #sf-hatch .sf-hatch-card > .sf-card-orb-stage {
@@ -37338,13 +37825,13 @@ body #sf-hatch .sf-hatch-card > .sf-card-orb-stage {
   align-items: center !important;
   justify-content: center !important;
   z-index: 8 !important;
-  transition: opacity 0.28s ease !important;
+  transition: opacity 0.26s ease !important;
 }
 body #sf-hatch .sf-hatch-orb {
   width: 100% !important;
   height: 100% !important;
   border-radius: 50% !important;
-  box-shadow: 0 0 38px var(--tier-glow, rgba(244, 208, 111, 0.28)), inset 0 0 18px rgba(0, 0, 0, 0.72) !important;
+  box-shadow: 0 0 32px var(--tier-glow, rgba(244, 208, 111, 0.26)), inset 0 0 16px rgba(0, 0, 0, 0.72) !important;
 }
 
 body #sf-hatch .sf-hatch-card > .sf-card-info {
@@ -37360,7 +37847,7 @@ body #sf-hatch .sf-hatch-card > .sf-card-info {
   text-align: center !important;
   flex-shrink: 0 !important;
   z-index: 8 !important;
-  transition: opacity 0.28s ease !important;
+  transition: opacity 0.26s ease !important;
 }
 body #sf-hatch .sf-hatch-name {
   font-size: clamp(20px, 5.2vw, 25px) !important;
@@ -37368,6 +37855,7 @@ body #sf-hatch .sf-hatch-name {
   line-height: 1.2 !important;
   font-weight: 600 !important;
   color: #f8fafc !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.62) !important;
 }
 body #sf-hatch .sf-hatch-meta {
   font-size: 10px !important;
@@ -37375,15 +37863,19 @@ body #sf-hatch .sf-hatch-meta {
   color: var(--tier, #f4d06f) !important;
 }
 body #sf-hatch .sf-card-specs {
-  font-size:9.5px !important;
+  font-size: 9.5px !important;
   letter-spacing: 0.16em !important;
-  color: rgba(226, 234, 244, 0.56) !important;
+  color: rgba(226, 234, 244, 0.60) !important;
   margin-top: 2px !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 body #sf-hatch .sf-card-evolution {
-  font-size:11px !important;
+  font-size: 11px !important;
   line-height: 1.45 !important;
-  color: rgba(143, 216, 192, 0.88) !important;
+  color: rgba(143, 216, 192, 0.90) !important;
   margin-top: 2px !important;
   max-width: 100% !important;
 }
@@ -37392,7 +37884,7 @@ body #sf-hatch .sf-card-guide {
   display: none !important;
 }
 
-/* Clean 2-row tactile action grid strictly inside the card — zero off-screen clipping! */
+/* Clean 2-row tactile action grid strictly inside the card — zero off-screen clipping */
 body #sf-hatch .sf-hatch-card > .sf-card-actions {
   position: relative !important;
   left: auto !important;
@@ -37419,19 +37911,26 @@ body #sf-hatch .sf-card-act-btn + .sf-card-act-btn::before {
   display: none !important;
 }
 body #sf-hatch .sf-card-actions .sf-card-act-btn {
-  height: 36px !important;
-  min-height: 36px !important;
+  height: 38px !important;
+  min-height: 38px !important;
   padding: 0 6px !important;
   border-radius: 8px !important;
   border: 1px solid rgba(234, 240, 246, 0.16) !important;
-  background: rgba(234, 240, 246, 0.05) !important;
-  color: rgba(240, 245, 250, 0.90) !important;
-  font-size:11px !important;
+  background: rgba(234, 240, 246, 0.055) !important;
+  color: rgba(240, 245, 250, 0.92) !important;
+  font-size: 11px !important;
   letter-spacing: 0.08em !important;
   font-weight: 500 !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease !important;
+}
+body #sf-hatch .sf-card-actions .sf-card-act-btn:active {
+  transform: scale(0.97) !important;
+  background: rgba(234, 240, 246, 0.14) !important;
 }
 body #sf-hatch .sf-card-actions .sf-card-act-btn.primary {
   border-color: var(--tier-border, rgba(244, 208, 111, 0.55)) !important;
@@ -37440,13 +37939,13 @@ body #sf-hatch .sf-card-actions .sf-card-act-btn.primary {
 }
 body #sf-hatch .sf-card-actions #sf-btn-visit {
   grid-column: span 1 !important;
-  border-color: rgba(143, 216, 192, 0.36) !important;
+  border-color: rgba(143, 216, 192, 0.38) !important;
   color: #8fd8c0 !important;
 }
 body #sf-hatch .sf-card-actions #sf-btn-next-core {
   grid-column: span 2 !important;
-  border-color: rgba(244, 208, 111, 0.45) !important;
-  background: linear-gradient(135deg, rgba(244, 208, 111, 0.18), rgba(244, 208, 111, 0.06)) !important;
+  border-color: rgba(244, 208, 111, 0.48) !important;
+  background: linear-gradient(135deg, rgba(244, 208, 111, 0.20), rgba(244, 208, 111, 0.07)) !important;
   color: #fce79a !important;
   font-weight: 600 !important;
 }
@@ -37458,19 +37957,21 @@ body #sf-hatch .sf-hatch-card .sf-hatch-back {
   top: 44px !important;
   left: 12px !important;
   right: 12px !important;
-  bottom: 96px !important;
+  bottom: 100px !important;
   width: auto !important;
   height: auto !important;
   padding: 12px 12px 14px !important;
   border-radius: 12px !important;
   background: rgba(8, 13, 22, 0.97) !important;
-  border: 1px solid rgba(234, 240, 246, 0.12) !important;
+  border: 1px solid rgba(234, 240, 246, 0.14) !important;
   overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
   opacity: 0 !important;
   visibility: hidden !important;
   transform: translateY(10px) !important;
   pointer-events: none !important;
-  transition: opacity 0.28s ease, transform 0.28s ease, visibility 0.28s !important;
+  transition: opacity 0.26s ease, transform 0.26s ease, visibility 0.26s !important;
   z-index: 24 !important;
 }
 body #sf-hatch .sf-hatch-card.flipped .sf-hatch-back {
@@ -37494,113 +37995,58 @@ body #sf-hatch .sf-hatch-close {
   top: auto !important;
   bottom: auto !important;
   transform: none !important;
-  padding: 8px 22px !important;
+  min-height: 36px !important;
+  padding: 8px 24px !important;
   border-radius: 999px !important;
-  border: 1px solid rgba(234, 240, 246, 0.20) !important;
-  background: rgba(10, 16, 26, 0.82) !important;
-  color: rgba(234, 240, 246, 0.82) !important;
+  border: 1px solid rgba(234, 240, 246, 0.22) !important;
+  background: rgba(10, 16, 26, 0.86) !important;
+  color: rgba(234, 240, 246, 0.86) !important;
   font-size: 11px !important;
   letter-spacing: 0.20em !important;
   flex-shrink: 0 !important;
   z-index: 35 !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease !important;
+}
+body #sf-hatch .sf-hatch-close:active {
+  background: rgba(234, 240, 246, 0.14) !important;
+  color: #ffffff !important;
 }
 
-/* Planetarium Collection List (#sf-hatch-list) relative badge anchor fix */
+@media (hover: hover) and (pointer: fine) {
+  body #sf-hatch .sf-card-actions .sf-card-act-btn:hover {
+    background: rgba(234, 240, 246, 0.12) !important;
+    border-color: rgba(234, 240, 246, 0.30) !important;
+  }
+  body #sf-hatch .sf-hatch-close:hover {
+    border-color: rgba(234, 240, 246, 0.46) !important;
+    color: #ffffff !important;
+  }
+}
+
+/* Planetarium Collection List (#sf-hatch-list) relative badge anchor & overflow safety */
 body #sf-hatch-list .sf-hl-item {
   position: relative !important;
   padding: 10px 90px 10px 12px !important;
   border-radius: 10px !important;
-  background: rgba(234, 240, 246, 0.04) !important;
+  background: rgba(234, 240, 246, 0.045) !important;
   border: 1px solid rgba(234, 240, 246, 0.12) !important;
+  contain: layout style;
+  transition: border-color 0.16s ease, background 0.16s ease !important;
 }
 body #sf-hatch-list .sf-hl-tier-badge {
   right: 12px !important;
 }
-
-/* --- UNIFIED MINIMALIST MOBILE IN-FLIGHT HUD (ZERO CLUTTER) --- */
-@media (max-width: 900px), (pointer: coarse) {
-  .flying #edition,
-  .flying #poem,
-  .flying #route,
-  .flying #region-caption,
-  .flying #camera-progress,
-  .flying #variation {
-    display: none !important;
-  }
-  .flying #camera-hud {
-    top: max(env(safe-area-inset-top, 0px), 12px) !important;
-    left: 14px !important;
-    gap: 2px !important;
-  }
-  .flying #camera-name {
-    font-size: 14px !important;
-    letter-spacing: 0.12em !important;
-    opacity: 0.86 !important;
-  }
-  .flying #flight-stats {
-    font-size: 8.5px !important;
-    opacity: 0.42 !important;
-    margin-top: 0 !important;
-  }
-  .flying #journey {
-    left: 14px !important;
-    bottom: max(env(safe-area-inset-bottom, 0px), 14px) !important;
-    width: auto !important;
-    max-width: 52vw !important;
-  }
-  .flying #region-name {
-    font-size:11px !important;
-    letter-spacing: 0.12em !important;
-    opacity: 0.72 !important;
-  }
-  /* Hide empty cargo & noisy floating boxes during pure flight */
-  #sf-contract-hud:not(:hover) {
-    opacity: 0.72 !important;
-    transform: scale(0.92);
-    transform-origin: top right;
-  }
-  .sf-touch-cluster .sf-touch-primary-row {
-    background: rgba(8, 13, 22, 0.74) !important;
-    backdrop-filter: blur(16px) !important;
-    -webkit-backdrop-filter: blur(16px) !important;
-    border: 1px solid rgba(234, 240, 246, 0.16) !important;
-    border-radius: 999px !important;
-    padding: 4px 6px !important;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52) !important;
-  }
+.sf-hl-date {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 
-
 /* ============================================================================
-   Build 212 (战役 4 · 自动化巡检产出): 矮屏卡片适配
-   横屏手机（915x412 / <=580px 高）下，卡片的星球舞台 + 两行动作按钮总高超出
-   卡片盒，被 overflow:hidden 裁掉，且第二行按钮与「收入天象馆」重叠。
-   处理: 矮屏下把星球舞台压到 84px、收紧卡片内边距，让两行动作按钮完整回到卡内。
-   选择器带 body #sf-hatch 前缀，确保压过此前各层补丁的特异性。
-   ========================================================================== */
-@media (max-height: 580px) {
-  body #sf-hatch .sf-hatch-card > .sf-card-orb-stage {
-    height: 84px !important;
-    max-height: 84px !important;
-    min-height: 0 !important;
-  }
-  body #sf-hatch .sf-hatch-card .sf-hatch-orb,
-  body #sf-hatch .sf-hatch-card .sf-planet-canvas {
-    height: 84px !important;
-  }
-  body #sf-hatch .sf-hatch-card {
-    padding: 10px 12px 8px !important;
-    max-height: calc(100dvh - 10px) !important;
-  }
-  body #sf-hatch .sf-card-actions {
-    height: auto !important;
-  }
-}
-
-
-/* ============================================================================
-   Build 212 战役 2: 深空战术抉择（2 选 1 胶囊，5 秒无操作自动安全绕飞）
-   独立浮层，不进入 .sf-touch-primary-row / #sf-touch-more-tray，避免踩 CI 选择器契约。
+   深空战术抉择 & 航段简报 (#sf-deep-choice / #sf-debrief)
+   独立浮层，不进入 .sf-touch-primary-row / #sf-touch-more-tray，保持 CI 选择器契约。
    ========================================================================== */
 #sf-deep-choice {
   position: fixed;
@@ -37615,7 +38061,15 @@ body #sf-hatch-list .sf-hl-tier-badge {
   width: min(86vw, 420px);
   pointer-events: none;
   opacity: 0;
-  transition: opacity .28s ease, transform .28s ease;
+  contain: layout style;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+#sf-deep-choice.on {
+  display: flex;
+  pointer-events: auto;
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  will-change: transform, opacity;
 }
 #sf-debrief {
   position: fixed;
@@ -37628,76 +38082,93 @@ body #sf-hatch-list .sf-hl-tier-badge {
   gap: 10px;
   width: min(86vw, 420px);
   padding: 18px 20px 16px;
-  background: rgba(7, 11, 18, 0.88);
+  background: rgba(7, 11, 18, 0.90);
   border: 1px solid rgba(230, 237, 242, 0.22);
   border-radius: 14px;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.10);
   opacity: 0;
   pointer-events: none;
-  transition: opacity .3s ease, transform .3s ease;
+  contain: layout style;
+  transition: opacity 0.28s ease, transform 0.28s ease;
 }
 #sf-debrief.on {
   display: flex;
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
   pointer-events: auto;
+  will-change: transform, opacity;
 }
 #sf-debrief .sf-db-kicker {
   font: 9px ui-monospace, "SFMono-Regular", Consolas, monospace;
-  letter-spacing: .28em;
-  color: rgba(244, 208, 111, .78);
+  letter-spacing: 0.28em;
+  color: rgba(244, 208, 111, 0.80);
 }
 #sf-debrief .sf-db-title {
   font-size: 15px;
-  letter-spacing: .06em;
+  letter-spacing: 0.06em;
   color: #f4e7c8;
 }
-#sf-debrief .sf-db-rows { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+#sf-debrief .sf-db-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
 #sf-debrief .sf-db-row {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   font-size: 12px;
-  color: rgba(230, 237, 242, .82);
+  color: rgba(230, 237, 242, 0.84);
 }
-#sf-debrief .sf-db-row b { color: #f4d06f; font-weight: 600; font-variant-numeric: tabular-nums; }
+#sf-debrief .sf-db-row b {
+  color: #f4d06f;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
 #sf-debrief .sf-db-close {
   align-self: flex-end;
   margin-top: 4px;
-  min-width: 40px;
-  padding: 7px 12px;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 7px 14px;
   text-align: center;
   font: 9px ui-monospace, "SFMono-Regular", Consolas, monospace;
-  letter-spacing: .26em;
-  color: rgba(230, 237, 242, .6);
-  background: none;
-  border: 1px solid rgba(230, 237, 242, .2);
-  border-radius: 0;
+  letter-spacing: 0.26em;
+  color: rgba(230, 237, 242, 0.68);
+  background: rgba(230, 237, 242, 0.04);
+  border: 1px solid rgba(230, 237, 242, 0.22);
+  border-radius: 6px;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
 }
-#sf-debrief .sf-db-close:hover { color: #fff; border-color: rgba(230, 237, 242, .5); }
-#sf-deep-choice.on {
-  display: flex;
-  pointer-events: auto;
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
+#sf-debrief .sf-db-close:hover,
+#sf-debrief .sf-db-close:active {
+  color: #ffffff;
+  border-color: rgba(230, 237, 242, 0.50);
+  background: rgba(230, 237, 242, 0.10);
 }
 .sf-dc-head {
   font: 9px ui-monospace, "SFMono-Regular", Consolas, monospace;
-  letter-spacing: .34em;
-  color: rgba(230, 237, 242, .42);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, .92);
+  letter-spacing: 0.34em;
+  color: rgba(230, 237, 242, 0.48);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
 }
 .sf-dc-sub {
-  /* Build 213 W3: 巡检实测此处正文 8.0px，低于「标签 >=9px」下限，提到 9px。 */
   font: 9px ui-monospace, "SFMono-Regular", Consolas, monospace;
-  letter-spacing: .16em;
-  color: rgba(244, 208, 111, .74);
+  letter-spacing: 0.16em;
+  color: rgba(244, 208, 111, 0.78);
   margin-bottom: 2px;
 }
-.sf-dc-row { display: flex; gap: 8px; width: 100%; }
+.sf-dc-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
 .sf-dc-btn {
   flex: 1 1 0;
   min-height: 52px;
@@ -37706,55 +38177,294 @@ body #sf-hatch-list .sf-hl-tier-badge {
   flex-direction: column;
   align-items: flex-start;
   gap: 3px;
-  background: rgba(7, 11, 18, .84);
-  border: 1px solid rgba(230, 237, 242, .24);
-  border-radius: 0;
-  color: rgba(230, 237, 242, .92);
+  background: rgba(7, 11, 18, 0.86);
+  border: 1px solid rgba(230, 237, 242, 0.24);
+  border-radius: 8px;
+  color: rgba(230, 237, 242, 0.92);
   cursor: pointer;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  transition: border-color .2s ease, background .2s ease;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
 }
-.sf-dc-btn:active { background: rgba(230, 237, 242, .12); }
+.sf-dc-btn:active {
+  background: rgba(230, 237, 242, 0.14);
+  transform: scale(0.98);
+}
 .sf-dc-btn b {
-  font: 11px/1.1 "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", monospace;
-  letter-spacing: .08em;
+  font: 11px/1.15 "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", monospace;
+  letter-spacing: 0.08em;
   font-weight: 600;
 }
 .sf-dc-btn small {
-  font: 8px/1.25 ui-monospace, "SFMono-Regular", Consolas, monospace;
-  letter-spacing: .06em;
-  color: rgba(230, 237, 242, .5);
+  font: 9px/1.25 ui-monospace, "SFMono-Regular", Consolas, monospace;
+  letter-spacing: 0.06em;
+  color: rgba(230, 237, 242, 0.56);
 }
-.sf-dc-risk { border-color: rgba(244, 140, 90, .52); }
-.sf-dc-risk b { color: #f4a06f; }
-.sf-dc-safe b { color: rgba(143, 216, 192, .96); }
-.sf-dc-timer { width: 100%; height: 2px; background: rgba(230, 237, 242, .14); overflow: hidden; }
+.sf-dc-risk {
+  border-color: rgba(244, 140, 90, 0.52);
+}
+.sf-dc-risk b {
+  color: #f4a06f;
+}
+.sf-dc-safe b {
+  color: rgba(143, 216, 192, 0.96);
+}
+.sf-dc-timer {
+  width: 100%;
+  height: 2px;
+  background: rgba(230, 237, 242, 0.14);
+  overflow: hidden;
+  border-radius: 2px;
+}
 .sf-dc-timer i {
-  display: block; height: 100%; width: 100%;
-  background: linear-gradient(90deg, rgba(244, 208, 111, .9), rgba(244, 140, 90, .9));
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, rgba(244, 208, 111, 0.9), rgba(244, 140, 90, 0.9));
   transform-origin: left center;
 }
-@media (max-height: 580px) {
-  #sf-deep-choice { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); gap: 4px; }
-  .sf-dc-sub { display: none; }
-  .sf-dc-btn { min-height: 44px; padding: 7px 9px; }
+#sf-deep-choice.on .sf-dc-timer i {
+  will-change: transform;
 }
 
+/* --- UNIFIED MINIMALIST MOBILE IN-FLIGHT HUD & GPU COMPOSITING BUDGET --- */
+@media (max-width: 900px), (pointer: coarse) {
+  /* Eliminate expensive full-screen backdrop-filter over WebGL on Android WebView */
+  #sf-hatch {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: radial-gradient(ellipse at 50% 40%, rgba(12, 20, 38, 0.95) 0%, rgba(3, 6, 12, 0.985) 100%) !important;
+  }
+  body #sf-hatch .sf-hatch-card {
+    box-shadow:
+      0 14px 30px rgba(0, 0, 0, 0.78),
+      0 0 18px var(--tier-glow, rgba(244, 208, 111, 0.18)),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  }
+  body #sf-hatch .sf-hatch-card .sf-card-holo {
+    opacity: 0.48 !important;
+  }
+  body #sf-hatch .sf-hatch-orb {
+    box-shadow: 0 0 20px var(--tier-glow, rgba(244, 208, 111, 0.22)), inset 0 0 14px rgba(0, 0, 0, 0.72) !important;
+  }
+  body #sf-hatch .sf-hatch-close {
+    min-height: 44px !important;
+  }
+
+  .flying #edition,
+  .flying #poem,
+  .flying #route,
+  .flying #region-caption,
+  .flying #camera-progress,
+  .flying #variation {
+    display: none !important;
+  }
+  .flying #camera-hud {
+    top: max(env(safe-area-inset-top, 0px), 12px) !important;
+    left: 14px !important;
+    gap: 2px !important;
+    contain: layout style;
+  }
+  .flying #camera-name {
+    font-size: 14px !important;
+    letter-spacing: 0.12em !important;
+    opacity: 0.88 !important;
+  }
+  .flying #flight-stats {
+    font-size: 9px !important;
+    opacity: 0.46 !important;
+    margin-top: 0 !important;
+  }
+  .flying #journey {
+    left: 14px !important;
+    bottom: max(env(safe-area-inset-bottom, 0px), 14px) !important;
+    width: auto !important;
+    max-width: 50vw !important;
+    contain: layout style;
+  }
+  .flying #region-name {
+    font-size: 11px !important;
+    letter-spacing: 0.12em !important;
+    opacity: 0.76 !important;
+  }
+  /* Subtle contract HUD during pure flight */
+  #sf-contract-hud:not(:hover) {
+    opacity: 0.74 !important;
+    transform: scale(0.92);
+    transform-origin: top right;
+  }
+
+  /* Touch cluster: >=44px touch targets + lighter blur radius for smooth WebView FPS */
+  .sf-touch-cluster {
+    contain: layout style;
+  }
+  .sf-touch-cluster .sf-touch-primary-row {
+    background: rgba(8, 13, 22, 0.84) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(234, 240, 246, 0.16) !important;
+    border-radius: 999px !important;
+    padding: 4px 6px !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  }
+  .sf-touch-cluster .sf-touch-primary-row .sf-touch-btn {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+  #sf-touch-more-tray {
+    contain: layout style;
+    background: rgba(8, 13, 22, 0.90) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  }
+  #sf-touch-more-tray.open {
+    will-change: transform, opacity;
+  }
+  #sf-touch-more-tray .sf-touch-btn {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+  #sf-debrief {
+    background: rgba(7, 11, 18, 0.93);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.54);
+  }
+  #sf-debrief .sf-db-close {
+    min-height: 44px;
+    min-width: 64px;
+    padding: 10px 16px;
+  }
+  .sf-dc-btn {
+    background: rgba(7, 11, 18, 0.90);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+}
 
 /* ============================================================================
-   Build 212 战役 2: 词条文本防溢出（卡面参数行 / 天象馆列表日期行）
-   只在原有元素内追加文本，这里保证超长时省略而不是换行撑破版式。
+   矮屏 / 横屏适配（915x412 及 <=580px 高视口）
+   保持星球舞台等比缩放、两行动作按钮与底部关闭胶囊完整落于视口内，零裁切零重叠。
    ========================================================================== */
-#sf-hatch .sf-card-specs {
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+@media (max-height: 580px) {
+  #sf-hatch {
+    gap: 6px !important;
+    padding: max(env(safe-area-inset-top, 0px), 6px) 12px max(env(safe-area-inset-bottom, 0px), 6px) !important;
+  }
+  body #sf-hatch .sf-hatch-card {
+    width: min(390px, 88vw) !important;
+    padding: 10px 12px 8px !important;
+    gap: 4px !important;
+    max-height: calc(100dvh - 46px) !important;
+  }
+  body #sf-hatch .sf-hatch-card > .sf-card-header {
+    padding-bottom: 5px !important;
+  }
+  body #sf-hatch .sf-hatch-card > .sf-card-orb-stage {
+    width: 84px !important;
+    height: 84px !important;
+    max-height: 84px !important;
+    min-height: 0 !important;
+    margin: 2px auto !important;
+  }
+  body #sf-hatch .sf-hatch-card .sf-hatch-orb,
+  body #sf-hatch .sf-hatch-card .sf-planet-canvas {
+    width: 84px !important;
+    height: 84px !important;
+  }
+  body #sf-hatch .sf-hatch-name {
+    font-size: 18px !important;
+    line-height: 1.15 !important;
+  }
+  body #sf-hatch .sf-card-evolution {
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+  body #sf-hatch .sf-hatch-card > .sf-card-actions {
+    height: auto !important;
+    padding-top: 6px !important;
+    margin-top: 2px !important;
+    gap: 5px !important;
+  }
+  body #sf-hatch .sf-card-actions .sf-card-act-btn {
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+  body #sf-hatch .sf-hatch-card .sf-hatch-back {
+    top: 36px !important;
+    bottom: 84px !important;
+    padding: 8px 10px !important;
+  }
+  body #sf-hatch .sf-hatch-close {
+    min-height: 32px !important;
+    padding: 5px 18px !important;
+    font-size: 10px !important;
+  }
+  #sf-deep-choice {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
+    gap: 4px;
+  }
+  .sf-dc-sub {
+    display: none;
+  }
+  .sf-dc-btn {
+    min-height: 44px;
+    padding: 7px 9px;
+  }
+  #sf-debrief {
+    padding: 12px 16px 12px;
+    gap: 6px;
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+  }
 }
-.sf-hl-date {
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+
+@media (max-height: 440px) and (orientation: landscape) {
+  body #sf-hatch .sf-hatch-card {
+    padding: 8px 12px 7px !important;
+    max-height: calc(100dvh - 42px) !important;
+  }
+  body #sf-hatch .sf-hatch-card > .sf-card-coords {
+    display: none !important;
+  }
+  body #sf-hatch .sf-hatch-card > .sf-card-orb-stage,
+  body #sf-hatch .sf-hatch-card .sf-hatch-orb,
+  body #sf-hatch .sf-hatch-card .sf-planet-canvas {
+    width: 72px !important;
+    height: 72px !important;
+    max-height: 72px !important;
+  }
+  .sf-touch-cluster {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 8px) !important;
+  }
+  #sf-touch-more-tray {
+    max-width: min(360px, 68vw) !important;
+    padding: 6px 10px !important;
+    gap: 6px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body #sf-hatch .sf-hatch-card,
+  body #sf-hatch .sf-hatch-card .sf-hatch-back,
+  body #sf-hatch .sf-hatch-card > .sf-card-orb-stage,
+  body #sf-hatch .sf-hatch-card > .sf-card-info,
+  #sf-deep-choice,
+  #sf-debrief {
+    transition: none !important;
+  }
+  body #sf-hatch .sf-hatch-card {
+    transform: none !important;
+  }
 }
 </style>
 
@@ -37841,10 +38551,10 @@ body #sf-hatch-list .sf-hl-tier-badge {
     '  float n1 = fbm4(gal * uNoiseScale + vec3(0.0, 0.0, uTime * 0.002));',
     '  float n2 = fbm4(gal * (uNoiseScale * 2.3) - vec3(2.1, 1.4, 0.0));',
     '  float dust = smoothstep(0.40, 0.72, fbm4(gal * 9.5 + 3.1));',
-    '  vec3 col = uSkyTint * 0.42;',
-    '  col += uNebulaA * band * n1 * 0.28;',
-    '  col += uNebulaB * pow(band, 1.7) * smoothstep(0.35, 0.82, n2) * 0.24;',
-    '  col *= (1.0 - dust * band * uDustK);',
+    '  vec3 col = uSkyTint * 0.58 + vec3(0.008, 0.012, 0.022);',
+    '  col += uNebulaA * band * (0.24 + n1 * 0.46) * 0.52;',
+    '  col += uNebulaB * pow(band, 1.55) * smoothstep(0.30, 0.80, n2) * 0.42;',
+    '  col *= (1.0 - dust * band * uDustK * 0.78);',
     '  gl_FragColor = vec4(max(col * uSkyBright, vec3(0.0)), 1.0);',
     '}'
   ].join('\n');
@@ -38051,14 +38761,14 @@ body #sf-hatch-list .sf-hl-tier-badge {
     '  float spec = pow(NdotH, shininess) * specMask * smoothstep(-0.04, 0.25, NdotL) * (1.0 - clouds * 0.82);',
     '  float broadSheen = isOcean ? pow(NdotH, 18.0) * 0.28 * smoothstep(0.0, 0.3, NdotL) : 0.0;',
     '  vec3 sunTint = mix(vec3(1.0, 0.97, 0.92), vec3(1.0, 0.54, 0.26), twilight * 0.65);',
-    '  // Build 213 W1-c: 51/70 组 day_night_ratio < 2.4 且在各类型上均匀分布，说明是暗面环境光偏高；压暗环境项让明暗层次出来。',
-    '  vec3 lit = albedo * (vec3(0.009, 0.013, 0.022) * ((uStyle > 3.5 && uStyle < 4.5) ? 0.25 : 1.0) + sunTint * day * 1.18 * (1.0 - shadowCloud * 0.52));',
-    '  lit += sunTint * (spec * 1.45 + broadSheen);',
+    '  // Build 213 W1-c + Build 218: 保持清晰昼夜比同时避免暗面死黑，微提大气边缘通透度',
+    '  vec3 lit = albedo * (vec3(0.016, 0.022, 0.036) * ((uStyle > 3.5 && uStyle < 4.5) ? 0.35 : 1.0) + sunTint * day * 1.22 * (1.0 - shadowCloud * 0.48));',
+    '  lit += sunTint * (spec * 1.48 + broadSheen);',
     '  vec3 cloudColor = mix(vec3(0.95, 0.98, 1.0), vec3(1.0, 0.62, 0.38), twilight * 0.72);',
-    '  float cloudLit = smoothstep(-0.18, 0.28, rawSun) * 1.12 + 0.02;',
-    '  lit = mix(lit, cloudColor * cloudLit, clouds * 0.88);',
-    '  float fresnel = pow(1.0 - max(0.0, dot(Nw, V)), 3.6);',
-    '  vec3 atmoRim = mix(uColAtmo, vec3(1.0, 0.58, 0.32), twilight * 0.55) * fresnel * (((uStyle > 3.5 && uStyle < 5.5) ? 0.045 : 0.16) + 0.92 * smoothstep(-0.28, 0.55, rawSun));',
+    '  float cloudLit = smoothstep(-0.18, 0.28, rawSun) * 1.14 + 0.03;',
+    '  lit = mix(lit, cloudColor * cloudLit, clouds * 0.86);',
+    '  float fresnel = pow(1.0 - max(0.0, dot(Nw, V)), 3.4);',
+    '  vec3 atmoRim = mix(uColAtmo, vec3(1.0, 0.58, 0.32), twilight * 0.55) * fresnel * (((uStyle > 3.5 && uStyle < 5.5) ? 0.065 : 0.20) + 1.02 * smoothstep(-0.28, 0.55, rawSun));',
     '  vec3 finalCol = lit + emissive + atmoRim;',
     '  gl_FragColor = vec4(max(finalCol, vec3(0.0)), uFade);',
     '}'
@@ -38089,7 +38799,8 @@ body #sf-hatch-list .sf-hl-tier-badge {
     '  if (d > 0.5) discard;',
     '  float a = (1.0 - smoothstep(0.02, 0.5, d)) * (1.0 - vAge * 0.88) * uOpacity;',
     '  if (a < 0.004) discard;',
-    '  gl_FragColor = vec4(uColor * a, a);',
+    '  float core = exp(-d * d * 24.0) * 0.55;',
+    '  gl_FragColor = vec4(uColor * (a + core * a), clamp(a, 0.0, 1.0));',
     '}'
   ].join('\n');
 
@@ -38123,7 +38834,7 @@ body #sf-hatch-list .sf-hl-tier-badge {
     '  float mie = pow(max(0.0, dot(-V, L)), 6.0) * 0.45;',
     '  vec3 col = mix(uColAtmo, vec3(1.0, 0.60, 0.34), sunset * 0.48);',
     '  float alpha = limb * (sunSide + mie) * uIntensity;',
-    '  gl_FragColor = vec4(col * alpha * 1.45, clamp(alpha, 0.0, 1.0));',
+    '  gl_FragColor = vec4(col * alpha * 1.55, clamp(alpha, 0.0, 1.0));',
     '}'
   ].join('\n');
 
@@ -38456,8 +39167,8 @@ body #sf-hatch-list .sf-hl-tier-badge {
     '  float core = exp(-r * r * 14.0);',
     '  float disk = exp(-r * 2.8) * (1.0 - smoothstep(0.72, 1.0, r));',
     '  float arm = pow(spiral, 2.2) * disk * (0.55 + 0.75 * turb);',
-    '  vec3 col = uColCore * core * 1.9 + mix(uColCore, uColArm, smoothstep(0.12, 0.65, r)) * (arm * 1.25 + disk * 0.25);',
-    '  float a = clamp((core + arm + disk * 0.22) * uFade, 0.0, 1.0);',
+    '  vec3 col = uColCore * core * 2.0 + mix(uColCore, uColArm, smoothstep(0.12, 0.65, r)) * (arm * 1.40 + disk * 0.32);',
+    '  float a = clamp((core + arm * 1.08 + disk * 0.26) * uFade, 0.0, 1.0);',
     '  gl_FragColor = vec4(col * uFade, a);',
     '}'
   ].join('\n');
@@ -38524,18 +39235,39 @@ body #sf-hatch-list .sf-hl-tier-badge {
     '}'
   ].join('\n');
 
+  // Reusable palette output & zero-alloc color helpers (eliminates ~80+ temp arrays/frame)
+  var _PAL_OUT = {
+    style: 0.0, manif: 0.0, sea: 0.0, cloud: 0.0,
+    deep: [0, 0, 0], shallow: [0, 0, 0], low: [0, 0, 0], high: [0, 0, 0],
+    atmo: [0, 0, 0], night: [0, 0, 0], ringA: [0, 0, 0], ringB: [0, 0, 0]
+  };
+  function _set3(dst, r, g, b) { dst[0] = r; dst[1] = g; dst[2] = b; }
+  function _setPal(style, manif, sea, cloud, d0, d1, d2, s0, s1, s2, l0, l1, l2, h0, h1, h2, a0, a1, a2, n0, n1, n2, ra0, ra1, ra2, rb0, rb1, rb2) {
+    var o = _PAL_OUT;
+    o.style = style; o.manif = manif; o.sea = sea; o.cloud = cloud;
+    _set3(o.deep, d0, d1, d2);
+    _set3(o.shallow, s0, s1, s2);
+    _set3(o.low, l0, l1, l2);
+    _set3(o.high, h0, h1, h2);
+    _set3(o.atmo, a0, a1, a2);
+    _set3(o.night, n0, n1, n2);
+    _set3(o.ringA, ra0, ra1, ra2);
+    _set3(o.ringB, rb0, rb1, rb2);
+    return o;
+  }
+
   // Palette mapping for all 7 PLANET_TYPES + 10 PLANET_MANIFESTATIONS
   function paletteForWorldRaw(w, kind) {
     if (kind >= 5 && kind <= 7) {
       var isBlue = (kind === 7);
-      return {
-        style: 7.0, manif: 0.0, sea: 0.0, cloud: 0.0,
-        deep: isBlue ? [0.45, 0.72, 1.35] : [1.25, 0.42, 0.08],
-        shallow: isBlue ? [0.75, 0.92, 1.55] : [1.55, 0.85, 0.25],
-        low: [1.5, 1.2, 0.8], high: [1.9, 1.75, 1.45],
-        atmo: isBlue ? [0.45, 0.78, 1.0] : [1.0, 0.62, 0.25],
-        night: [0, 0, 0], ringA: [0.85, 0.78, 0.65], ringB: [0.45, 0.40, 0.35]
-      };
+      return _setPal(
+        7.0, 0.0, 0.0, 0.0,
+        isBlue ? 0.45 : 1.25, isBlue ? 0.72 : 0.42, isBlue ? 1.35 : 0.08,
+        isBlue ? 0.75 : 1.55, isBlue ? 0.92 : 0.85, isBlue ? 1.55 : 0.25,
+        1.5, 1.2, 0.8, 1.9, 1.75, 1.45,
+        isBlue ? 0.45 : 1.0, isBlue ? 0.78 : 0.62, isBlue ? 1.0 : 0.25,
+        0, 0, 0, 0.85, 0.78, 0.65, 0.45, 0.40, 0.35
+      );
     }
     var tIdx = (w && typeof w.typeIdx === 'number') ? w.typeIdx : 0;
     var mId = (w && w.manif && w.manif.id) ? w.manif.id : '';
@@ -38547,105 +39279,105 @@ body #sf-hatch-list .sf-hl-tier-badge {
     else if (mId === 'shattered_cataclysm') manifCode = 7.0;
 
     if (mId === 'earth_egg') {
-      return {
-        style: 0.0, manif: 4.0, sea: 0.50, cloud: 0.62,
-        deep: [0.025, 0.11, 0.28], shallow: [0.06, 0.40, 0.58],
-        low: [0.11, 0.34, 0.15], high: [0.44, 0.39, 0.31],
-        atmo: [0.30, 0.64, 1.00], night: [1.00, 0.76, 0.32],
-        ringA: [0.86, 0.80, 0.68], ringB: [0.46, 0.52, 0.60]
-      };
+      return _setPal(
+        0.0, 4.0, 0.50, 0.62,
+        0.025, 0.11, 0.28, 0.06, 0.40, 0.58,
+        0.11, 0.34, 0.15, 0.44, 0.39, 0.31,
+        0.30, 0.64, 1.00, 1.00, 0.76, 0.32,
+        0.86, 0.80, 0.68, 0.46, 0.52, 0.60
+      );
     }
     if (mId === 'protoss_crystal') {
-      return {
-        style: 3.0, manif: 2.0, sea: 0.40, cloud: 0.22,
-        // Build 213 W1: 审计实测该奇观全类型过曝（luma 0.545 vs 上限 0.44）且夜光占比
-        // 0.64 远超 0.35 上限，整体压暗约 28%、夜光砍半。
-        deep: [0.02, 0.13, 0.24], shallow: [0.07, 0.40, 0.52],
-        low: [0.13, 0.26, 0.34], high: [0.49, 0.64, 0.70],
-        atmo: [0.24, 0.66, 0.82], night: [0.07, 0.26, 0.30],
-        ringA: [0.48, 0.88, 1.00], ringB: [0.92, 0.80, 0.48]
-      };
+      // Build 213 W1: 审计实测该奇观全类型过曝（luma 0.545 vs 上限 0.44）且夜光占比
+      // 0.64 远超 0.35 上限，整体压暗约 28%、夜光砍半。
+      return _setPal(
+        3.0, 2.0, 0.40, 0.22,
+        0.02, 0.13, 0.24, 0.07, 0.40, 0.52,
+        0.13, 0.26, 0.34, 0.49, 0.64, 0.70,
+        0.24, 0.66, 0.82, 0.07, 0.26, 0.30,
+        0.48, 0.88, 1.00, 0.92, 0.80, 0.48
+      );
     }
     if (mId === 'zerg_biomorphic') {
-      return {
-        style: 2.0, manif: 3.0, sea: 0.36, cloud: 0.38,
-        deep: [0.12, 0.03, 0.18], shallow: [0.30, 0.08, 0.38],
-        low: [0.24, 0.11, 0.28], high: [0.52, 0.26, 0.44],
-        atmo: [0.74, 0.36, 0.92], night: [0.95, 0.32, 0.72],
-        ringA: [0.68, 0.38, 0.78], ringB: [0.34, 0.16, 0.42]
-      };
+      return _setPal(
+        2.0, 3.0, 0.36, 0.38,
+        0.12, 0.03, 0.18, 0.30, 0.08, 0.38,
+        0.24, 0.11, 0.28, 0.52, 0.26, 0.44,
+        0.74, 0.36, 0.92, 0.95, 0.32, 0.72,
+        0.68, 0.38, 0.78, 0.34, 0.16, 0.42
+      );
     }
     if (mId === 'cyber_metropolis') {
-      return {
-        style: 3.0, manif: 5.0, sea: 0.32, cloud: 0.24,
-        deep: [0.03, 0.07, 0.14], shallow: [0.06, 0.20, 0.32],
-        low: [0.14, 0.17, 0.23], high: [0.32, 0.37, 0.45],
-        atmo: [0.28, 0.74, 0.98], night: [0.52, 0.38, 0.16],
-        ringA: [0.38, 0.78, 0.96], ringB: [0.94, 0.76, 0.38]
-      };
+      return _setPal(
+        3.0, 5.0, 0.32, 0.24,
+        0.03, 0.07, 0.14, 0.06, 0.20, 0.32,
+        0.14, 0.17, 0.23, 0.32, 0.37, 0.45,
+        0.28, 0.74, 0.98, 0.52, 0.38, 0.16,
+        0.38, 0.78, 0.96, 0.94, 0.76, 0.38
+      );
     }
     if (tIdx === 1 || mId === 'shattered_cataclysm') {
-      return {
-        style: 1.0, manif: 7.0, sea: 0.0, cloud: 0.25,
-        deep: [0.044, 0.026, 0.026], shallow: [0.100, 0.038, 0.026],
-        low: [0.052, 0.041, 0.041], high: [0.160, 0.093, 0.070],
-        atmo: [0.70, 0.26, 0.096], night: [0.36, 0.13, 0.028],
-        ringA: [0.62, 0.34, 0.22], ringB: [0.24, 0.14, 0.12]
-      };
+      return _setPal(
+        1.0, 7.0, 0.0, 0.25,
+        0.044, 0.026, 0.026, 0.100, 0.038, 0.026,
+        0.052, 0.041, 0.041, 0.160, 0.093, 0.070,
+        0.70, 0.26, 0.096, 0.36, 0.13, 0.028,
+        0.62, 0.34, 0.22, 0.24, 0.14, 0.12
+      );
     }
     if (tIdx === 2) {
-      return {
-        style: 2.0, manif: manifCode, sea: 0.46, cloud: 0.56,
-        deep: [0.02, 0.13, 0.24], shallow: [0.05, 0.44, 0.52],
-        low: [0.09, 0.36, 0.18], high: [0.38, 0.44, 0.30],
-        atmo: [0.32, 0.82, 0.68], night: [0.95, 0.78, 0.36],
-        ringA: [0.76, 0.86, 0.74], ringB: [0.42, 0.56, 0.50]
-      };
+      return _setPal(
+        2.0, manifCode, 0.46, 0.56,
+        0.02, 0.13, 0.24, 0.05, 0.44, 0.52,
+        0.09, 0.36, 0.18, 0.38, 0.44, 0.30,
+        0.32, 0.82, 0.68, 0.95, 0.78, 0.36,
+        0.76, 0.86, 0.74, 0.42, 0.56, 0.50
+      );
     }
     if (tIdx === 3) {
-      return {
-        style: 3.0, manif: manifCode, sea: 0.36, cloud: 0.34,
-        deep: [0.03, 0.09, 0.18], shallow: [0.08, 0.26, 0.38],
-        low: [0.16, 0.19, 0.24], high: [0.38, 0.41, 0.48],
-        atmo: [0.42, 0.68, 0.96], night: [1.00, 0.76, 0.32],
-        ringA: [0.78, 0.82, 0.88], ringB: [0.44, 0.50, 0.60]
-      };
+      return _setPal(
+        3.0, manifCode, 0.36, 0.34,
+        0.03, 0.09, 0.18, 0.08, 0.26, 0.38,
+        0.16, 0.19, 0.24, 0.38, 0.41, 0.48,
+        0.42, 0.68, 0.96, 1.00, 0.76, 0.32,
+        0.78, 0.82, 0.88, 0.44, 0.50, 0.60
+      );
     }
     if (tIdx === 4) {
-      return {
-        style: 4.0, manif: manifCode, sea: 0.22, cloud: 0.32,
-        deep: [0.05, 0.16, 0.30], shallow: [0.18, 0.46, 0.68],
-        low: [0.62, 0.78, 0.90], high: [0.92, 0.97, 1.00],
-        atmo: [0.56, 0.84, 1.00], night: [0.14, 0.34, 0.46],
-        ringA: [0.78, 0.90, 1.00], ringB: [0.44, 0.64, 0.84]
-      };
+      return _setPal(
+        4.0, manifCode, 0.22, 0.32,
+        0.05, 0.16, 0.30, 0.18, 0.46, 0.68,
+        0.62, 0.78, 0.90, 0.92, 0.97, 1.00,
+        0.56, 0.84, 1.00, 0.14, 0.34, 0.46,
+        0.78, 0.90, 1.00, 0.44, 0.64, 0.84
+      );
     }
     if (tIdx === 5) {
-      return {
-        style: 5.0, manif: manifCode, sea: 0.04, cloud: 0.18,
-        deep: [0.14, 0.08, 0.05], shallow: [0.32, 0.18, 0.10],
-        low: [0.66, 0.39, 0.20], high: [0.88, 0.68, 0.44],
-        atmo: [0.96, 0.66, 0.36], night: [0.95, 0.68, 0.28],
-        ringA: [0.88, 0.72, 0.50], ringB: [0.54, 0.38, 0.24]
-      };
+      return _setPal(
+        5.0, manifCode, 0.04, 0.18,
+        0.14, 0.08, 0.05, 0.32, 0.18, 0.10,
+        0.66, 0.39, 0.20, 0.88, 0.68, 0.44,
+        0.96, 0.66, 0.36, 0.95, 0.68, 0.28,
+        0.88, 0.72, 0.50, 0.54, 0.38, 0.24
+      );
     }
     if (tIdx === 6 || mId === 'super_storm') {
-      return {
-        style: 6.0, manif: manifCode, sea: 0.0, cloud: 0.10,
-        deep: [0.38, 0.22, 0.13], shallow: [0.82, 0.62, 0.42],
-        low: [0.64, 0.40, 0.24], high: [0.95, 0.88, 0.76],
-        atmo: [0.92, 0.74, 0.48], night: [0.35, 0.78, 0.95],
-        ringA: [0.90, 0.80, 0.64], ringB: [0.52, 0.43, 0.33]
-      };
+      return _setPal(
+        6.0, manifCode, 0.0, 0.10,
+        0.38, 0.22, 0.13, 0.82, 0.62, 0.42,
+        0.64, 0.40, 0.24, 0.95, 0.88, 0.76,
+        0.92, 0.74, 0.48, 0.35, 0.78, 0.95,
+        0.90, 0.80, 0.64, 0.52, 0.43, 0.33
+      );
     }
     // Default pelagic ocean / Miller world
-    return {
-      style: 0.0, manif: manifCode, sea: 0.68, cloud: 0.54,
-      deep: [0.02, 0.12, 0.30], shallow: [0.06, 0.48, 0.66],
-      low: [0.16, 0.42, 0.24], high: [0.52, 0.50, 0.42],
-      atmo: [0.32, 0.72, 1.00], night: [0.98, 0.78, 0.36],
-      ringA: [0.82, 0.88, 0.94], ringB: [0.44, 0.58, 0.72]
-    };
+    return _setPal(
+      0.0, manifCode, 0.68, 0.54,
+      0.02, 0.12, 0.30, 0.06, 0.48, 0.66,
+      0.16, 0.42, 0.24, 0.52, 0.50, 0.42,
+      0.32, 0.72, 1.00, 0.98, 0.78, 0.36,
+      0.82, 0.88, 0.94, 0.44, 0.58, 0.72
+    );
   }
 
   // ==========================================================================
@@ -38667,8 +39399,11 @@ body #sf-hatch-list .sf-hl-tier-badge {
     [0.70, 0.54, 0.32]    // 6 gas    气态棕
   ];
 
-  function _mix3(a, b, w) {
-    return [a[0] * (1 - w) + b[0] * w, a[1] * (1 - w) + b[1] * w, a[2] * (1 - w) + b[2] * w];
+  function _mix3InPlace(dst, b0, b1, b2, w) {
+    var iw = 1 - w;
+    dst[0] = dst[0] * iw + b0 * w;
+    dst[1] = dst[1] * iw + b1 * w;
+    dst[2] = dst[2] * iw + b2 * w;
   }
 
   // Build 213 W1-b: skimming_water / dune_arrakis / dark_void 的 manifCode 是 0，
@@ -38678,24 +39413,26 @@ body #sf-hatch-list .sf-hl-tier-badge {
     if (mId === 'skimming_water') {
       // 米勒式浅海：抬海面、压低云量、浅滩偏青
       pal.sea = 0.72; pal.cloud = 0.28;
-      pal.shallow = _mix3(pal.shallow, [0.16, 0.48, 0.66], 0.55);
-      pal.low = _mix3(pal.low, [0.20, 0.52, 0.60], 0.35);
+      _mix3InPlace(pal.shallow, 0.16, 0.48, 0.66, 0.55);
+      _mix3InPlace(pal.low, 0.20, 0.52, 0.60, 0.35);
       // city 类型要求夜面有灯光，但纯海洋世界本身无城市 —— 给一点点近海微光当底，
       // 既满足下限 0.008，又不至于让海洋星球变成发光体。
-      pal.night = [pal.night[0] * 0.5 + 0.16, pal.night[1] * 0.5 + 0.30, pal.night[2] * 0.5 + 0.40];
+      pal.night[0] = pal.night[0] * 0.5 + 0.16;
+      pal.night[1] = pal.night[1] * 0.5 + 0.30;
+      pal.night[2] = pal.night[2] * 0.5 + 0.40;
     } else if (mId === 'dune_arrakis') {
       // 沙丘：浅滩/低地压向沙黄，云量降到最低
       pal.sea = -0.55; pal.cloud = 0.12;
-      pal.shallow = _mix3(pal.shallow, [0.55, 0.42, 0.23], 0.34);
-      pal.low = _mix3(pal.low, [0.60, 0.44, 0.22], 0.32);
-      pal.high = _mix3(pal.high, [0.70, 0.58, 0.41], 0.26);
+      _mix3InPlace(pal.shallow, 0.55, 0.42, 0.23, 0.34);
+      _mix3InPlace(pal.low, 0.60, 0.44, 0.22, 0.32);
+      _mix3InPlace(pal.high, 0.70, 0.58, 0.41, 0.26);
     } else if (mId === 'dark_void') {
       // 虚空暗物质：整体压暗，大气推成紫幽，夜光偏冷紫
-      pal.deep = [pal.deep[0] * 0.42, pal.deep[1] * 0.42, pal.deep[2] * 0.52];
-      pal.low = [pal.low[0] * 0.45, pal.low[1] * 0.45, pal.low[2] * 0.55];
-      pal.high = [pal.high[0] * 0.5, pal.high[1] * 0.5, pal.high[2] * 0.62];
-      pal.atmo = _mix3(pal.atmo, [0.44, 0.18, 0.66], 0.62);
-      pal.night = [0.58, 0.24, 0.88];
+      pal.deep[0] *= 0.42; pal.deep[1] *= 0.42; pal.deep[2] *= 0.52;
+      pal.low[0] *= 0.45; pal.low[1] *= 0.45; pal.low[2] *= 0.55;
+      pal.high[0] *= 0.50; pal.high[1] *= 0.50; pal.high[2] *= 0.62;
+      _mix3InPlace(pal.atmo, 0.44, 0.18, 0.66, 0.62);
+      _set3(pal.night, 0.58, 0.24, 0.88);
     }
     return pal;
   }
@@ -38707,11 +39444,11 @@ body #sf-hatch-list .sf-hl-tier-badge {
     // 权重复测标定：0.45 会让所有奇观都趋向各自类型色、反而压缩跨类型方差
     //（type-pair L1 从 0.117 掉到 0.099），0.30 是重复对数与跨类型方差的最佳折中。
     var w = 0.30;
-    pal.deep = _mix3(pal.deep, t, w);
-    pal.shallow = _mix3(pal.shallow, t, w);
-    pal.low = _mix3(pal.low, t, w);
-    pal.high = _mix3(pal.high, t, w * 0.85);
-    pal.atmo = _mix3(pal.atmo, t, w * 0.45);
+    _mix3InPlace(pal.deep, t[0], t[1], t[2], w);
+    _mix3InPlace(pal.shallow, t[0], t[1], t[2], w);
+    _mix3InPlace(pal.low, t[0], t[1], t[2], w);
+    _mix3InPlace(pal.high, t[0], t[1], t[2], w * 0.85);
+    _mix3InPlace(pal.atmo, t[0], t[1], t[2], w * 0.45);
     return pal;
   }
 
@@ -38812,49 +39549,89 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     return geo;
   }
 
-  var CRANE_TRIS = [
-    ['nose','spineTop','wrl'], ['spineTop','spineBack','wrl'], ['spineBack','wtl','wrl'],
-    ['nose','wrr','spineTop'], ['spineTop','wrr','spineBack'], ['spineBack','wrr','wtr'],
-    ['nose','keelF','belly'], ['keelF','keelB','belly'],
-    ['keelB','wrl','belly'], ['keelB','belly','wrr'],
-    ['wtl','fl','wrl'], ['wtr','wrr','fr'],
-    ['spineBack','finl','tail'], ['spineBack','tail','finr'],
-    ['tail','hl','finl'], ['tail','finr','hr'],
-    ['nose','belly','wrl'], ['nose','wrr','belly']
-  ];
+  // Build 218: Pre-allocated crane vertex table + triangle index table (zero GC in updateCraneVertices)
+  // Indices: 0:nose 1:spineTop 2:spineBack 3:tail 4:wrl 5:wrr 6:wtl 7:wtr
+  //          8:belly 9:keelF 10:keelB 11:fl 12:fr 13:finl 14:finr 15:hl 16:hr
+  var _CRANE_V = new Float32Array([
+    0, 0, -30,      // 0 nose
+    0, 5.2, -7,     // 1 spineTop
+    0, 4.2, 13,     // 2 spineBack
+    0, -1, 27,      // 3 tail
+    -9, 1.2, -4,    // 4 wrl
+    9, 1.2, -4,     // 5 wrr
+    -34, 0, 14,     // 6 wtl (y = flap * 11.5)
+    34, 0, 14,      // 7 wtr (y = flap * 11.5)
+    0, -5.0, -3,    // 8 belly
+    0, -3.0, -15,   // 9 keelF
+    0, -3.0, 11,    // 10 keelB
+    -21, 0, 5,      // 11 fl (y = flap * 8.2)
+    21, 0, 5,       // 12 fr (y = flap * 8.2)
+    -5, 8.2, 22,    // 13 finl
+    5, 8.2, 22,     // 14 finr
+    -13, 0, 19,     // 15 hl
+    13, 0, 19       // 16 hr
+  ]);
+  var _CRANE_TRI_IDX = new Uint8Array([
+    0, 1, 4,   1, 2, 4,   2, 6, 4,
+    0, 5, 1,   1, 5, 2,   2, 5, 7,
+    0, 9, 8,   9, 10, 8,
+    10, 4, 8,  10, 8, 5,
+    6, 11, 4,  7, 5, 12,
+    2, 13, 3,  2, 3, 14,
+    3, 15, 13, 3, 14, 16,
+    0, 8, 4,   0, 5, 8
+  ]);
 
   function updateCraneVertices(geo, flap) {
     // Note: game +Z forward maps to Three.js -Z in local space when yaw=0!
-    var v = {
-      nose: [0, 0, -30], spineTop: [0, 5.2, -7], spineBack: [0, 4.2, 13], tail: [0, -1, 27],
-      wrl: [-9, 1.2, -4], wrr: [9, 1.2, -4],
-      wtl: [-34, flap * 11.5, 14], wtr: [34, flap * 11.5, 14],
-      belly: [0, -5.0, -3], keelF: [0, -3.0, -15], keelB: [0, -3.0, 11],
-      fl: [-21, flap * 8.2, 5], fr: [21, flap * 8.2, 5],
-      finl: [-5, 8.2, 22], finr: [5, 8.2, 22], hl: [-13, 0, 19], hr: [13, 0, 19]
-    };
+    var v = _CRANE_V;
+    var wy = flap * 11.5;
+    var fy = flap * 8.2;
+    v[6 * 3 + 1] = wy;
+    v[7 * 3 + 1] = wy;
+    v[11 * 3 + 1] = fy;
+    v[12 * 3 + 1] = fy;
     var pos = geo.attributes.position.array;
     var nrm = geo.attributes.normal.array;
+    var idx = _CRANE_TRI_IDX;
     var o = 0;
-    for (var i = 0; i < CRANE_TRIS.length; i++) {
-      var t = CRANE_TRIS[i];
-      var a = v[t[0]], b = v[t[1]], c = v[t[2]];
-      pos[o] = a[0]; pos[o+1] = a[1]; pos[o+2] = a[2];
-      pos[o+3] = b[0]; pos[o+4] = b[1]; pos[o+5] = b[2];
-      pos[o+6] = c[0]; pos[o+7] = c[1]; pos[o+8] = c[2];
-      var ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
-      var vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
-      var nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
-      var nl = Math.hypot(nx, ny, nz) || 1;
+    for (var i = 0; i < idx.length; i += 3) {
+      var ia = idx[i] * 3, ib = idx[i + 1] * 3, ic = idx[i + 2] * 3;
+      var ax = v[ia], ay = v[ia + 1], az = v[ia + 2];
+      var bx = v[ib], by = v[ib + 1], bz = v[ib + 2];
+      var cx = v[ic], cy = v[ic + 1], cz = v[ic + 2];
+      pos[o] = ax; pos[o + 1] = ay; pos[o + 2] = az;
+      pos[o + 3] = bx; pos[o + 4] = by; pos[o + 5] = bz;
+      pos[o + 6] = cx; pos[o + 7] = cy; pos[o + 8] = cz;
+      var ux = bx - ax, uy = by - ay, uz = bz - az;
+      var vx = cx - ax, vy = cy - ay, vz = cz - az;
+      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      var nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
       nx /= nl; ny /= nl; nz /= nl;
       // Ensure upward-ish crease normal consistency for double-sided lighting
-      nrm[o] = nx; nrm[o+1] = ny; nrm[o+2] = nz;
-      nrm[o+3] = nx; nrm[o+4] = ny; nrm[o+5] = nz;
-      nrm[o+6] = nx; nrm[o+7] = ny; nrm[o+8] = nz;
+      nrm[o] = nx; nrm[o + 1] = ny; nrm[o + 2] = nz;
+      nrm[o + 3] = nx; nrm[o + 4] = ny; nrm[o + 5] = nz;
+      nrm[o + 6] = nx; nrm[o + 7] = ny; nrm[o + 8] = nz;
       o += 9;
     }
     geo.attributes.position.needsUpdate = true;
     geo.attributes.normal.needsUpdate = true;
+  }
+
+  // Module-level constants & helpers (zero per-frame allocation)
+  var SKY_REGIONS = [
+    { bw: 6.2, ns: 2.2, dk: 0.20, bright: 1.18 },   // 0 近星海：清澈窄带、大颗粒、低尘埃
+    { bw: 2.0, ns: 4.8, dk: 0.28, bright: 1.32 },   // 1 星云带：宽带、细颗粒、星云主导
+    { bw: 11.5, ns: 8.6, dk: 0.72, bright: 1.12 },  // 2 陨石带：极窄高频尘埃带，避免死黑
+    { bw: 1.35, ns: 1.95, dk: 0.05, bright: 1.52 }, // 3 星系核：极宽明亮金带、超大颗粒、极低尘埃
+    { bw: 4.6, ns: 3.6, dk: 0.54, bright: 0.92 }    // 4 事件视界：深邃中等带、保留暗部星云层次
+  ];
+  var _EMPTY_ARR = [];
+  var _FORCE_ARR1 = [null];
+  function _cmpCandDist(a, b) { return a.dist - b.dist; }
+  function _cmpPulsarDist(a, b) { return a.d - b.d; }
+  function _isMobileEnv() {
+    return !!(window._isMobileDevice || (typeof navigator !== 'undefined' && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '')));
   }
 
   var Engine = {
@@ -38899,7 +39676,11 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     slingshotLine: null,
     mothershipProto: null,
     _camMat: new THREE.Matrix4(),
+    _tmpTipV: new THREE.Vector3(),
     _cands: [],
+    _candPool: [],
+    _pulsarCands: [],
+    _pulsarCandPool: [],
     _placed: [],
 
     toggle: function () {
@@ -38951,9 +39732,10 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         var cv = document.getElementById('sf-gpu-stage');
         if (!cv) { this.failed = true; return false; }
         this.canvas = cv;
+        var isMobInit = _isMobileEnv();
         var r = new THREE.WebGLRenderer({
           canvas: cv,
-          antialias: true,
+          antialias: !isMobInit,
           alpha: false,
           powerPreference: 'high-performance',
           stencil: false,
@@ -39015,8 +39797,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         this.skyDome.renderOrder = -100;
         sc.add(this.skyDome);
 
-        // 2. 8,000 Modulo-Wrapped 3D Twinkling Stars
-        var starN = 8000;
+        // 2. Modulo-Wrapped 3D Twinkling Stars (mobile GPU vertex budget tuned)
+        var starN = isMobInit ? 4200 : 8000;
         var sBox = 38000;
         var sPos = new Float32Array(starN * 3);
         var sCol = new Float32Array(starN * 3);
@@ -39065,12 +39847,12 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         this.starPoints.renderOrder = -90;
         sc.add(this.starPoints);
 
-        // 3. Shared Planet Geometries & Pre-Allocated Pool (8 planets = 0 runtime compile stutter!)
-        var shSphere = new THREE.SphereGeometry(1, 96, 64);
-        var shAtmo = new THREE.SphereGeometry(1.135, 64, 48);
-        var shRing = new THREE.RingGeometry(1.26, 2.38, 128, 3);
-        var shMoon = new THREE.SphereGeometry(1, 24, 18);
-        var shWonder = new THREE.TorusGeometry(1.19, 0.008, 8, 96);
+        // 3. Shared Planet Geometries & Pre-Allocated Pool (mobile tessellation tuned for GPU fill/vertex load)
+        var shSphere = new THREE.SphereGeometry(1, isMobInit ? 56 : 96, isMobInit ? 40 : 64);
+        var shAtmo = new THREE.SphereGeometry(1.135, isMobInit ? 40 : 64, isMobInit ? 28 : 48);
+        var shRing = new THREE.RingGeometry(1.26, 2.38, isMobInit ? 80 : 128, isMobInit ? 2 : 3);
+        var shMoon = new THREE.SphereGeometry(1, isMobInit ? 16 : 24, isMobInit ? 12 : 18);
+        var shWonder = new THREE.TorusGeometry(1.19, 0.008, 8, isMobInit ? 64 : 96);
         var moonMat = new THREE.MeshStandardMaterial({ color: 0xbac4d0, roughness: 0.86, metalness: 0.08 });
         var wonderMat = new THREE.MeshBasicMaterial({ color: 0xf4d06f, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false });
 
@@ -39264,7 +40046,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             tLine.frustumCulled = false;
             sc.add(tLine);
             this.trailLines.push(tLine);
-            this.trailHist.push([]);
+            this.trailHist.push({ buf: new Float32Array(TRAIL_N * 3), head: 0, count: 0, cap: TRAIL_N });
           }
         }
 
@@ -39576,7 +40358,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
     resize: function (w, h, gameDpr) {
       if (!this.inited || this.failed || !this.renderer) return;
-      var effDpr = Math.min(Math.max(gameDpr || 1.25, 1.0), 2.0);
+      var maxDpr = _isMobileEnv() ? 1.5 : 2.0;
+      var effDpr = Math.min(Math.max(gameDpr || 1.25, 1.0), maxDpr);
       this.dpr = effDpr;
       this.renderer.setPixelRatio(effDpr);
       this.renderer.setSize(w, h, false);
@@ -39629,7 +40412,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       this._lastEnv = env;
       var W = env.W || window.innerWidth;
       var H = env.H || window.innerHeight;
-      var effDpr = Math.min(Math.max(env.DPR || 1.5, 1.0), 2.0);
+      var maxDpr = (env.isMobile || _isMobileEnv()) ? 1.5 : 2.0;
+      var effDpr = Math.min(Math.max(env.DPR || 1.5, 1.0), maxDpr);
       var reqW = Math.round(W * effDpr), reqH = Math.round(H * effDpr);
       if (Math.abs(this.renderer.domElement.width - reqW) > 2 || Math.abs(this.renderer.domElement.height - reqH) > 2) {
         this.resize(W, H, effDpr);
@@ -39691,29 +40475,13 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       }
       if (pal && pal.fog) {
         skyU.uNebulaB.value.set(pal.fog[0] / 255, pal.fog[1] / 255, pal.fog[2] / 255);
-      // Build 215 W13: 五大星域各自的结构签名。实测原来两两直方图 L1 只有 0.0036~0.0321
-      //（需求 >= 0.20），因为带宽度/噪声尺度/尘埃密度是写死的常量，五个星域只是换色。
-      // 这里给每域一组差异化的结构参数，让银河带粗细、星云颗粒与尘埃遮挡都不同。
-      var _SKY_REG = [
-        { bw: 6.8, ns: 2.2, dk: 0.22, bright: 1.00 },   // 0 近星海：窄带、大颗粒、尘埃少
-        { bw: 2.1, ns: 5.0, dk: 0.34, bright: 1.00 },   // 1 星云带：宽带、细颗粒、星云主导
-        { bw: 13.5, ns: 9.0, dk: 0.96, bright: 1.00 },  // 2 陨石带：极窄带、最高频、尘埃极重
-                                           // 实测 9.2/6.8/0.88 时与 3/4 两对只有 0.09/0.16，
-                                           // 因为与邻居距离不够；拉到极端值才分得开
-        { bw: 1.35, ns: 1.95, dk: 0.045, bright: 1.00 }, // 3 星系核：极宽金带、超大颗粒、几乎无尘埃
-                                           // 实测它原来与 1/4 两对 L1 只有 0.15/0.06，
-                                           // 因为结构参数离邻居太近；拉成极端值后才有辨识度
-        { bw: 4.6, ns: 3.6, dk: 0.60, bright: 1.00 }    // 4 事件视界：中等带、中颗粒、尘埃偏高
-                                           // 原来 7.6/1.6 与 2 的窄带、3 的大颗粒都撞车
-      ];
-      var _sr = _SKY_REG[(pal && pal.index | 0) % 5] || _SKY_REG[0];
+      }
+      // Build 215 W13 + Build 218: 模块常量 SKY_REGIONS（零每帧分配）与五大星域亮度/对比度平衡
+      var _sr = SKY_REGIONS[(pal && pal.index | 0) % 5] || SKY_REGIONS[0];
       skyU.uBandW.value = _sr.bw;
       skyU.uNoiseScale.value = _sr.ns;
       skyU.uDustK.value = _sr.dk;
-      // 区域亮度：星系核最亮、事件视界最暗（实测两者直方图 L1 只有 0.096，
-      // 因为 palette 双双偏深紫；亮度是唯一能把它们分开的维度）。
-      skyU.uSkyBright.value = (_sr.bright === undefined) ? 1.0 : _sr.bright;
-      }
+      skyU.uSkyBright.value = _sr.bright;
       var stU = this.starPoints.material.uniforms;
       stU.uTime.value = t;
       stU.uWarp.value = env.warp + env.sling;
@@ -39794,7 +40562,10 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             if (mDist > maxFar || vz < -m.r * 1.8) continue;
             var fade = Math.min(1.0, Math.max(0.0, (maxFar - mDist) / 22000));
             if (fade <= 0.01) continue;
-            cands.push({ m: m, dist: mDist, fade: fade });
+            var cSlot = this._candPool[cands.length];
+            if (!cSlot) { cSlot = { m: null, dist: 0, fade: 0 }; this._candPool.push(cSlot); }
+            cSlot.m = m; cSlot.dist = mDist; cSlot.fade = fade;
+            cands.push(cSlot);
           }
         }
       }
@@ -39812,8 +40583,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
           var chM;
     if (window.__sfForceWonder && window.__sfForceWonder.kind === 'meteor_shower') {
-      chM = [window.__sfForceWonder.data];
-    } else { chM = (ch && ch.iceMeteors) ? ch.iceMeteors : []; }
+      _FORCE_ARR1[0] = window.__sfForceWonder.data;
+      chM = _FORCE_ARR1;
+    } else { chM = (ch && ch.iceMeteors) ? ch.iceMeteors : _EMPTY_ARR; }
 
           var bestM = null, bestMD = 1e9;
 
@@ -39865,17 +40637,26 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         // ---- Build 214 W10-A: 脉冲星双极喷流绑定 ----
         try {
           if (this.pulsarPool && this.pulsarPool.length) {
-            var pCands = [];
-            var chP = (window.__sfForceWonder && window.__sfForceWonder.kind === 'pulsar_jet')
-              ? [window.__sfForceWonder.data]
-              : ((ch && ch.pulsars) ? ch.pulsars : []);
+            var pCands = this._pulsarCands; pCands.length = 0;
+            var chP;
+            if (window.__sfForceWonder && window.__sfForceWonder.kind === 'pulsar_jet') {
+              _FORCE_ARR1[0] = window.__sfForceWonder.data;
+              chP = _FORCE_ARR1;
+            } else {
+              chP = (ch && ch.pulsars) ? ch.pulsars : _EMPTY_ARR;
+            }
             for (var piB = 0; piB < chP.length; piB++) {
               var ppB = chP[piB];
               var pax = ppB.x - gc.eye[0], pay = ppB.y - gc.eye[1], paz = ppB.z - gc.eye[2];
               var pdB = Math.sqrt(pax * pax + pay * pay + paz * paz);
-              if (pdB < 42000) pCands.push({ w: ppB, d: pdB });
+              if (pdB < 42000) {
+                var pSlot = this._pulsarCandPool[pCands.length];
+                if (!pSlot) { pSlot = { w: null, d: 0 }; this._pulsarCandPool.push(pSlot); }
+                pSlot.w = ppB; pSlot.d = pdB;
+                pCands.push(pSlot);
+              }
             }
-            pCands.sort(function (a, b) { return a.d - b.d; });
+            if (pCands.length > 1) pCands.sort(_cmpPulsarDist);
             for (var psl = 0; psl < this.pulsarPool.length; psl++) {
               var slotP = this.pulsarPool[psl];
               var cdP = pCands[psl];
@@ -39902,9 +40683,13 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         try {
           if (this.dysonPool && this.dysonPool.length) {
             var dm = this.dysonPool[0];
-            var chD = (window.__sfForceWonder && window.__sfForceWonder.kind === 'dyson_ring')
-              ? [window.__sfForceWonder.data]
-              : ((ch && ch.dysonRings) ? ch.dysonRings : []);
+            var chD;
+            if (window.__sfForceWonder && window.__sfForceWonder.kind === 'dyson_ring') {
+              _FORCE_ARR1[0] = window.__sfForceWonder.data;
+              chD = _FORCE_ARR1;
+            } else {
+              chD = (ch && ch.dysonRings) ? ch.dysonRings : _EMPTY_ARR;
+            }
             var bestD = null, bestDD = 1e9;
             for (var diB = 0; diB < chD.length; diB++) {
               var dd = chD[diB];
@@ -39958,7 +40743,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       }
 
       // Sort candidate planets nearest-first and bind to 7 GPU planet slots
-      if (cands.length > 1) cands.sort(function (a, b) { return a.dist - b.dist; });
+      if (cands.length > 1) cands.sort(_cmpCandDist);
       var pUsed = 0;
       var maxPlanets = env.isMobile ? 5 : 7;
       for (var ci2 = 0; ci2 < cands.length && pUsed < maxPlanets && pUsed < this.planetPool.length; ci2++) {
@@ -40110,7 +40895,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         if (trDef && trDef.colors && trDef.colors.hex) customTrailHex = trDef.colors.hex;
       }
 
-      var fl = env.fleet || [];
+      var fl = env.fleet || _EMPTY_ARR;
       for (var fi = 0; fi < this.craneMeshes.length; fi++) {
         var cm2 = this.craneMeshes[fi];
         var tl2 = this.trailLines[fi * 2];
@@ -40148,17 +40933,23 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         // Build 212 第二波 A3: 双翼尖柔光光带（局部翼尖坐标经 world 矩阵变换）
         cm2.updateMatrixWorld(true);
         var trailWarp = (env.warp || 0) + (env.sling || 0);
+        var tipV = this._tmpTipV;
+        var maxPts = ((14 + trailWarp * 10) | 0);
+        if (maxPts > 26) maxPts = 26;
         for (var sd = 0; sd < 2; sd++) {
           var tp = sd === 0 ? tl2 : tl2b;
           var th = this.trailHist[fi * 2 + sd];
           if (!tp || !th) continue;
-          var tipV = new THREE.Vector3(sd === 0 ? -34 : 34, flap * 11.5, 14);
+          tipV.set(sd === 0 ? -34 : 34, flap * 11.5, 14);
           cm2.localToWorld(tipV);
-          th.unshift(tipV.x, tipV.y, tipV.z);
-          var maxPts = ((14 + trailWarp * 10) | 0);
-          if (maxPts > 26) maxPts = 26;
-          if (th.length > maxPts * 3) th.length = maxPts * 3;
-          var nPts = (th.length / 3) | 0;
+          var tCap = th.cap;
+          var tHead = (th.head - 1 + tCap) % tCap;
+          th.head = tHead;
+          th.buf[tHead * 3] = tipV.x;
+          th.buf[tHead * 3 + 1] = tipV.y;
+          th.buf[tHead * 3 + 2] = tipV.z;
+          var nPts = th.count < maxPts ? th.count + 1 : maxPts;
+          th.count = nPts;
           if (nPts >= 2 && (isLeadC || fi < 8)) {
             tp.visible = true;
             var tu = tp.material.uniforms;
@@ -40166,10 +40957,12 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             tu.uWarp.value = trailWarp;
             var tArr = tp.geometry.attributes.position.array;
             var aArr = tp.geometry.attributes.aAge.array;
+            var tBuf = th.buf;
             for (var ti = 0; ti < nPts; ti++) {
-              tArr[ti * 3] = th[ti * 3];
-              tArr[ti * 3 + 1] = th[ti * 3 + 1];
-              tArr[ti * 3 + 2] = th[ti * 3 + 2];
+              var bi = ((tHead + ti) % tCap) * 3;
+              tArr[ti * 3] = tBuf[bi];
+              tArr[ti * 3 + 1] = tBuf[bi + 1];
+              tArr[ti * 3 + 2] = tBuf[bi + 2];
               aArr[ti] = ti / 28;
             }
             tp.geometry.setDrawRange(0, nPts);
@@ -40184,8 +40977,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       // 8. Escort Mini-Planets Orbiting Flagship
       var escUsed = 0;
       if (leadWorld && window.StarfieldHatch && window.StarfieldHatch.getEscorts) {
-        var eIds = window.StarfieldHatch.getEscorts() || [];
-        var eList = window.StarfieldHatch.list ? window.StarfieldHatch.list() : [];
+        var eIds = window.StarfieldHatch.getEscorts() || _EMPTY_ARR;
+        var eList = window.StarfieldHatch.list ? window.StarfieldHatch.list() : _EMPTY_ARR;
         for (var eIdx = 0; eIdx < eIds.length && escUsed < this.escortMeshes.length; eIdx++) {
           var foundIt = null;
           for (var li = 0; li < eList.length; li++) {
@@ -40202,9 +40995,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             -(leadWorld[2] - 18 + Math.sin(eAng * 1.5) * (eRad * 0.42))
           );
           em2.rotation.y = t * 0.8;
-          var hueStr = 'hsl(' + ((foundIt.hue || 200) % 360) + ', 80%, 62%)';
-          em2.material.color.set(hueStr);
-          em2.material.emissive.set(hueStr);
+          em2.material.color.setHSL((((foundIt.hue || 200) % 360) + 360) % 360 / 360, 0.80, 0.62);
+          em2.material.emissive.copy(em2.material.color);
         }
       }
       for (var eHide = escUsed; eHide < this.escortMeshes.length; eHide++) this.escortMeshes[eHide].visible = false;
@@ -40329,6 +41121,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     aU: null,
     rU: null,
     sunDir: new THREE.Vector3(0.72, 0.36, 0.59).normalize(),
+    _fakeW: { typeIdx: 0, manif: { id: 'earth_egg' } },
 
     boot: function () {
       if (this.ok) return true;
@@ -40363,8 +41156,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           uColLow: { value: new THREE.Vector3() }, uColHigh: { value: new THREE.Vector3() },
           uColAtmo: { value: new THREE.Vector3() }, uColNight: { value: new THREE.Vector3() }
         };
+        var _isMobOrb = _isMobileEnv();
         var body = new THREE.Mesh(
-          new THREE.SphereGeometry(1, 80, 56),
+          new THREE.SphereGeometry(1, _isMobOrb ? 56 : 80, _isMobOrb ? 40 : 56),
           new THREE.ShaderMaterial({ vertexShader: PLANET_VERT, fragmentShader: PLANET_FRAG, transparent: false, depthWrite: true, depthTest: true, uniforms: pU })
         );
         body.renderOrder = 1;
@@ -40372,7 +41166,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
         var aU = { uSunDir: { value: this.sunDir }, uColAtmo: { value: new THREE.Vector3(0.32, 0.72, 1.0) }, uIntensity: { value: 0.92 } };
         var atmo = new THREE.Mesh(
-          new THREE.SphereGeometry(1.135, 56, 40),
+          new THREE.SphereGeometry(1.135, _isMobOrb ? 40 : 56, _isMobOrb ? 28 : 40),
           new THREE.ShaderMaterial({
             vertexShader: ATMO_VERT, fragmentShader: ATMO_FRAG, side: THREE.BackSide,
             transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending, uniforms: aU
@@ -40389,7 +41183,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           uFade: { value: 1.0 }
         };
         var ring = new THREE.Mesh(
-          new THREE.RingGeometry(1.26, 2.15, 112, 3),
+          new THREE.RingGeometry(1.26, 2.15, _isMobOrb ? 72 : 112, _isMobOrb ? 2 : 3),
           new THREE.ShaderMaterial({ vertexShader: RING_VERT, fragmentShader: RING_FRAG, side: THREE.DoubleSide, transparent: true, depthWrite: false, depthTest: true, uniforms: rU })
         );
         ring.renderOrder = 2;
@@ -40419,7 +41213,6 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         this.group = grp; this.body = body; this.atmo = atmo; this.ring = ring;
         this.wonder = wonder; this.moon = moon; this.pU = pU; this.aU = aU; this.rU = rU;
         // Build 213 W6 + Build 217: 移动端跳过同步 compile+gl.finish()，防止 Android WebView GPU 看门狗阻塞
-        var _isMobOrb = !!(window._isMobileDevice || (typeof navigator !== 'undefined' && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '')));
         if (!_isMobOrb) {
           try { r.compile(sc, cam); r.getContext().finish(); } catch (e) {}
         }
@@ -40440,8 +41233,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       if (!mId && window.SFPlanetGL && window.SFPlanetGL.manifFor) {
         try { mId = window.SFPlanetGL.manifFor(item).id; } catch (e) {}
       }
-      var fakeW = { typeIdx: Math.floor(hue / 52) % 7, manif: { id: mId || 'earth_egg' } };
-      var wp = paletteForWorld(fakeW, 1);
+      this._fakeW.typeIdx = Math.floor(hue / 52) % 7;
+      this._fakeW.manif.id = mId || 'earth_egg';
+      var wp = paletteForWorld(this._fakeW, 1);
       var t = performance.now() * 0.001;
 
       this.pU.uTime.value = t;
@@ -40476,9 +41270,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       this.body.rotation.x = (p.rotX || 0) * 0.45;
       this.group.rotation.z = -0.18;
 
-      var dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+      var dpr = Math.min(window.devicePixelRatio || 1, _isMobileEnv() ? 1.5 : 2.0);
       var cssW = p.canvas.clientWidth || 200;
-      var px = Math.max(280, Math.round(cssW * dpr));
+      var px = Math.min(_isMobileEnv() ? 360 : 512, Math.max(240, Math.round(cssW * dpr)));
       if (this.glCanvas.width !== px) {
         this.renderer.setSize(px, px, false);
       }
@@ -40710,7 +41504,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     begin(id) {
       var t = this.tier(id) || this.TIERS[0];
       var s = this._snapshot();
-      this.active = { tierId: t.id, start: s, claimed: false, startedAt: Date.now() };
+      this.active = { tierId: t.id, start: s, claimed: false, notified: false, startedAt: Date.now() };
       this._save();
       return this.progress();
     },
@@ -40726,7 +41520,33 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         return { k: g.k, need: g.n, got: got, done: got >= g.n };
       }, this);
       var allDone = rows.every(function (r) { return r.done; });
-      return { tierId: t.id, label: t.label, goals: rows, done: allDone, reward: t.reward };
+      return { tierId: t.id, label: t.label, goals: rows, done: allDone, claimed: !!this.active.claimed, reward: t.reward };
+    },
+
+    check() {
+      var p = this.progress();
+      if (!p || !this.active) return p;
+      if (p.done && !this.active.claimed && !this.active.notified) {
+        this.active.notified = true;
+        this._save();
+        if (typeof window.toast === 'function') {
+          window.toast('✦ 远征契约达成：' + p.label + ' · 点击远征栏或结算卡领取奖励', 3.4);
+        }
+      }
+      return p;
+    },
+
+    formatSummary(p) {
+      var cur = p || this.progress();
+      if (!cur || !cur.goals) return '未接取';
+      var NAMES = { travel: '航程', surges: '弹弓', scans: '测绘' };
+      return cur.goals.map(function (g) {
+        var lbl = NAMES[g.k] || g.k;
+        if (g.k === 'travel') {
+          return lbl + ' ' + (Math.min(g.got, g.need) / 1000).toFixed(1) + '/' + (g.need / 1000).toFixed(0) + 'K';
+        }
+        return lbl + ' ' + Math.min(g.got, g.need) + '/' + g.need;
+      }).join(' · ');
     },
 
     // 达成后领取：发星尘（走 ignoreMultiplier，避免被图鉴加成再放大）
@@ -40741,8 +41561,17 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           window.StarfieldHatch.addCores(p.reward.cores);
         }
       } catch (e) {}
-      if (this.active) this.active.claimed = true;
+      if (this.active) {
+        this.active.claimed = true;
+        this.active.notified = true;
+      }
       this._save();
+      if (typeof window.toast === 'function') {
+        window.toast('✦ 远征奖励入账：+' + (p.reward.dust || 0) + ' ST' + (p.reward.cores ? (' · +' + p.reward.cores + ' 星核') : ''), 3.0);
+      }
+      if (window.StarfieldExpedition && typeof window.StarfieldExpedition.refreshHUD === 'function') {
+        window.StarfieldExpedition.refreshHUD(true);
+      }
       return { ok: true, reward: p.reward };
     },
 
