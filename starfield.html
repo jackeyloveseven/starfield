@@ -9669,7 +9669,7 @@ body:has(#photo-ui.active) .sf-touch-cluster{
     <div class="shortcut-list">
       <div class="shortcut-row">
         <span>客户端版本</span>
-        <span class="shortcut-key" id="sf-version-tag">v3.0.0.3 (Build 218)</span>
+        <span class="shortcut-key" id="sf-version-tag">v3.0.0.4 (Build 219)</span>
       </div>
       <div class="shortcut-row">
         <span>OTA 实时热更新</span>
@@ -11759,7 +11759,7 @@ window.StarfieldTrauma = {
  */
 (() => {
 const $ = id => document.getElementById(id);
-const root = $('world'), canvas = $('landscape'), ctx = canvas.getContext('2d', {alpha:false, desynchronized:false, powerPreference:'high-performance'});
+const root = $('world'), canvas = $('landscape'), ctx = canvas.getContext('2d', {alpha:true, desynchronized:false, powerPreference:'high-performance'});
 if (!ctx) { $('begin').textContent = '此浏览器无法使用 Canvas'; return; }
 // Slower than it was: at 108 the encounters were over before the eye had
 // settled on them, which is part of why the piece read as a slideshow.
@@ -24853,7 +24853,7 @@ window.addEventListener('resize', () => {
       })
       .then(data => {
         if (data && data.build) {
-          const localBuild = 218;
+          const localBuild = 219;
           if (data.build > localBuild) {
             showOtaNotification(data);
           } else if (manual && window.toast) {

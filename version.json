@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.3",
-  "build": 218,
-  "updated_at": "2026-12-17T11:00:00+08:00",
+  "version": "3.0.0.4",
+  "build": 219,
+  "updated_at": "2026-12-17T11:08:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.3 (Build 218): 深度优化（GPU 零每帧 GC + 地表显存释放与合批 + 移动端 HUD 减负 + 280 档案与远征闭环）",
-  "changelog": "1. GPU 渲染管线深度优化：消除 renderFrame() 与辅助函数每帧临时分配与 GC 抖动，平衡五大星域天空亮度与对比度，移动端星数/DPR/MSAA 降耗并完整保留 Build 216/217 防黑屏与 12 池清零兜底；\n2. 地表 3D 探索优化：exit() 彻底 dispose 非共享 Geometry/Material/纹理并保护 _glbCache 原型，buildCity 改用 InstancedMesh 单 Draw Call 合批，新增帧率无关相机阻尼与压坡手感；\n3. 移动端 UI 与合成性能优化：移除移动端全屏大半径 backdrop-filter，统一 body.sf-modal-open/body.modal-open 零 :has() 隐藏 HUD，打磨横屏矮屏适配；\n4. 玩法闭环补齐：接通 SF_CODEX_280 探索/孵化双入口解锁与联合筛选（未解锁加密不剧透），接通 window.SF_Expeditions 3 档动态远征契约全生命周期与结算领取。",
+  "title": "Starfield v3.0.0.4 (Build 219): 根治全端黑屏（修复 #landscape 2D 叠加画布 alpha:false 遮死底层 3D WebGL 画面）",
+  "changelog": "1. 根治全端（桌面 + 手机）背景纯黑缺陷：将覆盖在 #sf-gpu-stage (z-index: 0) 之上的 #landscape (z-index: 1) 2D 上下文由 {alpha:false} 修复为 {alpha:true}，避免 ctx.clearRect() 将前景画布清除为不透明纯黑 rgba(0,0,0,255) 遮死底层 3D 星空、星球与折纸鹤；\n2. 同步更新 Android assets、Service Worker 缓存版本 (v3.0.0.4-b219) 与客户端版本标识。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 218 (v3.0.0.3): deep optimization (GPU zero-GC & sky contrast, surface VRAM dispose & InstancedMesh, mobile UI perf & zero :has(), Codex 280 & Expeditions runtime)",
-  "timestamp": "2026-12-17T03:00:00Z"
+  "description": "Build 219 (v3.0.0.4): fix #landscape 2D overlay canvas alpha:false painting opaque black curtain over #sf-gpu-stage WebGL 3D scene",
+  "timestamp": "2026-12-17T03:08:00Z"
 }
