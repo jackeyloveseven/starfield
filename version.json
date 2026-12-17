@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.4",
-  "build": 219,
-  "updated_at": "2026-12-17T11:08:00+08:00",
+  "version": "3.0.0.5",
+  "build": 220,
+  "updated_at": "2026-12-17T11:18:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.4 (Build 219): 根治全端黑屏（修复 #landscape 2D 叠加画布 alpha:false 遮死底层 3D WebGL 画面）",
-  "changelog": "1. 根治全端（桌面 + 手机）背景纯黑缺陷：将覆盖在 #sf-gpu-stage (z-index: 0) 之上的 #landscape (z-index: 1) 2D 上下文由 {alpha:false} 修复为 {alpha:true}，避免 ctx.clearRect() 将前景画布清除为不透明纯黑 rgba(0,0,0,255) 遮死底层 3D 星空、星球与折纸鹤；\n2. 同步更新 Android assets、Service Worker 缓存版本 (v3.0.0.4-b219) 与客户端版本标识。",
+  "title": "Starfield v3.0.0.5 (Build 220): 深空暗色调校 + 左右两翼立体星球分布",
+  "changelog": "1. 修复天空偏淡蓝问题：SKY_FRAG 对 sRGB 星域基底先做线性化压深（RGB 落入深邃宇宙暗空）再叠加银河与尘埃暗带，调校五大星域亮度至 0.65~1.18，高对比度凸显繁星与行星大气；\n2. 修复星球扎堆正前方问题：拉开主航道星球横向间距、让出中央飞行走廊，将左右两翼伴星扩充至每区块 1~2 颗并把 GPU 星球槽位从 7 扩至 10（移动端 5→7）。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 219 (v3.0.0.4): fix #landscape 2D overlay canvas alpha:false painting opaque black curtain over #sf-gpu-stage WebGL 3D scene",
-  "timestamp": "2026-12-17T03:08:00Z"
+  "description": "Build 220 (v3.0.0.5): deep-space dark sky linearity and wide left/right flank planet staging",
+  "timestamp": "2026-12-17T03:18:00Z"
 }

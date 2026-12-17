@@ -81,10 +81,13 @@
     '  float n1 = fbm4(gal * uNoiseScale + vec3(0.0, 0.0, uTime * 0.002));',
     '  float n2 = fbm4(gal * (uNoiseScale * 2.3) - vec3(2.1, 1.4, 0.0));',
     '  float dust = smoothstep(0.40, 0.72, fbm4(gal * 9.5 + 3.1));',
-    '  vec3 col = uSkyTint * 0.58 + vec3(0.008, 0.012, 0.022);',
-    '  col += uNebulaA * band * (0.24 + n1 * 0.46) * 0.52;',
-    '  col += uNebulaB * pow(band, 1.55) * smoothstep(0.30, 0.80, n2) * 0.42;',
-    '  col *= (1.0 - dust * band * uDustK * 0.78);',
+    '  vec3 skyLin = uSkyTint * uSkyTint;',
+    '  vec3 nebALin = uNebulaA * uNebulaA;',
+    '  vec3 nebBLin = uNebulaB * uNebulaB;',
+    '  vec3 col = skyLin * 0.14 + vec3(0.0008, 0.0014, 0.0028);',
+    '  col += nebALin * band * (0.18 + n1 * 0.44) * 0.42;',
+    '  col += nebBLin * pow(band, 1.65) * smoothstep(0.32, 0.80, n2) * 0.34;',
+    '  col *= (1.0 - dust * band * uDustK * 0.82);',
     '  gl_FragColor = vec4(max(col * uSkyBright, vec3(0.0)), 1.0);',
     '}'
   ].join('\n');
@@ -1150,11 +1153,11 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
   // Module-level constants & helpers (zero per-frame allocation)
   var SKY_REGIONS = [
-    { bw: 6.2, ns: 2.2, dk: 0.20, bright: 1.18 },   // 0 近星海：清澈窄带、大颗粒、低尘埃
-    { bw: 2.0, ns: 4.8, dk: 0.28, bright: 1.32 },   // 1 星云带：宽带、细颗粒、星云主导
-    { bw: 11.5, ns: 8.6, dk: 0.72, bright: 1.12 },  // 2 陨石带：极窄高频尘埃带，避免死黑
-    { bw: 1.35, ns: 1.95, dk: 0.05, bright: 1.52 }, // 3 星系核：极宽明亮金带、超大颗粒、极低尘埃
-    { bw: 4.6, ns: 3.6, dk: 0.54, bright: 0.92 }    // 4 事件视界：深邃中等带、保留暗部星云层次
+    { bw: 6.2, ns: 2.2, dk: 0.20, bright: 0.88 },   // 0 近星海：深邃宇宙底色、清澈窄带
+    { bw: 2.0, ns: 4.8, dk: 0.28, bright: 1.05 },   // 1 星云带：宽带、细颗粒、星云主导
+    { bw: 11.5, ns: 8.6, dk: 0.72, bright: 0.82 },  // 2 陨石带：极窄高频尘埃带
+    { bw: 1.35, ns: 1.95, dk: 0.05, bright: 1.18 }, // 3 星系核：宽金带、低尘埃
+    { bw: 4.6, ns: 3.6, dk: 0.54, bright: 0.65 }    // 4 事件视界：极暗深空、保留星云层次
   ];
   var _EMPTY_ARR = [];
   var _FORCE_ARR1 = [null];
@@ -1386,7 +1389,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         var moonMat = new THREE.MeshStandardMaterial({ color: 0xbac4d0, roughness: 0.86, metalness: 0.08 });
         var wonderMat = new THREE.MeshBasicMaterial({ color: 0xf4d06f, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false });
 
-        for (var pi = 0; pi < 7; pi++) {
+        for (var pi = 0; pi < 10; pi++) {
           var pGroup = new THREE.Group();
           pGroup.visible = false;
           var pUniforms = {
@@ -2275,7 +2278,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       // Sort candidate planets nearest-first and bind to 7 GPU planet slots
       if (cands.length > 1) cands.sort(_cmpCandDist);
       var pUsed = 0;
-      var maxPlanets = env.isMobile ? 5 : 7;
+      var maxPlanets = env.isMobile ? 7 : 10;
       for (var ci2 = 0; ci2 < cands.length && pUsed < maxPlanets && pUsed < this.planetPool.length; ci2++) {
         var cd = cands[ci2];
         var pm = cd.m;
