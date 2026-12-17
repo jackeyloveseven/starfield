@@ -164,6 +164,8 @@
     'uniform float uSeaLevel;',
     'uniform float uCloudCov;',
     'uniform float uFade;',
+    'uniform float uGeoScale;',
+    'uniform float uHueShift;',
     'uniform vec3 uSunDir;',
     'uniform vec3 uColDeep;',
     'uniform vec3 uColShallow;',
@@ -171,19 +173,49 @@
     'uniform vec3 uColHigh;',
     'uniform vec3 uColAtmo;',
     'uniform vec3 uColNight;',
-    'float surfaceField(vec3 p, vec3 sOff, float style) {',
+    'uniform vec3 uColCloud;',
+    'vec3 hueRotate(vec3 c, float a) {',
+    '  const vec3 k = vec3(0.57735027);',
+    '  float ca = cos(a);',
+    '  return c * ca + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - ca);',
+    '}',
+    'float surfaceField(vec3 p, vec3 sOff, float style, float gs) {',
     '  if (style > 5.5 && style < 6.5) {',
-    '    float turb = fbm6(p * 3.4 + sOff);',
-    '    float bands = sin(p.y * 20.0 + turb * 5.6) * 0.5 + 0.5;',
-    '    float eye = (1.0 - smoothstep(0.04, 0.24, length(p.xz - vec2(0.55, 0.25)) + abs(p.y + 0.20) * 1.45));',
-    '    return mix(bands * 0.72 + turb * 0.28, 0.96, eye);',
+    '    float turb = fbm6(p * (3.2 * gs) + sOff);',
+    '    float bands = sin(p.y * (18.0 * gs) + turb * 5.8) * 0.5 + 0.5;',
+    '    float eyeLon = sin(uSeed * 7.3) * 0.65;',
+    '    float eyeLat = cos(uSeed * 5.1) * 0.28;',
+    '    float eye = (1.0 - smoothstep(0.04, 0.25, length(p.xz - vec2(0.55, eyeLon)) + abs(p.y - eyeLat) * 1.45));',
+    '    return mix(bands * 0.74 + turb * 0.26, 0.97, eye);',
+    '  }',
+    '  if (style > 4.5 && style < 5.5) {',
+    '    float duneFlow = fbm4(p * (2.6 * gs) + sOff);',
+    '    float dunes = sin((p.x * 0.82 + p.z * 0.57) * (15.0 * gs) + duneFlow * 4.2) * 0.5 + 0.5;',
+    '    float basin = fbm6(p * (1.9 * gs) + sOff * 0.7);',
+    '    return clamp(basin * 0.58 + dunes * 0.42, 0.0, 1.0);',
+    '  }',
+    '  if (style > 3.5 && style < 4.5) {',
+    '    float iceSheet = fbm6(p * (2.1 * gs) + sOff);',
+    '    float fracture = 1.0 - ridged4(p * (3.4 * gs) + sOff * 1.3);',
+    '    return clamp(iceSheet * 0.68 + fracture * 0.34, 0.0, 1.0);',
+    '  }',
+    '  if (style > 0.5 && style < 1.5) {',
+    '    float plates = fbm4(p * (1.85 * gs) + sOff);',
+    '    float rifts = ridged4(p * (3.2 * gs) + sOff * 1.4);',
+    '    return clamp(plates * 0.62 + rifts * 0.42, 0.0, 1.0);',
+    '  }',
+    '  if (style > 2.5 && style < 3.5) {',
+    '    float block = fbm4(p * (2.4 * gs) + sOff);',
+    '    float terrace = floor(block * 6.0) / 6.0;',
+    '    float ridgeC = ridged4(p * (3.6 * gs) + sOff);',
+    '    return clamp(mix(block, terrace, 0.35) * 0.72 + ridgeC * 0.30, 0.0, 1.0);',
     '  }',
     '  vec3 warp = vec3(',
-    '    fbm4(p * 2.15 + sOff),',
-    '    fbm4(p * 2.15 + sOff + vec3(5.2, 1.3, 2.8)),',
-    '    fbm4(p * 2.15 + sOff + vec3(9.1, 4.7, 6.4))',
+    '    fbm4(p * (2.15 * gs) + sOff),',
+    '    fbm4(p * (2.15 * gs) + sOff + vec3(5.2, 1.3, 2.8)),',
+    '    fbm4(p * (2.15 * gs) + sOff + vec3(9.1, 4.7, 6.4))',
     '  ) - 0.5;',
-    '  vec3 wp = p * 2.75 + warp * 0.68 + sOff;',
+    '  vec3 wp = p * (2.65 * gs) + warp * 0.72 + sOff;',
     '  float cont = fbm6(wp);',
     '  float ridge = ridged4(wp * 2.35 + 3.7);',
     '  return cont * 0.74 + ridge * 0.32;',
@@ -191,11 +223,12 @@
     'void main() {',
     '  vec3 p = normalize(vObjPos);',
     '  vec3 sOff = vec3(uSeed * 13.7, uSeed * 29.3, uSeed * 43.1);',
-    '  float h = surfaceField(p, sOff, uStyle);',
+    '  float gs = max(0.55, uGeoScale);',
+    '  float h = surfaceField(p, sOff, uStyle, gs);',
     '  float eps = 0.0055;',
-    '  float hx = surfaceField(normalize(p + vec3(eps, 0.0, 0.0)), sOff, uStyle);',
-    '  float hy = surfaceField(normalize(p + vec3(0.0, eps, 0.0)), sOff, uStyle);',
-    '  float hz = surfaceField(normalize(p + vec3(0.0, 0.0, eps)), sOff, uStyle);',
+    '  float hx = surfaceField(normalize(p + vec3(eps, 0.0, 0.0)), sOff, uStyle, gs);',
+    '  float hy = surfaceField(normalize(p + vec3(0.0, eps, 0.0)), sOff, uStyle, gs);',
+    '  float hz = surfaceField(normalize(p + vec3(0.0, 0.0, eps)), sOff, uStyle, gs);',
     '  vec3 gradObj = vec3(hx - h, hy - h, hz - h) / eps;',
     '  vec3 gradW = vRot0 * gradObj.x + vRot1 * gradObj.y + vRot2 * gradObj.z;',
     '  vec3 Nw = normalize(vWorldNormal);',
@@ -294,14 +327,16 @@
     '  float spec = pow(NdotH, shininess) * specMask * smoothstep(-0.04, 0.25, NdotL) * (1.0 - clouds * 0.82);',
     '  float broadSheen = isOcean ? pow(NdotH, 18.0) * 0.28 * smoothstep(0.0, 0.3, NdotL) : 0.0;',
     '  vec3 sunTint = mix(vec3(1.0, 0.97, 0.92), vec3(1.0, 0.54, 0.26), twilight * 0.65);',
-    '  // Build 213 W1-c + Build 218: 保持清晰昼夜比同时避免暗面死黑，微提大气边缘通透度',
+    '  albedo = max(hueRotate(albedo, uHueShift), vec3(0.0));',
+    '  // Build 213 W1-c + Build 218 + Build 221: 保持清晰昼夜比同时避免暗面死黑，按星体定制云色与大气色相变异',
     '  vec3 lit = albedo * (vec3(0.016, 0.022, 0.036) * ((uStyle > 3.5 && uStyle < 4.5) ? 0.35 : 1.0) + sunTint * day * 1.22 * (1.0 - shadowCloud * 0.48));',
     '  lit += sunTint * (spec * 1.48 + broadSheen);',
-    '  vec3 cloudColor = mix(vec3(0.95, 0.98, 1.0), vec3(1.0, 0.62, 0.38), twilight * 0.72);',
+    '  vec3 cloudColor = mix(uColCloud, vec3(1.0, 0.62, 0.38), twilight * 0.72);',
     '  float cloudLit = smoothstep(-0.18, 0.28, rawSun) * 1.14 + 0.03;',
     '  lit = mix(lit, cloudColor * cloudLit, clouds * 0.86);',
     '  float fresnel = pow(1.0 - max(0.0, dot(Nw, V)), 3.4);',
-    '  vec3 atmoRim = mix(uColAtmo, vec3(1.0, 0.58, 0.32), twilight * 0.55) * fresnel * (((uStyle > 3.5 && uStyle < 5.5) ? 0.065 : 0.20) + 1.02 * smoothstep(-0.28, 0.55, rawSun));',
+    '  vec3 atmoBase = max(hueRotate(uColAtmo, uHueShift * 0.65), vec3(0.0));',
+    '  vec3 atmoRim = mix(atmoBase, vec3(1.0, 0.58, 0.32), twilight * 0.55) * fresnel * (((uStyle > 3.5 && uStyle < 5.5) ? 0.065 : 0.20) + 1.02 * smoothstep(-0.28, 0.55, rawSun));',
     '  vec3 finalCol = lit + emissive + atmoRim;',
     '  gl_FragColor = vec4(max(finalCol, vec3(0.0)), uFade);',
     '}'
@@ -772,7 +807,8 @@
   var _PAL_OUT = {
     style: 0.0, manif: 0.0, sea: 0.0, cloud: 0.0,
     deep: [0, 0, 0], shallow: [0, 0, 0], low: [0, 0, 0], high: [0, 0, 0],
-    atmo: [0, 0, 0], night: [0, 0, 0], ringA: [0, 0, 0], ringB: [0, 0, 0]
+    atmo: [0, 0, 0], night: [0, 0, 0], ringA: [0, 0, 0], ringB: [0, 0, 0],
+    cloudCol: [0.95, 0.98, 1.0]
   };
   function _set3(dst, r, g, b) { dst[0] = r; dst[1] = g; dst[2] = b; }
   function _setPal(style, manif, sea, cloud, d0, d1, d2, s0, s1, s2, l0, l1, l2, h0, h1, h2, a0, a1, a2, n0, n1, n2, ra0, ra1, ra2, rb0, rb1, rb2) {
@@ -786,6 +822,7 @@
     _set3(o.night, n0, n1, n2);
     _set3(o.ringA, ra0, ra1, ra2);
     _set3(o.ringB, rb0, rb1, rb2);
+    _set3(o.cloudCol, 0.95, 0.98, 1.0);
     return o;
   }
 
@@ -972,11 +1009,17 @@
 
   function typeModulate(pal, tIdx, kind, mId) {
     if (kind >= 5 && kind <= 7) return pal;
+    // Build 221: 按类型/奇观定制云色，消除全宇宙同一层白雾的同质化
+    if (mId === 'zerg_biomorphic' || mId === 'dark_void') _set3(pal.cloudCol, 0.74, 0.58, 0.86);
+    else if (tIdx === 1 || mId === 'shattered_cataclysm') _set3(pal.cloudCol, 0.48, 0.36, 0.30);
+    else if (tIdx === 5 || mId === 'dune_arrakis') _set3(pal.cloudCol, 0.92, 0.78, 0.56);
+    else if (tIdx === 4) _set3(pal.cloudCol, 0.84, 0.94, 1.00);
+    else if (tIdx === 6 || mId === 'super_storm') _set3(pal.cloudCol, 0.96, 0.84, 0.66);
+    else _set3(pal.cloudCol, 0.93, 0.97, 1.00);
     if (mId) _manifTint(pal, mId);
     var t = T_ACCENT[tIdx] || T_ACCENT[0];
-    // 权重复测标定：0.45 会让所有奇观都趋向各自类型色、反而压缩跨类型方差
-    //（type-pair L1 从 0.117 掉到 0.099），0.30 是重复对数与跨类型方差的最佳折中。
-    var w = 0.30;
+    // Build 221: 混色权重由 0.30 降为 0.18，避免把各奇观洗成灰蒙相近色
+    var w = 0.18;
     _mix3InPlace(pal.deep, t[0], t[1], t[2], w);
     _mix3InPlace(pal.shallow, t[0], t[1], t[2], w);
     _mix3InPlace(pal.low, t[0], t[1], t[2], w);
@@ -1384,10 +1427,54 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         var shSphere = new THREE.SphereGeometry(1, isMobInit ? 56 : 96, isMobInit ? 40 : 64);
         var shAtmo = new THREE.SphereGeometry(1.135, isMobInit ? 40 : 64, isMobInit ? 28 : 48);
         var shRing = new THREE.RingGeometry(1.26, 2.38, isMobInit ? 80 : 128, isMobInit ? 2 : 3);
+        var shRing2 = new THREE.RingGeometry(2.52, 2.88, isMobInit ? 48 : 80, 1);
         var shMoon = new THREE.SphereGeometry(1, isMobInit ? 16 : 24, isMobInit ? 12 : 18);
         var shWonder = new THREE.TorusGeometry(1.19, 0.008, 8, isMobInit ? 64 : 96);
+        var shCyberRing = new THREE.TorusGeometry(1.30, 0.020, 8, isMobInit ? 48 : 64);
         var moonMat = new THREE.MeshStandardMaterial({ color: 0xbac4d0, roughness: 0.86, metalness: 0.08 });
         var wonderMat = new THREE.MeshBasicMaterial({ color: 0xf4d06f, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false });
+        var cyberRingMat = new THREE.MeshBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false });
+
+        function buildBeltMerged(protoGeo, count, rMin, rMax, yAmp, sMin, sMax, seedMul) {
+          var srcPos = protoGeo.attributes.position;
+          var srcIdx = protoGeo.index;
+          var posArr = [], tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler(), tmpP = new THREE.Vector3(), tmpS = new THREE.Vector3();
+          var vTmp = new THREE.Vector3();
+          for (var bi = 0; bi < count; bi++) {
+            var ang = (bi / count) * Math.PI * 2 + Math.sin(bi * seedMul) * 0.22;
+            var radB = rMin + ((bi * 37 % 100) / 100) * (rMax - rMin);
+            var yB = Math.sin(bi * 2.3 + seedMul) * yAmp;
+            var scB = sMin + ((bi * 53 % 100) / 100) * (sMax - sMin);
+            tmpP.set(Math.cos(ang) * radB, yB, Math.sin(ang) * radB);
+            tmpE.set(bi * 0.9, -ang, bi * 0.5);
+            tmpQ.setFromEuler(tmpE);
+            tmpS.set(scB, scB * 1.35, scB);
+            tmpM.compose(tmpP, tmpQ, tmpS);
+            if (srcIdx) {
+              for (var ii = 0; ii < srcIdx.count; ii++) {
+                vTmp.fromBufferAttribute(srcPos, srcIdx.getX(ii)).applyMatrix4(tmpM);
+                posArr.push(vTmp.x, vTmp.y, vTmp.z);
+              }
+            } else {
+              for (var vi = 0; vi < srcPos.count; vi++) {
+                vTmp.fromBufferAttribute(srcPos, vi).applyMatrix4(tmpM);
+                posArr.push(vTmp.x, vTmp.y, vTmp.z);
+              }
+            }
+          }
+          var merged = new THREE.BufferGeometry();
+          merged.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
+          merged.computeVertexNormals();
+          return merged;
+        }
+        var _octaProto = new THREE.OctahedronGeometry(1, 0);
+        var shCrystalBelt = buildBeltMerged(_octaProto, 8, 1.36, 1.56, 0.18, 0.055, 0.095, 1.7);
+        _octaProto.dispose();
+        var _dodProto = new THREE.DodecahedronGeometry(1, 0);
+        var shDebrisBelt = buildBeltMerged(_dodProto, 14, 1.32, 1.72, 0.24, 0.045, 0.090, 2.9);
+        _dodProto.dispose();
+        var crystalBeltMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false });
+        var debrisBeltMat = new THREE.MeshStandardMaterial({ color: 0x3b3532, emissive: 0x5c1d0c, emissiveIntensity: 0.45, roughness: 0.88, metalness: 0.12 });
 
         for (var pi = 0; pi < 10; pi++) {
           var pGroup = new THREE.Group();
@@ -1395,10 +1482,12 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           var pUniforms = {
             uTime: { value: 0 }, uSeed: { value: 1.0 }, uStyle: { value: 0 }, uManif: { value: 0 },
             uSeaLevel: { value: 0.5 }, uCloudCov: { value: 0.5 }, uFade: { value: 1.0 },
+            uGeoScale: { value: 1.0 }, uHueShift: { value: 0.0 },
             uSunDir: { value: this.sunDir },
             uColDeep: { value: new THREE.Vector3() }, uColShallow: { value: new THREE.Vector3() },
             uColLow: { value: new THREE.Vector3() }, uColHigh: { value: new THREE.Vector3() },
-            uColAtmo: { value: new THREE.Vector3() }, uColNight: { value: new THREE.Vector3() }
+            uColAtmo: { value: new THREE.Vector3() }, uColNight: { value: new THREE.Vector3() },
+            uColCloud: { value: new THREE.Vector3(0.95, 0.98, 1.0) }
           };
           var pMat = new THREE.ShaderMaterial({
             vertexShader: PLANET_VERT,
@@ -1452,10 +1541,33 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           pRing.rotation.y = 0.22;
           pGroup.add(pRing);
 
+          var pRing2 = new THREE.Mesh(shRing2, rMat);
+          pRing2.renderOrder = 2;
+          pRing2.rotation.x = Math.PI * 0.5 - 0.34;
+          pRing2.rotation.y = 0.22;
+          pRing2.visible = false;
+          pGroup.add(pRing2);
+
           var pWonder = new THREE.Mesh(shWonder, wonderMat);
           pWonder.renderOrder = 4;
           pWonder.rotation.x = Math.PI * 0.42;
           pGroup.add(pWonder);
+
+          var pCyberRing = new THREE.Mesh(shCyberRing, cyberRingMat);
+          pCyberRing.renderOrder = 4;
+          pCyberRing.rotation.set(Math.PI * 0.28, 0.55, 0.18);
+          pCyberRing.visible = false;
+          pGroup.add(pCyberRing);
+
+          var pCrystalBelt = new THREE.Mesh(shCrystalBelt, crystalBeltMat);
+          pCrystalBelt.renderOrder = 4;
+          pCrystalBelt.visible = false;
+          pGroup.add(pCrystalBelt);
+
+          var pDebrisBelt = new THREE.Mesh(shDebrisBelt, debrisBeltMat);
+          pDebrisBelt.renderOrder = 4;
+          pDebrisBelt.visible = false;
+          pGroup.add(pDebrisBelt);
 
           var m1 = new THREE.Mesh(shMoon, moonMat);
           var m2 = new THREE.Mesh(shMoon, moonMat);
@@ -1464,7 +1576,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
           sc.add(pGroup);
           this.planetPool.push({
-            group: pGroup, body: pBody, atmo: pAtmo, ring: pRing, wonder: pWonder,
+            group: pGroup, body: pBody, atmo: pAtmo, ring: pRing, ring2: pRing2,
+            wonder: pWonder, cyberRing: pCyberRing, crystalBelt: pCrystalBelt, debrisBelt: pDebrisBelt,
             m1: m1, m2: m2, pU: pUniforms, aU: aMat.uniforms, rU: rMat.uniforms
           });
         }
@@ -2287,30 +2400,36 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         slot.group.position.set(pm.x, pm.y, -pm.z);
 
         var rad = pm.r || 2400;
-        var isOblate = !!(pm.w && pm.w.shape && pm.w.shape.id === 'oblate');
-        var sy = isOblate ? rad * 0.84 : rad;
-        var sxz = isOblate ? rad * 1.16 : rad;
+        var isStar = (pm.kind >= 5 && pm.kind <= 7);
+        var isOblate = !isStar && !!(pm.w && pm.w.shape && pm.w.shape.id === 'oblate');
+        var isProlate = !isStar && !isOblate && ((pm.seed || 0) % 7 === 0);
+        var sy = isOblate ? rad * 0.84 : (isProlate ? rad * 1.12 : rad);
+        var sxz = isOblate ? rad * 1.16 : (isProlate ? rad * 0.94 : rad);
         slot.body.scale.set(sxz, sy, sxz);
         var spin = (pm.phase || 0) + t * (pm.spinSpeed || 0.032);
         slot.body.rotation.set(0.16, spin, (pm.axis ? pm.axis[0] * 0.45 : 0.12));
 
         var wp = paletteForWorld(pm.w, pm.kind);
         var u = slot.pU;
+        var pSeed = pm.seed || 101;
         u.uTime.value = t;
-        u.uSeed.value = ((pm.seed || 101) % 997) * 0.013 + 0.17;
+        u.uSeed.value = (pSeed % 997) * 0.013 + 0.17;
         u.uStyle.value = wp.style;
         u.uManif.value = wp.manif;
         u.uSeaLevel.value = wp.sea;
         u.uCloudCov.value = wp.cloud;
         u.uFade.value = cd.fade;
+        u.uGeoScale.value = 0.68 + ((pSeed % 97) / 96) * 0.90;
+        var rawHue = (pm.w && typeof pm.w.hue === 'number') ? pm.w.hue : ((pSeed * 47) % 360);
+        u.uHueShift.value = isStar ? 0.0 : ((((rawHue % 360) / 360) - 0.5) * 1.04);
         u.uColDeep.value.set(wp.deep[0], wp.deep[1], wp.deep[2]);
         u.uColShallow.value.set(wp.shallow[0], wp.shallow[1], wp.shallow[2]);
         u.uColLow.value.set(wp.low[0], wp.low[1], wp.low[2]);
         u.uColHigh.value.set(wp.high[0], wp.high[1], wp.high[2]);
         u.uColAtmo.value.set(wp.atmo[0], wp.atmo[1], wp.atmo[2]);
         u.uColNight.value.set(wp.night[0], wp.night[1], wp.night[2]);
+        u.uColCloud.value.set(wp.cloudCol[0], wp.cloudCol[1], wp.cloudCol[2]);
 
-        var isStar = (pm.kind >= 5 && pm.kind <= 7);
         slot.atmo.visible = !isStar;
         if (!isStar) {
           slot.atmo.scale.set(sxz, sy, sxz);
@@ -2320,9 +2439,16 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
         var hasRings = !isStar && !!((pm.w && pm.w.hasRings) || pm.kind === 8);
         slot.ring.visible = hasRings;
+        var hasDoubleRing = hasRings && ((pm.w && pm.w.typeIdx === 6) || (pSeed % 3 === 0));
+        if (slot.ring2) slot.ring2.visible = hasDoubleRing;
         if (hasRings) {
+          var ringTiltZ = (pSeed % 7) * 0.18;
           slot.ring.scale.setScalar(rad);
-          slot.ring.rotation.z = (pm.seed ? (pm.seed % 7) * 0.18 : 0.25);
+          slot.ring.rotation.z = ringTiltZ;
+          if (slot.ring2) {
+            slot.ring2.scale.setScalar(rad);
+            slot.ring2.rotation.z = ringTiltZ;
+          }
           slot.rU.uPlanetCenter.value.set(pm.x, pm.y, -pm.z);
           slot.rU.uPlanetRadius.value = rad;
           slot.rU.uRingColA.value.set(wp.ringA[0], wp.ringA[1], wp.ringA[2]);
@@ -2330,11 +2456,34 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           slot.rU.uFade.value = cd.fade;
         }
 
-        var showWonder = !isStar && !!(pm.w && pm.w.manif && (pm.w.manif.id === 'cyber_metropolis' || pm.w.manif.id === 'protoss_crystal' || pm.w.manif.id === 'mothership_fleet'));
+        var mId = (pm.w && pm.w.manif) ? pm.w.manif.id : '';
+        var showWonder = !isStar && (mId === 'cyber_metropolis' || mId === 'protoss_crystal' || mId === 'mothership_fleet');
         slot.wonder.visible = showWonder;
         if (showWonder) {
           slot.wonder.scale.setScalar(rad);
           slot.wonder.rotation.z = t * 0.12;
+        }
+        if (slot.cyberRing) {
+          slot.cyberRing.visible = !isStar && (mId === 'cyber_metropolis' || (pm.w && pm.w.typeIdx === 3 && pSeed % 2 === 0));
+          if (slot.cyberRing.visible) {
+            slot.cyberRing.scale.setScalar(rad);
+            slot.cyberRing.rotation.y = t * 0.08 + 0.55;
+          }
+        }
+        if (slot.crystalBelt) {
+          slot.crystalBelt.visible = !isStar && (mId === 'protoss_crystal');
+          if (slot.crystalBelt.visible) {
+            slot.crystalBelt.scale.setScalar(rad);
+            slot.crystalBelt.rotation.y = t * 0.11;
+          }
+        }
+        if (slot.debrisBelt) {
+          slot.debrisBelt.visible = !isStar && (mId === 'shattered_cataclysm' || (pm.w && pm.w.typeIdx === 1 && pSeed % 3 === 1));
+          if (slot.debrisBelt.visible) {
+            slot.debrisBelt.scale.setScalar(rad);
+            slot.debrisBelt.rotation.y = -t * 0.09;
+            slot.debrisBelt.rotation.z = 0.24;
+          }
         }
 
         var showMoons = !isStar && !!pm.hasSatellites && cd.dist < 42000;
@@ -2684,10 +2833,12 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         var pU = {
           uTime: { value: 0 }, uSeed: { value: 1.0 }, uStyle: { value: 0 }, uManif: { value: 4.0 },
           uSeaLevel: { value: 0.5 }, uCloudCov: { value: 0.55 }, uFade: { value: 1.0 },
+          uGeoScale: { value: 1.0 }, uHueShift: { value: 0.0 },
           uSunDir: { value: this.sunDir },
           uColDeep: { value: new THREE.Vector3() }, uColShallow: { value: new THREE.Vector3() },
           uColLow: { value: new THREE.Vector3() }, uColHigh: { value: new THREE.Vector3() },
-          uColAtmo: { value: new THREE.Vector3() }, uColNight: { value: new THREE.Vector3() }
+          uColAtmo: { value: new THREE.Vector3() }, uColNight: { value: new THREE.Vector3() },
+          uColCloud: { value: new THREE.Vector3(0.95, 0.98, 1.0) }
         };
         var _isMobOrb = _isMobileEnv();
         var body = new THREE.Mesh(
@@ -2777,12 +2928,15 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       this.pU.uManif.value = wp.manif;
       this.pU.uSeaLevel.value = wp.sea;
       this.pU.uCloudCov.value = wp.cloud;
+      this.pU.uGeoScale.value = 0.72 + ((hue % 89) / 88) * 0.76;
+      this.pU.uHueShift.value = (((hue % 360) / 360) - 0.5) * 0.72;
       this.pU.uColDeep.value.set(wp.deep[0], wp.deep[1], wp.deep[2]);
       this.pU.uColShallow.value.set(wp.shallow[0], wp.shallow[1], wp.shallow[2]);
       this.pU.uColLow.value.set(wp.low[0], wp.low[1], wp.low[2]);
       this.pU.uColHigh.value.set(wp.high[0], wp.high[1], wp.high[2]);
       this.pU.uColAtmo.value.set(wp.atmo[0], wp.atmo[1], wp.atmo[2]);
       this.pU.uColNight.value.set(wp.night[0], wp.night[1], wp.night[2]);
+      this.pU.uColCloud.value.set(wp.cloudCol[0], wp.cloudCol[1], wp.cloudCol[2]);
       this.aU.uColAtmo.value.set(wp.atmo[0], wp.atmo[1], wp.atmo[2]);
 
       var hasRing = (tier === 'epic' || tier === 'legend' || tier === 'myth' || (hue % 3 === 0));
