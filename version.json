@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.6",
-  "build": 221,
-  "updated_at": "2026-12-17T12:50:00+08:00",
+  "version": "3.0.0.7",
+  "build": 222,
+  "updated_at": "2026-12-18T23:20:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.6 (Build 221): 星球多样性全面升级（6 类独立地貌着色 + 单星基因色相 + 3D 奇观几何附件）",
-  "changelog": "1. 6 类独立地貌着色器：气态巨星急流条带与风暴眼、沙丘风蚀平行沙脊、冰原板块裂隙、熔火黑曜石板块与宽裂谷、机械城网阶梯地形、海洋/森林多尺度群岛，告别同质噪声；\n2. 单星基因直传 GPU：引入 uGeoScale、uHueShift（纯向量色相旋转）与按生态定制的 uColCloud 云层配色，每颗星球与卡面预览均具备独特地形频率、色相与云带；\n3. 3D 奇观几何附件与多轮廓：新增双层细环、交叉赛博金属巨环、8 晶簇悬浮带、14 块碎裂玄武岩带（合并 BufferGeometry 仅 1 draw call），支持扁球/潮汐拉长/自发光远景恒星，伴星群轮换 7 大生态并含 12% 远景恒星。",
+  "title": "Starfield v3.0.0.7 (Build 222): 修复奇观覆写地貌与三色恒星分化 + 纯净伴星平衡",
+  "changelog": "1. 修复奇观调色板硬编码覆写 uStyle 导致冰原/沙丘/海洋/熔岩地貌被吞没的缺陷：奇观分支保留星球自身 tIdx 地貌算法；\n2. 区分红巨星(kind=5)/金黄主序星(kind=6)/蓝白巨星(kind=7)三档恒星色温；\n3. 伴星群一半保留纯净自然地貌、一半保留奇观附件，使同屏 10 颗星球生态分布均衡。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 221 (v3.0.0.6): 6 distinct biome shaders, per-planet gene uniforms, customized cloud colors, and 3D wonder attachments",
-  "timestamp": "2026-12-17T04:50:00Z"
+  "description": "Build 222 (v3.0.0.7): preserve planet biome uStyle across manifestations, add 3-tier star temperatures, and balance pure-biome flanking worlds",
+  "timestamp": "2026-12-18T15:20:00Z"
 }

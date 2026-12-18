@@ -9669,7 +9669,7 @@ body:has(#photo-ui.active) .sf-touch-cluster{
     <div class="shortcut-list">
       <div class="shortcut-row">
         <span>客户端版本</span>
-        <span class="shortcut-key" id="sf-version-tag">v3.0.0.6 (Build 221)</span>
+        <span class="shortcut-key" id="sf-version-tag">v3.0.0.7 (Build 222)</span>
       </div>
       <div class="shortcut-row">
         <span>OTA 实时热更新</span>
@@ -15188,6 +15188,7 @@ function chunk(k){
     const dWorld = worldFor(dIndex);
     if (!isDistStar && dWorld) {
       dWorld.typeIdx = (dIndex + di * 3) % 7;
+      if ((dIndex % 2) === 1) dWorld.manif = null;
       if ((dIndex % 3) === 0) dWorld.hasRings = true;
     }
     const dKind = isDistStar ? (5 + (dIndex % 3)) : (dWorld.hasRings ? 8 : (dWorld.pSize ? dWorld.pSize.kind : 1));
@@ -24863,7 +24864,7 @@ window.addEventListener('resize', () => {
       })
       .then(data => {
         if (data && data.build) {
-          const localBuild = 221;
+          const localBuild = 222;
           if (data.build > localBuild) {
             showOtaNotification(data);
           } else if (manual && window.toast) {
@@ -39309,14 +39310,27 @@ body #sf-hatch-list .sf-hl-tier-badge {
   // Palette mapping for all 7 PLANET_TYPES + 10 PLANET_MANIFESTATIONS
   function paletteForWorldRaw(w, kind) {
     if (kind >= 5 && kind <= 7) {
-      var isBlue = (kind === 7);
+      if (kind === 7) {
+        return _setPal(
+          7.0, 0.0, 0.0, 0.0,
+          0.42, 0.72, 1.45, 0.75, 0.96, 1.68,
+          1.45, 1.65, 1.95, 1.65, 1.88, 2.15,
+          0.45, 0.78, 1.0, 0, 0, 0, 0.85, 0.78, 0.65, 0.45, 0.40, 0.35
+        );
+      }
+      if (kind === 6) {
+        return _setPal(
+          7.0, 0.0, 0.0, 0.0,
+          1.35, 0.68, 0.12, 1.68, 1.15, 0.34,
+          1.85, 1.52, 0.75, 2.0, 1.82, 1.25,
+          1.0, 0.84, 0.38, 0, 0, 0, 0.85, 0.78, 0.65, 0.45, 0.40, 0.35
+        );
+      }
       return _setPal(
         7.0, 0.0, 0.0, 0.0,
-        isBlue ? 0.45 : 1.25, isBlue ? 0.72 : 0.42, isBlue ? 1.35 : 0.08,
-        isBlue ? 0.75 : 1.55, isBlue ? 0.92 : 0.85, isBlue ? 1.55 : 0.25,
-        1.5, 1.2, 0.8, 1.9, 1.75, 1.45,
-        isBlue ? 0.45 : 1.0, isBlue ? 0.78 : 0.62, isBlue ? 1.0 : 0.25,
-        0, 0, 0, 0.85, 0.78, 0.65, 0.45, 0.40, 0.35
+        1.45, 0.22, 0.06, 1.75, 0.48, 0.12,
+        1.90, 0.70, 0.22, 2.0, 0.85, 0.35,
+        1.0, 0.42, 0.16, 0, 0, 0, 0.85, 0.78, 0.65, 0.45, 0.40, 0.35
       );
     }
     var tIdx = (w && typeof w.typeIdx === 'number') ? w.typeIdx : 0;
@@ -39338,10 +39352,9 @@ body #sf-hatch-list .sf-hl-tier-badge {
       );
     }
     if (mId === 'protoss_crystal') {
-      // Build 213 W1: 审计实测该奇观全类型过曝（luma 0.545 vs 上限 0.44）且夜光占比
-      // 0.64 远超 0.35 上限，整体压暗约 28%、夜光砍半。
+      // Build 213 W1 + Build 222: 保留星球自身 tIdx 地貌风格，不再硬编码 3.0 吞没冰原/沙丘/海洋
       return _setPal(
-        3.0, 2.0, 0.40, 0.22,
+        tIdx * 1.0, 2.0, 0.40, 0.22,
         0.02, 0.13, 0.24, 0.07, 0.40, 0.52,
         0.13, 0.26, 0.34, 0.49, 0.64, 0.70,
         0.24, 0.66, 0.82, 0.07, 0.26, 0.30,
@@ -39350,7 +39363,7 @@ body #sf-hatch-list .sf-hl-tier-badge {
     }
     if (mId === 'zerg_biomorphic') {
       return _setPal(
-        2.0, 3.0, 0.36, 0.38,
+        tIdx * 1.0, 3.0, 0.36, 0.38,
         0.12, 0.03, 0.18, 0.30, 0.08, 0.38,
         0.24, 0.11, 0.28, 0.52, 0.26, 0.44,
         0.74, 0.36, 0.92, 0.95, 0.32, 0.72,
@@ -39359,7 +39372,7 @@ body #sf-hatch-list .sf-hl-tier-badge {
     }
     if (mId === 'cyber_metropolis') {
       return _setPal(
-        3.0, 5.0, 0.32, 0.24,
+        tIdx * 1.0, 5.0, 0.32, 0.24,
         0.03, 0.07, 0.14, 0.06, 0.20, 0.32,
         0.14, 0.17, 0.23, 0.32, 0.37, 0.45,
         0.28, 0.74, 0.98, 0.52, 0.38, 0.16,
@@ -39368,7 +39381,7 @@ body #sf-hatch-list .sf-hl-tier-badge {
     }
     if (tIdx === 1 || mId === 'shattered_cataclysm') {
       return _setPal(
-        1.0, 7.0, 0.0, 0.25,
+        (mId === 'shattered_cataclysm') ? (tIdx * 1.0) : 1.0, 7.0, 0.0, 0.25,
         0.044, 0.026, 0.026, 0.100, 0.038, 0.026,
         0.052, 0.041, 0.041, 0.160, 0.093, 0.070,
         0.70, 0.26, 0.096, 0.36, 0.13, 0.028,
@@ -39413,7 +39426,7 @@ body #sf-hatch-list .sf-hl-tier-badge {
     }
     if (tIdx === 6 || mId === 'super_storm') {
       return _setPal(
-        6.0, manifCode, 0.0, 0.10,
+        (mId === 'super_storm') ? (tIdx * 1.0) : 6.0, manifCode, 0.0, 0.10,
         0.38, 0.22, 0.13, 0.82, 0.62, 0.42,
         0.64, 0.40, 0.24, 0.95, 0.88, 0.76,
         0.92, 0.74, 0.48, 0.35, 0.78, 0.95,
