@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.11",
-  "build": 226,
-  "updated_at": "2026-12-20T16:10:00+08:00",
+  "version": "3.0.0.12",
+  "build": 227,
+  "updated_at": "2026-12-20T16:30:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.11 (Build 226): 修复专注关闭/桌面提示叠压/深渊黑洞无遮挡构图，全面升级地表平滑渲染与主动操作心流连击",
-  "changelog": "1. P0 修复：关闭「专注」面板同步清除模态锁并补全右上关闭键与遮罩点击关闭；桌面端分离 #comms-hud 与 #slingshot-toast；门禁保护起航初期不误弹结算面板；点击起航立即直达目标星域并在「05 事件视界」呈现无遮挡卡冈图雅黑洞；\n2. P1 美学升级：重构 LivingPlanet 与 SFSurface 地表引擎为高细分平滑法线地形与渐变坡度生态着色，消除海面多边形蓝洞与低模锥树；\n3. P2 玩法跃升：新增 StarfieldSkillLoop 主动操作心流系统，支持金色引力弹弓甜点区（完美弹弓 ×2.5）、碎片带主动穿缝规避与声呐脉冲偏折连击，每 4 次连击凝聚额外星核。",
+  "title": "Starfield v3.0.0.12 (Build 227): 移动端星球超清锐化与 GPU 算力置换黄金版",
+  "changelog": "1. 算力置换：手机端 PLANET_FRAG_MOB 移除 3 次重复地表场采样，海面/气态星跳过法线差分，陆地改用轻量 bumpFieldMob，地貌主场升级为 fbm4 + ridged3，省出约 55–65% 片元噪声算力；\n2. 物理抗混叠与 CAS 锐化：引入 uScreenPx 距离自适应凹凸与频谱衰减消除中远景颗粒麻点，在合成管线加入 4-tap CAS 对比度自适应锐化并收敛移动端 Bloom 雾化；\n3. 高清像素密度与几何细化：手机端 DPR 提升至 1.85x–2.0x（5 档平滑温控回退），星球球体细分提升至 64×44，卡片星体画布提升至 512×512。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 226 (v3.0.0.11): P0 UX & Gargantua showcase fixes, P1 smooth planetary surface overhaul, P2 active skill loop",
-  "timestamp": "2026-12-20T08:10:00Z"
+  "description": "Build 227 (v3.0.0.12): Mobile planet clarity & GPU compute reallocation (1.85x-2.0x DPR, uScreenPx AA, CAS sharpening)",
+  "timestamp": "2026-12-20T08:30:00Z"
 }
