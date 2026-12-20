@@ -84,10 +84,10 @@
     '  vec3 skyLin = uSkyTint * uSkyTint;',
     '  vec3 nebALin = uNebulaA * uNebulaA;',
     '  vec3 nebBLin = uNebulaB * uNebulaB;',
-    '  vec3 col = skyLin * 0.14 + vec3(0.0008, 0.0014, 0.0028);',
-    '  col += nebALin * band * (0.18 + n1 * 0.44) * 0.42;',
-    '  col += nebBLin * pow(band, 1.65) * smoothstep(0.32, 0.80, n2) * 0.34;',
-    '  col *= (1.0 - dust * band * uDustK * 0.82);',
+    '  vec3 col = skyLin * 0.16 + vec3(0.0020, 0.0034, 0.0066);',
+    '  col += nebALin * band * (0.24 + n1 * 0.50) * 0.52;',
+    '  col += nebBLin * pow(band, 1.55) * smoothstep(0.28, 0.78, n2) * 0.42;',
+    '  col *= (1.0 - dust * band * uDustK * 0.78);',
     '  gl_FragColor = vec4(max(col * uSkyBright, vec3(0.0)), 1.0);',
     '}'
   ].join('\n');
@@ -99,19 +99,23 @@
     'uniform float uTime;',
     'uniform float uWarp;',
     'uniform float uDpr;',
+    'uniform float uFocalScale;',
     'uniform vec3 uCamPos;',
     'uniform float uBox;',
     'varying vec3 vColor;',
     'varying float vTwinkle;',
+    'varying float vBright;',
     'void main() {',
     '  vec3 rel = mod(position - uCamPos + uBox * 0.5, uBox) - uBox * 0.5;',
     '  vec3 wp = uCamPos + rel;',
     '  vec4 mv = modelViewMatrix * vec4(wp, 1.0);',
     '  float dist = max(120.0, -mv.z);',
-    '  vColor = aColor * (1.15 + uWarp * 0.35);',
-    '  vTwinkle = 0.76 + 0.24 * sin(uTime * (1.5 + fract(aPhase) * 2.6) + aPhase * 19.0);',
-    '  float pt = aSize * uDpr * (1550.0 / dist) * (1.0 + min(uWarp, 4.0) * 0.18);',
-    '  gl_PointSize = clamp(pt, 1.0, 9.5 * uDpr);',
+    '  float wNorm = 1.0 - exp(-max(0.0, uWarp) * 0.16);',
+    '  vColor = aColor * (1.22 + wNorm * 0.55);',
+    '  vTwinkle = 0.74 + 0.26 * sin(uTime * (1.5 + fract(aPhase) * 2.8) + aPhase * 19.0);',
+    '  vBright = smoothstep(2.0, 3.8, aSize);',
+    '  float pt = aSize * uDpr * uFocalScale * (1620.0 / dist) * (1.0 + wNorm * 0.32);',
+    '  gl_PointSize = clamp(pt, 1.15, 10.5 * uDpr);',
     '  gl_Position = projectionMatrix * mv;',
     '}'
   ].join('\n');
@@ -119,14 +123,108 @@
   var STAR_FRAG = [
     'varying vec3 vColor;',
     'varying float vTwinkle;',
+    'varying float vBright;',
     'void main() {',
     '  vec2 uv = gl_PointCoord - 0.5;',
     '  float r = length(uv) * 2.0;',
     '  if (r > 1.0) discard;',
-    '  float core = exp(-r * r * 7.0);',
-    '  float halo = pow(max(0.0, 1.0 - r), 2.4) * 0.42;',
-    '  float b = (core * 1.45 + halo) * vTwinkle;',
+    '  float core = exp(-r * r * 6.8);',
+    '  float halo = pow(max(0.0, 1.0 - r), 2.3) * 0.46;',
+    '  float spikeX = exp(-abs(uv.y) * 24.0) * exp(-abs(uv.x) * 4.5);',
+    '  float spikeY = exp(-abs(uv.x) * 24.0) * exp(-abs(uv.y) * 4.5);',
+    '  float spike = (spikeX + spikeY) * 0.42 * vBright;',
+    '  float b = (core * 1.50 + halo + spike) * vTwinkle;',
     '  gl_FragColor = vec4(vColor * b, clamp(b, 0.0, 1.0));',
+    '}'
+  ].join('\n');
+
+  // Round 1: Pre-allocated zero-GC 3D radial warp speed-lines (clip-space AA ribbon quads, 1 draw)
+  var WARP_STREAK_VERT = [
+    'attribute float aEnd;',
+    'attribute float aSide;',
+    'attribute float aSeed;',
+    'attribute vec3 aColor;',
+    'uniform vec3 uCamPos;',
+    'uniform vec3 uForward;',
+    'uniform float uBox;',
+    'uniform float uWarpFx;',
+    'uniform float uSlingFx;',
+    'uniform float uTime;',
+    'uniform float uDpr;',
+    'uniform vec2 uRes;',
+    'uniform vec2 uInvRes;',
+    'varying float vEnd;',
+    'varying float vSide;',
+    'varying float vAlpha;',
+    'varying vec3 vColor;',
+    'void main() {',
+    '  vec3 boxCenter = uCamPos + uForward * (uBox * 0.38);',
+    '  vec3 rel = mod(position - boxCenter + uBox * 0.5, uBox) - uBox * 0.5;',
+    '  vec3 fromCam = (boxCenter + rel) - uCamPos;',
+    '  float fwdDot = dot(fromCam, uForward);',
+    '  vec3 perp = fromCam - uForward * fwdDot;',
+    '  float rho = length(perp);',
+    '  vec3 perpDir = (rho > 0.001) ? (perp / rho) : vec3(1.0, 0.0, 0.0);',
+    '  float minClear = mix(220.0, 340.0, uWarpFx);',
+    '  if (rho < minClear) {',
+    '    fromCam += perpDir * (minClear - rho);',
+    '    rho = minClear;',
+    '  }',
+    '  float baseLen = 135.0 + 185.0 * aSeed;',
+    '  float warpCurve = uWarpFx * (0.42 + 0.58 * uWarpFx);',
+    '  float warpLen = (2100.0 + 3400.0 * aSeed) * warpCurve;',
+    '  float streakLen = baseLen + warpLen * (1.0 + uSlingFx * 0.52);',
+    '  vec3 wHead = uCamPos + fromCam;',
+    '  vec3 wTail = wHead + uForward * streakLen;',
+    '  vec4 mvHead = modelViewMatrix * vec4(wHead, 1.0);',
+    '  vec4 mvTail = modelViewMatrix * vec4(wTail, 1.0);',
+    '  if (mvHead.z > -65.0 || mvTail.z > -65.0) {',
+    '    vEnd = 1.0; vSide = 0.0; vAlpha = 0.0; vColor = vec3(0.0);',
+    '    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);',
+    '    return;',
+    '  }',
+    '  vec4 clipHead = projectionMatrix * mvHead;',
+    '  vec4 clipTail = projectionMatrix * mvTail;',
+    '  vec2 ndcHead = clipHead.xy / max(0.001, clipHead.w);',
+    '  vec2 ndcTail = clipTail.xy / max(0.001, clipTail.w);',
+    '  vec2 segPx = (ndcHead - ndcTail) * (uRes * 0.5);',
+    '  float segLen = length(segPx);',
+    '  vec2 dirPx = (segLen > 0.5) ? (segPx / segLen) : vec2(0.0, 1.0);',
+    '  vec2 sidePx = vec2(-dirPx.y, dirPx.x);',
+    '  vec4 clipPos = mix(clipHead, clipTail, aEnd);',
+    '  float pxW = mix(0.68 + aSeed * 0.36, 1.48 + aSeed * 0.84, uWarpFx) * uDpr * mix(1.0, 0.14, aEnd);',
+    '  clipPos.xy += (sidePx * aSide * pxW * (2.0 * uInvRes)) * clipPos.w;',
+    '  float maxAxis = max(abs(rel.x), max(abs(rel.y), abs(rel.z)));',
+    '  float boxFade = 1.0 - smoothstep(uBox * 0.33, uBox * 0.49, maxAxis);',
+    '  float nearFade = smoothstep(75.0, 520.0, -mvHead.z);',
+    '  float centerMask = smoothstep(minClear, minClear + 820.0, rho);',
+    '  float pulse = 0.78 + 0.22 * sin(uTime * (2.8 + aSeed * 5.2) + aSeed * 37.0);',
+    '  float visAlpha = mix(0.26, 0.96, uWarpFx) * boxFade * nearFade * (0.36 + 0.64 * centerMask) * pulse;',
+    '  vec3 slingTint = mix(vec3(0.32, 0.84, 1.00), vec3(1.00, 0.74, 0.26), step(0.48, aSeed));',
+    '  vColor = mix(aColor, slingTint, clamp(uSlingFx * 0.85, 0.0, 0.85)) * (0.95 + uWarpFx * 0.42 + uSlingFx * 0.32);',
+    '  vEnd = aEnd;',
+    '  vSide = aSide;',
+    '  vAlpha = visAlpha;',
+    '  gl_Position = clipPos;',
+    '}'
+  ].join('\n');
+
+  var WARP_STREAK_FRAG = [
+    'varying float vEnd;',
+    'varying float vSide;',
+    'varying float vAlpha;',
+    'varying vec3 vColor;',
+    'void main() {',
+    '  if (vAlpha < 0.004) discard;',
+    '  float across = abs(vSide);',
+    '  float core = exp(-across * across * 9.5);',
+    '  float edge = 1.0 - smoothstep(0.24, 1.0, across);',
+    '  float headPin = exp(-vEnd * vEnd * 88.0);',
+    '  float tailFade = exp(-vEnd * 2.35) * (1.0 - smoothstep(0.66, 1.0, vEnd));',
+    '  float a = vAlpha * (core * 0.88 + edge * 0.22) * (tailFade * 0.94 + headPin * 0.55);',
+    '  if (a < 0.004) discard;',
+    '  vec3 col = mix(vColor * (0.72 + 0.48 * core), vec3(1.0, 0.99, 0.96) * 1.45, headPin * (0.45 + 0.38 * core));',
+    '  gl_FragColor = vec4(col * a, clamp(a, 0.0, 1.0));',
     '}'
   ].join('\n');
 
@@ -166,6 +264,7 @@
     'uniform float uFade;',
     'uniform float uGeoScale;',
     'uniform float uHueShift;',
+    'uniform float uHasRing;',
     'uniform vec3 uSunDir;',
     'uniform vec3 uColDeep;',
     'uniform vec3 uColShallow;',
@@ -226,10 +325,12 @@
     '  float gs = max(0.55, uGeoScale);',
     '  float h = surfaceField(p, sOff, uStyle, gs);',
     '  float eps = 0.0055;',
-    '  float hx = surfaceField(normalize(p + vec3(eps, 0.0, 0.0)), sOff, uStyle, gs);',
-    '  float hy = surfaceField(normalize(p + vec3(0.0, eps, 0.0)), sOff, uStyle, gs);',
-    '  float hz = surfaceField(normalize(p + vec3(0.0, 0.0, eps)), sOff, uStyle, gs);',
-    '  vec3 gradObj = vec3(hx - h, hy - h, hz - h) / eps;',
+    '  vec3 upRef = (abs(p.y) < 0.92) ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);',
+    '  vec3 tU = normalize(cross(upRef, p));',
+    '  vec3 tV = cross(p, tU);',
+    '  float hu = surfaceField(normalize(p + tU * eps), sOff, uStyle, gs);',
+    '  float hv = surfaceField(normalize(p + tV * eps), sOff, uStyle, gs);',
+    '  vec3 gradObj = tU * ((hu - h) / eps) + tV * ((hv - h) / eps);',
     '  vec3 gradW = vRot0 * gradObj.x + vRot1 * gradObj.y + vRot2 * gradObj.z;',
     '  vec3 Nw = normalize(vWorldNormal);',
     '  vec3 V = normalize(cameraPosition - vWorldPos);',
@@ -328,15 +429,37 @@
     '  float broadSheen = isOcean ? pow(NdotH, 18.0) * 0.28 * smoothstep(0.0, 0.3, NdotL) : 0.0;',
     '  vec3 sunTint = mix(vec3(1.0, 0.97, 0.92), vec3(1.0, 0.54, 0.26), twilight * 0.65);',
     '  albedo = max(hueRotate(albedo, uHueShift), vec3(0.0));',
-    '  // Build 213 W1-c + Build 218 + Build 221: 保持清晰昼夜比同时避免暗面死黑，按星体定制云色与大气色相变异',
-    '  vec3 lit = albedo * (vec3(0.016, 0.022, 0.036) * ((uStyle > 3.5 && uStyle < 4.5) ? 0.35 : 1.0) + sunTint * day * 1.22 * (1.0 - shadowCloud * 0.48));',
-    '  lit += sunTint * (spec * 1.48 + broadSheen);',
-    '  vec3 cloudColor = mix(uColCloud, vec3(1.0, 0.62, 0.38), twilight * 0.72);',
-    '  float cloudLit = smoothstep(-0.18, 0.28, rawSun) * 1.14 + 0.03;',
-    '  lit = mix(lit, cloudColor * cloudLit, clouds * 0.86);',
-    '  float fresnel = pow(1.0 - max(0.0, dot(Nw, V)), 3.4);',
+    '  // Build 213 W1-c + Build 218 + Build 221 + Build 223: NASA 卡西尼星环投影 + 写实深空对比度',
+    '  float ringShadow = 1.0;',
+    '  if (uHasRing > 0.5) {',
+    '    vec3 rN = vec3(0.0, 0.94, 0.34);',
+    '    float sDot = dot(sunObj, rN);',
+    '    float pDot = dot(p, rN);',
+    '    if (abs(sDot) > 0.02 && (pDot * sDot) < 0.0) {',
+    '      float tHit = -pDot / sDot;',
+    '      if (tHit > 0.0) {',
+    '        vec3 hitP = p + sunObj * tHit;',
+    '        float rHit = length(hitP);',
+    '        if (rHit > 1.26 && rHit < 2.38) {',
+    '          float rt = clamp((rHit - 1.26) / (2.38 - 1.26), 0.0, 1.0);',
+    '          float rCass = 1.0 - 0.85 * exp(-pow((rt - 0.57) / 0.04, 2.0));',
+    '          float rBands = 0.52 + 0.48 * sin(rt * 78.0);',
+    '          float rEdge = smoothstep(0.0, 0.08, rt) * (1.0 - smoothstep(0.84, 1.0, rt));',
+    '          ringShadow = 1.0 - clamp(rEdge * rCass * rBands * 0.78, 0.0, 0.80);',
+    '        }',
+    '      }',
+    '    }',
+    '  }',
     '  vec3 atmoBase = max(hueRotate(uColAtmo, uHueShift * 0.65), vec3(0.0));',
-    '  vec3 atmoRim = mix(atmoBase, vec3(1.0, 0.58, 0.32), twilight * 0.55) * fresnel * (((uStyle > 3.5 && uStyle < 5.5) ? 0.065 : 0.20) + 1.02 * smoothstep(-0.28, 0.55, rawSun));',
+    '  vec3 ambNight = (vec3(0.015, 0.022, 0.038) + atmoBase * 0.022) * ((uStyle > 3.5 && uStyle < 4.5) ? 0.50 : 1.0);',
+    '  vec3 lit = albedo * (ambNight + sunTint * day * 1.26 * ringShadow * (1.0 - shadowCloud * 0.48));',
+    '  lit += sunTint * (spec * 1.56 + broadSheen) * ringShadow;',
+    '  vec3 cloudColor = mix(uColCloud, vec3(1.0, 0.62, 0.36), twilight * 0.76);',
+    '  float cloudLit = smoothstep(-0.18, 0.28, rawSun) * 1.15 + 0.045;',
+    '  lit = mix(lit, cloudColor * cloudLit, clouds * 0.86);',
+    '  float fresnel = pow(1.0 - max(0.0, dot(Nw, V)), 3.0);',
+    '  float nightRim = (uStyle > 3.5 && uStyle < 5.5) ? 0.14 : 0.28;',
+    '  vec3 atmoRim = mix(atmoBase, vec3(1.0, 0.58, 0.30), twilight * 0.64) * fresnel * (nightRim + 1.10 * smoothstep(-0.32, 0.55, rawSun));',
     '  vec3 finalCol = lit + emissive + atmoRim;',
     '  gl_FragColor = vec4(max(finalCol, vec3(0.0)), uFade);',
     '}'
@@ -397,12 +520,12 @@
     '  float viewBack = clamp(dot(-N, V), 0.0, 1.0);',
     '  float limb = smoothstep(0.0, 0.42, viewBack) * exp(-max(0.0, viewBack - 0.38) * 5.6);',
     '  float sunDot = dot(N, L);',
-    '  float sunSide = 0.10 + 0.90 * smoothstep(-0.36, 0.68, sunDot);',
-    '  float sunset = exp(-pow((sunDot + 0.05) * 4.2, 2.0));',
-    '  float mie = pow(max(0.0, dot(-V, L)), 6.0) * 0.45;',
-    '  vec3 col = mix(uColAtmo, vec3(1.0, 0.60, 0.34), sunset * 0.48);',
+    '  float sunSide = 0.17 + 0.83 * smoothstep(-0.42, 0.66, sunDot);',
+    '  float sunset = exp(-pow((sunDot + 0.05) * 4.0, 2.0));',
+    '  float mie = pow(max(0.0, dot(-V, L)), 5.0) * 0.56;',
+    '  vec3 col = mix(uColAtmo, vec3(1.0, 0.60, 0.32), sunset * 0.54);',
     '  float alpha = limb * (sunSide + mie) * uIntensity;',
-    '  gl_FragColor = vec4(col * alpha * 1.55, clamp(alpha, 0.0, 1.0));',
+    '  gl_FragColor = vec4(col * alpha * 1.62, clamp(alpha, 0.0, 1.0));',
     '}'
   ].join('\n');
 
@@ -422,24 +545,25 @@
     'varying vec3 vWorldPos;',
     'uniform vec3 uPlanetCenter;',
     'uniform float uPlanetRadius;',
+    'uniform vec2 uRingBounds;',
     'uniform vec3 uSunDir;',
     'uniform vec3 uRingColA;',
     'uniform vec3 uRingColB;',
     'uniform float uFade;',
     'void main() {',
     '  float r = length(vLocalPos.xy);',
-    '  float t = clamp((r - 1.26) / (2.38 - 1.26), 0.0, 1.0);',
+    '  float t = clamp((r - uRingBounds.x) / max(0.01, uRingBounds.y - uRingBounds.x), 0.0, 1.0);',
     '  float bands = 0.55 + 0.45 * sin(t * 92.0 + sin(t * 23.0) * 2.2);',
     '  float fine = 0.78 + 0.22 * cos(t * 230.0);',
     '  float cassini = 1.0 - 0.88 * exp(-pow((t - 0.57) / 0.032, 2.0));',
     '  float encke = 1.0 - 0.62 * exp(-pow((t - 0.83) / 0.014, 2.0));',
-    '  float edge = smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.86, 1.0, t));',
+    '  float edge = smoothstep(0.0, 0.09, t) * (1.0 - smoothstep(0.80, 1.0, t));',
     '  vec3 rel = vWorldPos - uPlanetCenter;',
     '  vec3 L = normalize(uSunDir);',
     '  float proj = dot(rel, L);',
     '  float perp = length(rel - L * proj);',
     '  float shadow = (proj < 0.0) ? smoothstep(uPlanetRadius * 0.90, uPlanetRadius * 1.05, perp) : 1.0;',
-    '  vec3 col = mix(uRingColA, uRingColB, bands) * fine * (0.14 + 0.96 * shadow);',
+    '  vec3 col = mix(uRingColA, uRingColB, bands) * fine * (0.16 + 0.96 * shadow);',
     '  float alpha = edge * cassini * encke * (0.26 + 0.56 * bands) * uFade;',
     '  if (alpha < 0.01) discard;',
     '  gl_FragColor = vec4(col, alpha);',
@@ -677,44 +801,57 @@
     'varying vec3 vWorldPos;',
     'uniform float uTime;',
     'uniform float uFade;',
-    'uniform float uLensMode;   // 0 = 赤道吸积盘, 1 = 上下引力透镜薄弧',
+    'uniform float uLensMode;',
     'void main() {',
-    '  float r = length(vLocalPos.xy);',
-    '  float t = (r - 1.18) / (4.6 - 1.18);',
-    '  if (uLensMode < 0.5) { if (t < 0.0 || t > 1.0) discard; }',
-    '  else { if (r < 1.02 || r > 2.35) discard; }',
-    '  float ang = atan(vLocalPos.y, vLocalPos.x);',
-    '  float swirl = fbm4(vec3(r * 3.2, sin(ang * 3.0 + uTime * 1.3 - r * 3.8), cos(ang * 3.0 + uTime * 1.3 - r * 3.8)));',
-    '  float streaks = 0.55 + 0.45 * sin(r * 38.0 - uTime * 3.2 + swirl * 6.5);',
-    '  float heat = exp(-t * 3.1) * smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.55, 1.0, t));',
-    '  // Build 212: 真实相对论多普勒 —— 旧版只用局部 x 坐标近似，没有考虑盘倾角与视线夹角',
-    '  vec3 dir = vec3(cos(ang), sin(ang), 0.0);',
-    '  vec3 vel = vec3(-dir.y, dir.x, 0.0);',
-    '  vec3 toCam = normalize(cameraPosition - vWorldPos);',
-    '  float mu = dot(normalize(vel), toCam);',
-    '  float doppler = clamp(1.0 + mu * 0.85, 0.34, 1.85);',
-    '  vec3 dopTint = mix(vec3(1.0, 0.52, 0.22), vec3(0.80, 0.90, 1.0), smoothstep(-0.9, 0.9, mu));',
-    '  vec3 cHot = vec3(2.8, 2.4, 1.9);',
-    '  vec3 cMid = vec3(1.8, 0.78, 0.24);',
-    '  vec3 cOut = vec3(0.55, 0.12, 0.03);',
-    '  vec3 col = mix(cOut, mix(cMid, cHot, exp(-t * 4.4)), smoothstep(0.0, 0.78, 1.0 - t));',
-    '  // ISCO 光子环：内缘一圈极细的亮环（Build 212 从 starfield-v3 回迁）',
-    '  float photonRing = exp(-pow((r - 1.24) * 26.0, 2.0)) * 2.2;',
-    '  col += vec3(0.95, 0.98, 1.00) * photonRing * doppler;',
-    '  // Build 212 第二波 A4: 独立 uLensMode 渲染被引力抬到视界上下的背面盘薄弧。',
-    '  // 真实卡冈图雅里这条弧来自"盘背面绕过黑洞被抬升"，形状是靠近视界的一道细弧，',
-    '  // 且只在上下两端明显（左右被视界遮住），所以用 |sin(ang)| 做上下权重。',
-    '  if (uLensMode > 0.5) {',
-    '    float upDown = abs(sin(ang));',
-    '    float lensBand = smoothstep(0.32, 0.985, upDown);',
-    '    float arcT = exp(-pow((r - 1.62) * 5.0, 2.0));',
-    '    float arcAlpha = clamp(lensBand * arcT * uFade * 0.88 * doppler, 0.0, 1.0);',
-    '    vec3 arcCol = mix(vec3(0.62, 0.78, 1.00), vec3(0.98, 0.94, 0.88), 0.38);',
-    '    gl_FragColor = vec4(arcCol * arcAlpha * 1.20, arcAlpha);',
-    '    return;',
-    '  }',
-    '  float alpha = clamp(heat * (0.52 + 0.52 * streaks) * uFade + photonRing * 0.35, 0.0, 1.0);',
-    '  gl_FragColor = vec4(col * dopTint * doppler * alpha * 1.35, alpha);',
+    '  // Build 223: 《星际穿越》卡冈图雅解析引力弯曲黑洞（单公告板零接缝渲染）',
+    '  vec2 q = vLocalPos.xy;',
+    '  float tilt = 0.14;',
+    '  vec2 p = vec2(q.x * cos(tilt) - q.y * sin(tilt), q.x * sin(tilt) + q.y * cos(tilt));',
+    '  float r = length(p);',
+    '  if (r > 5.35) discard;',
+    '  float ang = atan(p.y, p.x);',
+    '  // 1. 绝对漆黑史瓦西视界（r < 1.0）',
+    '  float shadow = 1.0 - smoothstep(0.95, 1.02, r);',
+    '  // 2. 双重爱因斯坦光子环',
+    '  float photon1 = exp(-pow((r - 1.045) * 32.0, 2.0)) * 2.4;',
+    '  float photon2 = exp(-pow((r - 1.125) * 18.0, 2.0)) * 0.95;',
+    '  // 3. 引力弯曲拱起的上下吸积盘光桥 + 视界前方倾斜赤道吸积盘',
+    '  float warpY = p.y * 5.2;',
+    '  float eqR = length(vec2(p.x, warpY));',
+    '  float eqBand = exp(-pow((eqR - 2.35) / 1.45, 2.0)) * smoothstep(0.88, 1.28, eqR) * (1.0 - smoothstep(3.9, 5.25, eqR));',
+    '  float bridgeMask = smoothstep(0.18, 0.85, abs(sin(ang))) * (1.0 - smoothstep(0.95, 1.02, 1.0 / max(0.01, r)));',
+    '  float upperBridge = exp(-pow((r - 1.46) / 0.34, 2.0)) * bridgeMask * 0.92;',
+    '  float lowerBridge = exp(-pow((r - 1.32) / 0.24, 2.0)) * smoothstep(-0.15, -0.75, sin(ang)) * 0.55;',
+    '  float diskDens = max(eqBand, max(upperBridge, lowerBridge));',
+    '  // 4. 剪切旋转等离子细丝',
+    '  float effR = mix(r, eqR, clamp(eqBand * 1.4, 0.0, 1.0));',
+    '  float swAng = ang + uTime * 0.85 - effR * 2.6;',
+    '  float swirl = fbm4(vec3(effR * 2.8, cos(swAng) * 2.2, sin(swAng) * 2.2));',
+    '  float streaks = 0.48 + 0.52 * sin(effR * 26.0 - uTime * 2.8 + swirl * 7.2);',
+    '  // 5. 强相对论多普勒聚束（左侧迎流炽亮白金，右侧离流暗红压低）',
+    '  float mu = clamp(-p.x / max(0.65, r), -1.0, 1.0);',
+    '  float doppler = clamp(1.0 + mu * 0.72, 0.30, 1.92);',
+    '  vec3 dopTint = mix(vec3(1.00, 0.46, 0.16), vec3(0.96, 0.96, 1.04), smoothstep(-0.85, 0.85, mu));',
+    '  // 6. 黑体辐射色温梯度：白炽核 -> 熔金 -> 暗琥珀 -> 余烬',
+    '  float temp = clamp(1.0 - (effR - 1.0) / 3.8, 0.0, 1.0);',
+    '  vec3 cHot = vec3(3.2, 2.75, 2.20);',
+    '  vec3 cGold = vec3(2.2, 1.08, 0.30);',
+    '  vec3 cAmb = vec3(0.82, 0.22, 0.05);',
+    '  vec3 diskCol = mix(cAmb, mix(cGold, cHot, pow(temp, 2.2)), smoothstep(0.08, 0.85, temp));',
+    '  vec3 plasma = diskCol * diskDens * (0.42 + 0.68 * streaks) * doppler * dopTint;',
+    '  vec3 ringCol = vec3(1.0, 0.95, 0.88) * (photon1 + photon2) * (0.65 + 0.55 * doppler);',
+    '  // 前景赤道盘横穿视界中心时可压过球影（p.y 接近 0 且在盘厚度内）',
+    '  float frontCut = smoothstep(0.28, 0.02, abs(p.y)) * smoothstep(0.92, 1.25, r) * (1.0 - smoothstep(4.2, 5.2, abs(p.x)));',
+    '  float frontStrip = exp(-pow(p.y / 0.14, 2.0)) * (1.0 - smoothstep(3.6, 5.2, abs(p.x))) * 0.92;',
+    '  float horizonVis = shadow * (1.0 - clamp(frontStrip * 1.1, 0.0, 0.95));',
+    '  vec3 col = (plasma + ringCol) * (1.0 - horizonVis);',
+    '  col += diskCol * frontStrip * streaks * doppler * dopTint * 1.15;',
+    '  float haloGlow = exp(-max(0.0, r - 1.0) * 1.65) * 0.16 * doppler;',
+    '  col += vec3(0.95, 0.62, 0.30) * haloGlow * (1.0 - shadow);',
+    '  float lum = clamp(max(col.r, max(col.g, col.b)) * 0.65 + frontCut * 0.2, 0.0, 1.0);',
+    '  float alpha = clamp(max(shadow, lum) * uFade, 0.0, 1.0);',
+    '  if (alpha < 0.01) discard;',
+    '  gl_FragColor = vec4(col * uFade, alpha);',
     '}'
   ].join('\n');
 
@@ -754,6 +891,7 @@
     'varying vec2 vUv;',
     'uniform sampler2D tDiffuse;',
     'uniform vec2 uTexel;',
+    'uniform float uIsLdr;',
     'void main() {',
     '  vec3 c = texture2D(tDiffuse, vUv).rgb * 0.36',
     '    + texture2D(tDiffuse, vUv + vec2(uTexel.x, uTexel.y)).rgb * 0.16',
@@ -761,8 +899,13 @@
     '    + texture2D(tDiffuse, vUv + vec2(uTexel.x, -uTexel.y)).rgb * 0.16',
     '    + texture2D(tDiffuse, vUv + vec2(-uTexel.x, -uTexel.y)).rgb * 0.16;',
     '  float br = max(c.r, max(c.g, c.b));',
-    '  float soft = clamp((br - 0.68) / 0.55, 0.0, 1.0);',
-    '  float contrib = max(0.0, br - 0.78) + soft * soft * 0.28;',
+    '  float minC = min(c.r, min(c.g, c.b));',
+    '  float sat = (br - minC) / max(br, 0.0001);',
+    '  float kneeLo = mix(0.68, 0.60, uIsLdr);',
+    '  float thresh = mix(0.78, 0.69, uIsLdr);',
+    '  float soft = clamp((br - kneeLo) / mix(0.55, 0.42, uIsLdr), 0.0, 1.0);',
+    '  float chromaBoost = 1.0 + sat * 0.30 * uIsLdr;',
+    '  float contrib = (max(0.0, br - thresh) + soft * soft * mix(0.28, 0.34, uIsLdr)) * mix(1.0, 1.18, uIsLdr) * chromaBoost;',
     '  vec3 outC = c * (contrib / max(br, 0.0001));',
     '  gl_FragColor = vec4(min(outC, vec3(8.0)), 1.0);',
     '}'
@@ -787,18 +930,62 @@
     'uniform sampler2D tScene;',
     'uniform sampler2D tBloom;',
     'uniform float uBloomStrength;',
+    'uniform float uWarpFx;',
+    'uniform float uSlingFx;',
+    'uniform float uAspect;',
+    'uniform float uTime;',
+    'uniform vec3 uBhScreen;',
     'uniform vec3 uFlashCol;',
     'uniform float uFlashAmt;',
     'vec3 aces(vec3 x) {',
     '  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);',
     '}',
     'void main() {',
-    '  vec3 hdr = texture2D(tScene, vUv).rgb + texture2D(tBloom, vUv).rgb * uBloomStrength;',
+    '  vec2 uv = vUv;',
+    '  // Build 223: 黑洞爱因斯坦环屏幕空间引力偏折',
+    '  if (uBhScreen.z > 0.005) {',
+    '    vec2 toBh = uv - uBhScreen.xy;',
+    '    toBh.x *= uAspect;',
+    '    float bd = length(toBh);',
+    '    float einstein = 0.065 * uBhScreen.z;',
+    '    float pull = einstein * einstein / max(0.0025, bd * bd + 0.008);',
+    '    uv = clamp(uv - normalize(toBh + vec2(1e-5)) * vec2(pull / max(0.4, uAspect), pull) * 0.35, 0.001, 0.999);',
+    '  }',
+    '  vec2 fromC = uv - 0.5;',
+    '  float rDist = length(fromC);',
+    '  float caAmt = uWarpFx * (0.0022 + 0.0072 * rDist * rDist) + uSlingFx * 0.0028 * rDist;',
+    '  vec2 caOff = fromC * caAmt;',
+    '  vec3 sceneCol;',
+    '  if (caAmt > 0.00015) {',
+    '    sceneCol.r = texture2D(tScene, clamp(uv + caOff, 0.001, 0.999)).r;',
+    '    sceneCol.g = texture2D(tScene, uv).g;',
+    '    sceneCol.b = texture2D(tScene, clamp(uv - caOff, 0.001, 0.999)).b;',
+    '  } else {',
+    '    sceneCol = texture2D(tScene, uv).rgb;',
+    '  }',
+    '  vec3 bloomCol = texture2D(tBloom, uv).rgb;',
+    '  // Build 223: IMAX 70mm 横向变形镜头高光丝 (Anamorphic Horizontal Streak)',
+    '  vec3 streak =',
+    '    (texture2D(tBloom, clamp(uv + vec2(0.018, 0.0), 0.001, 0.999)).rgb +',
+    '     texture2D(tBloom, clamp(uv - vec2(0.018, 0.0), 0.001, 0.999)).rgb) * 0.16 +',
+    '    (texture2D(tBloom, clamp(uv + vec2(0.042, 0.0), 0.001, 0.999)).rgb +',
+    '     texture2D(tBloom, clamp(uv - vec2(0.042, 0.0), 0.001, 0.999)).rgb) * 0.09;',
+    '  streak *= vec3(0.76, 0.88, 1.08) * (0.42 + uWarpFx * 0.55 + uBhScreen.z * 0.45);',
+    '  vec3 hdr = sceneCol + bloomCol * uBloomStrength + streak;',
+    '  float edgeRing = smoothstep(0.28, 0.78, rDist) * uWarpFx;',
+    '  vec3 warpTint = mix(vec3(0.20, 0.60, 1.00), vec3(1.00, 0.78, 0.34), clamp(uSlingFx * 1.15, 0.0, 1.0));',
+    '  hdr += warpTint * edgeRing * (0.14 + 0.16 * uSlingFx);',
     '  hdr += uFlashCol * uFlashAmt;',
-    '  vec3 mapped = aces(hdr * 1.06);',
+    '  vec3 mapped = aces(hdr * (1.06 + uWarpFx * 0.06));',
     '  mapped = pow(mapped, vec3(1.0 / 2.18));',
-    '  vec2 d = (vUv - 0.5) * vec2(1.18, 1.0);',
-    '  float vig = clamp(1.0 - dot(d, d) * 0.34, 0.58, 1.0);',
+    '  // 70mm 胶片暗部微颗粒（不损伤亮星）',
+    '  float grain = fract(sin(dot(uv * vec2(1280.0, 720.0), vec2(12.9898, 78.233)) + uTime * 37.0) * 43758.5453) - 0.5;',
+    '  float darkMask = 1.0 - smoothstep(0.05, 0.45, max(mapped.r, max(mapped.g, mapped.b)));',
+    '  mapped = clamp(mapped + grain * 0.014 * darkMask, 0.0, 1.0);',
+    '  float landMix = smoothstep(0.75, 1.55, uAspect);',
+    '  vec2 d = fromC * vec2(mix(1.02, 1.16, landMix), mix(1.10, 1.00, landMix));',
+    '  float vigK = 0.30 + uWarpFx * 0.36 + uSlingFx * 0.10;',
+    '  float vig = clamp(1.0 - dot(d, d) * vigK, 0.44, 1.0);',
     '  gl_FragColor = vec4(mapped * vig, 1.0);',
     '}'
   ].join('\n');
@@ -1127,6 +1314,55 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     return g;
   }
 
+  function buildWarpStreaksGeometry(count, box) {
+    var n = count || 280;
+    var b = box || 14000;
+    var pos = new Float32Array(n * 4 * 3);
+    var end = new Float32Array(n * 4);
+    var side = new Float32Array(n * 4);
+    var seed = new Float32Array(n * 4);
+    var col = new Float32Array(n * 4 * 3);
+    var idx = new Uint16Array(n * 6);
+    var st = 0x51F15E21 >>> 0;
+    function rnd() { st = (Math.imul(st, 1664525) + 1013904223) >>> 0; return st / 4294967296; }
+    var palette = [
+      [0.24, 0.68, 1.00],
+      [0.42, 0.92, 1.00],
+      [0.96, 0.93, 0.88],
+      [1.00, 0.72, 0.24],
+      [0.56, 0.66, 1.00]
+    ];
+    for (var i = 0; i < n; i++) {
+      var px = (rnd() - 0.5) * b;
+      var py = (rnd() - 0.5) * b;
+      var pz = (rnd() - 0.5) * b;
+      var sd = rnd();
+      var tc = palette[(rnd() * palette.length) | 0];
+      var br = 0.72 + rnd() * 0.58;
+      var cr = tc[0] * br, cg = tc[1] * br, cb = tc[2] * br;
+      var v0 = i * 4;
+      for (var k = 0; k < 4; k++) {
+        var vi = v0 + k;
+        pos[vi * 3] = px; pos[vi * 3 + 1] = py; pos[vi * 3 + 2] = pz;
+        end[vi] = (k >= 2) ? 1.0 : 0.0;
+        side[vi] = (k === 0 || k === 2) ? -1.0 : 1.0;
+        seed[vi] = sd;
+        col[vi * 3] = cr; col[vi * 3 + 1] = cg; col[vi * 3 + 2] = cb;
+      }
+      var ii = i * 6;
+      idx[ii] = v0; idx[ii + 1] = v0 + 1; idx[ii + 2] = v0 + 2;
+      idx[ii + 3] = v0 + 1; idx[ii + 4] = v0 + 3; idx[ii + 5] = v0 + 2;
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('aEnd', new THREE.BufferAttribute(end, 1));
+    g.setAttribute('aSide', new THREE.BufferAttribute(side, 1));
+    g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+    g.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+    g.setIndex(new THREE.BufferAttribute(idx, 1));
+    return g;
+  }
+
   function createOrigamiCraneGeometry() {
     var geo = new THREE.BufferGeometry();
     // 18 triangles * 3 vertices * 3 floats = 162 floats
@@ -1215,7 +1451,6 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     { bw: 4.6, ns: 3.6, dk: 0.54, bright: 0.65 }    // 4 事件视界：极暗深空、保留星云层次
   ];
   var _EMPTY_ARR = [];
-  var _FORCE_ARR1 = [null];
   function _cmpCandDist(a, b) { return a.dist - b.dist; }
   function _cmpPulsarDist(a, b) { return a.d - b.d; }
   function _isMobileEnv() {
@@ -1231,6 +1466,14 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     scene: null,
     cam: null,
     dpr: 1.5,
+    _dtEma: 16.6,
+    _mobDprCap: 1.5,
+    _dprHoldFrames: 0,
+    _dprOverFrames: 0,
+    _dprGoodFrames: 0,
+    _warpFx: 0.0,
+    _slingFx: 0.0,
+    _isLdrFbo: 0.0,
     sunDir: new THREE.Vector3(0.74, 0.34, 0.58).normalize(),
     // Post-processing FBOs
     useBloom: false,
@@ -1246,6 +1489,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     // Scene pools
     skyDome: null,
     starPoints: null,
+    warpStreaks: null,
     planetPool: [],
     galaxyPool: [],
     stationPool: [],
@@ -1305,8 +1549,17 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       this.bhGroup = null;
       this.skyDome = null;
       this.starPoints = null;
+      this.warpStreaks = null;
       this.tractorLine = null;
       this.slingshotLine = null;
+      this._dtEma = 16.6;
+      this._mobDprCap = 1.5;
+      this._dprHoldFrames = 0;
+      this._dprOverFrames = 0;
+      this._dprGoodFrames = 0;
+      this._warpFx = 0.0;
+      this._slingFx = 0.0;
+      this._isLdrFbo = 0.0;
       // Build 215 W17：上下文丢失后 webglcontextrestored 会把 inited 置回 false，
       // 下一次 renderFrame 会再走一遍这里重新建 renderer。原来没有释放旧的，
       // 于是同一个 canvas 上会挂上第二个 WebGLRenderer —— 既泄漏，旧上下文
@@ -1426,6 +1679,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             uTime: { value: 0 },
             uWarp: { value: 0 },
             uDpr: { value: 1.5 },
+            uFocalScale: { value: 1.0 },
             uCamPos: { value: new THREE.Vector3() },
             uBox: { value: sBox }
           }
@@ -1434,6 +1688,34 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         this.starPoints.frustumCulled = false;
         this.starPoints.renderOrder = -90;
         sc.add(this.starPoints);
+
+        // 2b. Pre-allocated Zero-GC Radial Warp Streaks (cruise flow + hyperspace/slingshot burst)
+        var wBox = 14000;
+        var streakGeo = buildWarpStreaksGeometry(isMobInit ? 260 : 400, wBox);
+        var streakMat = new THREE.ShaderMaterial({
+          vertexShader: WARP_STREAK_VERT,
+          fragmentShader: WARP_STREAK_FRAG,
+          side: THREE.DoubleSide,
+          transparent: true,
+          depthWrite: false,
+          depthTest: true,
+          blending: THREE.AdditiveBlending,
+          uniforms: {
+            uCamPos: { value: new THREE.Vector3() },
+            uForward: { value: new THREE.Vector3(0, 0, -1) },
+            uBox: { value: wBox },
+            uWarpFx: { value: 0.0 },
+            uSlingFx: { value: 0.0 },
+            uTime: { value: 0.0 },
+            uDpr: { value: 1.5 },
+            uRes: { value: new THREE.Vector2(window.innerWidth || 800, window.innerHeight || 600) },
+            uInvRes: { value: new THREE.Vector2(1 / Math.max(1, window.innerWidth || 800), 1 / Math.max(1, window.innerHeight || 600)) }
+          }
+        });
+        this.warpStreaks = new THREE.Mesh(streakGeo, streakMat);
+        this.warpStreaks.frustumCulled = false;
+        this.warpStreaks.renderOrder = -50;
+        sc.add(this.warpStreaks);
 
         // 3. Shared Planet Geometries & Pre-Allocated Pool (mobile tessellation tuned for GPU fill/vertex load)
         var shSphere = new THREE.SphereGeometry(1, isMobInit ? 56 : 96, isMobInit ? 40 : 64);
@@ -1494,7 +1776,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           var pUniforms = {
             uTime: { value: 0 }, uSeed: { value: 1.0 }, uStyle: { value: 0 }, uManif: { value: 0 },
             uSeaLevel: { value: 0.5 }, uCloudCov: { value: 0.5 }, uFade: { value: 1.0 },
-            uGeoScale: { value: 1.0 }, uHueShift: { value: 0.0 },
+            uGeoScale: { value: 1.0 }, uHueShift: { value: 0.0 }, uHasRing: { value: 0.0 },
             uSunDir: { value: this.sunDir },
             uColDeep: { value: new THREE.Vector3() }, uColShallow: { value: new THREE.Vector3() },
             uColLow: { value: new THREE.Vector3() }, uColHigh: { value: new THREE.Vector3() },
@@ -1541,6 +1823,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             uniforms: {
               uPlanetCenter: { value: new THREE.Vector3() },
               uPlanetRadius: { value: 1000 },
+              uRingBounds: { value: new THREE.Vector2(1.26, 2.38) },
               uSunDir: { value: this.sunDir },
               uRingColA: { value: new THREE.Vector3(0.86, 0.80, 0.68) },
               uRingColB: { value: new THREE.Vector3(0.46, 0.52, 0.60) },
@@ -1553,7 +1836,24 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           pRing.rotation.y = 0.22;
           pGroup.add(pRing);
 
-          var pRing2 = new THREE.Mesh(shRing2, rMat);
+          var rMat2 = new THREE.ShaderMaterial({
+            vertexShader: RING_VERT,
+            fragmentShader: RING_FRAG,
+            side: THREE.DoubleSide,
+            transparent: true,
+            depthWrite: false,
+            depthTest: true,
+            uniforms: {
+              uPlanetCenter: { value: new THREE.Vector3() },
+              uPlanetRadius: { value: 1000 },
+              uRingBounds: { value: new THREE.Vector2(2.52, 2.88) },
+              uSunDir: { value: this.sunDir },
+              uRingColA: { value: new THREE.Vector3(0.86, 0.80, 0.68) },
+              uRingColB: { value: new THREE.Vector3(0.46, 0.52, 0.60) },
+              uFade: { value: 0.72 }
+            }
+          });
+          var pRing2 = new THREE.Mesh(shRing2, rMat2);
           pRing2.renderOrder = 2;
           pRing2.rotation.x = Math.PI * 0.5 - 0.34;
           pRing2.rotation.y = 0.22;
@@ -1590,47 +1890,35 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           this.planetPool.push({
             group: pGroup, body: pBody, atmo: pAtmo, ring: pRing, ring2: pRing2,
             wonder: pWonder, cyberRing: pCyberRing, crystalBelt: pCrystalBelt, debrisBelt: pDebrisBelt,
-            m1: m1, m2: m2, pU: pUniforms, aU: aMat.uniforms, rU: rMat.uniforms
+            m1: m1, m2: m2, pU: pUniforms, aU: aMat.uniforms, rU: rMat.uniforms, rU2: rMat2.uniforms
           });
         }
 
-        // 4. Gargantua Supermassive Black Hole Group
+        // 4. Gargantua Supermassive Black Hole Group (Build 223: 单公告板解析引力弯曲黑洞)
         var bhG = new THREE.Group();
         bhG.visible = false;
         var bhCore = new THREE.Mesh(shSphere, new THREE.MeshBasicMaterial({ color: 0x000000 }));
+        bhCore.visible = false;
         bhG.add(bhCore);
         var bhDiskMat = new THREE.ShaderMaterial({
           vertexShader: RING_VERT,
           fragmentShader: BH_DISK_FRAG,
           side: THREE.DoubleSide,
           transparent: true,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
+          depthWrite: true,
           uniforms: { uTime: { value: 0 }, uFade: { value: 1.0 }, uLensMode: { value: 0.0 } }
         });
-        var bhRingGeo = new THREE.RingGeometry(1.18, 4.6, 128, 3);
-        var bhDisk = new THREE.Mesh(bhRingGeo, bhDiskMat);
-        // Build 212 第二波 A1: 倾角实测对比过 55°(Math.PI*0.5-0.62) 与 81°(0.16) 两档。
-        // 55° 时盘面被压扁成一道橙弧，bhHalo 的灰白透镜环几乎被吞掉；
-        // 81° 时「黑视界 + 橙内环 + 灰白外环」三层结构完整可辨，信息量更高，故保留 81°。
-        // 起航点像素统计：mean 0.0089 / p99 0.287 / warm 0.0036（不再是纯黑全屏）。
-        bhDisk.rotation.x = Math.PI * 0.5 - 0.16;
+        var bhDisk = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 11.0), bhDiskMat);
+        bhDisk.renderOrder = 2;
         bhG.add(bhDisk);
-        // Build 212 A4: 透镜弧改用独立材质（同 shader 的 uLensMode=1 分支），不再与吸积盘共用
-        var bhHaloMat = new THREE.ShaderMaterial({
-          vertexShader: RING_VERT,
-          fragmentShader: BH_DISK_FRAG,
-          side: THREE.DoubleSide,
-          transparent: true,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
-          uniforms: { uTime: { value: 0 }, uFade: { value: 1.0 }, uLensMode: { value: 1.0 } }
-        });
-        var bhHalo = new THREE.Mesh(new THREE.RingGeometry(1.02, 2.35, 128, 2), bhHaloMat);
+        var bhHalo = new THREE.Object3D();
+        bhHalo.visible = false;
         bhG.add(bhHalo);
         sc.add(bhG);
         this.bhGroup = { group: bhG, core: bhCore, disk: bhDisk, halo: bhHalo,
-                         mat: bhDiskMat, haloMat: bhHaloMat };
+                         mat: bhDiskMat, haloMat: null };
+        this._bhScreen = this._bhScreen || new THREE.Vector3(0.5, 0.5, 0.0);
+        this._bhProj = this._bhProj || new THREE.Vector3();
 
         // 5. Spiral Galaxy Pool (5 galaxies)
         var galGeo = new THREE.PlaneGeometry(2, 2);
@@ -1661,11 +1949,11 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           updateCraneVertices(cGeo, 0);
           var isLead = (ci === 0);
           var cMat = new THREE.MeshStandardMaterial({
-            color: isLead ? 0xfff8ee : 0xe4ecf6,
+            color: isLead ? 0xf6ede0 : 0xd8e4f2,
             emissive: isLead ? 0xd97736 : 0x26486b,
-            emissiveIntensity: isLead ? 0.42 : 0.20,
+            emissiveIntensity: isLead ? 0.24 : 0.11,
             roughness: 0.34,
-            metalness: 0.16,
+            metalness: 0.34,
             side: THREE.DoubleSide,
             flatShading: true
           });
@@ -1828,7 +2116,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         sc.add(this.slingshotLine);
 
         // 8. Multi-Pass GPU HDR Bloom Setup (with FBO Completeness Check & Safe Fallback)
-        this.initPostPipeline(window.innerWidth, window.innerHeight, Math.min(window.devicePixelRatio || 1, 2.0));
+        this.initPostPipeline(window.innerWidth, window.innerHeight, Math.min(window.devicePixelRatio || 1, isMobInit ? 1.5 : 2.0));
 
         // Build 213 W6: 预热编译全部已建材质与后处理 pass。
         // bench_perf_gc 实测：两轮预热后 600 帧内仍新增 2 个 shader program（黑洞与卡面首次
@@ -1877,28 +2165,28 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
               pGrp.add(pMesh);
               sc.add(pGrp);
               this.pulsarPool.push({ group: pGrp, mesh: pMesh, U: pMat.uniforms });
-              // Build 214 W10-C: 戴森环池（1 槽，TorusGeometry 2400 tri，1 draw）
-              var dysonGeo = buildDysonGeometry();
-              var dMat = new THREE.ShaderMaterial({
-                vertexShader: RING_VERT, fragmentShader: DYSON_FRAG,
-                transparent: true, depthWrite: false, side: THREE.DoubleSide,
-                blending: THREE.AdditiveBlending,
-                uniforms: {
-                  uTime: { value: 0 }, uFade: { value: 1.0 }, uSeed: { value: 0.0 },
-                  uArcStart: { value: new THREE.Vector3(0.00, 1.92, 4.10) },
-                  uArcLen: { value: new THREE.Vector3(0.93, 1.07, 0.88) },
-                  uMetalA: { value: new THREE.Vector3(0.92, 0.72, 0.28) },
-                  uMetalB: { value: new THREE.Vector3(0.42, 0.30, 0.12) },
-                  uPower: { value: new THREE.Vector3(1.00, 0.72, 0.24) },
-                  uLightDir: { value: new THREE.Vector3(0.4, 0.6, 0.7).normalize() }
-                }
-              });
-              var dMesh = new THREE.Mesh(dysonGeo, dMat);
-              dMesh.visible = false;
-              dMesh.frustumCulled = false;
-              sc.add(dMesh);
-              this.dysonPool.push({ mesh: dMesh, U: dMat.uniforms });
             }
+            // Build 214 W10-C: 戴森环池（1 槽，TorusGeometry 2400 tri，1 draw）
+            var dysonGeo = buildDysonGeometry();
+            var dMat = new THREE.ShaderMaterial({
+              vertexShader: RING_VERT, fragmentShader: DYSON_FRAG,
+              transparent: true, depthWrite: false, side: THREE.DoubleSide,
+              blending: THREE.AdditiveBlending,
+              uniforms: {
+                uTime: { value: 0 }, uFade: { value: 1.0 }, uSeed: { value: 0.0 },
+                uArcStart: { value: new THREE.Vector3(0.00, 1.92, 4.10) },
+                uArcLen: { value: new THREE.Vector3(0.93, 1.07, 0.88) },
+                uMetalA: { value: new THREE.Vector3(0.92, 0.72, 0.28) },
+                uMetalB: { value: new THREE.Vector3(0.42, 0.30, 0.12) },
+                uPower: { value: new THREE.Vector3(1.00, 0.72, 0.24) },
+                uLightDir: { value: new THREE.Vector3(0.4, 0.6, 0.7).normalize() }
+              }
+            });
+            var dMesh = new THREE.Mesh(dysonGeo, dMat);
+            dMesh.visible = false;
+            dMesh.frustumCulled = false;
+            sc.add(dMesh);
+            this.dysonPool.push({ mesh: dMesh, U: dMat.uniforms });
           } catch (eMeteor) {}
 
           // Build 216: 移动端跳过同步全量 compile+gl.finish()，防止 Android WebView GPU 看门狗超时黑屏
@@ -1981,13 +2269,18 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         this.rtScene = testRT;
         this.rtBloomA = bloomA;
         this.rtBloomB = bloomB;
+        this._isLdrFbo = (texType === THREE.UnsignedByteType) ? 1.0 : 0.0;
 
         this.postScene = new THREE.Scene();
         this.postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
         this.matPrefilter = new THREE.ShaderMaterial({
           vertexShader: QUAD_VERT, fragmentShader: BLOOM_PREFILTER_FRAG,
           depthTest: false, depthWrite: false,
-          uniforms: { tDiffuse: { value: null }, uTexel: { value: new THREE.Vector2(1 / rtW, 1 / rtH) } }
+          uniforms: {
+            tDiffuse: { value: null },
+            uTexel: { value: new THREE.Vector2(1 / rtW, 1 / rtH) },
+            uIsLdr: { value: this._isLdrFbo }
+          }
         });
         this.matBlur = new THREE.ShaderMaterial({
           vertexShader: QUAD_VERT, fragmentShader: BLOOM_BLUR_FRAG,
@@ -2001,6 +2294,11 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             tScene: { value: this.rtScene.texture },
             tBloom: { value: this.rtBloomB.texture },
             uBloomStrength: { value: 0.72 },
+            uWarpFx: { value: 0.0 },
+            uSlingFx: { value: 0.0 },
+            uAspect: { value: w / Math.max(1, h) },
+            uTime: { value: 0.0 },
+            uBhScreen: { value: new THREE.Vector3(0.5, 0.5, 0.0) },
             uFlashCol: { value: new THREE.Vector3(1, 0.96, 0.88) },
             uFlashAmt: { value: 0.0 }
           }
@@ -2016,7 +2314,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
     resize: function (w, h, gameDpr) {
       if (!this.inited || this.failed || !this.renderer) return;
-      var maxDpr = _isMobileEnv() ? 1.5 : 2.0;
+      var maxDpr = _isMobileEnv() ? (this._mobDprCap || 1.5) : 2.0;
       var effDpr = Math.min(Math.max(gameDpr || 1.25, 1.0), maxDpr);
       this.dpr = effDpr;
       this.renderer.setPixelRatio(effDpr);
@@ -2070,7 +2368,41 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       this._lastEnv = env;
       var W = env.W || window.innerWidth;
       var H = env.H || window.innerHeight;
-      var maxDpr = (env.isMobile || _isMobileEnv()) ? 1.5 : 2.0;
+      var isMobFrame = !!(env.isMobile || _isMobileEnv());
+      // Round 1: Pure scalar EMA thermal DPR throttling on mobile (1.5 -> 1.2 -> 1.0, smooth recovery)
+      var dtSec = (env.realDt > 0 && env.realDt < 0.2) ? env.realDt : 0.0166;
+      var dtMs = dtSec * 1000.0;
+      this._dtEma = this._dtEma * 0.88 + dtMs * 0.12;
+      if (isMobFrame) {
+        if (env.lowQuality) {
+          this._mobDprCap = 1.0;
+        } else if ((this._gpuFrameN || 0) > 40) {
+          if (this._dprHoldFrames > 0) {
+            this._dprHoldFrames--;
+          } else if (this._dtEma > 22.0) {
+            this._dprOverFrames++;
+            this._dprGoodFrames = 0;
+            if (this._dprOverFrames >= 18) {
+              if (this._mobDprCap > 1.25) this._mobDprCap = 1.2;
+              else if (this._mobDprCap > 1.05) this._mobDprCap = 1.0;
+              this._dprOverFrames = 0;
+              this._dprHoldFrames = 90;
+            }
+          } else if (this._dtEma < 17.5 && this._mobDprCap < 1.5) {
+            this._dprGoodFrames++;
+            this._dprOverFrames = 0;
+            if (this._dprGoodFrames >= 120) {
+              if (this._mobDprCap < 1.15) this._mobDprCap = 1.2;
+              else this._mobDprCap = 1.5;
+              this._dprGoodFrames = 0;
+              this._dprHoldFrames = 120;
+            }
+          } else if (this._dprOverFrames > 0) {
+            this._dprOverFrames--;
+          }
+        }
+      }
+      var maxDpr = isMobFrame ? this._mobDprCap : 2.0;
       var effDpr = Math.min(Math.max(env.DPR || 1.5, 1.0), maxDpr);
       var reqW = Math.round(W * effDpr), reqH = Math.round(H * effDpr);
       if (Math.abs(this.renderer.domElement.width - reqW) > 2 || Math.abs(this.renderer.domElement.height - reqH) > 2) {
@@ -2140,17 +2472,42 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       skyU.uNoiseScale.value = _sr.ns;
       skyU.uDustK.value = _sr.dk;
       skyU.uSkyBright.value = _sr.bright;
+      var rawWarp = Math.max(0.0, env.warp || 0.0);
+      var rawSling = Math.max(0.0, env.sling || 0.0);
+      var targetWarpFx = Math.min(1.0, (1.0 - Math.exp(-rawWarp * 0.14)) * 0.92 + rawSling * 0.55);
+      var targetSlingFx = Math.min(1.0, rawSling * 1.15);
+      var fxLerp = 1.0 - Math.exp(-dtSec * 8.5);
+      this._warpFx += (targetWarpFx - this._warpFx) * fxLerp;
+      this._slingFx += (targetSlingFx - this._slingFx) * fxLerp;
+      var focalScale = Math.min(1.55, Math.max(0.68, (gc.focal || H) / 720.0));
+
       var stU = this.starPoints.material.uniforms;
       stU.uTime.value = t;
-      stU.uWarp.value = env.warp + env.sling;
+      stU.uWarp.value = rawWarp + rawSling;
       stU.uDpr.value = effDpr;
+      stU.uFocalScale.value = focalScale;
       stU.uCamPos.value.set(ex, ey, ez);
 
-      // 3. Active Chunks World Sync (Planets, Black Hole, Galaxies, Stations, Gates)
+      if (this.warpStreaks) {
+        var wsU = this.warpStreaks.material.uniforms;
+        wsU.uCamPos.value.set(ex, ey, ez);
+        wsU.uForward.value.set(-bx, -by, -bz);
+        wsU.uWarpFx.value = this._warpFx;
+        wsU.uSlingFx.value = this._slingFx;
+        wsU.uTime.value = t;
+        wsU.uDpr.value = effDpr;
+        wsU.uRes.value.set(Math.max(2, reqW), Math.max(2, reqH));
+        wsU.uInvRes.value.set(1.0 / Math.max(2, reqW), 1.0 / Math.max(2, reqH));
+      }
+
+      // 3. Active Chunks World Sync (Planets, Black Hole, Galaxies, Stations, Gates, Deep-Space Wonders)
       var k0 = Math.floor(gc.eye[2] / env.CHUNK);
-      var backR = env.isMobile ? 12 : 20;
-      var fwdR = env.isMobile ? 18 : 26;
+      var backR = isMobFrame ? 12 : 20;
+      var fwdR = isMobFrame ? 22 : 26;
       var cands = this._cands; cands.length = 0;
+      var pCands = this._pulsarCands; pCands.length = 0;
+      var bestM = null, bestMD = 1e9;
+      var bestD = null, bestDD = 1e9;
       var bhFound = null;
       var galIdx = 0, stIdx = 0, gateIdx = 0;
 
@@ -2216,7 +2573,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
               if (mDist < 175000 && vz > -m.r * 3.0) bhFound = m;
               continue;
             }
-            var maxFar = env.isMobile ? 64000 : 84000;
+            var maxFar = isMobFrame ? 76000 : 84000;
             if (mDist > maxFar || vz < -m.r * 1.8) continue;
             var fade = Math.min(1.0, Math.max(0.0, (maxFar - mDist) / 22000));
             if (fade <= 0.01) continue;
@@ -2226,184 +2583,167 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             cands.push(cSlot);
           }
         }
+
+        // Accumulate natural Deep-Space Wonders across ALL active chunks (zero GC)
+        if (ch.iceMeteors && ch.iceMeteors.length) {
+          for (var miC = 0; miC < ch.iceMeteors.length; miC++) {
+            var mmC = ch.iceMeteors[miC];
+            var mcx = mmC.x - gc.eye[0], mcy = mmC.y - gc.eye[1], mcz = mmC.z - gc.eye[2];
+            var mcD = Math.sqrt(mcx * mcx + mcy * mcy + mcz * mcz);
+            if (mcD < 26000 && mcD < bestMD) { bestMD = mcD; bestM = mmC; }
+          }
+        }
+        if (ch.pulsars && ch.pulsars.length) {
+          for (var piC = 0; piC < ch.pulsars.length; piC++) {
+            var ppC = ch.pulsars[piC];
+            var pcx = ppC.x - gc.eye[0], pcy = ppC.y - gc.eye[1], pcz = ppC.z - gc.eye[2];
+            var pcD = Math.sqrt(pcx * pcx + pcy * pcy + pcz * pcz);
+            if (pcD < 42000) {
+              var pSlotC = this._pulsarCandPool[pCands.length];
+              if (!pSlotC) { pSlotC = { w: null, d: 0 }; this._pulsarCandPool.push(pSlotC); }
+              pSlotC.w = ppC; pSlotC.d = pcD;
+              pCands.push(pSlotC);
+            }
+          }
+        }
+        if (ch.dysonRings && ch.dysonRings.length) {
+          for (var diC = 0; diC < ch.dysonRings.length; diC++) {
+            var ddC = ch.dysonRings[diC];
+            var dcx = ddC.x - gc.eye[0], dcy = ddC.y - gc.eye[1], dcz = ddC.z - gc.eye[2];
+            var dcD = Math.sqrt(dcx * dcx + dcy * dcy + dcz * dcz);
+            if (dcD < 42000 && dcD < bestDD) { bestDD = dcD; bestD = ddC; }
+          }
+        }
       }
 
       for (var gHide = galIdx; gHide < this.galaxyPool.length; gHide++) this.galaxyPool[gHide].visible = false;
       for (var sHide = stIdx; sHide < this.stationPool.length; sHide++) this.stationPool[sHide].group.visible = false;
 
       // ---- Build 214 W10-B: 冰晶流星雨绑定（距离门限 + 两端柔化 + 穿过奖励）----
-
       try {
-
         if (this.meteorPool && this.meteorPool.length) {
-
           var mpB = this.meteorPool[0];
-
-          var chM;
-    if (window.__sfForceWonder && window.__sfForceWonder.kind === 'meteor_shower') {
-      _FORCE_ARR1[0] = window.__sfForceWonder.data;
-      chM = _FORCE_ARR1;
-    } else { chM = (ch && ch.iceMeteors) ? ch.iceMeteors : _EMPTY_ARR; }
-
-          var bestM = null, bestMD = 1e9;
-
-          for (var miB = 0; miB < chM.length; miB++) {
-
-            var mmB = chM[miB];
-
-            var mdx = mmB.x - gc.eye[0], mdy = mmB.y - gc.eye[1], mdz = mmB.z - gc.eye[2];
-
-            var mdB = Math.sqrt(mdx * mdx + mdy * mdy + mdz * mdz);
-
-            if (mdB < 26000 && mdB < bestMD) { bestMD = mdB; bestM = mmB; }
-
+          if (window.__sfForceWonder && window.__sfForceWonder.kind === 'meteor_shower' && window.__sfForceWonder.data) {
+            var fm = window.__sfForceWonder.data;
+            var fmx = fm.x - gc.eye[0], fmy = fm.y - gc.eye[1], fmz = fm.z - gc.eye[2];
+            var fmD = Math.sqrt(fmx * fmx + fmy * fmy + fmz * fmz);
+            if (fmD < 26000) { bestM = fm; bestMD = fmD; } else { bestM = null; }
           }
-
           if (bestM) {
-
             mpB.points.visible = true;
-
             mpB.points.position.set(bestM.x, bestM.y, -bestM.z);
-
             mpB.points.scale.setScalar(bestM.r);
-
             mpB.U.uTime.value = t;
-
             mpB.U.uFade.value = Math.min(1, Math.max(0, (bestMD - 1600) / 2600));
-
             mpB.U.uSpan.value = bestM.span / bestM.r;
-
+            mpB.U.uScale.value = 430.0 * effDpr * focalScale;
             if (!bestM.announced && bestMD < 6000) {
-
               bestM.announced = true;
-
               try { if (window.StarfieldTrauma) window.StarfieldTrauma.bump('small'); } catch (eT) {}
-
               try { if (window.StarfieldInFlightExtraction && window.StarfieldInFlightExtraction.addSecuredCredits) {
-
                 window.StarfieldInFlightExtraction.addSecuredCredits(120, true); } } catch (eC) {}
-
               try { if (window.SFProbe) window.SFProbe.meteors = (window.SFProbe.meteors || 0) + 1; } catch (eP) {}
-
             }
-
           } else { mpB.points.visible = false; }
-
         }
-
       } catch (eMB) {}
-        // ---- Build 214 W10-A: 脉冲星双极喷流绑定 ----
-        try {
-          if (this.pulsarPool && this.pulsarPool.length) {
-            var pCands = this._pulsarCands; pCands.length = 0;
-            var chP;
-            if (window.__sfForceWonder && window.__sfForceWonder.kind === 'pulsar_jet') {
-              _FORCE_ARR1[0] = window.__sfForceWonder.data;
-              chP = _FORCE_ARR1;
-            } else {
-              chP = (ch && ch.pulsars) ? ch.pulsars : _EMPTY_ARR;
-            }
-            for (var piB = 0; piB < chP.length; piB++) {
-              var ppB = chP[piB];
-              var pax = ppB.x - gc.eye[0], pay = ppB.y - gc.eye[1], paz = ppB.z - gc.eye[2];
-              var pdB = Math.sqrt(pax * pax + pay * pay + paz * paz);
-              if (pdB < 42000) {
-                var pSlot = this._pulsarCandPool[pCands.length];
-                if (!pSlot) { pSlot = { w: null, d: 0 }; this._pulsarCandPool.push(pSlot); }
-                pSlot.w = ppB; pSlot.d = pdB;
-                pCands.push(pSlot);
-              }
-            }
-            if (pCands.length > 1) pCands.sort(_cmpPulsarDist);
-            for (var psl = 0; psl < this.pulsarPool.length; psl++) {
-              var slotP = this.pulsarPool[psl];
-              var cdP = pCands[psl];
-              if (!cdP) { slotP.group.visible = false; continue; }
-              slotP.group.visible = true;
-              slotP.group.position.set(cdP.w.x, cdP.w.y, -cdP.w.z);
-              slotP.mesh.scale.setScalar(cdP.w.r);
-              slotP.mesh.rotation.z = cdP.w.tilt || 0;
-              var pU = slotP.U;
-              pU.uTime.value = t;
-              pU.uSeed.value = cdP.w.seed || 0;
-              pU.uSpinPhase.value = t * (cdP.w.spin || 0.8);
-              pU.uFade.value = Math.min(1, Math.max(0, (cdP.d - 900) / 2200));
-              if (!cdP.w.announced && cdP.d < 9000) {
-                cdP.w.announced = true;
-                try { if (window.StarfieldInFlightExtraction && window.StarfieldInFlightExtraction.addSecuredCredits) {
-                  window.StarfieldInFlightExtraction.addSecuredCredits(150, true); } } catch (eP2) {}
-                try { if (window.SFProbe) window.SFProbe.pulsars = (window.SFProbe.pulsars || 0) + 1; } catch (eP3) {}
-              }
+      // ---- Build 214 W10-A: 脉冲星双极喷流绑定 ----
+      try {
+        if (this.pulsarPool && this.pulsarPool.length) {
+          if (window.__sfForceWonder && window.__sfForceWonder.kind === 'pulsar_jet' && window.__sfForceWonder.data) {
+            pCands.length = 0;
+            var fp = window.__sfForceWonder.data;
+            var fpx = fp.x - gc.eye[0], fpy = fp.y - gc.eye[1], fpz = fp.z - gc.eye[2];
+            var fpD = Math.sqrt(fpx * fpx + fpy * fpy + fpz * fpz);
+            if (fpD < 42000) {
+              var fpSlot = this._pulsarCandPool[0];
+              if (!fpSlot) { fpSlot = { w: null, d: 0 }; this._pulsarCandPool.push(fpSlot); }
+              fpSlot.w = fp; fpSlot.d = fpD;
+              pCands.push(fpSlot);
             }
           }
-        } catch (ePB) {}
-        // ---- Build 214 W10-C: 古戴森断环绑定 ----
-        try {
-          if (this.dysonPool && this.dysonPool.length) {
-            var dm = this.dysonPool[0];
-            var chD;
-            if (window.__sfForceWonder && window.__sfForceWonder.kind === 'dyson_ring') {
-              _FORCE_ARR1[0] = window.__sfForceWonder.data;
-              chD = _FORCE_ARR1;
-            } else {
-              chD = (ch && ch.dysonRings) ? ch.dysonRings : _EMPTY_ARR;
+          if (pCands.length > 1) pCands.sort(_cmpPulsarDist);
+          for (var psl = 0; psl < this.pulsarPool.length; psl++) {
+            var slotP = this.pulsarPool[psl];
+            var cdP = pCands[psl];
+            if (!cdP) { slotP.group.visible = false; continue; }
+            slotP.group.visible = true;
+            slotP.group.position.set(cdP.w.x, cdP.w.y, -cdP.w.z);
+            slotP.mesh.scale.setScalar(cdP.w.r);
+            slotP.mesh.rotation.z = cdP.w.tilt || 0;
+            var pU = slotP.U;
+            pU.uTime.value = t;
+            pU.uSeed.value = cdP.w.seed || 0;
+            pU.uSpinPhase.value = t * (cdP.w.spin || 0.8);
+            pU.uFade.value = Math.min(1, Math.max(0, (cdP.d - 900) / 2200));
+            if (!cdP.w.announced && cdP.d < 9000) {
+              cdP.w.announced = true;
+              try { if (window.StarfieldInFlightExtraction && window.StarfieldInFlightExtraction.addSecuredCredits) {
+                window.StarfieldInFlightExtraction.addSecuredCredits(150, true); } } catch (eP2) {}
+              try { if (window.SFProbe) window.SFProbe.pulsars = (window.SFProbe.pulsars || 0) + 1; } catch (eP3) {}
             }
-            var bestD = null, bestDD = 1e9;
-            for (var diB = 0; diB < chD.length; diB++) {
-              var dd = chD[diB];
-              var ddx = dd.x - gc.eye[0], ddy = dd.y - gc.eye[1], ddz = dd.z - gc.eye[2];
-              var ddB = Math.sqrt(ddx * ddx + ddy * ddy + ddz * ddz);
-              if (ddB < 42000 && ddB < bestDD) { bestDD = ddB; bestD = dd; }
-            }
-            if (bestD) {
-              dm.mesh.visible = true;
-              dm.mesh.position.set(bestD.x, bestD.y, -bestD.z);
-              dm.mesh.scale.setScalar(bestD.r);
-              dm.mesh.rotation.x = Math.PI * 0.5 - 0.3;
-              dm.mesh.rotation.z = bestD.tilt || 0;
-              dm.U.uTime.value = t;
-              dm.U.uSeed.value = bestD.seed || 0;
-              if (bestD.arcs && dm.U.uArcStart) { dm.U.uArcStart.value.set(bestD.arcs[0], bestD.arcs[1], bestD.arcs[2]); }
-              if (bestD.arcLen && dm.U.uArcLen) { dm.U.uArcLen.value.set(bestD.arcLen[0], bestD.arcLen[1], bestD.arcLen[2]); }
-              dm.U.uFade.value = Math.min(1, Math.max(0, (bestDD - 1800) / 3000));
-              if (!bestD.announced && bestDD < 7000) {
-                bestD.announced = true;
-                try { if (window.StarfieldHatch && window.StarfieldHatch.addCores) window.StarfieldHatch.addCores(1); } catch (eD2) {}
-                try { if (window.StarfieldTrauma) window.StarfieldTrauma.bump('medium'); } catch (eD3) {}
-                try { if (window.SFProbe) window.SFProbe.dyson = (window.SFProbe.dyson || 0) + 1; } catch (eD4) {}
-              }
-            } else { dm.mesh.visible = false; }
           }
-        } catch (eDB) {}
+        }
+      } catch (ePB) {}
+      // ---- Build 214 W10-C: 古戴森断环绑定 ----
+      try {
+        if (this.dysonPool && this.dysonPool.length) {
+          var dm = this.dysonPool[0];
+          if (window.__sfForceWonder && window.__sfForceWonder.kind === 'dyson_ring' && window.__sfForceWonder.data) {
+            var fd = window.__sfForceWonder.data;
+            var fdx = fd.x - gc.eye[0], fdy = fd.y - gc.eye[1], fdz = fd.z - gc.eye[2];
+            var fdD = Math.sqrt(fdx * fdx + fdy * fdy + fdz * fdz);
+            if (fdD < 42000) { bestD = fd; bestDD = fdD; } else { bestD = null; }
+          }
+          if (bestD) {
+            dm.mesh.visible = true;
+            dm.mesh.position.set(bestD.x, bestD.y, -bestD.z);
+            dm.mesh.scale.setScalar(bestD.r);
+            dm.mesh.rotation.x = Math.PI * 0.5 - 0.3;
+            dm.mesh.rotation.z = bestD.tilt || 0;
+            dm.U.uTime.value = t;
+            dm.U.uSeed.value = bestD.seed || 0;
+            if (bestD.arcs && dm.U.uArcStart) { dm.U.uArcStart.value.set(bestD.arcs[0], bestD.arcs[1], bestD.arcs[2]); }
+            if (bestD.arcLen && dm.U.uArcLen) { dm.U.uArcLen.value.set(bestD.arcLen[0], bestD.arcLen[1], bestD.arcLen[2]); }
+            dm.U.uFade.value = Math.min(1, Math.max(0, (bestDD - 1800) / 3000));
+            if (!bestD.announced && bestDD < 7000) {
+              bestD.announced = true;
+              try { if (window.StarfieldHatch && window.StarfieldHatch.addCores) window.StarfieldHatch.addCores(1); } catch (eD2) {}
+              try { if (window.StarfieldTrauma) window.StarfieldTrauma.bump('medium'); } catch (eD3) {}
+              try { if (window.SFProbe) window.SFProbe.dyson = (window.SFProbe.dyson || 0) + 1; } catch (eD4) {}
+            }
+          } else { dm.mesh.visible = false; }
+        }
+      } catch (eDB) {}
 
 
-      // Gargantua Black Hole Update
+      // Gargantua Black Hole Update (Build 223: 公告板面向相机 + 屏幕空间引力偏折坐标)
       if (bhFound) {
         var bh = this.bhGroup;
         bh.group.visible = true;
         bh.group.position.set(bhFound.x, bhFound.y, -bhFound.z);
         var br = bhFound.r || 12500;
-        bh.core.scale.setScalar(br);
         bh.disk.scale.setScalar(br);
-        bh.halo.scale.setScalar(br);
-        bh.halo.lookAt(ex, ey, ez);
+        bh.disk.lookAt(ex, ey, ez);
         bh.mat.uniforms.uTime.value = t;
         var bhDist = Math.hypot(bhFound.x - gc.eye[0], bhFound.y - gc.eye[1], bhFound.z - gc.eye[2]);
         var bhFade = Math.min(1.0, Math.max(0.0, (175000 - bhDist) / 32000));
         bh.mat.uniforms.uFade.value = bhFade;
-        // Build 212 A4: 透镜弧改用独立材质，必须单独同步，否则那道弧会永远停在初始 uTime=0。
-        if (bh.haloMat) {
-          bh.haloMat.uniforms.uTime.value = t;
-          bh.haloMat.uniforms.uFade.value = bhFade;
-        }
+        this._bhProj.set(bhFound.x, bhFound.y, -bhFound.z).project(cam);
+        var bhSx = this._bhProj.x * 0.5 + 0.5;
+        var bhSy = this._bhProj.y * 0.5 + 0.5;
+        var inFrustum = (this._bhProj.z > -1.0 && this._bhProj.z < 1.0 && bhSx > -0.35 && bhSx < 1.35 && bhSy > -0.35 && bhSy < 1.35);
+        var bhProx = inFrustum ? Math.min(1.0, Math.max(0.0, (55000 - bhDist) / 48000)) * bhFade : 0.0;
+        this._bhScreen.set(bhSx, bhSy, bhProx);
       } else {
         this.bhGroup.group.visible = false;
+        if (this._bhScreen) this._bhScreen.set(0.5, 0.5, 0.0);
       }
 
-      // Sort candidate planets nearest-first and bind to 7 GPU planet slots
+      // Sort candidate planets nearest-first and bind to GPU planet slots
       if (cands.length > 1) cands.sort(_cmpCandDist);
       var pUsed = 0;
-      var maxPlanets = env.isMobile ? 7 : 10;
+      var maxPlanets = isMobFrame ? 8 : 10;
       for (var ci2 = 0; ci2 < cands.length && pUsed < maxPlanets && pUsed < this.planetPool.length; ci2++) {
         var cd = cands[ci2];
         var pm = cd.m;
@@ -2433,7 +2773,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         u.uFade.value = cd.fade;
         u.uGeoScale.value = 0.68 + ((pSeed % 97) / 96) * 0.90;
         var rawHue = (pm.w && typeof pm.w.hue === 'number') ? pm.w.hue : ((pSeed * 47) % 360);
-        u.uHueShift.value = isStar ? 0.0 : ((((rawHue % 360) / 360) - 0.5) * 1.04);
+        u.uHueShift.value = isStar ? 0.0 : ((((rawHue % 360) / 360) - 0.5) * 0.52);
+        var hasRings = !isStar && !!((pm.w && pm.w.hasRings) || pm.kind === 8);
+        u.uHasRing.value = hasRings ? 1.0 : 0.0;
         u.uColDeep.value.set(wp.deep[0], wp.deep[1], wp.deep[2]);
         u.uColShallow.value.set(wp.shallow[0], wp.shallow[1], wp.shallow[2]);
         u.uColLow.value.set(wp.low[0], wp.low[1], wp.low[2]);
@@ -2466,6 +2808,13 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           slot.rU.uRingColA.value.set(wp.ringA[0], wp.ringA[1], wp.ringA[2]);
           slot.rU.uRingColB.value.set(wp.ringB[0], wp.ringB[1], wp.ringB[2]);
           slot.rU.uFade.value = cd.fade;
+          if (hasDoubleRing && slot.rU2) {
+            slot.rU2.uPlanetCenter.value.set(pm.x, pm.y, -pm.z);
+            slot.rU2.uPlanetRadius.value = rad;
+            slot.rU2.uRingColA.value.set(wp.ringB[0], wp.ringB[1], wp.ringB[2]);
+            slot.rU2.uRingColB.value.set(wp.ringA[0], wp.ringA[1], wp.ringA[2]);
+            slot.rU2.uFade.value = cd.fade * 0.72;
+          }
         }
 
         var mId = (pm.w && pm.w.manif) ? pm.w.manif.id : '';
@@ -2648,7 +2997,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             tp.visible = true;
             var tu = tp.material.uniforms;
             if (customTrailHex) tu.uColor.value.set(customTrailHex);
-            tu.uWarp.value = trailWarp;
+            tu.uWarp.value = Math.min(4.0, trailWarp * 0.35);
+            tu.uScale.value = 390.0 * effDpr * focalScale;
             var tArr = tp.geometry.attributes.position.array;
             var aArr = tp.geometry.attributes.aAge.array;
             var tBuf = th.buf;
@@ -2732,11 +3082,16 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           r.setRenderTarget(this.rtBloomA);
           r.render(this.postScene, this.postCam);
 
-          // Final ACES Filmic Composite to Screen
+          // Final ACES Filmic Composite to Screen (with Warp/Slingshot Radial Dispersion & Dynamic Vignette)
           this.postQuad.material = this.matComposite;
           this.matComposite.uniforms.tScene.value = this.rtScene.texture;
           this.matComposite.uniforms.tBloom.value = this.rtBloomA.texture;
-          this.matComposite.uniforms.uBloomStrength.value = 0.78 + Math.min(0.45, (env.warp + env.sling) * 0.08);
+          this.matComposite.uniforms.uBloomStrength.value = (isMobFrame ? 0.64 : 0.78) + this._warpFx * 0.52 + this._slingFx * 0.28;
+          this.matComposite.uniforms.uWarpFx.value = this._warpFx;
+          this.matComposite.uniforms.uSlingFx.value = this._slingFx;
+          this.matComposite.uniforms.uAspect.value = W / Math.max(1, H);
+          this.matComposite.uniforms.uTime.value = t;
+          if (this._bhScreen) this.matComposite.uniforms.uBhScreen.value.copy(this._bhScreen);
           this.matComposite.uniforms.uFlashAmt.value = flashAmt;
           r.setRenderTarget(null);
           r.render(this.postScene, this.postCam);
@@ -2845,7 +3200,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         var pU = {
           uTime: { value: 0 }, uSeed: { value: 1.0 }, uStyle: { value: 0 }, uManif: { value: 4.0 },
           uSeaLevel: { value: 0.5 }, uCloudCov: { value: 0.55 }, uFade: { value: 1.0 },
-          uGeoScale: { value: 1.0 }, uHueShift: { value: 0.0 },
+          uGeoScale: { value: 1.0 }, uHueShift: { value: 0.0 }, uHasRing: { value: 0.0 },
           uSunDir: { value: this.sunDir },
           uColDeep: { value: new THREE.Vector3() }, uColShallow: { value: new THREE.Vector3() },
           uColLow: { value: new THREE.Vector3() }, uColHigh: { value: new THREE.Vector3() },
@@ -2873,18 +3228,19 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
         var rU = {
           uPlanetCenter: { value: new THREE.Vector3(0, 0, 0) }, uPlanetRadius: { value: 1.0 },
+          uRingBounds: { value: new THREE.Vector2(1.24, 1.80) },
           uSunDir: { value: this.sunDir },
           uRingColA: { value: new THREE.Vector3(0.88, 0.80, 0.66) },
           uRingColB: { value: new THREE.Vector3(0.46, 0.54, 0.64) },
           uFade: { value: 1.0 }
         };
         var ring = new THREE.Mesh(
-          new THREE.RingGeometry(1.26, 2.15, _isMobOrb ? 72 : 112, _isMobOrb ? 2 : 3),
+          new THREE.RingGeometry(1.24, 1.80, _isMobOrb ? 72 : 112, _isMobOrb ? 2 : 3),
           new THREE.ShaderMaterial({ vertexShader: RING_VERT, fragmentShader: RING_FRAG, side: THREE.DoubleSide, transparent: true, depthWrite: false, depthTest: true, uniforms: rU })
         );
         ring.renderOrder = 2;
-        ring.rotation.x = Math.PI * 0.5 - 0.36;
-        ring.rotation.y = 0.20;
+        ring.rotation.x = Math.PI * 0.5 - 0.38;
+        ring.rotation.y = 0.22;
         grp.add(ring);
 
         var wonder = new THREE.Mesh(
@@ -2941,7 +3297,6 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       this.pU.uSeaLevel.value = wp.sea;
       this.pU.uCloudCov.value = wp.cloud;
       this.pU.uGeoScale.value = 0.72 + ((hue % 89) / 88) * 0.76;
-      this.pU.uHueShift.value = (((hue % 360) / 360) - 0.5) * 0.72;
       this.pU.uColDeep.value.set(wp.deep[0], wp.deep[1], wp.deep[2]);
       this.pU.uColShallow.value.set(wp.shallow[0], wp.shallow[1], wp.shallow[2]);
       this.pU.uColLow.value.set(wp.low[0], wp.low[1], wp.low[2]);
@@ -2950,12 +3305,13 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       this.pU.uColNight.value.set(wp.night[0], wp.night[1], wp.night[2]);
       this.pU.uColCloud.value.set(wp.cloudCol[0], wp.cloudCol[1], wp.cloudCol[2]);
       this.aU.uColAtmo.value.set(wp.atmo[0], wp.atmo[1], wp.atmo[2]);
-
       var hasRing = (tier === 'epic' || tier === 'legend' || tier === 'myth' || (hue % 3 === 0));
+      this.pU.uHueShift.value = (((hue % 360) / 360) - 0.5) * 0.48;
+      this.pU.uHasRing.value = hasRing ? 1.0 : 0.0;
       this.ring.visible = hasRing;
       this.rU.uRingColA.value.set(wp.ringA[0], wp.ringA[1], wp.ringA[2]);
       this.rU.uRingColB.value.set(wp.ringB[0], wp.ringB[1], wp.ringB[2]);
-      this.cam.position.set(0, 0.16, hasRing ? 4.85 : 3.65);
+      this.cam.position.set(0, 0.22, hasRing ? 5.65 : 4.08);
       this.cam.lookAt(0, 0, 0);
 
       var bStage = window.SFBuildup ? window.SFBuildup.stage(item) : 0;
@@ -2963,7 +3319,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       this.wonder.rotation.z = t * 0.35;
 
       this.moon.visible = (tier !== 'common');
-      this.moon.position.set(Math.cos(t * 0.65) * 1.68, Math.sin(t * 0.45) * 0.28, Math.sin(t * 0.65) * 1.68);
+      this.moon.position.set(Math.cos(t * 0.65) * 1.42, Math.sin(t * 0.45) * 0.24, Math.sin(t * 0.65) * 1.42);
 
       this.body.rotation.y = p.rotY || 0;
       this.body.rotation.x = (p.rotX || 0) * 0.45;

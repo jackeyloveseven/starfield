@@ -1,11 +1,13 @@
 /* ============================================================================
- * BUILD 218 (v2.1.8.0):
+ * BUILD 223 (v2.2.3.0 — Round 1 Mobile Flagship HUD & Holographic Card Master):
  * 1. Full-Screen Native GPU Stage Layering (#sf-gpu-stage under #landscape)
- * 2. Legacy Android WebView Modal Compatibility (body.sf-modal-open & body.modal-open,
- *    zero :has() dependency)
- * 3. True 3D-Tilting Holographic Collector Card (#sf-hatch) — Layered depth,
- *    short-screen landscape fit (915x412), and mobile GPU compositing optimization
- * 4. Unified Minimalist Android/Mobile Flight HUD (>=44px touch targets, CI Safe)
+ * 2. Legacy Android WebView State Isolation (body.sf-modal-open, body.modal-open,
+ *    boot purification, body.sf-surface-active — ZERO :has() dependency)
+ * 3. True 3D-Tilting Holographic Collector Card (#sf-hatch) — Feathered orbital
+ *    aura, spring reveal, >=44px action buttons, 2-column landscape slab (915x412)
+ * 4. Unified Zero-Occlusion Mobile Flight HUD — Slim top comms strip, safe
+ *    slingshot banner, >=48px primary thumb dock, >=48px tray tiles, >=44px
+ *    tactical/contract/boot/list targets, low-cost GPU compositing
  * ============================================================================ */
 
 #sf-gpu-stage {
@@ -23,15 +25,26 @@
   background: transparent !important;
 }
 
-/* --- LEGACY ANDROID WEBVIEW MODAL COMPATIBILITY (NO :has() DEPENDENCY) --- */
+/* --- LEGACY ANDROID WEBVIEW MODAL & STATE ISOLATION (ZERO :has()) --- */
+body.sf-modal-open #camera-hud,
+body.modal-open #camera-hud,
+body.sf-modal-open #journey,
+body.modal-open #journey,
+body.sf-modal-open #sf-pilot-telemetry-bar,
+body.modal-open #sf-pilot-telemetry-bar,
 body.sf-modal-open #sf-contract-hud,
 body.modal-open #sf-contract-hud,
+body.sf-modal-open #sf-tactical-capsule,
+body.modal-open #sf-tactical-capsule,
 body.sf-modal-open #comms-hud,
 body.modal-open #comms-hud,
 body.sf-modal-open #sf-perf-hud,
 body.modal-open #sf-perf-hud,
 body.sf-modal-open #slingshot-toast,
 body.modal-open #slingshot-toast,
+body.sf-modal-open #sf-mob-onboard-pill,
+body.modal-open #sf-mob-onboard-pill,
+body.sf-tray-open #sf-mob-onboard-pill,
 body.sf-modal-open #sf-deep-choice,
 body.modal-open #sf-deep-choice,
 body.sf-modal-open .sf-touch-cluster,
@@ -42,8 +55,92 @@ body.modal-open #sf-touch-more-tray {
   pointer-events: none !important;
 }
 
+/* Hide bottom-left journey label cleanly while expandable tray is open (zero slow-fade ghosting) */
+body.sf-tray-open #journey {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 0.1s ease, visibility 0.1s ease !important;
+}
+
+/* Fast modal exit convergence (<220ms) while preserving smooth open fade-in */
+#photo-ui:not(.active),
+#codex-modal:not(.open),
+#sf-upgrades-modal:not(.open),
+#settings-drawer:not(.open) {
+  transition-duration: 0.14s !important;
+}
+
+/* Boot Screen Purification: keep pre-flight departure screen clean (zero :has()) */
+body:not(.flying) #sf-contract-hud,
+body:not(.flying) #sf-tactical-capsule,
+body:not(.flying) #slingshot-toast,
+#world:not(.flying) ~ #sf-contract-hud,
+#world:not(.flying) #sf-contract-hud,
+#world:not(.flying) ~ #sf-tactical-capsule,
+#world:not(.flying) #sf-tactical-capsule,
+#world:not(.flying) ~ #slingshot-toast,
+#world:not(.flying) #slingshot-toast {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* Planetary Surface Exploration Isolation: zero space HUD bleed-through */
+body.sf-surface-active #camera-hud,
+body.sf-surface-active #journey,
+body.sf-surface-active #masthead,
+body.sf-surface-active #controls,
+body.sf-surface-active #hint,
+body.sf-surface-active #sf-contract-hud,
+body.sf-surface-active #sf-tactical-capsule,
+body.sf-surface-active #sf-pilot-telemetry-bar,
+body.sf-surface-active #comms-hud,
+body.sf-surface-active #slingshot-toast,
+body.sf-surface-active #toast,
+body.sf-surface-active #sf-perf-hud,
+body.sf-surface-active #sf-deep-choice,
+body.sf-surface-active #sf-debrief,
+body.sf-surface-active #sf-descent-btn,
+body.sf-surface-active #sf-docking-prompt,
+body.sf-surface-active #sf-sonar-capsule,
+body.sf-surface-active #sf-mob-onboard-pill,
+body.sf-surface-active #starfield-touch-overlay,
+body.sf-surface-active .sf-touch-cluster,
+body.sf-surface-active #sf-touch-more-tray {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 #sf-contract-hud {
   contain: layout style;
+}
+
+/* --- MICRO-INTERACTION KEYFRAMES (GPU COMPOSITOR ONLY) --- */
+@keyframes sfCardEnter {
+  0% {
+    opacity: 0;
+    transform: perspective(1100px) translateY(16px) scale(0.94);
+  }
+  70% {
+    opacity: 1;
+    transform: perspective(1100px) translateY(-2px) scale(1.012);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1);
+  }
+}
+
+@keyframes sfTrayInClean {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* --- CEREMONIAL HOLOGRAPHIC COLLECTOR CARD --- */
@@ -54,9 +151,9 @@ body.modal-open #sf-touch-more-tray {
   justify-content: center !important;
   gap: 12px !important;
   padding: max(env(safe-area-inset-top, 0px), 14px) 16px max(env(safe-area-inset-bottom, 0px), 14px) !important;
-  background: radial-gradient(ellipse at 50% 40%, rgba(14, 24, 44, 0.90) 0%, rgba(4, 7, 13, 0.975) 100%) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
+  background: radial-gradient(ellipse at 50% 40%, rgba(14, 24, 44, 0.92) 0%, rgba(4, 7, 13, 0.98) 100%) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
   border: 0 !important;
   border-radius: 0 !important;
   perspective: 1200px !important;
@@ -72,9 +169,9 @@ body #sf-hatch .sf-hatch-card {
   top: auto !important;
   right: auto !important;
   bottom: auto !important;
-  width: min(368px, 92vw) !important;
+  width: min(376px, 92vw) !important;
   height: auto !important;
-  max-height: min(660px, calc(100dvh - 68px)) !important;
+  max-height: min(680px, calc(100dvh - 76px)) !important;
   aspect-ratio: auto !important;
   margin: 0 auto !important;
   padding: 16px 16px 14px !important;
@@ -98,6 +195,7 @@ body #sf-hatch .sf-hatch-card {
 }
 body #sf-hatch.on .sf-hatch-card {
   will-change: transform;
+  animation: sfCardEnter 0.44s cubic-bezier(0.22, 1.18, 0.36, 1) backwards;
 }
 
 body #sf-hatch .sf-hatch-card .sf-card-holo {
@@ -115,7 +213,7 @@ body #sf-hatch .sf-hatch-card .sf-card-holo {
     transparent 82%
   ) !important;
   mix-blend-mode: screen !important;
-  opacity: 0.58 !important;
+  opacity: 0.54 !important;
   pointer-events: none !important;
   z-index: 4 !important;
 }
@@ -157,7 +255,7 @@ body #sf-hatch .sf-hatch-card > .sf-card-coords {
   transform: none !important;
   font-size: 9.5px !important;
   letter-spacing: 0.22em !important;
-  color: rgba(226, 234, 244, 0.46) !important;
+  color: rgba(226, 234, 244, 0.48) !important;
   text-align: center !important;
   margin: 0 !important;
   flex-shrink: 0 !important;
@@ -169,10 +267,10 @@ body #sf-hatch .sf-hatch-card > .sf-card-orb-stage {
   position: relative !important;
   inset: auto !important;
   transform: none !important;
-  width: min(204px, 48vw, 27dvh) !important;
-  height: min(204px, 48vw, 27dvh) !important;
-  min-height: 124px !important;
-  max-height: 216px !important;
+  width: min(210px, 50vw, 27dvh) !important;
+  height: min(210px, 50vw, 27dvh) !important;
+  min-height: 128px !important;
+  max-height: 220px !important;
   margin: 4px auto !important;
   padding: 0 !important;
   flex: 0 1 auto !important;
@@ -182,11 +280,36 @@ body #sf-hatch .sf-hatch-card > .sf-card-orb-stage {
   z-index: 8 !important;
   transition: opacity 0.26s ease !important;
 }
+body #sf-hatch .sf-hatch-card > .sf-card-orb-stage::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: -12% !important;
+  border-radius: 50% !important;
+  background: radial-gradient(
+    circle,
+    var(--tier-glow, rgba(244, 208, 111, 0.24)) 0%,
+    rgba(120, 170, 230, 0.08) 46%,
+    transparent 74%
+  ) !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
 body #sf-hatch .sf-hatch-orb {
+  position: relative !important;
+  z-index: 1 !important;
   width: 100% !important;
   height: 100% !important;
   border-radius: 50% !important;
-  box-shadow: 0 0 32px var(--tier-glow, rgba(244, 208, 111, 0.26)), inset 0 0 16px rgba(0, 0, 0, 0.72) !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: 0 0 28px var(--tier-glow, rgba(244, 208, 111, 0.18)) !important;
+  -webkit-mask-image: radial-gradient(circle, #000 66%, rgba(0, 0, 0, 0.80) 82%, transparent 100%) !important;
+  mask-image: radial-gradient(circle, #000 66%, rgba(0, 0, 0, 0.80) 82%, transparent 100%) !important;
+}
+body #sf-hatch .sf-hatch-orb .sf-planet-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
 }
 
 body #sf-hatch .sf-hatch-card > .sf-card-info {
@@ -213,24 +336,27 @@ body #sf-hatch .sf-hatch-name {
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.62) !important;
 }
 body #sf-hatch .sf-hatch-meta {
-  font-size: 10px !important;
+  font-size: 10.5px !important;
   letter-spacing: 0.14em !important;
   color: var(--tier, #f4d06f) !important;
 }
 body #sf-hatch .sf-card-specs {
-  font-size: 9.5px !important;
-  letter-spacing: 0.16em !important;
-  color: rgba(226, 234, 244, 0.60) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.08em !important;
+  line-height: 1.45 !important;
+  color: rgba(226, 234, 244, 0.68) !important;
   margin-top: 2px !important;
   max-width: 100% !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  word-break: keep-all !important;
+  font-variant-numeric: tabular-nums !important;
 }
 body #sf-hatch .sf-card-evolution {
   font-size: 11px !important;
   line-height: 1.45 !important;
-  color: rgba(143, 216, 192, 0.90) !important;
+  color: rgba(143, 216, 192, 0.92) !important;
   margin-top: 2px !important;
   max-width: 100% !important;
 }
@@ -239,7 +365,7 @@ body #sf-hatch .sf-card-guide {
   display: none !important;
 }
 
-/* Clean 2-row tactile action grid strictly inside the card — zero off-screen clipping */
+/* Clean 2-row tactile action grid strictly inside the card — >=44px targets */
 body #sf-hatch .sf-hatch-card > .sf-card-actions {
   position: relative !important;
   left: auto !important;
@@ -266,53 +392,54 @@ body #sf-hatch .sf-card-act-btn + .sf-card-act-btn::before {
   display: none !important;
 }
 body #sf-hatch .sf-card-actions .sf-card-act-btn {
-  height: 38px !important;
-  min-height: 38px !important;
-  padding: 0 6px !important;
-  border-radius: 8px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+  padding: 0 8px !important;
+  border-radius: 10px !important;
   border: 1px solid rgba(234, 240, 246, 0.16) !important;
-  background: rgba(234, 240, 246, 0.055) !important;
-  color: rgba(240, 245, 250, 0.92) !important;
+  background: rgba(234, 240, 246, 0.06) !important;
+  color: rgba(240, 245, 250, 0.94) !important;
   font-size: 11px !important;
-  letter-spacing: 0.08em !important;
+  letter-spacing: 0.06em !important;
   font-weight: 500 !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   touch-action: manipulation !important;
   -webkit-tap-highlight-color: transparent !important;
-  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease !important;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s cubic-bezier(0.22, 1.18, 0.36, 1) !important;
 }
 body #sf-hatch .sf-card-actions .sf-card-act-btn:active {
-  transform: scale(0.97) !important;
-  background: rgba(234, 240, 246, 0.14) !important;
+  transform: scale(0.96) !important;
+  background: rgba(234, 240, 246, 0.16) !important;
 }
 body #sf-hatch .sf-card-actions .sf-card-act-btn.primary {
   border-color: var(--tier-border, rgba(244, 208, 111, 0.55)) !important;
-  background: rgba(244, 208, 111, 0.12) !important;
+  background: rgba(244, 208, 111, 0.13) !important;
   color: var(--tier, #f4d06f) !important;
 }
 body #sf-hatch .sf-card-actions #sf-btn-visit {
   grid-column: span 1 !important;
-  border-color: rgba(143, 216, 192, 0.38) !important;
+  border-color: rgba(143, 216, 192, 0.40) !important;
   color: #8fd8c0 !important;
 }
 body #sf-hatch .sf-card-actions #sf-btn-next-core {
   grid-column: span 2 !important;
-  border-color: rgba(244, 208, 111, 0.48) !important;
-  background: linear-gradient(135deg, rgba(244, 208, 111, 0.20), rgba(244, 208, 111, 0.07)) !important;
+  border-color: rgba(244, 208, 111, 0.52) !important;
+  background: linear-gradient(135deg, rgba(244, 208, 111, 0.22), rgba(244, 208, 111, 0.08)) !important;
   color: #fce79a !important;
   font-weight: 600 !important;
 }
 
-/* Back-of-card Astronomical Archive neatly bounded inside the card above action grid */
+/* Back-of-card Astronomical Archive neatly bounded above >=44px 2-row action grid */
 body #sf-hatch .sf-hatch-card .sf-hatch-back {
   display: flex !important;
   position: absolute !important;
-  top: 44px !important;
+  top: 16px !important;
   left: 12px !important;
   right: 12px !important;
-  bottom: 100px !important;
+  bottom: 122px !important;
   width: auto !important;
   height: auto !important;
   padding: 12px 12px 14px !important;
@@ -350,22 +477,28 @@ body #sf-hatch .sf-hatch-close {
   top: auto !important;
   bottom: auto !important;
   transform: none !important;
-  min-height: 36px !important;
-  padding: 8px 24px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+  padding: 0 28px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   border-radius: 999px !important;
-  border: 1px solid rgba(234, 240, 246, 0.22) !important;
-  background: rgba(10, 16, 26, 0.86) !important;
-  color: rgba(234, 240, 246, 0.86) !important;
+  border: 1px solid rgba(234, 240, 246, 0.24) !important;
+  background: rgba(10, 16, 26, 0.88) !important;
+  color: rgba(234, 240, 246, 0.90) !important;
   font-size: 11px !important;
   letter-spacing: 0.20em !important;
   flex-shrink: 0 !important;
   z-index: 35 !important;
   touch-action: manipulation !important;
   -webkit-tap-highlight-color: transparent !important;
-  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease !important;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.12s ease !important;
 }
 body #sf-hatch .sf-hatch-close:active {
-  background: rgba(234, 240, 246, 0.14) !important;
+  transform: scale(0.96) !important;
+  background: rgba(234, 240, 246, 0.16) !important;
   color: #ffffff !important;
 }
 
@@ -380,15 +513,107 @@ body #sf-hatch .sf-hatch-close:active {
   }
 }
 
-/* Planetarium Collection List (#sf-hatch-list) relative badge anchor & overflow safety */
+/* --- PLANETARIUM COLLECTION LIST (#sf-hatch-list): OPAQUE BACKDROP + >=44px --- */
+body #sf-hatch-list {
+  background: rgba(5, 9, 16, 0.985) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  z-index: 900 !important;
+  padding: max(env(safe-area-inset-top, 0px), 16px) max(env(safe-area-inset-right, 0px), 18px) max(env(safe-area-inset-bottom, 0px), 20px) max(env(safe-area-inset-left, 0px), 18px) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  contain: layout style;
+}
+body #sf-hatch-list .sf-hl-head {
+  align-items: center !important;
+  padding-bottom: 26px !important;
+  margin-bottom: 12px !important;
+}
+body #sf-hatch-list .sf-hl-close {
+  min-height: 44px !important;
+  height: 44px !important;
+  min-width: 76px !important;
+  box-sizing: border-box !important;
+  padding: 0 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid rgba(234, 240, 246, 0.22) !important;
+  border-radius: 999px !important;
+  background: rgba(234, 240, 246, 0.06) !important;
+  color: rgba(234, 240, 246, 0.92) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.14em !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease !important;
+}
+body #sf-hatch-list .sf-hl-close:active {
+  transform: scale(0.96) !important;
+  background: rgba(234, 240, 246, 0.14) !important;
+}
+body #sf-hatch-list .sf-hl-core-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+body #sf-hatch-list #sf-hl-btn-open-core,
+body #sf-hatch-list .sf-hl-btn-open {
+  min-height: 44px !important;
+  height: 44px !important;
+  box-sizing: border-box !important;
+  padding: 0 18px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid rgba(244, 208, 111, 0.56) !important;
+  border-radius: 10px !important;
+  background: linear-gradient(135deg, rgba(244, 208, 111, 0.22), rgba(244, 208, 111, 0.08)) !important;
+  color: #fce79a !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.14em !important;
+  font-weight: 600 !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease !important;
+}
+body #sf-hatch-list #sf-hl-btn-add-core,
+body #sf-hatch-list .sf-hl-btn-gift {
+  min-height: 44px !important;
+  height: 44px !important;
+  box-sizing: border-box !important;
+  padding: 0 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid rgba(234, 240, 246, 0.20) !important;
+  border-radius: 10px !important;
+  background: rgba(234, 240, 246, 0.055) !important;
+  color: rgba(234, 240, 246, 0.86) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.10em !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease !important;
+}
+body #sf-hatch-list #sf-hl-btn-open-core:active,
+body #sf-hatch-list #sf-hl-btn-add-core:active {
+  transform: scale(0.96) !important;
+}
 body #sf-hatch-list .sf-hl-item {
   position: relative !important;
-  padding: 10px 90px 10px 12px !important;
+  padding: 12px 92px 12px 12px !important;
   border-radius: 10px !important;
   background: rgba(234, 240, 246, 0.045) !important;
   border: 1px solid rgba(234, 240, 246, 0.12) !important;
   contain: layout style;
-  transition: border-color 0.16s ease, background 0.16s ease !important;
+  touch-action: manipulation !important;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease !important;
+}
+body #sf-hatch-list .sf-hl-item:active {
+  transform: scale(0.985) !important;
+  background: rgba(234, 240, 246, 0.09) !important;
 }
 body #sf-hatch-list .sf-hl-tier-badge {
   right: 12px !important;
@@ -406,7 +631,7 @@ body #sf-hatch-list .sf-hl-tier-badge {
 #sf-deep-choice {
   position: fixed;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 132px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 136px);
   transform: translateX(-50%) translateY(14px);
   z-index: 870;
   display: none;
@@ -440,8 +665,8 @@ body #sf-hatch-list .sf-hl-tier-badge {
   background: rgba(7, 11, 18, 0.90);
   border: 1px solid rgba(230, 237, 242, 0.22);
   border-radius: 14px;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 16px 44px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.10);
   opacity: 0;
   pointer-events: none;
@@ -486,26 +711,29 @@ body #sf-hatch-list .sf-hl-tier-badge {
 #sf-debrief .sf-db-close {
   align-self: flex-end;
   margin-top: 4px;
-  min-width: 44px;
-  min-height: 36px;
-  padding: 7px 14px;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 8px 16px;
   text-align: center;
-  font: 9px ui-monospace, "SFMono-Regular", Consolas, monospace;
-  letter-spacing: 0.26em;
-  color: rgba(230, 237, 242, 0.68);
-  background: rgba(230, 237, 242, 0.04);
+  font: 10px ui-monospace, "SFMono-Regular", Consolas, monospace;
+  letter-spacing: 0.24em;
+  color: rgba(230, 237, 242, 0.78);
+  background: rgba(230, 237, 242, 0.05);
   border: 1px solid rgba(230, 237, 242, 0.22);
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
 }
 #sf-debrief .sf-db-close:hover,
 #sf-debrief .sf-db-close:active {
   color: #ffffff;
   border-color: rgba(230, 237, 242, 0.50);
-  background: rgba(230, 237, 242, 0.10);
+  background: rgba(230, 237, 242, 0.12);
+}
+#sf-debrief .sf-db-close:active {
+  transform: scale(0.96);
 }
 .sf-dc-head {
   font: 9px ui-monospace, "SFMono-Regular", Consolas, monospace;
@@ -545,7 +773,7 @@ body #sf-hatch-list .sf-hl-tier-badge {
 }
 .sf-dc-btn:active {
   background: rgba(230, 237, 242, 0.14);
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 .sf-dc-btn b {
   font: 11px/1.15 "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", monospace;
@@ -584,13 +812,15 @@ body #sf-hatch-list .sf-hl-tier-badge {
   will-change: transform;
 }
 
-/* --- UNIFIED MINIMALIST MOBILE IN-FLIGHT HUD & GPU COMPOSITING BUDGET --- */
+/* ============================================================================
+   UNIFIED MINIMALIST MOBILE IN-FLIGHT HUD & GPU COMPOSITING BUDGET
+   ========================================================================== */
 @media (max-width: 900px), (pointer: coarse) {
   /* Eliminate expensive full-screen backdrop-filter over WebGL on Android WebView */
   #sf-hatch {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    background: radial-gradient(ellipse at 50% 40%, rgba(12, 20, 38, 0.95) 0%, rgba(3, 6, 12, 0.985) 100%) !important;
+    background: radial-gradient(ellipse at 50% 40%, rgba(12, 20, 38, 0.96) 0%, rgba(3, 6, 12, 0.985) 100%) !important;
   }
   body #sf-hatch .sf-hatch-card {
     box-shadow:
@@ -599,15 +829,67 @@ body #sf-hatch-list .sf-hl-tier-badge {
       inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
   }
   body #sf-hatch .sf-hatch-card .sf-card-holo {
-    opacity: 0.48 !important;
+    opacity: 0.44 !important;
   }
   body #sf-hatch .sf-hatch-orb {
-    box-shadow: 0 0 20px var(--tier-glow, rgba(244, 208, 111, 0.22)), inset 0 0 14px rgba(0, 0, 0, 0.72) !important;
-  }
-  body #sf-hatch .sf-hatch-close {
-    min-height: 44px !important;
+    box-shadow: 0 0 20px var(--tier-glow, rgba(244, 208, 111, 0.20)) !important;
   }
 
+  /* Boot screen safe-area & >=44px tactile departure selectors + premium #begin */
+  body #masthead {
+    top: max(env(safe-area-inset-top, 0px), 12px) !important;
+    left: max(env(safe-area-inset-left, 0px), 14px) !important;
+    right: max(env(safe-area-inset-right, 0px), 14px) !important;
+  }
+  body #intro .destinations {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    margin-bottom: 14px !important;
+  }
+  body #intro .destination {
+    min-height: 44px !important;
+    height: 44px !important;
+    box-sizing: border-box !important;
+    padding: 0 11px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 11.5px !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(234, 240, 246, 0.14) !important;
+    background: rgba(10, 16, 26, 0.42) !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
+    transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease !important;
+  }
+  body #intro .destination[aria-checked="true"],
+  body #intro .destination.active {
+    border: 1px solid rgba(244, 208, 111, 0.58) !important;
+    background: rgba(244, 208, 111, 0.13) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 14px rgba(244, 208, 111, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  }
+  body #intro .destination:active {
+    transform: scale(0.95) !important;
+    background: rgba(244, 208, 111, 0.16) !important;
+  }
+  body #intro #begin {
+    min-height: 48px !important;
+    box-sizing: border-box !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
+    transition: transform 0.16s cubic-bezier(0.22, 1.18, 0.36, 1), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease !important;
+  }
+  body #intro #begin:active {
+    transform: scale(0.965) !important;
+    background: rgba(244, 208, 111, 0.14) !important;
+    border-color: rgba(244, 208, 111, 0.72) !important;
+    box-shadow: 0 0 22px rgba(244, 208, 111, 0.24) !important;
+  }
+
+  /* Pure flight HUD declutter */
   .flying #edition,
   .flying #poem,
   .flying #route,
@@ -617,83 +899,334 @@ body #sf-hatch-list .sf-hl-tier-badge {
     display: none !important;
   }
   .flying #camera-hud {
-    top: max(env(safe-area-inset-top, 0px), 12px) !important;
-    left: 14px !important;
+    top: max(env(safe-area-inset-top, 0px), 10px) !important;
+    left: max(env(safe-area-inset-left, 0px), 14px) !important;
     gap: 2px !important;
     contain: layout style;
   }
   .flying #camera-name {
     font-size: 14px !important;
     letter-spacing: 0.12em !important;
-    opacity: 0.88 !important;
+    opacity: 0.90 !important;
   }
   .flying #flight-stats {
     font-size: 9px !important;
-    opacity: 0.46 !important;
+    opacity: 0.52 !important;
     margin-top: 0 !important;
   }
   .flying #journey {
-    left: 14px !important;
-    bottom: max(env(safe-area-inset-bottom, 0px), 14px) !important;
+    left: max(env(safe-area-inset-left, 0px), 14px) !important;
+    bottom: max(env(safe-area-inset-bottom, 0px), 12px) !important;
     width: auto !important;
-    max-width: 50vw !important;
+    max-width: 38vw !important;
     contain: layout style;
   }
   .flying #region-name {
     font-size: 11px !important;
     letter-spacing: 0.12em !important;
-    opacity: 0.76 !important;
-  }
-  /* Subtle contract HUD during pure flight */
-  #sf-contract-hud:not(:hover) {
-    opacity: 0.74 !important;
-    transform: scale(0.92);
-    transform-origin: top right;
+    opacity: 0.78 !important;
   }
 
-  /* Touch cluster: >=44px touch targets + lighter blur radius for smooth WebView FPS */
-  .sf-touch-cluster {
-    contain: layout style;
+  /* Top-left pilot status pills: sleek visual footprint + comfortable touch padding */
+  body #sf-pilot-telemetry-bar {
+    max-width: min(238px, 58vw) !important;
+    margin-top: 3px !important;
+    padding-top: 3px !important;
+    gap: 4px !important;
   }
-  .sf-touch-cluster .sf-touch-primary-row {
-    background: rgba(8, 13, 22, 0.84) !important;
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
-    border: 1px solid rgba(234, 240, 246, 0.16) !important;
+  body #sf-pilot-telemetry-bar .sf-pilot-pills-row {
+    gap: 5px !important;
+    flex-wrap: nowrap !important;
+  }
+  body #sf-pilot-telemetry-bar .sf-app-status-pill {
+    min-height: 36px !important;
+    box-sizing: border-box !important;
+    padding: 7px 9px !important;
+    display: inline-flex !important;
+    align-items: center !important;
     border-radius: 999px !important;
-    padding: 4px 6px !important;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    background: rgba(8, 13, 22, 0.58) !important;
+    border: 1px solid rgba(230, 237, 242, 0.16) !important;
+    font-size: 9.5px !important;
+    line-height: 1.2 !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease !important;
   }
-  .sf-touch-cluster .sf-touch-primary-row .sf-touch-btn {
-    width: 44px !important;
-    height: 44px !important;
-    min-width: 44px !important;
+  body #sf-pilot-telemetry-bar .sf-app-status-pill:active {
+    transform: scale(0.95) !important;
+    background: rgba(244, 208, 111, 0.16) !important;
+    border-color: rgba(244, 208, 111, 0.55) !important;
+  }
+
+  /* Top-right Voyage Contract HUD: zero scale shrink + >=44px action buttons (never override display!) */
+  body #sf-contract-hud {
+    top: calc(max(env(safe-area-inset-top, 0px), 10px) + 2px) !important;
+    right: calc(max(env(safe-area-inset-right, 0px), 12px)) !important;
+    left: auto !important;
+    max-width: min(196px, 44vw) !important;
+  }
+  body #sf-contract-hud:not(:hover) {
+    opacity: 0.88 !important;
+    transform: none !important;
+  }
+  body #sf-contract-hud .sc-actions {
+    gap: 6px !important;
+    margin-top: 4px !important;
+    padding-top: 4px !important;
+  }
+  body #sf-contract-hud .sc-act-btn {
     min-height: 44px !important;
+    box-sizing: border-box !important;
+    padding: 12px 10px !important;
+    line-height: 18px !important;
+    font-size: 10px !important;
+    letter-spacing: 0.06em !important;
+    border-radius: 12px !important;
+    background: rgba(10, 16, 28, 0.50) !important;
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+    border: 1px solid rgba(234, 240, 246, 0.18) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease !important;
   }
-  #sf-touch-more-tray {
+  body #sf-contract-hud .sc-act-btn.primary {
+    border-color: rgba(244, 208, 111, 0.44) !important;
+    background: rgba(244, 208, 111, 0.10) !important;
+    color: #fce79a !important;
+  }
+  body #sf-contract-hud .sc-act-btn:active {
+    transform: scale(0.95) !important;
+  }
+
+  /* Zero-Occlusion Slim Comms Strip (portrait: top safe band below telemetry, never blocks 3D center) */
+  body #comms-hud {
+    position: fixed !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    top: calc(max(env(safe-area-inset-top, 0px), 10px) + 162px) !important;
+    width: min(88vw, 356px) !important;
+    max-width: min(88vw, 356px) !important;
+    padding: 6px 12px !important;
+    box-sizing: border-box !important;
+    border-radius: 10px !important;
+    background: linear-gradient(90deg, rgba(8, 14, 24, 0.78) 0%, rgba(8, 14, 24, 0.56) 100%) !important;
+    border: 1px solid rgba(143, 216, 192, 0.18) !important;
+    border-left: 2px solid rgba(143, 216, 192, 0.68) !important;
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36) !important;
+    transform: translateX(-50%) translateY(-8px) !important;
+    z-index: 830 !important;
     contain: layout style;
-    background: rgba(8, 13, 22, 0.90) !important;
+  }
+  body #comms-hud.active {
+    transform: translateX(-50%) translateY(0) !important;
+  }
+  body #comms-hud .comms-header {
+    margin-bottom: 2px !important;
+    padding-bottom: 0 !important;
+    border-bottom: none !important;
+    gap: 6px !important;
+  }
+  body #comms-hud .comms-title {
+    font-size: 8.5px !important;
+    letter-spacing: 0.20em !important;
+    color: rgba(143, 216, 192, 0.78) !important;
+  }
+  body #comms-hud .comms-body {
+    font-size: 11px !important;
+    line-height: 1.38 !important;
+    letter-spacing: 0.04em !important;
+    color: rgba(236, 242, 248, 0.92) !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+
+  /* Slingshot Banner: centered cleanly below top HUD & comms — zero collision with INTEGRITY */
+  body #slingshot-toast {
+    position: fixed !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    top: calc(max(env(safe-area-inset-top, 0px), 10px) + 218px) !important;
+    transform: translateX(-50%) scale(0.94) !important;
+    padding: 6px 14px !important;
+    border-radius: 999px !important;
+    background: rgba(10, 16, 26, 0.84) !important;
+    border: 1px solid rgba(244, 208, 111, 0.44) !important;
+    color: #fce79a !important;
+    font-size: 10px !important;
+    letter-spacing: 0.16em !important;
+    white-space: nowrap !important;
+    max-width: calc(100vw - 28px) !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.46), 0 0 12px rgba(244, 208, 111, 0.16) !important;
+    z-index: 845 !important;
+  }
+  body #slingshot-toast.show {
+    opacity: 1 !important;
+    transform: translateX(-50%) scale(1) !important;
+  }
+
+  /* Bottom Toast safe band cleanly above #sf-tactical-capsule (zero collision on gear shift) */
+  body #toast {
+    top: auto !important;
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), 12px) + 138px) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    padding: 7px 16px !important;
+    border-radius: 999px !important;
+    background: rgba(10, 16, 26, 0.86) !important;
+    border: 1px solid rgba(234, 240, 246, 0.22) !important;
     backdrop-filter: blur(8px) !important;
     -webkit-backdrop-filter: blur(8px) !important;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    max-width: min(86vw, 340px) !important;
+    z-index: 860 !important;
   }
-  #sf-touch-more-tray.open {
+
+  /* Tactical Action Capsule: >=44px targets + generous breathing gap above primary dock */
+  body #sf-tactical-capsule {
+    left: auto !important;
+    right: calc(max(env(safe-area-inset-right, 0px), 10px)) !important;
+    transform: none !important;
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 74px) !important;
+    padding: 2px 6px !important;
+    gap: 4px !important;
+    border-radius: 12px !important;
+    background: rgba(8, 13, 22, 0.74) !important;
+    border: 1px solid rgba(234, 240, 246, 0.15) !important;
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42) !important;
+    max-width: min(244px, 58vw) !important;
+  }
+  body #sf-tactical-capsule .sf-tac-btn {
+    min-height: 44px !important;
+    height: 44px !important;
+    box-sizing: border-box !important;
+    padding: 0 9px !important;
+    line-height: 42px !important;
+    font-size: 10px !important;
+    letter-spacing: 0.06em !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    opacity: 0.90;
+    white-space: nowrap !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
+    transition: transform 0.12s ease, background 0.16s ease, opacity 0.16s ease !important;
+  }
+  body #sf-tactical-capsule .sf-tac-btn:active {
+    transform: scale(0.95) !important;
+    background: rgba(244, 208, 111, 0.14) !important;
+    opacity: 1 !important;
+  }
+
+  /* Primary Thumb Dock (48x48px golden thumb zone) & Expandable More Tray (48x48px border-box) */
+  body .sf-touch-cluster {
+    right: calc(max(env(safe-area-inset-right, 0px), 10px)) !important;
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 4px) !important;
+    gap: 8px !important;
+    contain: layout style;
+  }
+  body .sf-touch-cluster .sf-touch-primary-row {
+    gap: 5px !important;
+    padding: 4px 6px !important;
+    background: rgba(8, 13, 22, 0.86) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(234, 240, 246, 0.17) !important;
+    border-radius: 999px !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+  }
+  body .sf-touch-cluster .sf-touch-primary-row .sf-touch-btn {
+    box-sizing: border-box !important;
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    border-radius: 50% !important;
+    overflow: visible !important;
+    background: rgba(234, 240, 246, 0.045) !important;
+    border: 1px solid rgba(234, 240, 246, 0.09) !important;
+    transition: transform 0.13s cubic-bezier(0.22, 1.18, 0.36, 1), background 0.15s ease, border-color 0.15s ease !important;
+  }
+  body .sf-touch-cluster .sf-touch-primary-row .sf-touch-btn:active {
+    transform: scale(0.92) !important;
+    background: rgba(244, 208, 111, 0.18) !important;
+    border-color: rgba(244, 208, 111, 0.52) !important;
+  }
+  body .sf-touch-cluster .sf-touch-primary-row #sf-touch-core-quick {
+    border-color: rgba(244, 208, 111, 0.36) !important;
+    background: rgba(244, 208, 111, 0.09) !important;
+    color: #fce79a !important;
+  }
+  body .sf-touch-cluster #sf-touch-more-tray {
+    contain: layout style;
+    width: auto !important;
+    max-width: min(242px, calc(100vw - 20px)) !important;
+    padding: 10px !important;
+    gap: 7px !important;
+    border-radius: 16px !important;
+    justify-content: start !important;
+    background: rgba(8, 13, 22, 0.92) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(234, 240, 246, 0.18) !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    animation: sfTrayInClean 0.20s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+  }
+  body .sf-touch-cluster #sf-touch-more-tray.open {
+    display: grid !important;
+    grid-template-columns: repeat(4, 48px) !important;
+    justify-content: start !important;
+    align-items: center !important;
     will-change: transform, opacity;
   }
-  #sf-touch-more-tray .sf-touch-btn {
-    min-width: 44px !important;
-    min-height: 44px !important;
+  body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn {
+    box-sizing: border-box !important;
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    padding: 2px !important;
+    border-radius: 12px !important;
+    background: rgba(234, 240, 246, 0.055) !important;
+    border: 1px solid rgba(234, 240, 246, 0.14) !important;
+    overflow: visible !important;
   }
+  body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn:active {
+    transform: scale(0.93) !important;
+    background: rgba(234, 240, 246, 0.18) !important;
+  }
+  body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn span.label {
+    font-size: 9px !important;
+    line-height: 1.1 !important;
+    margin-top: 2px !important;
+  }
+  body .sf-touch-cluster .sf-touch-core-badge {
+    border-radius: 999px !important;
+    background: linear-gradient(135deg, #f4d06f, #e59a3a) !important;
+    color: #060910 !important;
+    border: 1px solid rgba(255, 245, 210, 0.72) !important;
+    font-weight: 800 !important;
+  }
+
   #sf-debrief {
-    background: rgba(7, 11, 18, 0.93);
+    background: rgba(7, 11, 18, 0.94);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.54);
-  }
-  #sf-debrief .sf-db-close {
-    min-height: 44px;
-    min-width: 64px;
-    padding: 10px 16px;
   }
   .sf-dc-btn {
     background: rgba(7, 11, 18, 0.90);
@@ -702,39 +1235,82 @@ body #sf-hatch-list .sf-hl-tier-badge {
   }
 }
 
-/* ============================================================================
-   矮屏 / 横屏适配（915x412 及 <=580px 高视口）
-   保持星球舞台等比缩放、两行动作按钮与底部关闭胶囊完整落于视口内，零裁切零重叠。
-   ========================================================================== */
-@media (max-height: 580px) {
-  #sf-hatch {
+/* Portrait phone bottom symmetry: lift #journey cleanly above 48px dock (zero overlap on 360-560px) */
+@media (max-width: 560px) and (orientation: portrait) {
+  .flying #journey {
+    left: max(env(safe-area-inset-left, 0px), 14px) !important;
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 74px) !important;
+    max-width: 40vw !important;
+  }
+}
+
+/* Ultra-narrow phone safety (360x780 android-small): keep all targets >=44px with zero crowding */
+@media (max-width: 380px) {
+  body #intro .destination {
+    padding: 0 7px !important;
+    font-size: 10.5px !important;
+  }
+  body #sf-pilot-telemetry-bar .sf-app-status-pill {
+    padding: 6px 6px !important;
+    font-size: 9px !important;
+  }
+  body #sf-tactical-capsule .sf-tac-btn {
+    padding: 0 7px !important;
+    font-size: 9.5px !important;
+  }
+  body .sf-touch-cluster .sf-touch-primary-row {
+    gap: 4px !important;
+    padding: 4px 5px !important;
+  }
+  body .sf-touch-cluster .sf-touch-primary-row .sf-touch-btn {
+    flex: 0 0 46px !important;
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    min-height: 46px !important;
+  }
+  body .sf-touch-cluster #sf-touch-more-tray {
+    max-width: min(224px, calc(100vw - 20px)) !important;
+    padding: 8px !important;
     gap: 6px !important;
-    padding: max(env(safe-area-inset-top, 0px), 6px) 12px max(env(safe-area-inset-bottom, 0px), 6px) !important;
+  }
+  body .sf-touch-cluster #sf-touch-more-tray.open {
+    grid-template-columns: repeat(4, 46px) !important;
+  }
+  body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn {
+    flex: 0 0 46px !important;
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    min-height: 46px !important;
+  }
+}
+
+/* ============================================================================
+   矮屏 / 横屏旗舰适配（915x412 及 <=580px 高视口）
+   1. 横屏双栏豪华全息卡：左栏 156-176px 星球舞台，右栏标题/星表/演化/2行 >=44px 操作钮
+   2. 横屏 #comms-hud 贴顶部中央超薄横条，彻底释放中央 3D 编队视窗
+   3. 所有操作钮与关闭胶囊严格 >=44px，零裁切零重叠
+   ========================================================================== */
+@media (max-height: 580px) and (orientation: portrait) {
+  #sf-hatch {
+    gap: 8px !important;
+    padding: max(env(safe-area-inset-top, 0px), 8px) 12px max(env(safe-area-inset-bottom, 0px), 8px) !important;
   }
   body #sf-hatch .sf-hatch-card {
-    width: min(390px, 88vw) !important;
-    padding: 10px 12px 8px !important;
+    padding: 10px 12px 10px !important;
     gap: 4px !important;
-    max-height: calc(100dvh - 46px) !important;
-  }
-  body #sf-hatch .sf-hatch-card > .sf-card-header {
-    padding-bottom: 5px !important;
+    max-height: calc(100dvh - 64px) !important;
   }
   body #sf-hatch .sf-hatch-card > .sf-card-orb-stage {
-    width: 84px !important;
-    height: 84px !important;
-    max-height: 84px !important;
+    width: 112px !important;
+    height: 112px !important;
+    max-height: 112px !important;
     min-height: 0 !important;
     margin: 2px auto !important;
   }
-  body #sf-hatch .sf-hatch-card .sf-hatch-orb,
-  body #sf-hatch .sf-hatch-card .sf-planet-canvas {
-    width: 84px !important;
-    height: 84px !important;
-  }
   body #sf-hatch .sf-hatch-name {
     font-size: 18px !important;
-    line-height: 1.15 !important;
   }
   body #sf-hatch .sf-card-evolution {
     font-size: 10px !important;
@@ -744,26 +1320,245 @@ body #sf-hatch-list .sf-hl-tier-badge {
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
   }
-  body #sf-hatch .sf-hatch-card > .sf-card-actions {
-    height: auto !important;
-    padding-top: 6px !important;
-    margin-top: 2px !important;
-    gap: 5px !important;
-  }
-  body #sf-hatch .sf-card-actions .sf-card-act-btn {
-    height: 34px !important;
-    min-height: 34px !important;
-  }
   body #sf-hatch .sf-hatch-card .sf-hatch-back {
-    top: 36px !important;
-    bottom: 84px !important;
+    top: 40px !important;
+    bottom: 114px !important;
     padding: 8px 10px !important;
   }
-  body #sf-hatch .sf-hatch-close {
-    min-height: 32px !important;
-    padding: 5px 18px !important;
-    font-size: 10px !important;
+}
+
+@media (max-height: 580px) and (orientation: landscape) {
+  /* Compact boot screen rhythm on 915x412 landscape while preserving >=44px buttons */
+  body #intro h1,
+  body #intro #title {
+    font-size: clamp(28px, 8.5dvh, 42px) !important;
+    margin-bottom: 4px !important;
   }
+  body #intro .intro-poem {
+    margin-bottom: 8px !important;
+    line-height: 1.45 !important;
+  }
+  body #intro .departure-label {
+    margin-bottom: 4px !important;
+  }
+  body #intro .destinations {
+    margin-bottom: 8px !important;
+    gap: 6px !important;
+  }
+  body #intro #begin {
+    padding: 8px 22px !important;
+    min-height: 44px !important;
+  }
+
+  /* Luxury 2-Column Landscape Holographic Collector Card (width: min(680px, 90vw)) */
+  #sf-hatch {
+    gap: 8px !important;
+    padding: max(env(safe-area-inset-top, 0px), 8px) max(env(safe-area-inset-right, 0px), 16px) max(env(safe-area-inset-bottom, 0px), 8px) max(env(safe-area-inset-left, 0px), 16px) !important;
+  }
+  body #sf-hatch .sf-hatch-card {
+    width: min(680px, 90vw) !important;
+    min-height: min(304px, calc(100dvh - 70px)) !important;
+    max-height: calc(100dvh - 66px) !important;
+    padding: 12px 18px 12px !important;
+    display: grid !important;
+    grid-template-columns: 204px minmax(0, 1fr) !important;
+    grid-template-rows: auto auto 1fr auto !important;
+    column-gap: 18px !important;
+    row-gap: 4px !important;
+    align-items: center !important;
+  }
+  body #sf-hatch .sf-hatch-card > .sf-card-header {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    padding-bottom: 6px !important;
+  }
+  body #sf-hatch .sf-hatch-card > .sf-card-orb-stage {
+    grid-column: 1 !important;
+    grid-row: 2 / 5 !important;
+    align-self: center !important;
+    justify-self: center !important;
+    width: clamp(156px, 40dvh, 176px) !important;
+    height: clamp(156px, 40dvh, 176px) !important;
+    min-height: 156px !important;
+    max-height: 176px !important;
+    margin: 0 !important;
+  }
+  body #sf-hatch .sf-hatch-card > .sf-card-coords {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    display: block !important;
+    text-align: left !important;
+    letter-spacing: 0.18em !important;
+  }
+  body #sf-hatch .sf-hatch-card > .sf-card-info {
+    grid-column: 2 !important;
+    grid-row: 3 !important;
+    align-items: flex-start !important;
+    text-align: left !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    gap: 3px !important;
+  }
+  body #sf-hatch .sf-hatch-name {
+    font-size: 20px !important;
+    line-height: 1.15 !important;
+  }
+  body #sf-hatch .sf-card-specs {
+    font-size: 10px !important;
+    letter-spacing: 0.06em !important;
+    line-height: 1.35 !important;
+  }
+  body #sf-hatch .sf-card-evolution {
+    font-size: 10.5px !important;
+    line-height: 1.35 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+  body #sf-hatch .sf-hatch-card > .sf-card-actions {
+    grid-column: 2 !important;
+    grid-row: 4 !important;
+    align-self: end !important;
+    padding-top: 8px !important;
+    margin-top: 2px !important;
+    gap: 6px !important;
+  }
+  body #sf-hatch .sf-card-actions .sf-card-act-btn {
+    height: 44px !important;
+    min-height: 44px !important;
+  }
+  body #sf-hatch .sf-hatch-card .sf-hatch-back {
+    top: 12px !important;
+    left: 14px !important;
+    right: 14px !important;
+    bottom: 72px !important;
+    padding: 12px 16px !important;
+    display: grid !important;
+    grid-template-columns: 1.05fr 1.25fr !important;
+    grid-template-rows: auto auto auto !important;
+    column-gap: 18px !important;
+    row-gap: 6px !important;
+    align-content: center !important;
+    align-items: center !important;
+  }
+  body #sf-hatch .sf-hatch-card .sf-hatch-back .sf-hb-top-seal {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    align-items: flex-start !important;
+    text-align: left !important;
+    padding-bottom: 6px !important;
+    border-bottom: 1px solid rgba(234, 240, 246, 0.10) !important;
+  }
+  body #sf-hatch .sf-hatch-card .sf-hatch-back .sf-hb-quote-box {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    margin: 2px 0 !important;
+  }
+  body #sf-hatch .sf-hatch-card .sf-hatch-back .sf-hb-flip-hint {
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+    text-align: left !important;
+    margin-top: 2px !important;
+  }
+  body #sf-hatch .sf-hatch-card .sf-hatch-back .sf-hb-telemetry-grid {
+    grid-column: 2 !important;
+    grid-row: 1 / 4 !important;
+    align-self: center !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    margin: 0 !important;
+  }
+  body #sf-hatch .sf-hatch-card .sf-hatch-back .sf-hb-row {
+    padding: 6px 0 !important;
+    font-size: 11px !important;
+  }
+  body #sf-hatch .sf-hatch-card .sf-hatch-back .sf-hb-name-ui {
+    grid-column: 1 / -1 !important;
+    margin-top: 4px !important;
+    padding-top: 6px !important;
+  }
+  /* Flipped landscape card: full-width single-row action bar eliminates bottom-left void */
+  body #sf-hatch .sf-hatch-card.flipped > .sf-card-orb-stage {
+    grid-row: 2 / 4 !important;
+  }
+  body #sf-hatch .sf-hatch-card.flipped > .sf-card-actions {
+    grid-column: 1 / -1 !important;
+    grid-template-columns: 1fr 1.18fr 0.92fr 0.92fr 1.24fr !important;
+    padding-top: 8px !important;
+  }
+  body #sf-hatch .sf-hatch-card.flipped > .sf-card-actions #sf-btn-next-core {
+    grid-column: span 1 !important;
+  }
+  body #sf-hatch .sf-hatch-close {
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 26px !important;
+    font-size: 11px !important;
+  }
+
+  /* Landscape Zero-Occlusion Top-Center Ultra-Slim Comms Bar (frees 100% of center 3D view) */
+  body #comms-hud {
+    top: calc(max(env(safe-area-inset-top, 0px), 8px) + 2px) !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: min(390px, 44vw) !important;
+    max-width: min(390px, 44vw) !important;
+    padding: 5px 12px !important;
+    transform: translateX(-50%) translateY(-8px) !important;
+  }
+  body #comms-hud.active {
+    transform: translateX(-50%) translateY(0) !important;
+  }
+  body #comms-hud .comms-body {
+    font-size: 10.5px !important;
+    line-height: 1.32 !important;
+    -webkit-line-clamp: 2 !important;
+  }
+
+  /* Landscape Slingshot & Toast safely below top-center comms */
+  body #slingshot-toast {
+    top: calc(max(env(safe-area-inset-top, 0px), 8px) + 58px) !important;
+    left: 50% !important;
+  }
+  body #toast {
+    bottom: auto !important;
+    top: calc(max(env(safe-area-inset-top, 0px), 8px) + 60px) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+  }
+
+  /* Compact top-left pilot pills on landscape */
+  body #sf-pilot-telemetry-bar .sf-app-status-pill {
+    min-height: 32px !important;
+    padding: 5px 8px !important;
+  }
+
+  /* Bottom-right controls & 2-row 6-column tray on landscape */
+  .flying #journey {
+    left: max(env(safe-area-inset-left, 0px), 14px) !important;
+    bottom: max(env(safe-area-inset-bottom, 0px), 10px) !important;
+    max-width: 28vw !important;
+  }
+  body .sf-touch-cluster {
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), 8px) + 2px) !important;
+  }
+  body .sf-touch-cluster #sf-touch-more-tray {
+    max-width: min(348px, 68vw) !important;
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+  body .sf-touch-cluster #sf-touch-more-tray.open {
+    display: grid !important;
+    grid-template-columns: repeat(6, 48px) !important;
+    justify-content: start !important;
+  }
+  body #sf-tactical-capsule {
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), 8px) + 72px) !important;
+  }
+
   #sf-deep-choice {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
     gap: 4px;
@@ -783,32 +1578,11 @@ body #sf-hatch-list .sf-hl-tier-badge {
   }
 }
 
-@media (max-height: 440px) and (orientation: landscape) {
-  body #sf-hatch .sf-hatch-card {
-    padding: 8px 12px 7px !important;
-    max-height: calc(100dvh - 42px) !important;
-  }
-  body #sf-hatch .sf-hatch-card > .sf-card-coords {
-    display: none !important;
-  }
-  body #sf-hatch .sf-hatch-card > .sf-card-orb-stage,
-  body #sf-hatch .sf-hatch-card .sf-hatch-orb,
-  body #sf-hatch .sf-hatch-card .sf-planet-canvas {
-    width: 72px !important;
-    height: 72px !important;
-    max-height: 72px !important;
-  }
-  .sf-touch-cluster {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 8px) !important;
-  }
-  #sf-touch-more-tray {
-    max-width: min(360px, 68vw) !important;
-    padding: 6px 10px !important;
-    gap: 6px !important;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
+  body #sf-hatch.on .sf-hatch-card,
+  body .sf-touch-cluster #sf-touch-more-tray {
+    animation: none !important;
+  }
   body #sf-hatch .sf-hatch-card,
   body #sf-hatch .sf-hatch-card .sf-hatch-back,
   body #sf-hatch .sf-hatch-card > .sf-card-orb-stage,
@@ -820,4 +1594,19 @@ body #sf-hatch-list .sf-hl-tier-badge {
   body #sf-hatch .sf-hatch-card {
     transform: none !important;
   }
+}
+
+/* --- NASA-PUNK PRECISION AVIONICS TYPOGRAPHY & INSTRUMENT BORDERS (BUILD 223) --- */
+#journey,
+#camera-hud,
+#sf-pilot-telemetry-bar,
+#sf-contract-hud,
+.sf-touch-cluster .sf-insitu-badge,
+.sf-hb-telemetry-grid {
+  font-variant-numeric: tabular-nums;
+}
+body #sf-contract-hud .sc-act-btn,
+body #comms-hud {
+  border-color: rgba(214, 224, 236, 0.20) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 20px rgba(3, 6, 12, 0.42);
 }
