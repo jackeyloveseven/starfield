@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.9",
-  "build": 224,
-  "updated_at": "2026-12-20T14:40:00+08:00",
+  "version": "3.0.0.10",
+  "build": 225,
+  "updated_at": "2026-12-20T15:35:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.9 (Build 224): 黑屏隐患根治 + 手机端极简 3 键 HUD + 移动端真机帧率深度优化",
-  "changelog": "1. 根治 GLSL ES 1.00 黑屏/NaN 隐患：修复黑洞着色器反转 smoothstep 与 pow(0,y) 未定义行为，强化 resize/全屏重装双级黑屏自愈看门狗并升级 Service Worker 主动更新；\n2. 手机端极简轻薄 UI 重构：飞行态隐藏冗余大框、无框电影字幕化通讯条、底部精简为超薄 3 键悬浮微胶囊（曲率/星核/更多），释放 92%+ 纯享宇宙视野；\n3. 移动端帧率深度优化：编译专用零分支轻量星球/后处理着色器（~60% 片元减负）、1/6 缩放 Bloom、1.25 DPR 基准与 60fps 主动 EMA 温控降级。",
+  "title": "Starfield v3.0.0.10 (Build 225): 修复并发浮层叠压、补给横幅拉高、工坊货舱穿帮与手机远征/托盘同步",
+  "changelog": "1. 根治补给站提示 #sf-docking-prompt 竖屏撑高通天遮挡，以及打开「工坊」等全屏模态时 CARGO BAY 战术货舱穿帮叠字；\n2. 为航行结算 #sf-debrief 与深空抉择 #sf-deep-choice 增加全局互斥隔离（sf-debrief-open / sf-choice-open），消除双端弹窗叠压；\n3. 实装 SF_Expeditions.open() 修复手机端「远征」按钮点击无效，并同步模态打开时的「更多」托盘收起状态。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 224 (v3.0.0.9): Fix GLSL black-screen NaN hazards, minimalist 3-button mobile HUD, and mobile GPU shader/DPR FPS optimization",
-  "timestamp": "2026-12-20T06:40:00Z"
+  "description": "Build 225 (v3.0.0.10): Fix docking banner stretch, modal cargo-bay overlap, debrief/choice mutex, expedition button, and tray sync",
+  "timestamp": "2026-12-20T07:35:00Z"
 }

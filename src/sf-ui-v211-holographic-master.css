@@ -47,12 +47,49 @@ body.modal-open #sf-mob-onboard-pill,
 body.sf-tray-open #sf-mob-onboard-pill,
 body.sf-modal-open #sf-deep-choice,
 body.modal-open #sf-deep-choice,
+body.sf-modal-open #sf-inflight-extract-hud,
+body.modal-open #sf-inflight-extract-hud,
+body.sf-modal-open #sf-docking-prompt,
+body.modal-open #sf-docking-prompt,
+body.sf-modal-open #sf-debrief,
+body.modal-open #sf-debrief,
 body.sf-modal-open .sf-touch-cluster,
 body.modal-open .sf-touch-cluster,
 body.sf-modal-open #sf-touch-more-tray,
 body.modal-open #sf-touch-more-tray {
   display: none !important;
   pointer-events: none !important;
+}
+
+/* Build 225: Prevent debrief / choice / docking / toast concurrent overlap */
+body.sf-debrief-open #sf-deep-choice,
+body.sf-debrief-open #sf-tactical-capsule,
+body.sf-debrief-open #sf-docking-prompt,
+body.sf-debrief-open #slingshot-toast,
+body.sf-debrief-open #toast,
+body.sf-debrief-open #sf-inflight-extract-hud,
+body.sf-debrief-open #sf-mob-onboard-pill,
+body.sf-debrief-open #comms-hud,
+body.sf-choice-open #sf-docking-prompt,
+body.sf-choice-open #toast,
+body.sf-choice-open #sf-mob-onboard-pill,
+body.sf-choice-open #sf-tactical-capsule {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* Build 225: Fix #sf-docking-prompt stretching vertically when top+bottom both set */
+body #sf-docking-prompt {
+  top: auto !important;
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), 12px) + 64px) !important;
+  height: auto !important;
+  max-height: 76px !important;
+  width: auto !important;
+  max-width: calc(100vw - 28px) !important;
+  padding: 8px 14px !important;
+  border-radius: 12px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 /* Hide bottom-left journey label cleanly while expandable tray is open (zero slow-fade ghosting) */
@@ -75,6 +112,7 @@ body.sf-tray-open #journey {
 body:not(.flying) #sf-contract-hud,
 body:not(.flying) #sf-tactical-capsule,
 body:not(.flying) #slingshot-toast,
+body:not(.flying) #sf-inflight-extract-hud,
 #world:not(.flying) ~ #sf-contract-hud,
 #world:not(.flying) #sf-contract-hud,
 #world:not(.flying) ~ #sf-tactical-capsule,
@@ -102,6 +140,7 @@ body.sf-surface-active #sf-deep-choice,
 body.sf-surface-active #sf-debrief,
 body.sf-surface-active #sf-descent-btn,
 body.sf-surface-active #sf-docking-prompt,
+body.sf-surface-active #sf-inflight-extract-hud,
 body.sf-surface-active #sf-sonar-capsule,
 body.sf-surface-active #sf-mob-onboard-pill,
 body.sf-surface-active #starfield-touch-overlay,
@@ -901,6 +940,11 @@ body #sf-hatch-list .sf-hl-tier-badge {
   body.flying #sf-contract-hud,
   body.flying #sf-tactical-capsule {
     display: none !important;
+  }
+  body.flying #sf-inflight-extract-hud {
+    top: max(env(safe-area-inset-top, 0px), 10px) !important;
+    right: max(env(safe-area-inset-right, 0px), 12px) !important;
+    max-width: min(168px, 44vw) !important;
   }
   .flying #camera-hud {
     top: max(env(safe-area-inset-top, 0px), 10px) !important;

@@ -9669,7 +9669,7 @@ body:has(#photo-ui.active) .sf-touch-cluster{
     <div class="shortcut-list">
       <div class="shortcut-row">
         <span>客户端版本</span>
-        <span class="shortcut-key" id="sf-version-tag">v3.0.0.9 (Build 224)</span>
+        <span class="shortcut-key" id="sf-version-tag">v3.0.0.10 (Build 225)</span>
       </div>
       <div class="shortcut-row">
         <span>OTA 实时热更新</span>
@@ -11607,10 +11607,14 @@ window.StarfieldDebrief = {
       }
     }
     if (window.StarfieldTrauma) window.StarfieldTrauma.bump('medium');
+    if (document.body) document.body.classList.add('sf-debrief-open');
     box.classList.add('on');
     return true;
   },
-  hide: function () { if (this._el) this._el.classList.remove('on'); },
+  hide: function () {
+    if (this._el) this._el.classList.remove('on');
+    if (document.body) document.body.classList.remove('sf-debrief-open');
+  },
   isOpen: function () { return !!(this._el && this._el.classList.contains('on')); }
 };
 // ============================================================================
@@ -25026,7 +25030,7 @@ window.addEventListener('resize', () => {
       })
       .then(data => {
         if (data && data.build) {
-          const localBuild = 224;
+          const localBuild = 225;
           if (data.build > localBuild) {
             showOtaNotification(data);
           } else if (manual && window.toast) {
@@ -26667,6 +26671,7 @@ requestAnimationFrame(frame);
         window.__sfDismissMobileOnboard('tray');
       }
     };
+    window.__sfSetMoreTrayOpen = setMoreTrayOpen;
 
     const btnPlanet = createTouchButton(SVG_ICONS.planet, '星球', () => {
       if (window.StarfieldHatch && window.StarfieldHatch.openList) {
@@ -26728,9 +26733,8 @@ requestAnimationFrame(frame);
       updateTouchInSituBadges();
     });
     const btnExpedition = createTouchButton('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>', '远征', () => {
-      const expBtn = document.querySelector('#sf-contract-hud .sc-act-btn');
-      if (expBtn) expBtn.click();
-      else if (window.SF_Expeditions && window.SF_Expeditions.open) window.SF_Expeditions.open();
+      if (window.SF_Expeditions && typeof window.SF_Expeditions.open === 'function') window.SF_Expeditions.open();
+      else if (window.StarfieldDebrief && typeof window.StarfieldDebrief.show === 'function') window.StarfieldDebrief.show();
       setMoreTrayOpen(false);
     });
     moreTray.appendChild(btnPlanet);
@@ -37927,6 +37931,7 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
 
     openPanel: function (name) {
       this.haptic('light');
+      if (typeof window.__sfSetMoreTrayOpen === 'function') window.__sfSetMoreTrayOpen(false);
       this.closeAllPanels(name);
       try {
         if (name === 'upgrades' && window.StarfieldShipUpgrades) {
@@ -39017,12 +39022,49 @@ body.modal-open #sf-mob-onboard-pill,
 body.sf-tray-open #sf-mob-onboard-pill,
 body.sf-modal-open #sf-deep-choice,
 body.modal-open #sf-deep-choice,
+body.sf-modal-open #sf-inflight-extract-hud,
+body.modal-open #sf-inflight-extract-hud,
+body.sf-modal-open #sf-docking-prompt,
+body.modal-open #sf-docking-prompt,
+body.sf-modal-open #sf-debrief,
+body.modal-open #sf-debrief,
 body.sf-modal-open .sf-touch-cluster,
 body.modal-open .sf-touch-cluster,
 body.sf-modal-open #sf-touch-more-tray,
 body.modal-open #sf-touch-more-tray {
   display: none !important;
   pointer-events: none !important;
+}
+
+/* Build 225: Prevent debrief / choice / docking / toast concurrent overlap */
+body.sf-debrief-open #sf-deep-choice,
+body.sf-debrief-open #sf-tactical-capsule,
+body.sf-debrief-open #sf-docking-prompt,
+body.sf-debrief-open #slingshot-toast,
+body.sf-debrief-open #toast,
+body.sf-debrief-open #sf-inflight-extract-hud,
+body.sf-debrief-open #sf-mob-onboard-pill,
+body.sf-debrief-open #comms-hud,
+body.sf-choice-open #sf-docking-prompt,
+body.sf-choice-open #toast,
+body.sf-choice-open #sf-mob-onboard-pill,
+body.sf-choice-open #sf-tactical-capsule {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* Build 225: Fix #sf-docking-prompt stretching vertically when top+bottom both set */
+body #sf-docking-prompt {
+  top: auto !important;
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), 12px) + 64px) !important;
+  height: auto !important;
+  max-height: 76px !important;
+  width: auto !important;
+  max-width: calc(100vw - 28px) !important;
+  padding: 8px 14px !important;
+  border-radius: 12px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 /* Hide bottom-left journey label cleanly while expandable tray is open (zero slow-fade ghosting) */
@@ -39045,6 +39087,7 @@ body.sf-tray-open #journey {
 body:not(.flying) #sf-contract-hud,
 body:not(.flying) #sf-tactical-capsule,
 body:not(.flying) #slingshot-toast,
+body:not(.flying) #sf-inflight-extract-hud,
 #world:not(.flying) ~ #sf-contract-hud,
 #world:not(.flying) #sf-contract-hud,
 #world:not(.flying) ~ #sf-tactical-capsule,
@@ -39072,6 +39115,7 @@ body.sf-surface-active #sf-deep-choice,
 body.sf-surface-active #sf-debrief,
 body.sf-surface-active #sf-descent-btn,
 body.sf-surface-active #sf-docking-prompt,
+body.sf-surface-active #sf-inflight-extract-hud,
 body.sf-surface-active #sf-sonar-capsule,
 body.sf-surface-active #sf-mob-onboard-pill,
 body.sf-surface-active #starfield-touch-overlay,
@@ -39871,6 +39915,11 @@ body #sf-hatch-list .sf-hl-tier-badge {
   body.flying #sf-contract-hud,
   body.flying #sf-tactical-capsule {
     display: none !important;
+  }
+  body.flying #sf-inflight-extract-hud {
+    top: max(env(safe-area-inset-top, 0px), 10px) !important;
+    right: max(env(safe-area-inset-right, 0px), 12px) !important;
+    max-width: min(168px, 44vw) !important;
   }
   .flying #camera-hud {
     top: max(env(safe-area-inset-top, 0px), 10px) !important;
@@ -43945,6 +43994,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
   function hide() {
     wrap.classList.remove('on');
     wrap.setAttribute('aria-hidden', 'true');
+    if (document.body) document.body.classList.remove('sf-choice-open');
     if (timerId) { clearInterval(timerId); timerId = null; }
   }
 
@@ -43972,6 +44022,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     } catch (e) {}
     wrap.classList.add('on');
     wrap.setAttribute('aria-hidden', 'false');
+    if (document.body) document.body.classList.add('sf-choice-open');
     // Build 215 W14：把胶囊文案换成事件链当前节点的真实文本；
     // 链已结算（不 active）时恢复成原来的默认文案。
     try {
@@ -44095,6 +44146,13 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
     active: null,
     KEY: 'sf_expedition_v1',
+
+    open() {
+      if (window.StarfieldDebrief && typeof window.StarfieldDebrief.show === 'function') {
+        return window.StarfieldDebrief.show();
+      }
+      return false;
+    },
 
     _snapshot() {
       const S = window.Starfield;
