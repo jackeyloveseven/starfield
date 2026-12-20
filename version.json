@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.10",
-  "build": 225,
-  "updated_at": "2026-12-20T15:35:00+08:00",
+  "version": "3.0.0.11",
+  "build": 226,
+  "updated_at": "2026-12-20T16:10:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.10 (Build 225): 修复并发浮层叠压、补给横幅拉高、工坊货舱穿帮与手机远征/托盘同步",
-  "changelog": "1. 根治补给站提示 #sf-docking-prompt 竖屏撑高通天遮挡，以及打开「工坊」等全屏模态时 CARGO BAY 战术货舱穿帮叠字；\n2. 为航行结算 #sf-debrief 与深空抉择 #sf-deep-choice 增加全局互斥隔离（sf-debrief-open / sf-choice-open），消除双端弹窗叠压；\n3. 实装 SF_Expeditions.open() 修复手机端「远征」按钮点击无效，并同步模态打开时的「更多」托盘收起状态。",
+  "title": "Starfield v3.0.0.11 (Build 226): 修复专注关闭/桌面提示叠压/深渊黑洞无遮挡构图，全面升级地表平滑渲染与主动操作心流连击",
+  "changelog": "1. P0 修复：关闭「专注」面板同步清除模态锁并补全右上关闭键与遮罩点击关闭；桌面端分离 #comms-hud 与 #slingshot-toast；门禁保护起航初期不误弹结算面板；点击起航立即直达目标星域并在「05 事件视界」呈现无遮挡卡冈图雅黑洞；\n2. P1 美学升级：重构 LivingPlanet 与 SFSurface 地表引擎为高细分平滑法线地形与渐变坡度生态着色，消除海面多边形蓝洞与低模锥树；\n3. P2 玩法跃升：新增 StarfieldSkillLoop 主动操作心流系统，支持金色引力弹弓甜点区（完美弹弓 ×2.5）、碎片带主动穿缝规避与声呐脉冲偏折连击，每 4 次连击凝聚额外星核。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 225 (v3.0.0.10): Fix docking banner stretch, modal cargo-bay overlap, debrief/choice mutex, expedition button, and tray sync",
-  "timestamp": "2026-12-20T07:35:00Z"
+  "description": "Build 226 (v3.0.0.11): P0 UX & Gargantua showcase fixes, P1 smooth planetary surface overhaul, P2 active skill loop",
+  "timestamp": "2026-12-20T08:10:00Z"
 }

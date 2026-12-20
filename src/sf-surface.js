@@ -338,11 +338,11 @@
         emissive: new THREE.Color().setHSL(0.92, 0.72, 0.06), flatShading: true
       });
     } else { /* rock / ruin */
-      geo = new THREE.DodecahedronGeometry(0.62, 0);
-      geo.translate(0, 0.16, 0);
+      geo = new THREE.DodecahedronGeometry(0.56, 0);
+      geo.translate(0, -0.06, 0);
       mat = new THREE.MeshStandardMaterial({
-        color: new THREE.Color().setHSL(0.08, 0.18, 0.24),
-        roughness: 0.92, metalness: 0.04, flatShading: true
+        color: new THREE.Color(env.fog || 0x4a433d).lerp(new THREE.Color(0x8d7b68), 0.55),
+        roughness: 0.78, metalness: 0.12, flatShading: false
       });
     }
 
@@ -1000,8 +1000,8 @@
       var t1 = t * 1.7, t2 = t * 2.6;
       for (var oi = 0, o3 = 0; oi < count; oi++, o3 += 3) {
         var bx = oceanBase[o3], by = oceanBase[o3 + 1], bz = oceanBase[o3 + 2];
-        var w = Math.sin(t1 + bx * 0.32 + bz * 0.26) * 0.42
-              + Math.sin(t2 + by * 0.4) * 0.18;
+        var w = Math.sin(t1 + bx * 0.32 + bz * 0.26) * 0.055
+              + Math.sin(t2 + by * 0.4) * 0.025;
         var sc = 1 + w * oceanInvLen[oi];
         arr[o3] = bx * sc;
         arr[o3 + 1] = by * sc;
@@ -1011,13 +1011,13 @@
     }
     /* 星灵：水晶悬浮浮动，能量光束呼吸 */
     if (crystalGroup && crystalBase) {
-      crystalGroup.position.y = crystalBase.y + Math.sin(t * 1.1) * 1.2;
+      crystalGroup.position.y = crystalBase.y + Math.sin(t * 1.1) * 0.45;
       for (var ni = 0; ni < crystalNodes.length; ni++) {
-        crystalNodes[ni].position.y = crystalBase.y + 3 + ni + Math.sin(t * 1.1 + ni) * 1.2;
+        crystalNodes[ni].position.y = crystalBase.y + 1.8 + ni * 0.6 + Math.sin(t * 1.1 + ni) * 0.55;
         crystalNodes[ni].rotation.y = t * 0.8 + ni;
       }
       for (var li = 0; li < crystalBeams.length; li++) {
-        crystalBeams[li].material.opacity = 0.35 + 0.25 * Math.sin(t * 2.2 + li * 1.3);
+        crystalBeams[li].material.opacity = 0.24 + 0.16 * Math.sin(t * 2.2 + li * 1.3);
       }
     }
     if (dockGroup && dockBase && dockNormal) {
@@ -1215,17 +1215,19 @@
         radius: 36, seed: (hue * 31 + 99) >>> 0, preset: env.preset,
         landRatio: (env.land !== undefined ? env.land : preset.landRatio), ruggedness: preset.ruggedness,
         treeCount: env.trees, monumentLevel: 0, faunaLevel: 0,
-        cloudCoverage: 0, spinSpeed: 0, colors: preset.colors
+        cloudCoverage: 0, spinSpeed: 0, colors: preset.colors,
+        smoothSurface: true, isMob: isMobile
       };
       planet = new G.LivingPlanet(scene, cfg);
       planet.build();
       if (planet.cloudsMesh) planet.cloudsMesh.visible = false;
       if (env.ocean && planet.oceanMesh) {
         oceanMesh = planet.oceanMesh;
-        oceanMesh.material.roughness = 0.08;
-        oceanMesh.material.metalness = 0.40;
+        oceanMesh.material.flatShading = false;
+        oceanMesh.material.roughness = 0.06;
+        oceanMesh.material.metalness = 0.28;
         oceanMesh.material.clearcoat = 1.0;
-        oceanMesh.material.opacity = 0.92;
+        oceanMesh.material.opacity = 0.90;
         /* Build 213 W2 + 海岸菲涅尔氛围：双层动态焦散 + 掠射角天光反射。 */
         (function (mat, fogHex) {
           var sheenCol = new THREE.Color(fogHex).offsetHSL(0, 0.06, 0.22);
@@ -1347,25 +1349,25 @@
       if (manif === 'protoss_crystal' && window.__crystalGLB) {
         getParsedGLB('crystal', window.__crystalGLB, { metal: 0.2, emis: 1.0 }, function (c) {
           if (!c || !active || !scene || !planet || mySession !== window.__sfSurfaceSession) return;
-          c.scale.setScalar(100);
-          /* 星灵的建筑是浮空的，不是立在地上 */
-          var cp = sph(0.16, 1.12, 36 + 9);
+          c.scale.setScalar(26);
+          /* 星灵的建筑是浮空的，错开相机轨迹悬停在前方侧翼 */
+          var cp = sph(0.26, 1.06, 36 + 5.8);
           c.position.copy(cp);
           c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), cp.clone().normalize());
           scene.add(c);
           crystalGroup = c;
           crystalBase = cp.clone();
 
-          /* 能量连接：主晶到周围三个悬浮点，青色光束 */
+          /* 能量连接：主晶到周围三个悬浮点，柔光青色能量线 */
           var beamMat = new THREE.LineBasicMaterial({
-            color: 0x66e0ff, transparent: true, opacity: 0.55,
+            color: 0x66e0ff, transparent: true, opacity: 0.36,
             blending: THREE.AdditiveBlending, depthWrite: false
           });
           for (var bi = 0; bi < 3; bi++) {
             var ang = bi / 3 * Math.PI * 2;
-            var top = cp.clone().add(new THREE.Vector3(Math.cos(ang) * 6, 3 + bi, Math.sin(ang) * 6));
+            var top = cp.clone().add(new THREE.Vector3(Math.cos(ang) * 3.2, 1.8 + bi * 0.6, Math.sin(ang) * 3.2));
             var node = new THREE.Mesh(
-              new THREE.OctahedronGeometry(0.8, 0),
+              new THREE.OctahedronGeometry(0.38, 0),
               new THREE.MeshBasicMaterial({ color: 0x9beeff })
             );
             node.position.copy(top);

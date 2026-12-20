@@ -1570,3 +1570,42 @@ body #sf-contract-hud .sc-act-btn {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 20px rgba(3, 6, 12, 0.42);
   }
 }
+
+/* --- BUILD 226 P0: FOCUS CLOSE BUTTON + DESKTOP COMMS/TOAST SEPARATION --- */
+.sf-focus-modal-box {
+  position: relative;
+}
+.sf-focus-close-x {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 236, 248, 0.22);
+  background: rgba(12, 20, 34, 0.72);
+  color: rgba(238, 244, 252, 0.88);
+  font-size: 20px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.sf-focus-close-x:hover,
+.sf-focus-close-x:active {
+  background: rgba(34, 54, 82, 0.88);
+  border-color: rgba(244, 208, 111, 0.56);
+}
+@media (min-width: 901px) {
+  body #comms-hud {
+    top: 18px !important;
+  }
+  body #slingshot-toast {
+    top: 112px !important;
+  }
+}

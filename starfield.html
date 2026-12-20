@@ -9669,7 +9669,7 @@ body:has(#photo-ui.active) .sf-touch-cluster{
     <div class="shortcut-list">
       <div class="shortcut-row">
         <span>客户端版本</span>
-        <span class="shortcut-key" id="sf-version-tag">v3.0.0.10 (Build 225)</span>
+        <span class="shortcut-key" id="sf-version-tag">v3.0.0.11 (Build 226)</span>
       </div>
       <div class="shortcut-row">
         <span>OTA 实时热更新</span>
@@ -11503,6 +11503,8 @@ window.StarfieldDebrief = {
   _el: null,
   _seenSurges: 0,
   _startTravel: 0,
+  _departTs: 0,
+  _lastAutoShowTs: 0,
   _credits: 0,
   _cores: 0,
   init: function () {
@@ -11510,6 +11512,8 @@ window.StarfieldDebrief = {
     var st = (S && S.getState) ? S.getState() : null;
     this._startTravel = (st && st.travel) || 0;
     this._seenSurges = (window.SFProbe && window.SFProbe.surges) || 0;
+    this._departTs = performance.now();
+    this._lastAutoShowTs = 0;
     this._credits = 0;
     this._cores = 0;
   },
@@ -11533,6 +11537,7 @@ window.StarfieldDebrief = {
   },
   show: function (opts) {
     var o = opts || {};
+    if (!o.manual) this._lastAutoShowTs = performance.now();
     var S = window.Starfield;
     var st = (S && S.getState) ? S.getState() : null;
     var travelled = Math.max(0, ((st && st.travel) || 0) - this._startTravel);
@@ -15187,30 +15192,22 @@ function chunk(k){
  const horizon = (k === 14 || (k > 14 && (k - 14) % 45 === 0));
 
  if(horizon){
-  // Gargantua Supermassive Black Hole — framed majestically right ahead of Departure 4 (z=38700 -> z=46400)
-  // Build 212 第二波 A1: 原来 r=6800，而起航点 (travel=38700) 距黑洞仅约 7700，
-  // 视界张角 2*atan(6800/7700)≈83°，比竖屏水平 FOV(≈25.8°) 宽三倍，第一帧就是整屏纯黑。
-  // 按 FOV 反推：距离 6844 处水平半视野约 1571，要「视界完整入画」需 atan(r/d) < 12.9°
-  // => r < 1568，取 1300（视界张角 21.6°，留出边缘）；吸积盘外环 4.6r≈5980 => 张角 82°，
-  // 正好横贯画面，是卡冈图雅该有的构图。横向偏移也从 +2100 收到 +600（中心角 5°），
-  // 否则黑洞整个落在右边缘之外（实测 +2100 时不可见）。
+  // Gargantua Supermassive Black Hole — framed majestically right ahead of Departure 4 (travel=38700 -> z=46400)
   const z = z0 + CHUNK * .5;
-  const sx = baseRouteX(z) + 600;
-  const y = courseY(z) + 480;
+  const sx = baseRouteX(z) + 320;
+  const y = courseY(z) + 340;
   masses.push({
-   x: sx, y, z, kind: 4, r: 1300, axis: [0, 1, 0], phase: 0,
+   x: sx, y, z, kind: 4, r: 1550, axis: [0, 1, 0], phase: 0,
    captured: false, passed: false,
    isBlackHole: true
   });
 
-  // Miller's Planet (Interstellar ocean world) in the lower abyss corridor
-  // Build 212 A1: 原来它就在黑洞正前方 3600、偏左 1350，半径 1650，从起航点看几乎正面糊住黑洞下半部。
-  // 移到黑洞更远处的低位左舷，让出中央走廊。
+  // Miller's Planet well off the central cone so Gargantua silhouette + accretion disk are 100% unobstructed
   const mZ = z - 6400;
-  const mX = baseRouteX(mZ) - 4200;
-  const mY = courseY(mZ) - 2600;
+  const mX = baseRouteX(mZ) - 4600;
+  const mY = courseY(mZ) - 2900;
   masses.push({
-   x: mX, y: mY, z: mZ, kind: 8, r: 1650,
+   x: mX, y: mY, z: mZ, kind: 8, r: 1500,
    w: worldFor(0), // Pure ocean world
    axis: [0.1, 0.9, 0.1], phase: 3.65,
    isMiller: true,
@@ -15320,8 +15317,8 @@ function chunk(k){
   }
 
   // BUILD 187: OMNIDIRECTIONAL 3D SPHERICAL SHELL CELESTIAL WORLDS
-  // Populates Zenith (+Y), Nadir (-Y), Port (-X), Starboard (+X), Diagonals, and Aft (-Z)
-  if(k > 0){
+  // Keep Event Horizon sanctuary corridor (nearHole) clear of foreground planets
+  if(k > 0 && !nearHole){
    const numOmni = ((k % 2 === 1 && r() < 0.65) ? 2 : 1);
    const prevMasses = [];
    for (let pk = k - 2; pk < k; pk++) {
@@ -17861,11 +17858,50 @@ function flockCentre(){
 function updateSling(dt){
  // The slingshot is a decaying speed burst, not a jump: see the capture release.
  warp*=Math.exp(-dt*1.16);
- const c=flockCentre();let near=1e9;
- for(const m of activeMasses){const d=Math.hypot(c[0]-m.x,c[1]-m.y,c[2]-m.z);if(d<near)near=d;}
- if(near>slingPrev&&slingPrev<1900&&slingHold<=0&&capturePhase===0){slingHold=2.4;if(window.StarfieldCinematicFX)window.StarfieldCinematicFX.triggerBurst(0.95,'143,216,192');if(window.StarfieldFlightAudio)window.StarfieldFlightAudio.playSlingshotBoom();if(window.StarfieldAppShell)window.StarfieldAppShell.haptic('heavy');}
+ const c=flockCentre();let near=1e9, nearMass=null;
+ for(const m of activeMasses){const d=Math.hypot(c[0]-m.x,c[1]-m.y,c[2]-m.z);if(d<near){near=d;nearMass=m;}}
+ if(window.StarfieldSkillLoop && typeof window.StarfieldSkillLoop.setSweetSpot==='function'){
+  if(nearMass && !nearMass.isBlackHole && nearMass.kind!==4 && near>=1950 && near<=4600 && capturePhase===0){
+   window.StarfieldSkillLoop.setSweetSpot({mass:nearMass,dist:near,pct:clamp(1-(near-1950)/(4600-1950),0,1)});
+  } else {
+   window.StarfieldSkillLoop.setSweetSpot(null);
+  }
+ }
+ if(near>slingPrev&&slingPrev<1900&&slingHold<=0&&capturePhase===0){
+  const SL=window.StarfieldSkillLoop;
+  const activePilot=!!(SL && typeof SL.isActivelyPiloting==='function' && SL.isActivelyPiloting(3200));
+  if(activePilot){
+   slingHold=3.0;
+   SL.perfectSlingshots=(SL.perfectSlingshots||0)+1;
+   const res=SL.recordSkillAction('perfect_slingshot',280,'完美引力弹弓');
+   if(window.StarfieldFuelEngine){
+    window.StarfieldFuelEngine.fuel=Math.min(window.StarfieldFuelEngine.maxFuel,(window.StarfieldFuelEngine.fuel||0)+window.StarfieldFuelEngine.maxFuel*0.25);
+    window.StarfieldFuelEngine.isDrifting=false;
+    if(typeof window.StarfieldFuelEngine.updateHUD==='function')window.StarfieldFuelEngine.updateHUD();
+   }
+   const toastEl=document.getElementById('slingshot-toast');
+   if(toastEl){
+    toastEl.textContent='✦ 完美引力弹弓 · PERFECT SLINGSHOT ×2.5 · 心流 ×'+res.streak+' ('+res.coreProgress+'/4 星核) ✦';
+    toastEl.classList.add('show');
+    if(typeof slingshotSurgeActive!=='undefined'){slingshotSurgeActive=true;slingshotSurgeTimer=3.4;}
+   }
+   if(window.StarfieldHitStop)window.StarfieldHitStop.trigger(50,0.14);
+   if(window.StarfieldCinematicFX)window.StarfieldCinematicFX.triggerBurst(1.0,'244,208,111');
+   if(window.StarfieldFlightAudio)window.StarfieldFlightAudio.playSlingshotBoom();
+   if(window.StarfieldAppShell)window.StarfieldAppShell.haptic('heavy');
+   if(typeof sound!=='undefined'&&sound.playChime)sound.playChime(1174.66);
+  } else {
+   slingHold=2.1;
+   if(window.StarfieldInFlightExtraction&&typeof window.StarfieldInFlightExtraction.addSecuredCredits==='function'){
+    window.StarfieldInFlightExtraction.addSecuredCredits(110,true);
+   }
+   if(window.StarfieldCinematicFX)window.StarfieldCinematicFX.triggerBurst(0.72,'143,216,192');
+   if(window.StarfieldFlightAudio)window.StarfieldFlightAudio.playSlingshotBoom();
+   if(window.StarfieldAppShell)window.StarfieldAppShell.haptic('medium');
+  }
+ }
  slingPrev=near;
- if(slingHold>0){slingHold-=dt;sling=Math.sin(Math.PI*clamp(1-slingHold/2.4,0,1))*(1-clamp(slingPrev/1900,0,1));}
+ if(slingHold>0){slingHold-=dt;sling=Math.sin(Math.PI*clamp(1-slingHold/3.0,0,1))*(1-clamp(slingPrev/1900,0,1));}
  else sling=0;
 // Build 215 W14：银翼天鹏阵型的弹弓加成 +18%。
 // 挂在 sling 归一化值上，这样 FOV、曲速推进与尾迹强度会一起被放大，
@@ -18470,6 +18506,12 @@ const StarfieldSonar = {
     const now = performance.now();
     if (!forceSynthetic && now - this.lastScanTime < 1100) return;
     this.lastScanTime = now;
+    if (window.StarfieldSkillLoop && typeof window.StarfieldSkillLoop.noteManualInput === 'function') {
+      window.StarfieldSkillLoop.noteManualInput('sonar');
+    }
+    if (window.SFHazard && typeof window.SFHazard.deflectNearest === 'function') {
+      window.SFHazard.deflectNearest();
+    }
     if (window.SFProbe) window.SFProbe.scans = (window.SFProbe.scans || 0) + 1;
     const leadPos = (typeof craftWorld === 'function' && fleet && fleet[LEAD]) ? craftWorld(fleet[LEAD]) : [0, 0, (typeof travel !== 'undefined' ? travel : 0)];
     let target = this.currentTarget;
@@ -18634,11 +18676,23 @@ const StarfieldInFlightExtraction = {
     // Build 213 W4: 航行结算简报（事件驱动正反馈）。只在「撤离级」收益时弹一次，
     // 不强锁操作、可一键关闭；ignoreMultiplier 的系统补偿不触发。
     if (window.StarfieldDebrief) {
-      if (!window.StarfieldDebrief._startTravel) window.StarfieldDebrief.init();
+      if (!window.StarfieldDebrief._departTs) window.StarfieldDebrief.init();
       window.StarfieldDebrief.noteCredits(finalAmount);
-      if (!ignoreMultiplier && !window.StarfieldDebrief.isOpen()
-          && finalAmount >= window.StarfieldDebrief.THRESHOLD) {
-        window.StarfieldDebrief.show();
+      var _dbNow = performance.now();
+      var _dbSt = (window.Starfield && window.Starfield.getState) ? window.Starfield.getState() : null;
+      var _dbTravel = Math.max(0, ((_dbSt && _dbSt.travel) || 0) - (window.StarfieldDebrief._startTravel || 0));
+      var _dbElapsed = _dbNow - (window.StarfieldDebrief._departTs || 0);
+      var _dbCooldown = _dbNow - (window.StarfieldDebrief._lastAutoShowTs || 0);
+      var _dbBlocked = document.body && (
+        document.body.classList.contains('sf-modal-open') ||
+        document.body.classList.contains('modal-open') ||
+        document.body.classList.contains('sf-surface-active') ||
+        document.body.classList.contains('sf-choice-open')
+      );
+      if (!ignoreMultiplier && !window.StarfieldDebrief.isOpen() && !_dbBlocked
+          && finalAmount >= window.StarfieldDebrief.THRESHOLD
+          && _dbElapsed >= 25000 && _dbTravel >= 2500 && _dbCooldown >= 90000) {
+        window.StarfieldDebrief.show({ manual: false });
       }
     }
   },
@@ -18844,10 +18898,10 @@ const StarfieldInFlightExtraction = {
         this.maxCargo = 6 + _bl * 2;
       } catch (e) {}
     }
-    if (typeof window !== 'undefined' && typeof window.travel === 'number' && Math.abs(window.travel - travel) > 500) {
+    if (typeof window !== 'undefined' && typeof window.travel === 'number' && window.travel !== window.__sfSyncedTravel && Math.abs(window.travel - travel) > 500) {
       travel = window.travel;
     }
-    if (typeof window !== 'undefined') window.travel = travel;
+    if (typeof window !== 'undefined') { window.travel = travel; window.__sfSyncedTravel = travel; }
 
     if (!fleet || !fleet[LEAD]) return;
     const leadPos = craftWorld(fleet[LEAD]);
@@ -20203,10 +20257,10 @@ const StarfieldOrbitalMechanics = {
 
   update(dt) {
     if (!this._inited) this.init();
-    if (typeof window !== 'undefined' && typeof window.travel === 'number' && Math.abs(window.travel - travel) > 500) {
+    if (typeof window !== 'undefined' && typeof window.travel === 'number' && window.travel !== window.__sfSyncedTravel && Math.abs(window.travel - travel) > 500) {
       travel = window.travel;
     }
-    if (typeof window !== 'undefined') window.travel = travel;
+    if (typeof window !== 'undefined') { window.travel = travel; window.__sfSyncedTravel = travel; }
 
     if (!fleet || !fleet[LEAD]) return;
     const leadPos = craftWorld(fleet[LEAD]);
@@ -24467,7 +24521,7 @@ async function fullscreen(showFailure=false){
  }catch(_){if(showFailure)toast('全屏未获允许，仍可在当前窗口继续飞行');}
 }
 function chooseDeparture(index){
- if(started)return;travel=index*SEGMENT+SEGMENT*.5;departure=travel;chunks.clear();currentPalette=region(routeX(travel),travel);plans.clear();makePlan(0,null);shot=0;shotTime=0;for(const p of particles)resetParticle(p,true);currentPalette=region(routeX(travel),travel);for(const el of document.querySelectorAll('.destination'))el.setAttribute('aria-checked',String(Number(el.dataset.region)===index));updateUI();
+ if(started)return;travel=index*SEGMENT+SEGMENT*.5;departure=travel;if(typeof window!=='undefined'){window.travel=travel;window.__sfSyncedTravel=travel;}chunks.clear();currentPalette=region(routeX(travel),travel);plans.clear();makePlan(0,null);shot=0;shotTime=0;for(const p of particles)resetParticle(p,true);currentPalette=region(routeX(travel),travel);for(const el of document.querySelectorAll('.destination'))el.setAttribute('aria-checked',String(Number(el.dataset.region)===index));updateUI();
 }
 // --- departure: a travelling thumb, and a sky that moves instead of cutting
 const __destRow=document.querySelector('.destinations');
@@ -24505,7 +24559,10 @@ window.addEventListener('resize',()=>{setTimeout(__placeThumb,60);const w=docume
 setTimeout(__placeThumb,0);
 $('begin').addEventListener('click',()=>{
   Narrator.speak(Narrator.scripts.intro, { id: 'intro', priority: 2 });
- if(started)return;started=true;flightTime=0;departure=travel;shotTime=0;root.classList.add('flying');document.body.classList.add('flying');$('intro').classList.add('gone');$('intro').setAttribute('aria-hidden','true');$('intro').inert=true;
+ if(started)return;
+ if(__depart){const _snapIdx=__depart.i;__depart=null;chooseDeparture(_snapIdx);}
+ started=true;flightTime=0;departure=travel;shotTime=0;root.classList.add('flying');document.body.classList.add('flying');$('intro').classList.add('gone');$('intro').setAttribute('aria-hidden','true');$('intro').inert=true;
+ if(window.StarfieldDebrief&&window.StarfieldDebrief.init)window.StarfieldDebrief.init();
  const w=document.getElementById('world');if(w){w.scrollLeft=0;w.scrollTop=0;}
  const to=document.getElementById('starfield-touch-overlay');if(to)to.style.display='block';
  if(window.StarfieldHaptics)window.StarfieldHaptics.trigger('warp1');
@@ -25030,7 +25087,7 @@ window.addEventListener('resize', () => {
       })
       .then(data => {
         if (data && data.build) {
-          const localBuild = 225;
+          const localBuild = 226;
           if (data.build > localBuild) {
             showOtaNotification(data);
           } else if (manual && window.toast) {
@@ -25593,7 +25650,7 @@ window.Starfield=Object.freeze({
  getLensSources:()=>lensSources.map(L=>({...L})),
  lensWarp:(x,y)=>lensWarp(x,y),
  updateLens:()=>updateLens(),
- setTravel:(t)=>{travel=t;},
+ setTravel:(t)=>{travel=t;if(typeof window!=='undefined'){window.travel=travel;window.__sfSyncedTravel=travel;}},
  getTravel:()=>travel,
  drawOnce:()=>{frame(last+1);},
  getCamera:()=>camera,
@@ -25708,6 +25765,7 @@ window.Starfield=Object.freeze({
  speak:(text,opt)=>Narrator.speak(text,opt),
  exportNarratorScript:()=>Narrator.exportScript(),
  getSkimmer:()=>LowOrbitSkimmer,
+ project:(x,y,z)=>project(x,y,z),
  getChunk:chunk,
  seekEncounter:(targetEncIndex)=>{
   let found = 0, k = 5;
@@ -25899,6 +25957,9 @@ requestAnimationFrame(frame);
     },
 
     cycleWarp() {
+      if (window.StarfieldSkillLoop && typeof window.StarfieldSkillLoop.noteManualInput === 'function') {
+        window.StarfieldSkillLoop.noteManualInput('warp');
+      }
       if (window.WarpDrive && typeof window.WarpDrive.cycle === 'function') {
         window.WarpDrive.cycle();
       } else {
@@ -26734,7 +26795,7 @@ requestAnimationFrame(frame);
     });
     const btnExpedition = createTouchButton('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>', '远征', () => {
       if (window.SF_Expeditions && typeof window.SF_Expeditions.open === 'function') window.SF_Expeditions.open();
-      else if (window.StarfieldDebrief && typeof window.StarfieldDebrief.show === 'function') window.StarfieldDebrief.show();
+      else if (window.StarfieldDebrief && typeof window.StarfieldDebrief.show === 'function') window.StarfieldDebrief.show({ manual: true });
       setMoreTrayOpen(false);
     });
     moreTray.appendChild(btnPlanet);
@@ -30709,8 +30770,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     openDashboard() {
-      // Build 213 W3: 面板打开时隐藏右上 contract HUD，避免它压在面板标题/关闭键上（巡检实测 316/135px2 几何重叠）
-      document.body.classList.add('sf-modal-open');
+      // Build 226 P0: 同步维护 sf-modal-open & modal-open，并补全右上关闭键与遮罩点击关闭
+      document.body.classList.add('sf-modal-open', 'modal-open');
       this.isDashboardOpen = true;
       const existing = document.getElementById('sf-focus-dashboard-modal');
       if (existing) existing.remove();
@@ -30728,6 +30789,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ? `<div class="sf-focus-dilation-note">当前引力时间 ×${_dil.d.toFixed(2)}${_dil.d < 0.95 ? '<br>你正在黑洞旁专注，洞外时间流逝更快' : ''}</div>`
         : '';
       content.innerHTML = `
+        <button type="button" class="sf-focus-close-x" id="sf-focus-close-btn" aria-label="关闭专注面板">×</button>
         <div class="sf-focus-badge">FOCUS EXPEDITION // CHRONO FLOW</div>
         <h2>深空专注远征 · 番茄钟心流</h2>
         ${_dilLine}
@@ -30780,15 +30842,24 @@ document.addEventListener('DOMContentLoaded', () => {
         this.startMission(preset.durationMinutes);
       });
 
+      document.getElementById('sf-focus-close-btn').addEventListener('click', () => {
+        this.closeDashboard();
+      });
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) this.closeDashboard();
+      });
+
       document.getElementById('sf-focus-cancel-btn').addEventListener('click', () => {
         this.closeDashboard();
       });
     }
 
     closeDashboard() {
-      // Build 213 W3: 面板关闭时恢复 contract HUD
-      document.body.classList.remove('sf-modal-open');
       this.isDashboardOpen = false;
+      if (!window.Starfield || !window.Starfield.isModalOpen || !window.Starfield.isModalOpen()) {
+        document.body.classList.remove('sf-modal-open', 'modal-open');
+      }
       const modal = document.getElementById('sf-focus-dashboard-modal');
       if (modal) {
         modal.classList.add('closing');
@@ -31117,11 +31188,17 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.appendChild(modal);
 
       document.getElementById('sf-focus-resume-btn').addEventListener('click', () => {
+        if (!window.Starfield || !window.Starfield.isModalOpen || !window.Starfield.isModalOpen()) {
+          document.body.classList.remove('sf-modal-open', 'modal-open');
+        }
         modal.classList.add('closing');
         setTimeout(() => modal.remove(), 250);
       });
 
       document.getElementById('sf-focus-abort-btn').addEventListener('click', () => {
+        if (!window.Starfield || !window.Starfield.isModalOpen || !window.Starfield.isModalOpen()) {
+          document.body.classList.remove('sf-modal-open', 'modal-open');
+        }
         modal.remove();
         this.failMission();
       });
@@ -33535,14 +33612,23 @@ document.addEventListener('DOMContentLoaded', () => {
         var inDense = Math.abs(dx) < ZONE_W && Math.abs(dx) > (GAP_HALF - 40);
         if (inDense) {
           applyDamage(BASE_HITS + (gear() >= 1 ? FAST_EXTRA : 0));
+          if (window.StarfieldSkillLoop && typeof window.StarfieldSkillLoop.breakStreak === 'function') {
+            window.StarfieldSkillLoop.breakStreak('碎片撞击');
+          }
         } else {
-          if (window.StarfieldInFlightExtraction && typeof window.StarfieldInFlightExtraction.addSecuredCredits === 'function') {
-            window.StarfieldInFlightExtraction.addSecuredCredits(180);
+          var _slEvade = window.StarfieldSkillLoop;
+          if (_slEvade && typeof _slEvade.isActivelyPiloting === 'function' && _slEvade.isActivelyPiloting(4500)) {
+            _slEvade.activeEvades = (_slEvade.activeEvades || 0) + 1;
+            var _evRes = _slEvade.recordSkillAction('hazard_evade', 180, '完美穿缝');
+            if (typeof window.toast === 'function') {
+              window.toast('✦ 完美穿缝规避 · EVADE ×' + _evRes.mult.toFixed(2) + ' · 心流 ×' + _evRes.streak + ' (' + _evRes.coreProgress + '/4 星核) ✦', 2.4);
+            }
+          } else {
+            if (window.StarfieldInFlightExtraction && typeof window.StarfieldInFlightExtraction.addSecuredCredits === 'function') {
+              window.StarfieldInFlightExtraction.addSecuredCredits(110, true);
+            }
+            if (typeof window.toast === 'function') window.toast('✦ 穿过碎片带缺口 · +110 星尘（主动转向可触发连击）✦', 2.0);
           }
-          if (window.StarfieldExpedition && typeof window.StarfieldExpedition.recordAction === 'function') {
-            window.StarfieldExpedition.recordAction('hazard_evade', { kind: 'debris_gap', stardust: 180 });
-          }
-          if (typeof window.toast === 'function') window.toast('✦ 极限穿缝规避 · GRAZE BONUS +180 星尘 ✦', 2.2);
         }
       }
       if (p.z - z.z > SLAB_BACK + 1200) st.zones.splice(i, 1);
@@ -33564,15 +33650,22 @@ document.addEventListener('DOMContentLoaded', () => {
         f.phase = 'burst';
         f.t = 0.7;
         if (gear() >= 1) {
-          if (window.StarfieldInFlightExtraction && typeof window.StarfieldInFlightExtraction.addSecuredCredits === 'function') {
-            window.StarfieldInFlightExtraction.addSecuredCredits(220);
+          if (window.StarfieldSkillLoop && typeof window.StarfieldSkillLoop.recordSkillAction === 'function') {
+            var _flRes = window.StarfieldSkillLoop.recordSkillAction('flare_dodge', 220, '曲率甩开耀斑');
+            if (typeof window.toast === 'function') {
+              window.toast('✦ 曲率甩开耀斑冲击 · 心流 ×' + _flRes.streak + ' (' + _flRes.coreProgress + '/4 星核) ✦', 2.4);
+            }
+          } else {
+            if (window.StarfieldInFlightExtraction && typeof window.StarfieldInFlightExtraction.addSecuredCredits === 'function') {
+              window.StarfieldInFlightExtraction.addSecuredCredits(220);
+            }
+            if (typeof window.toast === 'function') window.toast('✦ 曲率甩开耀斑冲击 · 船体无损 · +220 星尘 ✦', 2.4);
           }
-          if (window.StarfieldExpedition && typeof window.StarfieldExpedition.recordAction === 'function') {
-            window.StarfieldExpedition.recordAction('hazard_evade', { kind: 'flare_warp', stardust: 220 });
-          }
-          if (typeof window.toast === 'function') window.toast('✦ 曲率甩开耀斑冲击 · 船体无损 · +220 星尘 ✦', 2.4);
         } else {
           applyDamage(4, '恒星耀斑直击', true);
+          if (window.StarfieldSkillLoop && typeof window.StarfieldSkillLoop.breakStreak === 'function') {
+            window.StarfieldSkillLoop.breakStreak('恒星耀斑直击');
+          }
         }
       }
     } else {
@@ -33809,11 +33902,61 @@ document.addEventListener('DOMContentLoaded', () => {
 
       ctx.restore();
     }
+
+    // —— Build 226 P2: 引力弹弓甜点区导引弧（仅在非弹窗且非地表模式绘制） ——
+    var _sl = window.StarfieldSkillLoop;
+    if (_sl && _sl.sweetSpot && _sl.sweetSpot.mass && S.project && !document.body.classList.contains('sf-modal-open') && !document.body.classList.contains('sf-surface-active')) {
+      var _ss = _sl.sweetSpot;
+      var _sp = S.project(_ss.mass.x, _ss.mass.y, _ss.mass.z);
+      if (_sp && _sp[2] > 0 && _sp[0] > -120 && _sp[0] < Wv + 120 && _sp[1] > -120 && _sp[1] < Hv + 120) {
+        var _arcR = Math.max(44, Math.min(180, (_ss.mass.r || 2200) * _sp[2] * 1.18));
+        var _pulse = 0.55 + 0.35 * Math.sin(tsec * 5.2);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(244,208,111,' + (0.35 + _ss.pct * 0.45 * _pulse).toFixed(2) + ')';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.arc(_sp[0], _sp[1], _arcR, -Math.PI * 0.68 + tsec * 0.35, Math.PI * 0.12 + tsec * 0.35);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = '600 10px ui-monospace, "SFMono-Regular", Consolas, monospace';
+        ctx.fillStyle = 'rgba(255,236,176,0.92)';
+        ctx.textAlign = 'center';
+        ctx.fillText('SLINGSHOT · 转向/提速 ×2.5', _sp[0], _sp[1] - _arcR - 10);
+        ctx.restore();
+      }
+    }
+  }
+
+  function deflectNearest() {
+    if (!running()) return false;
+    var p = P.lead();
+    var target = null, bestD = Infinity;
+    for (var i = 0; i < st.zones.length; i++) {
+      var z = st.zones[i];
+      if (z.hit) continue;
+      var d = z.z - p.z;
+      if (d > 0 && d < 2800 && d < bestD) { bestD = d; target = z; }
+    }
+    if (!target) return false;
+    target.hit = true;
+    target.deflected = true;
+    if (window.StarfieldCinematicFX) window.StarfieldCinematicFX.triggerBurst(0.85, '124,232,255');
+    if (window.StarfieldHitStop) window.StarfieldHitStop.trigger(36, 0.10);
+    if (window.StarfieldSkillLoop && typeof window.StarfieldSkillLoop.recordSkillAction === 'function') {
+      window.StarfieldSkillLoop.pulseDeflects = (window.StarfieldSkillLoop.pulseDeflects || 0) + 1;
+      var res = window.StarfieldSkillLoop.recordSkillAction('pulse_deflect', 240, '声呐偏折');
+      if (typeof window.toast === 'function') {
+        window.toast('✦ 声呐脉冲偏折碎片带 · PULSE DEFLECT · 心流 ×' + res.streak + ' (' + res.coreProgress + '/4 星核) ✦', 2.6);
+      }
+    }
+    return true;
   }
 
   window.SFHazard = {
     draw: draw,
     update: update,
+    deflectNearest: deflectNearest,
     state: function () {
       return {
         hull: Math.round(st.hull),
@@ -33842,6 +33985,107 @@ document.addEventListener('DOMContentLoaded', () => {
       st.tidal = 0; st.tidalDist = Infinity; st.tidalLock = 0;
     }
   };
+
+  // ============================================================================
+  // Build 226 P2: Active Skill Gameplay Loop (Slingshot / Evade / Deflect -> Core)
+  // ============================================================================
+  window.StarfieldSkillLoop = (function () {
+    var state = {
+      lastManualTs: 0,
+      streak: 0,
+      bestStreak: 0,
+      coreProgress: 0,
+      coresAwarded: 0,
+      perfectSlingshots: 0,
+      activeEvades: 0,
+      pulseDeflects: 0,
+      sweetSpot: null
+    };
+    function noteManualInput() {
+      state.lastManualTs = performance.now();
+    }
+    function isActivelyPiloting(windowMs) {
+      var w = typeof windowMs === 'number' ? windowMs : 3000;
+      return state.lastManualTs > 0 && (performance.now() - state.lastManualTs) <= w;
+    }
+    function getMultiplier() {
+      return 1.0 + Math.min(2.0, state.streak * 0.25);
+    }
+    function recordSkillAction(kind, baseDust, label) {
+      state.streak += 1;
+      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+      state.coreProgress += 1;
+      var mult = getMultiplier();
+      var dust = Math.max(0, Math.round((baseDust || 120) * mult));
+      if (window.StarfieldInFlightExtraction && typeof window.StarfieldInFlightExtraction.addSecuredCredits === 'function') {
+        window.StarfieldInFlightExtraction.addSecuredCredits(dust, false);
+      }
+      if (window.StarfieldExpedition && typeof window.StarfieldExpedition.recordAction === 'function') {
+        window.StarfieldExpedition.recordAction(kind || 'skill_flow', { label: label || '', stardust: dust, streak: state.streak });
+      }
+      var awardedCore = false;
+      if (state.coreProgress >= 4) {
+        state.coreProgress = 0;
+        state.coresAwarded += 1;
+        awardedCore = true;
+        if (window.StarfieldHatch && typeof window.StarfieldHatch.addCores === 'function') {
+          window.StarfieldHatch.addCores(1);
+        }
+        if (window.StarfieldCinematicFX) window.StarfieldCinematicFX.triggerBurst(0.95, '244,208,111');
+        if (window.StarfieldFlightAudio && window.StarfieldFlightAudio.playGateChime) window.StarfieldFlightAudio.playGateChime(3);
+        if (typeof window.toast === 'function') {
+          window.toast('✦ 心流连击 ×' + state.streak + ' · 凝聚额外星核 ×1 ✦', 3.2);
+        }
+      }
+      return { streak: state.streak, mult: mult, coreProgress: state.coreProgress, awardedCore: awardedCore, dust: dust };
+    }
+    function breakStreak() {
+      if (state.streak > 0) {
+        state.streak = 0;
+        state.coreProgress = 0;
+      }
+    }
+    if (typeof window !== 'undefined') {
+      var _down = false;
+      window.addEventListener('pointerdown', function () { _down = true; noteManualInput(); }, { passive: true });
+      window.addEventListener('pointermove', function () { if (_down) noteManualInput(); }, { passive: true });
+      window.addEventListener('pointerup', function () { _down = false; }, { passive: true });
+      window.addEventListener('keydown', function (ev) {
+        var k = ev.key;
+        if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown' ||
+            k === 'a' || k === 'd' || k === 'w' || k === 's' || k === ' ' || k === 'f' || k === 'F' || k === 'g' || k === 'G') {
+          noteManualInput();
+        }
+      }, { passive: true });
+    }
+    return {
+      get sweetSpot() { return state.sweetSpot; },
+      setSweetSpot: function (s) { state.sweetSpot = s; },
+      get perfectSlingshots() { return state.perfectSlingshots; },
+      set perfectSlingshots(v) { state.perfectSlingshots = v; },
+      get activeEvades() { return state.activeEvades; },
+      set activeEvades(v) { state.activeEvades = v; },
+      get pulseDeflects() { return state.pulseDeflects; },
+      set pulseDeflects(v) { state.pulseDeflects = v; },
+      noteManualInput: noteManualInput,
+      isActivelyPiloting: isActivelyPiloting,
+      getMultiplier: getMultiplier,
+      recordSkillAction: recordSkillAction,
+      breakStreak: breakStreak,
+      getState: function () {
+        return {
+          streak: state.streak,
+          bestStreak: state.bestStreak,
+          coreProgress: state.coreProgress,
+          coresAwarded: state.coresAwarded,
+          perfectSlingshots: state.perfectSlingshots,
+          activeEvades: state.activeEvades,
+          pulseDeflects: state.pulseDeflects,
+          sweetSpotActive: !!state.sweetSpot
+        };
+      }
+    };
+  })();
 })();
 </script>
 
@@ -34126,15 +34370,21 @@ class LivingPlanet {
 
   buildTerrain(preset) {
     const R = this.cfg.radius;
-    // Optimized geometry for silky smooth 60-144 FPS and instant generation (<3ms)
-    const geom = new THREE.IcosahedronGeometry(R, 12);
+    const isSmooth = !!this.cfg.smoothSurface;
+    const isMob = !!this.cfg.isMob;
+    const segW = isSmooth ? (isMob ? 128 : 160) : 0;
+    const segH = isSmooth ? (isMob ? 88 : 112) : 0;
+    const geom = isSmooth
+      ? new THREE.SphereGeometry(R, segW, segH)
+      : new THREE.IcosahedronGeometry(R, 12);
     const pos = geom.attributes.position;
     const vertex = new THREE.Vector3();
     const normal = new THREE.Vector3();
 
-    const colors = [];
+    const colors = new Float32Array(pos.count * 3);
     const cDeep = new THREE.Color(preset.colors.deepOcean);
     const cCoast = new THREE.Color(preset.colors.coastWater);
+    const cWetSand = new THREE.Color(preset.colors.sand).lerp(cCoast, 0.28);
     const cSand = new THREE.Color(preset.colors.sand);
     const cGrass = new THREE.Color(preset.colors.grass);
     const cForest = new THREE.Color(preset.colors.forest);
@@ -34142,80 +34392,152 @@ class LivingPlanet {
     const cSnow = new THREE.Color(preset.colors.snow);
 
     const seaLevelThreshold = 0.5 - (this.cfg.landRatio - 0.4);
+    const elevs = isSmooth ? new Float32Array(pos.count) : null;
+    const isLandArr = isSmooth ? new Uint8Array(pos.count) : null;
+    const microArr = isSmooth ? new Float32Array(pos.count) : null;
+    const smoothstep01 = (e0, e1, x) => {
+      const t = Math.max(0, Math.min(1, (x - e0) / Math.max(1e-5, e1 - e0)));
+      return t * t * (3 - 2 * t);
+    };
 
     for (let i = 0; i < pos.count; i++) {
       vertex.fromBufferAttribute(pos, i);
       normal.copy(vertex).normalize();
 
-      // Multi-frequency noise
       const nx = normal.x * 1.5, ny = normal.y * 1.5, nz = normal.z * 1.5;
       const continentNoise = this.noise.fBm(nx, ny, nz, 4, 2.0, 0.5);
       const detailNoise = this.noise.noise3D(normal.x * 6.0, normal.y * 6.0, normal.z * 6.0) * 0.18;
-      const ridgeNoise = Math.abs(this.noise.noise3D(normal.x * 3.5, normal.y * 3.5, normal.z * 3.5));
+      const ridgeBase = 1.0 - Math.abs(this.noise.noise3D(normal.x * 3.4, normal.y * 3.4, normal.z * 3.4));
+      const ridgeNoise = ridgeBase * ridgeBase;
 
       const rawHeight = (continentNoise + 1.0) * 0.5 + detailNoise;
       let finalR = R;
-      let col = new THREE.Color();
 
       if (rawHeight < seaLevelThreshold) {
-        // Ocean floor / trench
-        const depth = (seaLevelThreshold - rawHeight) / seaLevelThreshold;
-        finalR = R - depth * 2.4;
-        col.copy(cCoast).lerp(cDeep, Math.min(1, depth * 1.8));
-
-        if (Math.random() < 0.05 && depth > 0.4) {
-          this.oceanVertices.push({
-            pos: normal.clone().multiplyScalar(R + 0.3),
-            normal: normal.clone(),
-            depth: depth
-          });
+        const depth = (seaLevelThreshold - rawHeight) / Math.max(0.05, seaLevelThreshold);
+        finalR = isSmooth ? (R - 0.16 - Math.pow(depth, 0.85) * 2.2) : (R - depth * 2.4);
+        if (isSmooth) {
+          elevs[i] = depth;
+          isLandArr[i] = 0;
+        } else {
+          const col = cCoast.clone().lerp(cDeep, Math.min(1, depth * 1.8));
+          colors[i * 3] = col.r; colors[i * 3 + 1] = col.g; colors[i * 3 + 2] = col.b;
+          if (Math.random() < 0.05 && depth > 0.4) {
+            this.oceanVertices.push({ pos: normal.clone().multiplyScalar(R + 0.3), normal: normal.clone(), depth });
+          }
         }
       } else {
-        // Land
-        const landElev = (rawHeight - seaLevelThreshold) / (1.0 - seaLevelThreshold);
-        const mountainH = Math.pow(landElev, 1.5) * 3.2 * this.cfg.ruggedness + ridgeNoise * 0.5;
+        const landElev = (rawHeight - seaLevelThreshold) / Math.max(0.05, 1.0 - seaLevelThreshold);
+        const inlandMask = smoothstep01(0.06, 0.42, landElev);
+        const mountainH = isSmooth
+          ? (0.06 + Math.pow(landElev, 1.35) * 3.4 * this.cfg.ruggedness + ridgeNoise * inlandMask * 0.95 * this.cfg.ruggedness)
+          : (Math.pow(landElev, 1.5) * 3.2 * this.cfg.ruggedness + Math.abs(this.noise.noise3D(normal.x * 3.5, normal.y * 3.5, normal.z * 3.5)) * 0.5);
         finalR = R + mountainH;
 
-        if (landElev < 0.08) {
-          col.copy(cSand); // Beach
-        } else if (landElev < 0.44) {
-          col.copy(cGrass); // Lowland grass
-        } else if (landElev < 0.74) {
-          col.copy(cForest); // Upland forest
-        } else if (landElev < 0.95) {
-          col.copy(cRock); // High rocky mountain
+        if (isSmooth) {
+          elevs[i] = landElev;
+          isLandArr[i] = 1;
+          microArr[i] = this.noise.noise3D(normal.x * 14.0, normal.y * 14.0, normal.z * 14.0) * 0.05;
         } else {
-          col.copy(cSnow); // Snow peak
-        }
-
-        // Collect candidates for trees / monuments
-        if (landElev > 0.06 && landElev < 0.72) {
-          this.landVertices.push({
-            pos: normal.clone().multiplyScalar(finalR),
-            normal: normal.clone(),
-            elevation: landElev,
-            isBeach: landElev < 0.16,
-            isPlateau: landElev >= 0.25 && landElev <= 0.60
-          });
+          const col = new THREE.Color();
+          if (landElev < 0.08) col.copy(cSand);
+          else if (landElev < 0.44) col.copy(cGrass);
+          else if (landElev < 0.74) col.copy(cForest);
+          else if (landElev < 0.95) col.copy(cRock);
+          else col.copy(cSnow);
+          colors[i * 3] = col.r; colors[i * 3 + 1] = col.g; colors[i * 3 + 2] = col.b;
+          if (landElev > 0.06 && landElev < 0.72) {
+            this.landVertices.push({
+              pos: normal.clone().multiplyScalar(finalR),
+              normal: normal.clone(),
+              elevation: landElev,
+              isBeach: landElev < 0.16,
+              isPlateau: landElev >= 0.25 && landElev <= 0.60
+            });
+          }
         }
       }
 
       vertex.copy(normal).multiplyScalar(finalR);
       pos.setXYZ(i, vertex.x, vertex.y, vertex.z);
-      colors.push(col.r, col.g, col.b);
     }
 
-    geom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     geom.computeVertexNormals();
+
+    if (isSmooth) {
+      const nAttr = geom.attributes.normal;
+      const stride = segW + 1;
+      for (let iy = 0; iy <= segH; iy++) {
+        const i0 = iy * stride;
+        const i1 = iy * stride + segW;
+        const nxAvg = nAttr.getX(i0) + nAttr.getX(i1);
+        const nyAvg = nAttr.getY(i0) + nAttr.getY(i1);
+        const nzAvg = nAttr.getZ(i0) + nAttr.getZ(i1);
+        const nLen = Math.hypot(nxAvg, nyAvg, nzAvg) || 1;
+        nAttr.setXYZ(i0, nxAvg / nLen, nyAvg / nLen, nzAvg / nLen);
+        nAttr.setXYZ(i1, nxAvg / nLen, nyAvg / nLen, nzAvg / nLen);
+      }
+      nAttr.needsUpdate = true;
+
+      const tmpCol = new THREE.Color();
+      const surfNorm = new THREE.Vector3();
+      const radDir = new THREE.Vector3();
+      const strideO = isMob ? 18 : 10;
+      const strideL = isMob ? 4 : 2;
+      for (let i = 0; i < pos.count; i++) {
+        vertex.fromBufferAttribute(pos, i);
+        radDir.copy(vertex).normalize();
+        if (!isLandArr[i]) {
+          const depth = elevs[i];
+          tmpCol.copy(cCoast).lerp(cDeep, Math.min(1, depth * 1.65));
+          if (depth > 0.4 && (i % strideO === 0) && this.oceanVertices.length < (isMob ? 32 : 80)) {
+            this.oceanVertices.push({ pos: radDir.clone().multiplyScalar(R + 0.3), normal: radDir.clone(), depth });
+          }
+        } else {
+          const e = elevs[i];
+          const m = microArr[i];
+          surfNorm.fromBufferAttribute(nAttr, i);
+          const slope = 1.0 - Math.max(0, surfNorm.dot(radDir));
+          if (e < 0.06) {
+            tmpCol.copy(cWetSand).lerp(cSand, smoothstep01(0.0, 0.06, e));
+          } else if (e < 0.14) {
+            tmpCol.copy(cSand).lerp(cGrass, smoothstep01(0.06, 0.14, e));
+          } else if (e < 0.45) {
+            tmpCol.copy(cGrass).lerp(cForest, smoothstep01(0.14, 0.45, e));
+          } else if (e < 0.78) {
+            tmpCol.copy(cForest).lerp(cRock, smoothstep01(0.45, 0.78, e));
+          } else {
+            tmpCol.copy(cRock).lerp(cSnow, smoothstep01(0.78, 0.96, e));
+          }
+          const cliff = smoothstep01(0.16, 0.42, slope);
+          if (cliff > 0.01) tmpCol.lerp(cRock, cliff * 0.85);
+          const ao = 0.85 + 0.15 * Math.min(1, e * 2.2) + m;
+          tmpCol.multiplyScalar(Math.max(0.65, Math.min(1.12, ao)));
+
+          if (e > 0.07 && e < 0.68 && slope < 0.26 && (i % strideL === 0)) {
+            this.landVertices.push({
+              pos: vertex.clone(),
+              normal: radDir.clone(),
+              elevation: e,
+              isBeach: e < 0.15,
+              isPlateau: e >= 0.22 && e <= 0.62
+            });
+          }
+        }
+        colors[i * 3] = tmpCol.r; colors[i * 3 + 1] = tmpCol.g; colors[i * 3 + 2] = tmpCol.b;
+      }
+    }
+
+    geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
     const mat = new THREE.MeshPhysicalMaterial({
       vertexColors: true,
-      roughness: 0.86,
-      metalness: 0.05,
-      flatShading: true,
+      roughness: isSmooth ? 0.78 : 0.86,
+      metalness: isSmooth ? 0.06 : 0.05,
+      flatShading: !isSmooth,
       clearcoat: this.cfg.clearcoat || 0,
       clearcoatRoughness: 0.42,
-      envMapIntensity: this.cfg.envIntensity || 0.55,
+      envMapIntensity: isSmooth ? 0.75 : (this.cfg.envIntensity || 0.55),
       envMap: this.cfg.envMap || null
     });
 
@@ -34227,16 +34549,21 @@ class LivingPlanet {
 
   buildOcean(preset) {
     const R = this.cfg.radius;
-    const geom = new THREE.IcosahedronGeometry(R - 1.1, 14);
+    const isSmooth = !!this.cfg.smoothSurface;
+    const isMob = !!this.cfg.isMob;
+    const geom = isSmooth
+      ? new THREE.SphereGeometry(R + 0.01, isMob ? 72 : 96, isMob ? 48 : 64)
+      : new THREE.IcosahedronGeometry(R - 1.1, 14);
     const mat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(preset.colors.coastWater),
       transparent: true,
-      opacity: preset.colors.waterTrans || 0.82,
-      roughness: 0.10,
-      metalness: 0.22,
-      flatShading: true,
+      opacity: preset.colors.waterTrans || (isSmooth ? 0.88 : 0.82),
+      roughness: isSmooth ? 0.06 : 0.10,
+      metalness: isSmooth ? 0.24 : 0.22,
+      flatShading: false,
+      depthWrite: isSmooth ? true : false,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
+      clearcoatRoughness: 0.04,
       envMapIntensity: (this.cfg.envIntensity || 0.55) * 2.0,
       iridescence: this.cfg.iridescence || 0,
       iridescenceIOR: 1.35,
@@ -34311,19 +34638,37 @@ class LivingPlanet {
 
     const count = Math.min(this.cfg.treeCount, this.landVertices.length);
     const isAlien = this.cfg.preset === 'alien';
-    
-    // Low-poly Tree Trunk & Leaves Geometry
-    const trunkGeom = new THREE.CylinderGeometry(0.12, 0.22, 1.2, 4);
-    trunkGeom.translate(0, 0.6, 0);
-    const leavesGeom = isAlien 
-      ? new THREE.DodecahedronGeometry(0.85)
-      : new THREE.ConeGeometry(0.75, 1.6, 5);
-    leavesGeom.translate(0, 1.6, 0);
+    const isSmooth = !!this.cfg.smoothSurface;
 
-    const trunkMat = new THREE.MeshLambertMaterial({ color: isAlien ? 0x2b1055 : 0x5a3e2b });
-    const leavesMat = new THREE.MeshLambertMaterial({ 
-      color: new THREE.Color(isAlien ? 0x00f5d4 : preset.colors.forest),
-      flatShading: true 
+    // Grounded tapered trunk (-0.12 sink) + organic smooth canopy cluster
+    const trunkGeom = new THREE.CylinderGeometry(0.05, 0.11, 0.75, 6);
+    trunkGeom.translate(0, 0.25, 0);
+    let leavesGeom;
+    if (isAlien) {
+      leavesGeom = new THREE.OctahedronGeometry(0.46, 0);
+      leavesGeom.scale(0.65, 1.55, 0.65);
+      leavesGeom.translate(0, 0.92, 0);
+    } else if (isSmooth) {
+      leavesGeom = new THREE.IcosahedronGeometry(0.42, 1);
+      leavesGeom.scale(1.0, 1.24, 1.0);
+      leavesGeom.translate(0, 0.84, 0);
+    } else {
+      leavesGeom = new THREE.ConeGeometry(0.75, 1.6, 5);
+      leavesGeom.translate(0, 1.6, 0);
+    }
+
+    const trunkMat = new THREE.MeshStandardMaterial({
+      color: isAlien ? 0x2b1055 : 0x4f3828,
+      roughness: 0.88,
+      metalness: 0.04
+    });
+    const leavesMat = new THREE.MeshStandardMaterial({
+      color: isSmooth ? 0xffffff : new THREE.Color(isAlien ? 0x00f5d4 : preset.colors.forest),
+      emissive: isAlien ? new THREE.Color(0x0b4f5c) : new THREE.Color(0x000000),
+      emissiveIntensity: isAlien ? 0.45 : 0,
+      roughness: isAlien ? 0.28 : 0.76,
+      metalness: isAlien ? 0.18 : 0.03,
+      flatShading: !isSmooth
     });
 
     const instTrunk = new THREE.InstancedMesh(trunkGeom, trunkMat, count);
@@ -34331,24 +34676,31 @@ class LivingPlanet {
 
     const dummy = new THREE.Object3D();
     const up = new THREE.Vector3(0, 1, 0);
+    const baseLeafCol = new THREE.Color(isAlien ? 0x00f5d4 : preset.colors.forest);
+    const warmOlive = new THREE.Color(preset.colors.grass).lerp(baseLeafCol, 0.55);
+    const tmpLeafCol = new THREE.Color();
 
-    // Shuffle and pick
     const sampled = [...this.landVertices].sort(() => Math.random() - 0.5).slice(0, count);
 
     sampled.forEach((pt, i) => {
       dummy.position.copy(pt.pos);
-      // Align Y axis to surface normal
       dummy.quaternion.setFromUnitVectors(up, pt.normal);
-      const scale = (0.30 + Math.random() * 0.30) * (pt.isBeach ? 0.8 : 1.1);
+      const scale = (0.26 + Math.random() * 0.28) * (pt.isBeach ? 0.78 : 1.08);
       dummy.scale.set(scale, scale, scale);
       dummy.updateMatrix();
 
       instTrunk.setMatrixAt(i, dummy.matrix);
       instLeaves.setMatrixAt(i, dummy.matrix);
+      if (isSmooth && typeof instLeaves.setColorAt === 'function') {
+        const tint = (i % 7) / 6;
+        tmpLeafCol.copy(baseLeafCol).lerp(warmOlive, tint * 0.65);
+        instLeaves.setColorAt(i, tmpLeafCol);
+      }
     });
 
     instTrunk.instanceMatrix.needsUpdate = true;
     instLeaves.instanceMatrix.needsUpdate = true;
+    if (instLeaves.instanceColor) instLeaves.instanceColor.needsUpdate = true;
     instTrunk.castShadow = true;
     instLeaves.castShadow = true;
 
@@ -35683,11 +36035,11 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
         emissive: new THREE.Color().setHSL(0.92, 0.72, 0.06), flatShading: true
       });
     } else { /* rock / ruin */
-      geo = new THREE.DodecahedronGeometry(0.62, 0);
-      geo.translate(0, 0.16, 0);
+      geo = new THREE.DodecahedronGeometry(0.56, 0);
+      geo.translate(0, -0.06, 0);
       mat = new THREE.MeshStandardMaterial({
-        color: new THREE.Color().setHSL(0.08, 0.18, 0.24),
-        roughness: 0.92, metalness: 0.04, flatShading: true
+        color: new THREE.Color(env.fog || 0x4a433d).lerp(new THREE.Color(0x8d7b68), 0.55),
+        roughness: 0.78, metalness: 0.12, flatShading: false
       });
     }
 
@@ -36345,8 +36697,8 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
       var t1 = t * 1.7, t2 = t * 2.6;
       for (var oi = 0, o3 = 0; oi < count; oi++, o3 += 3) {
         var bx = oceanBase[o3], by = oceanBase[o3 + 1], bz = oceanBase[o3 + 2];
-        var w = Math.sin(t1 + bx * 0.32 + bz * 0.26) * 0.42
-              + Math.sin(t2 + by * 0.4) * 0.18;
+        var w = Math.sin(t1 + bx * 0.32 + bz * 0.26) * 0.055
+              + Math.sin(t2 + by * 0.4) * 0.025;
         var sc = 1 + w * oceanInvLen[oi];
         arr[o3] = bx * sc;
         arr[o3 + 1] = by * sc;
@@ -36356,13 +36708,13 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
     }
     /* 星灵：水晶悬浮浮动，能量光束呼吸 */
     if (crystalGroup && crystalBase) {
-      crystalGroup.position.y = crystalBase.y + Math.sin(t * 1.1) * 1.2;
+      crystalGroup.position.y = crystalBase.y + Math.sin(t * 1.1) * 0.45;
       for (var ni = 0; ni < crystalNodes.length; ni++) {
-        crystalNodes[ni].position.y = crystalBase.y + 3 + ni + Math.sin(t * 1.1 + ni) * 1.2;
+        crystalNodes[ni].position.y = crystalBase.y + 1.8 + ni * 0.6 + Math.sin(t * 1.1 + ni) * 0.55;
         crystalNodes[ni].rotation.y = t * 0.8 + ni;
       }
       for (var li = 0; li < crystalBeams.length; li++) {
-        crystalBeams[li].material.opacity = 0.35 + 0.25 * Math.sin(t * 2.2 + li * 1.3);
+        crystalBeams[li].material.opacity = 0.24 + 0.16 * Math.sin(t * 2.2 + li * 1.3);
       }
     }
     if (dockGroup && dockBase && dockNormal) {
@@ -36560,17 +36912,19 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
         radius: 36, seed: (hue * 31 + 99) >>> 0, preset: env.preset,
         landRatio: (env.land !== undefined ? env.land : preset.landRatio), ruggedness: preset.ruggedness,
         treeCount: env.trees, monumentLevel: 0, faunaLevel: 0,
-        cloudCoverage: 0, spinSpeed: 0, colors: preset.colors
+        cloudCoverage: 0, spinSpeed: 0, colors: preset.colors,
+        smoothSurface: true, isMob: isMobile
       };
       planet = new G.LivingPlanet(scene, cfg);
       planet.build();
       if (planet.cloudsMesh) planet.cloudsMesh.visible = false;
       if (env.ocean && planet.oceanMesh) {
         oceanMesh = planet.oceanMesh;
-        oceanMesh.material.roughness = 0.08;
-        oceanMesh.material.metalness = 0.40;
+        oceanMesh.material.flatShading = false;
+        oceanMesh.material.roughness = 0.06;
+        oceanMesh.material.metalness = 0.28;
         oceanMesh.material.clearcoat = 1.0;
-        oceanMesh.material.opacity = 0.92;
+        oceanMesh.material.opacity = 0.90;
         /* Build 213 W2 + 海岸菲涅尔氛围：双层动态焦散 + 掠射角天光反射。 */
         (function (mat, fogHex) {
           var sheenCol = new THREE.Color(fogHex).offsetHSL(0, 0.06, 0.22);
@@ -36692,25 +37046,25 @@ function sfBuildManif(THREE, planet, manifId, hue, rng) {
       if (manif === 'protoss_crystal' && window.__crystalGLB) {
         getParsedGLB('crystal', window.__crystalGLB, { metal: 0.2, emis: 1.0 }, function (c) {
           if (!c || !active || !scene || !planet || mySession !== window.__sfSurfaceSession) return;
-          c.scale.setScalar(100);
-          /* 星灵的建筑是浮空的，不是立在地上 */
-          var cp = sph(0.16, 1.12, 36 + 9);
+          c.scale.setScalar(26);
+          /* 星灵的建筑是浮空的，错开相机轨迹悬停在前方侧翼 */
+          var cp = sph(0.26, 1.06, 36 + 5.8);
           c.position.copy(cp);
           c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), cp.clone().normalize());
           scene.add(c);
           crystalGroup = c;
           crystalBase = cp.clone();
 
-          /* 能量连接：主晶到周围三个悬浮点，青色光束 */
+          /* 能量连接：主晶到周围三个悬浮点，柔光青色能量线 */
           var beamMat = new THREE.LineBasicMaterial({
-            color: 0x66e0ff, transparent: true, opacity: 0.55,
+            color: 0x66e0ff, transparent: true, opacity: 0.36,
             blending: THREE.AdditiveBlending, depthWrite: false
           });
           for (var bi = 0; bi < 3; bi++) {
             var ang = bi / 3 * Math.PI * 2;
-            var top = cp.clone().add(new THREE.Vector3(Math.cos(ang) * 6, 3 + bi, Math.sin(ang) * 6));
+            var top = cp.clone().add(new THREE.Vector3(Math.cos(ang) * 3.2, 1.8 + bi * 0.6, Math.sin(ang) * 3.2));
             var node = new THREE.Mesh(
-              new THREE.OctahedronGeometry(0.8, 0),
+              new THREE.OctahedronGeometry(0.38, 0),
               new THREE.MeshBasicMaterial({ color: 0x9beeff })
             );
             node.position.copy(top);
@@ -40545,6 +40899,45 @@ body #sf-contract-hud .sc-act-btn {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 20px rgba(3, 6, 12, 0.42);
   }
 }
+
+/* --- BUILD 226 P0: FOCUS CLOSE BUTTON + DESKTOP COMMS/TOAST SEPARATION --- */
+.sf-focus-modal-box {
+  position: relative;
+}
+.sf-focus-close-x {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 236, 248, 0.22);
+  background: rgba(12, 20, 34, 0.72);
+  color: rgba(238, 244, 252, 0.88);
+  font-size: 20px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.sf-focus-close-x:hover,
+.sf-focus-close-x:active {
+  background: rgba(34, 54, 82, 0.88);
+  border-color: rgba(244, 208, 111, 0.56);
+}
+@media (min-width: 901px) {
+  body #comms-hud {
+    top: 18px !important;
+  }
+  body #slingshot-toast {
+    top: 112px !important;
+  }
+}
 </style>
 
 <script id="sf-gpu-v3-native-engine">
@@ -44149,7 +44542,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
     open() {
       if (window.StarfieldDebrief && typeof window.StarfieldDebrief.show === 'function') {
-        return window.StarfieldDebrief.show();
+        return window.StarfieldDebrief.show({ manual: true });
       }
       return false;
     },
