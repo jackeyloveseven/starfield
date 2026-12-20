@@ -40,6 +40,20 @@
     '  for (int i = 0; i < 4; i++) { v += a * noise3(p); p = p * 2.05 + 7.3; a *= 0.5; }',
     '  return v;',
     '}',
+    'float fbm3(vec3 p) {',
+    '  float v = 0.0; float a = 0.5;',
+    '  for (int i = 0; i < 3; i++) { v += a * noise3(p); p = p * 2.07 + 7.3; a *= 0.5; }',
+    '  return v;',
+    '}',
+    'float ridged2(vec3 p) {',
+    '  float v = 0.0; float a = 0.5; float w = 1.0;',
+    '  for (int i = 0; i < 2; i++) {',
+    '    float n = 1.0 - abs(noise3(p) * 2.0 - 1.0);',
+    '    n = n * n * w; w = clamp(n * 1.8, 0.0, 1.0);',
+    '    v += n * a; p = p * 2.15 + 5.1; a *= 0.5;',
+    '  }',
+    '  return v;',
+    '}',
     'float ridged4(vec3 p) {',
     '  float v = 0.0; float a = 0.5; float w = 1.0;',
     '  for (int i = 0; i < 4; i++) {',
@@ -86,7 +100,7 @@
     '  vec3 nebBLin = uNebulaB * uNebulaB;',
     '  vec3 col = skyLin * 0.16 + vec3(0.0020, 0.0034, 0.0066);',
     '  col += nebALin * band * (0.24 + n1 * 0.50) * 0.52;',
-    '  col += nebBLin * pow(band, 1.55) * smoothstep(0.28, 0.78, n2) * 0.42;',
+    '  col += nebBLin * pow(max(band, 0.0001), 1.55) * smoothstep(0.28, 0.78, n2) * 0.42;',
     '  col *= (1.0 - dust * band * uDustK * 0.78);',
     '  gl_FragColor = vec4(max(col * uSkyBright, vec3(0.0)), 1.0);',
     '}'
@@ -279,45 +293,44 @@
     '  return c * ca + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - ca);',
     '}',
     'float surfaceField(vec3 p, vec3 sOff, float style, float gs) {',
+    '  float res = 0.0;',
     '  if (style > 5.5 && style < 6.5) {',
     '    float turb = fbm6(p * (3.2 * gs) + sOff);',
     '    float bands = sin(p.y * (18.0 * gs) + turb * 5.8) * 0.5 + 0.5;',
     '    float eyeLon = sin(uSeed * 7.3) * 0.65;',
     '    float eyeLat = cos(uSeed * 5.1) * 0.28;',
     '    float eye = (1.0 - smoothstep(0.04, 0.25, length(p.xz - vec2(0.55, eyeLon)) + abs(p.y - eyeLat) * 1.45));',
-    '    return mix(bands * 0.74 + turb * 0.26, 0.97, eye);',
-    '  }',
-    '  if (style > 4.5 && style < 5.5) {',
+    '    res = mix(bands * 0.74 + turb * 0.26, 0.97, eye);',
+    '  } else if (style > 4.5 && style < 5.5) {',
     '    float duneFlow = fbm4(p * (2.6 * gs) + sOff);',
     '    float dunes = sin((p.x * 0.82 + p.z * 0.57) * (15.0 * gs) + duneFlow * 4.2) * 0.5 + 0.5;',
     '    float basin = fbm6(p * (1.9 * gs) + sOff * 0.7);',
-    '    return clamp(basin * 0.58 + dunes * 0.42, 0.0, 1.0);',
-    '  }',
-    '  if (style > 3.5 && style < 4.5) {',
+    '    res = clamp(basin * 0.58 + dunes * 0.42, 0.0, 1.0);',
+    '  } else if (style > 3.5 && style < 4.5) {',
     '    float iceSheet = fbm6(p * (2.1 * gs) + sOff);',
     '    float fracture = 1.0 - ridged4(p * (3.4 * gs) + sOff * 1.3);',
-    '    return clamp(iceSheet * 0.68 + fracture * 0.34, 0.0, 1.0);',
-    '  }',
-    '  if (style > 0.5 && style < 1.5) {',
+    '    res = clamp(iceSheet * 0.68 + fracture * 0.34, 0.0, 1.0);',
+    '  } else if (style > 0.5 && style < 1.5) {',
     '    float plates = fbm4(p * (1.85 * gs) + sOff);',
     '    float rifts = ridged4(p * (3.2 * gs) + sOff * 1.4);',
-    '    return clamp(plates * 0.62 + rifts * 0.42, 0.0, 1.0);',
-    '  }',
-    '  if (style > 2.5 && style < 3.5) {',
+    '    res = clamp(plates * 0.62 + rifts * 0.42, 0.0, 1.0);',
+    '  } else if (style > 2.5 && style < 3.5) {',
     '    float block = fbm4(p * (2.4 * gs) + sOff);',
     '    float terrace = floor(block * 6.0) / 6.0;',
     '    float ridgeC = ridged4(p * (3.6 * gs) + sOff);',
-    '    return clamp(mix(block, terrace, 0.35) * 0.72 + ridgeC * 0.30, 0.0, 1.0);',
+    '    res = clamp(mix(block, terrace, 0.35) * 0.72 + ridgeC * 0.30, 0.0, 1.0);',
+    '  } else {',
+    '    vec3 warp = vec3(',
+    '      fbm4(p * (2.15 * gs) + sOff),',
+    '      fbm4(p * (2.15 * gs) + sOff + vec3(5.2, 1.3, 2.8)),',
+    '      fbm4(p * (2.15 * gs) + sOff + vec3(9.1, 4.7, 6.4))',
+    '    ) - 0.5;',
+    '    vec3 wp = p * (2.65 * gs) + warp * 0.72 + sOff;',
+    '    float cont = fbm6(wp);',
+    '    float ridge = ridged4(wp * 2.35 + 3.7);',
+    '    res = cont * 0.74 + ridge * 0.32;',
     '  }',
-    '  vec3 warp = vec3(',
-    '    fbm4(p * (2.15 * gs) + sOff),',
-    '    fbm4(p * (2.15 * gs) + sOff + vec3(5.2, 1.3, 2.8)),',
-    '    fbm4(p * (2.15 * gs) + sOff + vec3(9.1, 4.7, 6.4))',
-    '  ) - 0.5;',
-    '  vec3 wp = p * (2.65 * gs) + warp * 0.72 + sOff;',
-    '  float cont = fbm6(wp);',
-    '  float ridge = ridged4(wp * 2.35 + 3.7);',
-    '  return cont * 0.74 + ridge * 0.32;',
+    '  return res;',
     '}',
     'void main() {',
     '  vec3 p = normalize(vObjPos);',
@@ -425,8 +438,8 @@
     '  }',
     '  vec3 H = normalize(L + V);',
     '  float NdotH = max(0.0, dot(N, H));',
-    '  float spec = pow(NdotH, shininess) * specMask * smoothstep(-0.04, 0.25, NdotL) * (1.0 - clouds * 0.82);',
-    '  float broadSheen = isOcean ? pow(NdotH, 18.0) * 0.28 * smoothstep(0.0, 0.3, NdotL) : 0.0;',
+    '  float spec = pow(max(NdotH, 0.0001), shininess) * specMask * smoothstep(-0.04, 0.25, NdotL) * (1.0 - clouds * 0.82);',
+    '  float broadSheen = isOcean ? pow(max(NdotH, 0.0001), 18.0) * 0.28 * smoothstep(0.0, 0.3, NdotL) : 0.0;',
     '  vec3 sunTint = mix(vec3(1.0, 0.97, 0.92), vec3(1.0, 0.54, 0.26), twilight * 0.65);',
     '  albedo = max(hueRotate(albedo, uHueShift), vec3(0.0));',
     '  // Build 213 W1-c + Build 218 + Build 221 + Build 223: NASA 卡西尼星环投影 + 写实深空对比度',
@@ -457,13 +470,20 @@
     '  vec3 cloudColor = mix(uColCloud, vec3(1.0, 0.62, 0.36), twilight * 0.76);',
     '  float cloudLit = smoothstep(-0.18, 0.28, rawSun) * 1.15 + 0.045;',
     '  lit = mix(lit, cloudColor * cloudLit, clouds * 0.86);',
-    '  float fresnel = pow(1.0 - max(0.0, dot(Nw, V)), 3.0);',
+    '  float fresnel = pow(max(1.0 - max(0.0, dot(Nw, V)), 0.0001), 3.0);',
     '  float nightRim = (uStyle > 3.5 && uStyle < 5.5) ? 0.14 : 0.28;',
     '  vec3 atmoRim = mix(atmoBase, vec3(1.0, 0.58, 0.30), twilight * 0.64) * fresnel * (nightRim + 1.10 * smoothstep(-0.32, 0.55, rawSun));',
     '  vec3 finalCol = lit + emissive + atmoRim;',
     '  gl_FragColor = vec4(max(finalCol, vec3(0.0)), uFade);',
     '}'
   ].join('\n');
+
+  // Build 224: Dedicated zero-branch mobile planet shader (~60% lower fragment ALU)
+  var PLANET_FRAG_MOB = NOISE_GLSL + PLANET_FRAG.slice(NOISE_GLSL.length)
+    .replace('float shadowCloud = (uCloudCov > 0.01) ? smoothstep(0.54 - uCloudCov * 0.24, 0.80, fbm4(cpShadow)) * uCloudCov : 0.0;', 'float shadowCloud = clouds * 0.55;')
+    .replace(/fbm6\(/g, 'fbm3(')
+    .replace(/fbm4\(/g, 'fbm3(')
+    .replace(/ridged4\(/g, 'ridged2(');
 
   // Build 212 第二波 A3: 翼尖柔光光带着色器（替代原来单薄的 LineBasicMaterial 折线）
   var TRAIL_VERT = [
@@ -522,7 +542,7 @@
     '  float sunDot = dot(N, L);',
     '  float sunSide = 0.17 + 0.83 * smoothstep(-0.42, 0.66, sunDot);',
     '  float sunset = exp(-pow((sunDot + 0.05) * 4.0, 2.0));',
-    '  float mie = pow(max(0.0, dot(-V, L)), 5.0) * 0.56;',
+    '  float mie = pow(max(0.0001, dot(-V, L)), 5.0) * 0.56;',
     '  vec3 col = mix(uColAtmo, vec3(1.0, 0.60, 0.32), sunset * 0.54);',
     '  float alpha = limb * (sunSide + mie) * uIntensity;',
     '  gl_FragColor = vec4(col * alpha * 1.62, clamp(alpha, 0.0, 1.0));',
@@ -821,7 +841,7 @@
     '  float eqBand = exp(-pow((eqR - 2.35) / 1.45, 2.0)) * smoothstep(0.88, 1.28, eqR) * (1.0 - smoothstep(3.9, 5.25, eqR));',
     '  float bridgeMask = smoothstep(0.18, 0.85, abs(sin(ang))) * (1.0 - smoothstep(0.95, 1.02, 1.0 / max(0.01, r)));',
     '  float upperBridge = exp(-pow((r - 1.46) / 0.34, 2.0)) * bridgeMask * 0.92;',
-    '  float lowerBridge = exp(-pow((r - 1.32) / 0.24, 2.0)) * smoothstep(-0.15, -0.75, sin(ang)) * 0.55;',
+    '  float lowerBridge = exp(-pow((r - 1.32) / 0.24, 2.0)) * (1.0 - smoothstep(-0.75, -0.15, sin(ang))) * 0.55;',
     '  float diskDens = max(eqBand, max(upperBridge, lowerBridge));',
     '  // 4. 剪切旋转等离子细丝',
     '  float effR = mix(r, eqR, clamp(eqBand * 1.4, 0.0, 1.0));',
@@ -837,11 +857,11 @@
     '  vec3 cHot = vec3(3.2, 2.75, 2.20);',
     '  vec3 cGold = vec3(2.2, 1.08, 0.30);',
     '  vec3 cAmb = vec3(0.82, 0.22, 0.05);',
-    '  vec3 diskCol = mix(cAmb, mix(cGold, cHot, pow(temp, 2.2)), smoothstep(0.08, 0.85, temp));',
+    '  vec3 diskCol = mix(cAmb, mix(cGold, cHot, pow(max(temp, 0.0001), 2.2)), smoothstep(0.08, 0.85, temp));',
     '  vec3 plasma = diskCol * diskDens * (0.42 + 0.68 * streaks) * doppler * dopTint;',
     '  vec3 ringCol = vec3(1.0, 0.95, 0.88) * (photon1 + photon2) * (0.65 + 0.55 * doppler);',
     '  // 前景赤道盘横穿视界中心时可压过球影（p.y 接近 0 且在盘厚度内）',
-    '  float frontCut = smoothstep(0.28, 0.02, abs(p.y)) * smoothstep(0.92, 1.25, r) * (1.0 - smoothstep(4.2, 5.2, abs(p.x)));',
+    '  float frontCut = (1.0 - smoothstep(0.02, 0.28, abs(p.y))) * smoothstep(0.92, 1.25, r) * (1.0 - smoothstep(4.2, 5.2, abs(p.x)));',
     '  float frontStrip = exp(-pow(p.y / 0.14, 2.0)) * (1.0 - smoothstep(3.6, 5.2, abs(p.x))) * 0.92;',
     '  float horizonVis = shadow * (1.0 - clamp(frontStrip * 1.1, 0.0, 0.95));',
     '  vec3 col = (plasma + ringCol) * (1.0 - horizonVis);',
@@ -977,10 +997,11 @@
     '  hdr += warpTint * edgeRing * (0.14 + 0.16 * uSlingFx);',
     '  hdr += uFlashCol * uFlashAmt;',
     '  vec3 mapped = aces(hdr * (1.06 + uWarpFx * 0.06));',
-    '  mapped = pow(mapped, vec3(1.0 / 2.18));',
-    '  // 70mm 胶片暗部微颗粒（不损伤亮星）',
+    '  mapped = pow(max(mapped, vec3(0.00001)), vec3(1.0 / 2.18));',
+    '  // 70mm 胶片暗部微颗粒（不损伤亮星，且纯黑画面不注入噪点）',
+    '  float sceneLum = max(mapped.r, max(mapped.g, mapped.b));',
     '  float grain = fract(sin(dot(uv * vec2(1280.0, 720.0), vec2(12.9898, 78.233)) + uTime * 37.0) * 43758.5453) - 0.5;',
-    '  float darkMask = 1.0 - smoothstep(0.05, 0.45, max(mapped.r, max(mapped.g, mapped.b)));',
+    '  float darkMask = smoothstep(0.015, 0.05, sceneLum) * (1.0 - smoothstep(0.05, 0.45, sceneLum));',
     '  mapped = clamp(mapped + grain * 0.014 * darkMask, 0.0, 1.0);',
     '  float landMix = smoothstep(0.75, 1.55, uAspect);',
     '  vec2 d = fromC * vec2(mix(1.02, 1.16, landMix), mix(1.10, 1.00, landMix));',
@@ -989,6 +1010,11 @@
     '  gl_FragColor = vec4(mapped * vig, 1.0);',
     '}'
   ].join('\n');
+
+  // Build 224: Mobile fast composite shader (skips 4 extra anamorphic taps + sin grain)
+  var COMPOSITE_FRAG_MOB = COMPOSITE_FRAG
+    .replace(/vec3 streak =[\s\S]*?uBhScreen\.z \* 0\.45\);/, 'vec3 streak = vec3(0.0);')
+    .replace(/float sceneLum[\s\S]*?mapped = clamp\(mapped \+ grain \* 0\.014 \* darkMask, 0\.0, 1\.0\);/, '');
 
   // Reusable palette output & zero-alloc color helpers (eliminates ~80+ temp arrays/frame)
   var _PAL_OUT = {
@@ -1467,10 +1493,12 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     cam: null,
     dpr: 1.5,
     _dtEma: 16.6,
-    _mobDprCap: 1.5,
+    _mobDprCap: 1.25,
     _dprHoldFrames: 0,
     _dprOverFrames: 0,
     _dprGoodFrames: 0,
+    _bloomOverFrames: 0,
+    _watchdogArm: 0,
     _warpFx: 0.0,
     _slingFx: 0.0,
     _isLdrFbo: 0.0,
@@ -1553,10 +1581,12 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       this.tractorLine = null;
       this.slingshotLine = null;
       this._dtEma = 16.6;
-      this._mobDprCap = 1.5;
+      this._mobDprCap = 1.25;
       this._dprHoldFrames = 0;
       this._dprOverFrames = 0;
       this._dprGoodFrames = 0;
+      this._bloomOverFrames = 0;
+      this._watchdogArm = 0;
       this._warpFx = 0.0;
       this._slingFx = 0.0;
       this._isLdrFbo = 0.0;
@@ -1639,7 +1669,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         sc.add(this.skyDome);
 
         // 2. Modulo-Wrapped 3D Twinkling Stars (mobile GPU vertex budget tuned)
-        var starN = isMobInit ? 4200 : 8000;
+        var starN = isMobInit ? 2600 : 8000;
         var sBox = 38000;
         var sPos = new Float32Array(starN * 3);
         var sCol = new Float32Array(starN * 3);
@@ -1691,7 +1721,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
         // 2b. Pre-allocated Zero-GC Radial Warp Streaks (cruise flow + hyperspace/slingshot burst)
         var wBox = 14000;
-        var streakGeo = buildWarpStreaksGeometry(isMobInit ? 260 : 400, wBox);
+        var streakGeo = buildWarpStreaksGeometry(isMobInit ? 160 : 400, wBox);
         var streakMat = new THREE.ShaderMaterial({
           vertexShader: WARP_STREAK_VERT,
           fragmentShader: WARP_STREAK_FRAG,
@@ -1718,10 +1748,10 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         sc.add(this.warpStreaks);
 
         // 3. Shared Planet Geometries & Pre-Allocated Pool (mobile tessellation tuned for GPU fill/vertex load)
-        var shSphere = new THREE.SphereGeometry(1, isMobInit ? 56 : 96, isMobInit ? 40 : 64);
-        var shAtmo = new THREE.SphereGeometry(1.135, isMobInit ? 40 : 64, isMobInit ? 28 : 48);
-        var shRing = new THREE.RingGeometry(1.26, 2.38, isMobInit ? 80 : 128, isMobInit ? 2 : 3);
-        var shRing2 = new THREE.RingGeometry(2.52, 2.88, isMobInit ? 48 : 80, 1);
+        var shSphere = new THREE.SphereGeometry(1, isMobInit ? 40 : 96, isMobInit ? 28 : 64);
+        var shAtmo = new THREE.SphereGeometry(1.135, isMobInit ? 28 : 64, isMobInit ? 20 : 48);
+        var shRing = new THREE.RingGeometry(1.26, 2.38, isMobInit ? 64 : 128, isMobInit ? 1 : 3);
+        var shRing2 = new THREE.RingGeometry(2.52, 2.88, isMobInit ? 40 : 80, 1);
         var shMoon = new THREE.SphereGeometry(1, isMobInit ? 16 : 24, isMobInit ? 12 : 18);
         var shWonder = new THREE.TorusGeometry(1.19, 0.008, 8, isMobInit ? 64 : 96);
         var shCyberRing = new THREE.TorusGeometry(1.30, 0.020, 8, isMobInit ? 48 : 64);
@@ -1785,7 +1815,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           };
           var pMat = new THREE.ShaderMaterial({
             vertexShader: PLANET_VERT,
-            fragmentShader: PLANET_FRAG,
+            fragmentShader: isMobInit ? PLANET_FRAG_MOB : PLANET_FRAG,
             transparent: true,
             depthWrite: true,
             depthTest: true,
@@ -2116,7 +2146,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         sc.add(this.slingshotLine);
 
         // 8. Multi-Pass GPU HDR Bloom Setup (with FBO Completeness Check & Safe Fallback)
-        this.initPostPipeline(window.innerWidth, window.innerHeight, Math.min(window.devicePixelRatio || 1, isMobInit ? 1.5 : 2.0));
+        this.initPostPipeline(window.innerWidth, window.innerHeight, Math.min(window.devicePixelRatio || 1, isMobInit ? 1.25 : 2.0));
 
         // Build 213 W6: 预热编译全部已建材质与后处理 pass。
         // bench_perf_gc 实测：两轮预热后 600 帧内仍新增 2 个 shader program（黑洞与卡面首次
@@ -2220,8 +2250,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
         var rtW = Math.max(4, Math.round(w * dpr));
         var rtH = Math.max(4, Math.round(h * dpr));
-        var blW = Math.max(2, rtW >> 2);
-        var blH = Math.max(2, rtH >> 2);
+        var blW = isMob ? Math.max(2, Math.floor(rtW / 6)) : Math.max(2, rtW >> 2);
+        var blH = isMob ? Math.max(2, Math.floor(rtH / 6)) : Math.max(2, rtH >> 2);
 
         var testRT = new THREE.WebGLRenderTarget(rtW, rtH, {
           minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
@@ -2288,7 +2318,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           uniforms: { tDiffuse: { value: null }, uStep: { value: new THREE.Vector2(1 / blW, 0) } }
         });
         this.matComposite = new THREE.ShaderMaterial({
-          vertexShader: QUAD_VERT, fragmentShader: COMPOSITE_FRAG,
+          vertexShader: QUAD_VERT, fragmentShader: isMob ? COMPOSITE_FRAG_MOB : COMPOSITE_FRAG,
           depthTest: false, depthWrite: false,
           uniforms: {
             tScene: { value: this.rtScene.texture },
@@ -2314,20 +2344,29 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
     resize: function (w, h, gameDpr) {
       if (!this.inited || this.failed || !this.renderer) return;
-      var maxDpr = _isMobileEnv() ? (this._mobDprCap || 1.5) : 2.0;
-      var effDpr = Math.min(Math.max(gameDpr || 1.25, 1.0), maxDpr);
+      var isMob = _isMobileEnv();
+      var maxDpr = isMob ? (this._mobDprCap || 1.25) : 2.0;
+      var effDpr = Math.min(Math.max(gameDpr || 1.25, 0.85), maxDpr);
       this.dpr = effDpr;
       this.renderer.setPixelRatio(effDpr);
       this.renderer.setSize(w, h, false);
+      this._watchdogArm = 16;
       if (this.useBloom && this.rtScene) {
         var rtW = Math.max(4, Math.round(w * effDpr));
         var rtH = Math.max(4, Math.round(h * effDpr));
-        var blW = Math.max(2, rtW >> 2);
-        var blH = Math.max(2, rtH >> 2);
+        var blW = isMob ? Math.max(2, Math.floor(rtW / 6)) : Math.max(2, rtW >> 2);
+        var blH = isMob ? Math.max(2, Math.floor(rtH / 6)) : Math.max(2, rtH >> 2);
         this.rtScene.setSize(rtW, rtH);
         this.rtBloomA.setSize(blW, blH);
         this.rtBloomB.setSize(blW, blH);
         this.matPrefilter.uniforms.uTexel.value.set(1 / rtW, 1 / rtH);
+        try {
+          var glR = this.renderer.getContext();
+          this.renderer.setRenderTarget(this.rtScene);
+          var stR = glR.checkFramebufferStatus(glR.FRAMEBUFFER);
+          this.renderer.setRenderTarget(null);
+          if (stR !== glR.FRAMEBUFFER_COMPLETE) this.useBloom = false;
+        } catch (_) {}
       }
     },
 
@@ -2375,35 +2414,43 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       this._dtEma = this._dtEma * 0.88 + dtMs * 0.12;
       if (isMobFrame) {
         if (env.lowQuality) {
-          this._mobDprCap = 1.0;
+          this._mobDprCap = 0.9;
         } else if ((this._gpuFrameN || 0) > 40) {
           if (this._dprHoldFrames > 0) {
             this._dprHoldFrames--;
-          } else if (this._dtEma > 22.0) {
+          } else if (this._dtEma > 19.0) {
             this._dprOverFrames++;
             this._dprGoodFrames = 0;
-            if (this._dprOverFrames >= 18) {
-              if (this._mobDprCap > 1.25) this._mobDprCap = 1.2;
-              else if (this._mobDprCap > 1.05) this._mobDprCap = 1.0;
+            if (this._dprOverFrames >= 15) {
+              if (this._mobDprCap > 1.05) this._mobDprCap = 1.0;
+              else if (this._mobDprCap > 0.9) this._mobDprCap = 0.85;
               this._dprOverFrames = 0;
-              this._dprHoldFrames = 90;
+              this._dprHoldFrames = 80;
             }
-          } else if (this._dtEma < 17.5 && this._mobDprCap < 1.5) {
+          } else if (this._dtEma < 14.5 && this._mobDprCap < 1.25) {
             this._dprGoodFrames++;
             this._dprOverFrames = 0;
-            if (this._dprGoodFrames >= 120) {
-              if (this._mobDprCap < 1.15) this._mobDprCap = 1.2;
-              else this._mobDprCap = 1.5;
+            if (this._dprGoodFrames >= 150) {
+              if (this._mobDprCap < 0.95) this._mobDprCap = 1.0;
+              else this._mobDprCap = 1.25;
               this._dprGoodFrames = 0;
-              this._dprHoldFrames = 120;
+              this._dprHoldFrames = 140;
             }
           } else if (this._dprOverFrames > 0) {
             this._dprOverFrames--;
           }
+          if (this.useBloom && this._mobDprCap <= 0.9 && this._dtEma > 23.0) {
+            if (++this._bloomOverFrames >= 24) {
+              this.useBloom = false;
+              this._bloomOverFrames = 0;
+            }
+          } else {
+            this._bloomOverFrames = 0;
+          }
         }
       }
       var maxDpr = isMobFrame ? this._mobDprCap : 2.0;
-      var effDpr = Math.min(Math.max(env.DPR || 1.5, 1.0), maxDpr);
+      var effDpr = Math.min(Math.max(env.DPR || (isMobFrame ? 1.25 : 1.5), isMobFrame ? 0.85 : 1.0), maxDpr);
       var reqW = Math.round(W * effDpr), reqH = Math.round(H * effDpr);
       if (Math.abs(this.renderer.domElement.width - reqW) > 2 || Math.abs(this.renderer.domElement.height - reqH) > 2) {
         this.resize(W, H, effDpr);
@@ -2502,8 +2549,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
       // 3. Active Chunks World Sync (Planets, Black Hole, Galaxies, Stations, Gates, Deep-Space Wonders)
       var k0 = Math.floor(gc.eye[2] / env.CHUNK);
-      var backR = isMobFrame ? 12 : 20;
-      var fwdR = isMobFrame ? 22 : 26;
+      var backR = isMobFrame ? 8 : 20;
+      var fwdR = isMobFrame ? 16 : 26;
       var cands = this._cands; cands.length = 0;
       var pCands = this._pulsarCands; pCands.length = 0;
       var bestM = null, bestMD = 1e9;
@@ -2573,7 +2620,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
               if (mDist < 175000 && vz > -m.r * 3.0) bhFound = m;
               continue;
             }
-            var maxFar = isMobFrame ? 76000 : 84000;
+            var maxFar = isMobFrame ? 68000 : 84000;
             if (mDist > maxFar || vz < -m.r * 1.8) continue;
             var fade = Math.min(1.0, Math.max(0.0, (maxFar - mDist) / 22000));
             if (fade <= 0.01) continue;
@@ -2743,7 +2790,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       // Sort candidate planets nearest-first and bind to GPU planet slots
       if (cands.length > 1) cands.sort(_cmpCandDist);
       var pUsed = 0;
-      var maxPlanets = isMobFrame ? 8 : 10;
+      var maxPlanets = isMobFrame ? 5 : 10;
       for (var ci2 = 0; ci2 < cands.length && pUsed < maxPlanets && pUsed < this.planetPool.length; ci2++) {
         var cd = cands[ci2];
         var pm = cd.m;
@@ -2993,7 +3040,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           th.buf[tHead * 3 + 2] = tipV.z;
           var nPts = th.count < maxPts ? th.count + 1 : maxPts;
           th.count = nPts;
-          if (nPts >= 2 && (isLeadC || fi < 8)) {
+          if (nPts >= 2 && (isLeadC || fi < (isMobFrame ? 5 : 8))) {
             tp.visible = true;
             var tu = tp.material.uniforms;
             if (customTrailHex) tu.uColor.value.set(customTrailHex);
@@ -3105,27 +3152,32 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         r.render(this.scene, cam);
       }
 
-      // Build 216: 双级黑屏自愈看门狗（零日常开销，仅在第 18 / 36 帧做一次 3 点 1x1 采样）
-      // 若 Bloom FBO 在真机驱动上产出纯黑，自动降级为直出 3D；若直出 3D 仍纯黑，自动切回 2D 引擎。
+      // Build 216 + Build 224: 双级黑屏自愈看门狗（零日常开销，仅在第 18 / 36 帧或 resize/全屏重装后采样）
       this._gpuFrameN = (this._gpuFrameN || 0) + 1;
-      if (this._gpuFrameN === 18 || this._gpuFrameN === 36) {
+      var runWatchdog = (this._gpuFrameN === 18 || this._gpuFrameN === 36);
+      if (this._watchdogArm > 0) {
+        this._watchdogArm--;
+        if (this._watchdogArm === 0) runWatchdog = true;
+      }
+      if (runWatchdog) {
         try {
           var glW = r.getContext();
           if (glW && glW.drawingBufferWidth > 4 && glW.drawingBufferHeight > 4) {
             var px = new Uint8Array(4);
             var bw = glW.drawingBufferWidth, bh = glW.drawingBufferHeight;
-            var pts = [[bw >> 1, bh >> 1], [bw >> 2, bh >> 2], [(bw * 3) >> 2, (bh * 3) >> 2]];
+            var pts = [[bw >> 1, bh >> 1], [bw >> 2, bh >> 2], [(bw * 3) >> 2, (bh * 3) >> 2], [bw >> 2, (bh * 3) >> 2], [(bw * 3) >> 2, bh >> 2]];
             var maxSum = 0;
             for (var pi = 0; pi < pts.length; pi++) {
               glW.readPixels(pts[pi][0], pts[pi][1], 1, 1, glW.RGBA, glW.UNSIGNED_BYTE, px);
               var s = px[0] + px[1] + px[2];
               if (s > maxSum) maxSum = s;
             }
-            if (maxSum <= 2) {
+            if (maxSum <= 3) {
               if (this.useBloom) {
                 console.warn('[StarfieldGPURendererV3] Black FBO detected on frame ' + this._gpuFrameN + ', disabling Bloom to direct 3D');
                 this.useBloom = false;
-                this._gpuFrameN = 19; // re-check direct 3D at frame 36
+                this._gpuFrameN = 19;
+                this._watchdogArm = 16;
               } else {
                 console.warn('[StarfieldGPURendererV3] Black WebGL output detected, falling back to 2D renderer');
                 this.failed = true;

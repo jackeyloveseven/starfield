@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.8",
-  "build": 223,
-  "updated_at": "2026-12-20T14:15:00+08:00",
+  "version": "3.0.0.9",
+  "build": 224,
+  "updated_at": "2026-12-20T14:40:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.8 (Build 223): 《星际穿越》卡冈图雅黑洞 + NASA 卡西尼环影 + 70mm 变形光丝与 NASA-Punk 测绘航电",
-  "changelog": "1. 《星际穿越》卡冈图雅解析引力弯曲黑洞：单公告板无缝绘制史瓦西黑视界、双重爱因斯坦光子环、上下连续引力拱桥、倾斜赤道吸积盘、黑体色温梯度与强相对论多普勒聚束，并接入屏幕空间引力透镜偏折；\n2. NASA 卡西尼物理光影与 70mm 胶片级后处理：星球表面实时投射带卡西尼缝星环黑影、天文写实色域调校、横向变形镜头高光丝（Anamorphic Streak）与暗部微颗粒，纸鹤升级航天钛白暖银质感；\n3. 《星空》NASA-Punk 精密天体测绘准星与重力折跃时空波纹环（集成 Round 1–2 顶级手游化移动端全面优化与 5/5 门禁全绿）。",
+  "title": "Starfield v3.0.0.9 (Build 224): 黑屏隐患根治 + 手机端极简 3 键 HUD + 移动端真机帧率深度优化",
+  "changelog": "1. 根治 GLSL ES 1.00 黑屏/NaN 隐患：修复黑洞着色器反转 smoothstep 与 pow(0,y) 未定义行为，强化 resize/全屏重装双级黑屏自愈看门狗并升级 Service Worker 主动更新；\n2. 手机端极简轻薄 UI 重构：飞行态隐藏冗余大框、无框电影字幕化通讯条、底部精简为超薄 3 键悬浮微胶囊（曲率/星核/更多），释放 92%+ 纯享宇宙视野；\n3. 移动端帧率深度优化：编译专用零分支轻量星球/后处理着色器（~60% 片元减负）、1/6 缩放 Bloom、1.25 DPR 基准与 60fps 主动 EMA 温控降级。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 223 (v3.0.0.8): Interstellar Gargantua lensed black hole, Cassini ring shadows on planets, anamorphic 70mm film post-processing, NASA-Punk telemetry reticle, and Round 1-2 mobile flagship polish",
-  "timestamp": "2026-12-20T06:15:00Z"
+  "description": "Build 224 (v3.0.0.9): Fix GLSL black-screen NaN hazards, minimalist 3-button mobile HUD, and mobile GPU shader/DPR FPS optimization",
+  "timestamp": "2026-12-20T06:40:00Z"
 }

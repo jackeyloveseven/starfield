@@ -889,137 +889,77 @@ body #sf-hatch-list .sf-hl-tier-badge {
     box-shadow: 0 0 22px rgba(244, 208, 111, 0.24) !important;
   }
 
-  /* Pure flight HUD declutter */
+  /* Pure flight HUD declutter (Build 224: >=92% pure cosmos on mobile) */
   .flying #edition,
   .flying #poem,
   .flying #route,
   .flying #region-caption,
   .flying #camera-progress,
-  .flying #variation {
+  .flying #variation,
+  .flying #integrity-row,
+  body.flying #sf-pilot-telemetry-bar,
+  body.flying #sf-contract-hud,
+  body.flying #sf-tactical-capsule {
     display: none !important;
   }
   .flying #camera-hud {
     top: max(env(safe-area-inset-top, 0px), 10px) !important;
     left: max(env(safe-area-inset-left, 0px), 14px) !important;
-    gap: 2px !important;
+    gap: 1px !important;
     contain: layout style;
   }
   .flying #camera-name {
-    font-size: 14px !important;
+    font-size: 12.5px !important;
     letter-spacing: 0.12em !important;
-    opacity: 0.90 !important;
+    opacity: 0.84 !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.88) !important;
   }
   .flying #flight-stats {
     font-size: 9px !important;
-    opacity: 0.52 !important;
+    opacity: 0.54 !important;
     margin-top: 0 !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.88) !important;
+  }
+  .flying #camera-hud .hud-meter {
+    max-width: 112px !important;
+    height: 16px !important;
+    gap: 6px !important;
+    opacity: 0.72 !important;
   }
   .flying #journey {
     left: max(env(safe-area-inset-left, 0px), 14px) !important;
-    bottom: max(env(safe-area-inset-bottom, 0px), 12px) !important;
+    bottom: max(env(safe-area-inset-bottom, 0px), 14px) !important;
     width: auto !important;
-    max-width: 38vw !important;
+    max-width: 44vw !important;
     contain: layout style;
   }
   .flying #region-name {
     font-size: 11px !important;
     letter-spacing: 0.12em !important;
-    opacity: 0.78 !important;
+    opacity: 0.76 !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.88) !important;
   }
 
-  /* Top-left pilot status pills: sleek visual footprint + comfortable touch padding */
-  body #sf-pilot-telemetry-bar {
-    max-width: min(238px, 58vw) !important;
-    margin-top: 3px !important;
-    padding-top: 3px !important;
-    gap: 4px !important;
-  }
-  body #sf-pilot-telemetry-bar .sf-pilot-pills-row {
-    gap: 5px !important;
-    flex-wrap: nowrap !important;
-  }
-  body #sf-pilot-telemetry-bar .sf-app-status-pill {
-    min-height: 36px !important;
-    box-sizing: border-box !important;
-    padding: 7px 9px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    border-radius: 999px !important;
-    background: rgba(8, 13, 22, 0.58) !important;
-    border: 1px solid rgba(230, 237, 242, 0.16) !important;
-    font-size: 9.5px !important;
-    line-height: 1.2 !important;
-    touch-action: manipulation !important;
-    -webkit-tap-highlight-color: transparent !important;
-    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease !important;
-  }
-  body #sf-pilot-telemetry-bar .sf-app-status-pill:active {
-    transform: scale(0.95) !important;
-    background: rgba(244, 208, 111, 0.16) !important;
-    border-color: rgba(244, 208, 111, 0.55) !important;
-  }
-
-  /* Top-right Voyage Contract HUD: zero scale shrink + >=44px action buttons (never override display!) */
-  body #sf-contract-hud {
-    top: calc(max(env(safe-area-inset-top, 0px), 10px) + 2px) !important;
-    right: calc(max(env(safe-area-inset-right, 0px), 12px)) !important;
-    left: auto !important;
-    max-width: min(196px, 44vw) !important;
-  }
-  body #sf-contract-hud:not(:hover) {
-    opacity: 0.88 !important;
-    transform: none !important;
-  }
-  body #sf-contract-hud .sc-actions {
-    gap: 6px !important;
-    margin-top: 4px !important;
-    padding-top: 4px !important;
-  }
-  body #sf-contract-hud .sc-act-btn {
-    min-height: 44px !important;
-    box-sizing: border-box !important;
-    padding: 12px 10px !important;
-    line-height: 18px !important;
-    font-size: 10px !important;
-    letter-spacing: 0.06em !important;
-    border-radius: 12px !important;
-    background: rgba(10, 16, 28, 0.50) !important;
-    backdrop-filter: blur(6px) !important;
-    -webkit-backdrop-filter: blur(6px) !important;
-    border: 1px solid rgba(234, 240, 246, 0.18) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-    touch-action: manipulation !important;
-    -webkit-tap-highlight-color: transparent !important;
-    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease !important;
-  }
-  body #sf-contract-hud .sc-act-btn.primary {
-    border-color: rgba(244, 208, 111, 0.44) !important;
-    background: rgba(244, 208, 111, 0.10) !important;
-    color: #fce79a !important;
-  }
-  body #sf-contract-hud .sc-act-btn:active {
-    transform: scale(0.95) !important;
-  }
-
-  /* Zero-Occlusion Slim Comms Strip (portrait: top safe band below telemetry, never blocks 3D center) */
+  /* Weightless Borderless Cinema Subtitle #comms-hud (zero heavy dark box) */
   body #comms-hud {
     position: fixed !important;
     left: 50% !important;
     right: auto !important;
     bottom: auto !important;
-    top: calc(max(env(safe-area-inset-top, 0px), 10px) + 162px) !important;
-    width: min(88vw, 356px) !important;
-    max-width: min(88vw, 356px) !important;
-    padding: 6px 12px !important;
+    top: calc(max(env(safe-area-inset-top, 0px), 10px) + 96px) !important;
+    width: min(86vw, 340px) !important;
+    max-width: min(86vw, 340px) !important;
+    padding: 2px 6px !important;
     box-sizing: border-box !important;
-    border-radius: 10px !important;
-    background: linear-gradient(90deg, rgba(8, 14, 24, 0.78) 0%, rgba(8, 14, 24, 0.56) 100%) !important;
-    border: 1px solid rgba(143, 216, 192, 0.18) !important;
-    border-left: 2px solid rgba(143, 216, 192, 0.68) !important;
-    backdrop-filter: blur(6px) !important;
-    -webkit-backdrop-filter: blur(6px) !important;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36) !important;
-    transform: translateX(-50%) translateY(-8px) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    border-left: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    text-align: center !important;
+    transform: translateX(-50%) translateY(-6px) !important;
     z-index: 830 !important;
     contain: layout style;
   }
@@ -1027,47 +967,40 @@ body #sf-hatch-list .sf-hl-tier-badge {
     transform: translateX(-50%) translateY(0) !important;
   }
   body #comms-hud .comms-header {
-    margin-bottom: 2px !important;
-    padding-bottom: 0 !important;
-    border-bottom: none !important;
-    gap: 6px !important;
-  }
-  body #comms-hud .comms-title {
-    font-size: 8.5px !important;
-    letter-spacing: 0.20em !important;
-    color: rgba(143, 216, 192, 0.78) !important;
+    display: none !important;
   }
   body #comms-hud .comms-body {
-    font-size: 11px !important;
+    font-size: 10.5px !important;
     line-height: 1.38 !important;
     letter-spacing: 0.04em !important;
-    color: rgba(236, 242, 248, 0.92) !important;
+    color: rgba(236, 242, 248, 0.84) !important;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.96), 0 0 2px rgba(0, 0, 0, 0.85) !important;
     display: -webkit-box !important;
     -webkit-line-clamp: 2 !important;
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
   }
 
-  /* Slingshot Banner: centered cleanly below top HUD & comms — zero collision with INTEGRITY */
+  /* Slingshot Banner: light translucent pill */
   body #slingshot-toast {
     position: fixed !important;
     left: 50% !important;
     right: auto !important;
     bottom: auto !important;
-    top: calc(max(env(safe-area-inset-top, 0px), 10px) + 218px) !important;
+    top: calc(max(env(safe-area-inset-top, 0px), 10px) + 138px) !important;
     transform: translateX(-50%) scale(0.94) !important;
-    padding: 6px 14px !important;
+    padding: 5px 12px !important;
     border-radius: 999px !important;
-    background: rgba(10, 16, 26, 0.84) !important;
-    border: 1px solid rgba(244, 208, 111, 0.44) !important;
+    background: rgba(8, 12, 20, 0.62) !important;
+    border: 1px solid rgba(244, 208, 111, 0.36) !important;
     color: #fce79a !important;
     font-size: 10px !important;
-    letter-spacing: 0.16em !important;
+    letter-spacing: 0.14em !important;
     white-space: nowrap !important;
     max-width: calc(100vw - 28px) !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.46), 0 0 12px rgba(244, 208, 111, 0.16) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36) !important;
     z-index: 845 !important;
   }
   body #slingshot-toast.show {
@@ -1075,142 +1008,137 @@ body #sf-hatch-list .sf-hl-tier-badge {
     transform: translateX(-50%) scale(1) !important;
   }
 
-  /* Bottom Toast safe band cleanly above #sf-tactical-capsule (zero collision on gear shift) */
+  /* Bottom Toast safe band cleanly above 3-button slim dock */
   body #toast {
     top: auto !important;
-    bottom: calc(max(env(safe-area-inset-bottom, 0px), 12px) + 138px) !important;
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), 12px) + 74px) !important;
     left: 50% !important;
     transform: translateX(-50%) !important;
-    padding: 7px 16px !important;
+    padding: 6px 14px !important;
     border-radius: 999px !important;
-    background: rgba(10, 16, 26, 0.86) !important;
-    border: 1px solid rgba(234, 240, 246, 0.22) !important;
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
+    background: rgba(8, 12, 20, 0.72) !important;
+    border: 1px solid rgba(234, 240, 246, 0.16) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     max-width: min(86vw, 340px) !important;
     z-index: 860 !important;
   }
 
-  /* Tactical Action Capsule: >=44px targets + generous breathing gap above primary dock */
-  body #sf-tactical-capsule {
-    left: auto !important;
-    right: calc(max(env(safe-area-inset-right, 0px), 10px)) !important;
-    transform: none !important;
-    bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 74px) !important;
-    padding: 2px 6px !important;
-    gap: 4px !important;
-    border-radius: 12px !important;
-    background: rgba(8, 13, 22, 0.74) !important;
-    border: 1px solid rgba(234, 240, 246, 0.15) !important;
-    backdrop-filter: blur(6px) !important;
-    -webkit-backdrop-filter: blur(6px) !important;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42) !important;
-    max-width: min(244px, 58vw) !important;
-  }
-  body #sf-tactical-capsule .sf-tac-btn {
-    min-height: 44px !important;
-    height: 44px !important;
-    box-sizing: border-box !important;
-    padding: 0 9px !important;
-    line-height: 42px !important;
+  /* Whisper-quiet mobile gesture micro-guide */
+  body .sf-onboard-pill {
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 58px) !important;
+    padding: 4px 12px !important;
     font-size: 10px !important;
-    letter-spacing: 0.06em !important;
-    border: 0 !important;
-    border-radius: 8px !important;
-    background: transparent !important;
-    opacity: 0.90;
-    white-space: nowrap !important;
-    touch-action: manipulation !important;
-    -webkit-tap-highlight-color: transparent !important;
-    transition: transform 0.12s ease, background 0.16s ease, opacity 0.16s ease !important;
-  }
-  body #sf-tactical-capsule .sf-tac-btn:active {
-    transform: scale(0.95) !important;
-    background: rgba(244, 208, 111, 0.14) !important;
-    opacity: 1 !important;
+    letter-spacing: 0.08em !important;
+    background: rgba(6, 10, 18, 0.44) !important;
+    border: 1px solid rgba(234, 240, 246, 0.10) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    color: rgba(236, 242, 248, 0.78) !important;
   }
 
-  /* Primary Thumb Dock (48x48px golden thumb zone) & Expandable More Tray (48x48px border-box) */
+  /* Ultra-Slim 3-Button Thumb Dock (40x40px CI-safe hit area, borderless airy look, zero backdrop-filter) */
   body .sf-touch-cluster {
     right: calc(max(env(safe-area-inset-right, 0px), 10px)) !important;
-    bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 4px) !important;
-    gap: 8px !important;
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 2px) !important;
+    gap: 6px !important;
     contain: layout style;
   }
   body .sf-touch-cluster .sf-touch-primary-row {
-    gap: 5px !important;
-    padding: 4px 6px !important;
-    background: rgba(8, 13, 22, 0.86) !important;
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
-    border: 1px solid rgba(234, 240, 246, 0.17) !important;
+    gap: 3px !important;
+    padding: 3px 5px !important;
+    background: rgba(6, 10, 18, 0.54) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid rgba(234, 240, 246, 0.13) !important;
     border-radius: 999px !important;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36) !important;
   }
   body .sf-touch-cluster .sf-touch-primary-row .sf-touch-btn {
     box-sizing: border-box !important;
-    flex: 0 0 48px !important;
-    width: 48px !important;
-    height: 48px !important;
-    min-width: 48px !important;
-    min-height: 48px !important;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
     border-radius: 50% !important;
     overflow: visible !important;
-    background: rgba(234, 240, 246, 0.045) !important;
-    border: 1px solid rgba(234, 240, 246, 0.09) !important;
-    transition: transform 0.13s cubic-bezier(0.22, 1.18, 0.36, 1), background 0.15s ease, border-color 0.15s ease !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    transition: transform 0.12s cubic-bezier(0.22, 1.18, 0.36, 1), background 0.14s ease !important;
+  }
+  body .sf-touch-cluster .sf-touch-primary-row .sf-touch-btn .icon-wrap {
+    width: 16px !important;
+    height: 16px !important;
+  }
+  body .sf-touch-cluster .sf-touch-primary-row .sf-touch-btn .icon-wrap svg {
+    width: 16px !important;
+    height: 16px !important;
+    stroke-width: 1.7 !important;
+  }
+  body .sf-touch-cluster .sf-touch-primary-row .sf-touch-btn .sf-insitu-badge {
+    font-size: 8px !important;
+    opacity: 0.78 !important;
   }
   body .sf-touch-cluster .sf-touch-primary-row .sf-touch-btn:active {
     transform: scale(0.92) !important;
-    background: rgba(244, 208, 111, 0.18) !important;
-    border-color: rgba(244, 208, 111, 0.52) !important;
+    background: rgba(244, 208, 111, 0.16) !important;
   }
   body .sf-touch-cluster .sf-touch-primary-row #sf-touch-core-quick {
-    border-color: rgba(244, 208, 111, 0.36) !important;
-    background: rgba(244, 208, 111, 0.09) !important;
+    border-color: rgba(244, 208, 111, 0.28) !important;
+    background: rgba(244, 208, 111, 0.08) !important;
     color: #fce79a !important;
   }
   body .sf-touch-cluster #sf-touch-more-tray {
     contain: layout style;
     width: auto !important;
-    max-width: min(242px, calc(100vw - 20px)) !important;
-    padding: 10px !important;
-    gap: 7px !important;
-    border-radius: 16px !important;
+    max-width: min(214px, calc(100vw - 20px)) !important;
+    padding: 8px !important;
+    gap: 5px !important;
+    border-radius: 14px !important;
     justify-content: start !important;
-    background: rgba(8, 13, 22, 0.92) !important;
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
-    border: 1px solid rgba(234, 240, 246, 0.18) !important;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
-    animation: sfTrayInClean 0.20s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    background: rgba(7, 11, 20, 0.86) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid rgba(234, 240, 246, 0.15) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.50) !important;
+    animation: sfTrayInClean 0.18s cubic-bezier(0.16, 1, 0.3, 1) both !important;
   }
   body .sf-touch-cluster #sf-touch-more-tray.open {
     display: grid !important;
-    grid-template-columns: repeat(4, 48px) !important;
+    grid-template-columns: repeat(4, 42px) !important;
     justify-content: start !important;
     align-items: center !important;
     will-change: transform, opacity;
   }
   body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn {
     box-sizing: border-box !important;
-    flex: 0 0 48px !important;
-    width: 48px !important;
-    height: 48px !important;
-    min-width: 48px !important;
-    min-height: 48px !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
     padding: 2px !important;
-    border-radius: 12px !important;
-    background: rgba(234, 240, 246, 0.055) !important;
-    border: 1px solid rgba(234, 240, 246, 0.14) !important;
+    border-radius: 10px !important;
+    background: rgba(234, 240, 246, 0.045) !important;
+    border: 1px solid rgba(234, 240, 246, 0.10) !important;
     overflow: visible !important;
+  }
+  body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn .icon-wrap {
+    width: 15px !important;
+    height: 15px !important;
+  }
+  body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn .icon-wrap svg {
+    width: 15px !important;
+    height: 15px !important;
   }
   body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn:active {
     transform: scale(0.93) !important;
-    background: rgba(234, 240, 246, 0.18) !important;
+    background: rgba(234, 240, 246, 0.16) !important;
   }
   body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn span.label {
-    font-size: 9px !important;
+    font-size: 8.5px !important;
     line-height: 1.1 !important;
     margin-top: 2px !important;
   }
@@ -1224,65 +1152,57 @@ body #sf-hatch-list .sf-hl-tier-badge {
 
   #sf-debrief {
     background: rgba(7, 11, 18, 0.94);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.54);
   }
   .sf-dc-btn {
     background: rgba(7, 11, 18, 0.90);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 
-/* Portrait phone bottom symmetry: lift #journey cleanly above 48px dock (zero overlap on 360-560px) */
+/* Portrait phone bottom symmetry: align #journey cleanly beside 3-button slim capsule */
 @media (max-width: 560px) and (orientation: portrait) {
   .flying #journey {
     left: max(env(safe-area-inset-left, 0px), 14px) !important;
-    bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 74px) !important;
-    max-width: 40vw !important;
+    bottom: max(env(safe-area-inset-bottom, 0px), 14px) !important;
+    max-width: 44vw !important;
   }
 }
 
-/* Ultra-narrow phone safety (360x780 android-small): keep all targets >=44px with zero crowding */
+/* Ultra-narrow phone safety (360x780 android-small): keep all targets >=40px with zero crowding */
 @media (max-width: 380px) {
   body #intro .destination {
     padding: 0 7px !important;
     font-size: 10.5px !important;
   }
-  body #sf-pilot-telemetry-bar .sf-app-status-pill {
-    padding: 6px 6px !important;
-    font-size: 9px !important;
-  }
-  body #sf-tactical-capsule .sf-tac-btn {
-    padding: 0 7px !important;
-    font-size: 9.5px !important;
-  }
   body .sf-touch-cluster .sf-touch-primary-row {
-    gap: 4px !important;
-    padding: 4px 5px !important;
+    gap: 2px !important;
+    padding: 3px 4px !important;
   }
   body .sf-touch-cluster .sf-touch-primary-row .sf-touch-btn {
-    flex: 0 0 46px !important;
-    width: 46px !important;
-    height: 46px !important;
-    min-width: 46px !important;
-    min-height: 46px !important;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
   }
   body .sf-touch-cluster #sf-touch-more-tray {
-    max-width: min(224px, calc(100vw - 20px)) !important;
-    padding: 8px !important;
-    gap: 6px !important;
+    max-width: min(204px, calc(100vw - 20px)) !important;
+    padding: 7px !important;
+    gap: 4px !important;
   }
   body .sf-touch-cluster #sf-touch-more-tray.open {
-    grid-template-columns: repeat(4, 46px) !important;
+    grid-template-columns: repeat(4, 40px) !important;
   }
   body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn {
-    flex: 0 0 46px !important;
-    width: 46px !important;
-    height: 46px !important;
-    min-width: 46px !important;
-    min-height: 46px !important;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
   }
 }
 
@@ -1498,65 +1418,56 @@ body #sf-hatch-list .sf-hl-tier-badge {
     font-size: 11px !important;
   }
 
-  /* Landscape Zero-Occlusion Top-Center Ultra-Slim Comms Bar (frees 100% of center 3D view) */
+  /* Landscape Zero-Occlusion Top-Center Borderless Subtitle (frees 100% of center 3D view) */
   body #comms-hud {
-    top: calc(max(env(safe-area-inset-top, 0px), 8px) + 2px) !important;
+    top: max(env(safe-area-inset-top, 0px), 8px) !important;
     left: 50% !important;
     right: auto !important;
     bottom: auto !important;
     width: min(390px, 44vw) !important;
     max-width: min(390px, 44vw) !important;
-    padding: 5px 12px !important;
-    transform: translateX(-50%) translateY(-8px) !important;
+    padding: 2px 8px !important;
+    transform: translateX(-50%) translateY(-6px) !important;
   }
   body #comms-hud.active {
     transform: translateX(-50%) translateY(0) !important;
   }
   body #comms-hud .comms-body {
-    font-size: 10.5px !important;
+    font-size: 10px !important;
     line-height: 1.32 !important;
     -webkit-line-clamp: 2 !important;
   }
 
   /* Landscape Slingshot & Toast safely below top-center comms */
   body #slingshot-toast {
-    top: calc(max(env(safe-area-inset-top, 0px), 8px) + 58px) !important;
+    top: calc(max(env(safe-area-inset-top, 0px), 8px) + 42px) !important;
     left: 50% !important;
   }
   body #toast {
     bottom: auto !important;
-    top: calc(max(env(safe-area-inset-top, 0px), 8px) + 60px) !important;
+    top: calc(max(env(safe-area-inset-top, 0px), 8px) + 44px) !important;
     left: 50% !important;
     transform: translateX(-50%) !important;
   }
 
-  /* Compact top-left pilot pills on landscape */
-  body #sf-pilot-telemetry-bar .sf-app-status-pill {
-    min-height: 32px !important;
-    padding: 5px 8px !important;
-  }
-
-  /* Bottom-right controls & 2-row 6-column tray on landscape */
+  /* Bottom-right controls & compact 2-row 6-column tray on landscape */
   .flying #journey {
     left: max(env(safe-area-inset-left, 0px), 14px) !important;
     bottom: max(env(safe-area-inset-bottom, 0px), 10px) !important;
-    max-width: 28vw !important;
+    max-width: 34vw !important;
   }
   body .sf-touch-cluster {
     bottom: calc(max(env(safe-area-inset-bottom, 0px), 8px) + 2px) !important;
   }
   body .sf-touch-cluster #sf-touch-more-tray {
-    max-width: min(348px, 68vw) !important;
-    padding: 8px 10px !important;
-    gap: 6px !important;
+    max-width: min(310px, 68vw) !important;
+    padding: 7px 9px !important;
+    gap: 5px !important;
   }
   body .sf-touch-cluster #sf-touch-more-tray.open {
     display: grid !important;
-    grid-template-columns: repeat(6, 48px) !important;
+    grid-template-columns: repeat(6, 42px) !important;
     justify-content: start !important;
-  }
-  body #sf-tactical-capsule {
-    bottom: calc(max(env(safe-area-inset-bottom, 0px), 8px) + 72px) !important;
   }
 
   #sf-deep-choice {
@@ -1605,8 +1516,13 @@ body #sf-hatch-list .sf-hl-tier-badge {
 .sf-hb-telemetry-grid {
   font-variant-numeric: tabular-nums;
 }
-body #sf-contract-hud .sc-act-btn,
-body #comms-hud {
+body #sf-contract-hud .sc-act-btn {
   border-color: rgba(214, 224, 236, 0.20) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 20px rgba(3, 6, 12, 0.42);
+}
+@media (min-width: 901px) and (pointer: fine) {
+  body #comms-hud {
+    border-color: rgba(214, 224, 236, 0.20) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 20px rgba(3, 6, 12, 0.42);
+  }
 }
