@@ -9669,7 +9669,7 @@ body:has(#photo-ui.active) .sf-touch-cluster{
     <div class="shortcut-list">
       <div class="shortcut-row">
         <span>客户端版本</span>
-        <span class="shortcut-key" id="sf-version-tag">v3.0.0.18 (Build 233)</span>
+        <span class="shortcut-key" id="sf-version-tag">v3.0.0.19 (Build 234)</span>
       </div>
       <div class="shortcut-row">
         <span>OTA 实时热更新</span>
@@ -15218,10 +15218,10 @@ function chunk(k){
    isBlackHole: true
   });
 
-  // Miller's Planet well off the central cone so Gargantua silhouette + accretion disk are 100% unobstructed
-  const mZ = z - 9800;
-  const mX = baseRouteX(mZ) - 9600;
-  const mY = courseY(mZ) - 4600;
+  // Miller's Planet placed far outside Gargantua's central cone so disk & horizon silhouette are 100% unobstructed
+  const mZ = z - 7800;
+  const mX = baseRouteX(mZ) - 13500;
+  const mY = courseY(mZ) - 6200;
   masses.push({
    x: mX, y: mY, z: mZ, kind: 8, r: 1500,
    w: worldFor(0), // Pure ocean world
@@ -24613,9 +24613,15 @@ speak(candidate, options = {}) {
      try { this.currentAudio.pause(); this.currentAudio.currentTime = 0; } catch(_) {}
     }
     const isDataClip = typeof clip === 'string' && clip.startsWith('data:');
+    const isFileProto = (typeof location !== 'undefined' && location.protocol === 'file:');
     const resolvedClip = (window.__sfResolveAudioUrl && typeof clip === 'string') ? window.__sfResolveAudioUrl(clip, false) : clip;
+    const isHttpClip = typeof resolvedClip === 'string' && /^https?:\/\//i.test(resolvedClip);
+    if (!isDataClip && isFileProto && !isHttpClip) {
+     this._fallbackTTS(text);
+     return;
+    }
     const snd = new Audio();
-    snd.crossOrigin = 'anonymous';
+    if (isHttpClip) snd.crossOrigin = 'anonymous';
     snd.src = resolvedClip;
     // Pristine 1.0 natural audio playback rate: zero TDPSOLA time-stretching, zero phase-vocoder smearing!
     snd.defaultPlaybackRate = 1.0;
@@ -24907,9 +24913,13 @@ window.addEventListener('keydown',e=>{
      if(window.StarfieldHatch && typeof window.StarfieldHatch.hide === 'function') window.StarfieldHatch.hide();
      else { $('sf-hatch').classList.remove('on'); $('sf-hatch').classList.remove('active'); }
    }
+   else if($('planet-card') && getComputedStyle($('planet-card')).display !== 'none' && parseFloat(getComputedStyle($('planet-card')).opacity || '1') > 0.1){
+     const _pcClose = $('planet-card').querySelector('.close, .pc-close, [data-close], button');
+     if (_pcClose) _pcClose.click();
+     else $('planet-card').style.display = 'none';
+   }
    else if(window.StarfieldFocusEngine&&window.StarfieldFocusEngine.isDashboardOpen)window.StarfieldFocusEngine.closeDashboard();
    else if($('settings-drawer')?.classList?.contains('open'))GameSettings.close();
-   else GameSettings.toggle();
    return;
  }
  else if(e.key.toLowerCase()==='u'||e.code==='KeyU'){
@@ -25319,7 +25329,7 @@ window.addEventListener('resize', () => {
       })
       .then(data => {
         if (data && data.build) {
-          const localBuild = 233;
+          const localBuild = 234;
           if (data.build > localBuild) {
             showOtaNotification(data);
           } else if (manual && window.toast) {
@@ -26012,6 +26022,7 @@ window.Starfield=Object.freeze({
   return !!(PhotoStudio.active||$('codex-modal')?.classList?.contains('open')||$('settings-drawer')?.classList?.contains('open')||focusOpen||upgradesOpen||hangarOpen||hatchOpen);
  },
  closeModal:()=>{
+  if($('settings-drawer')?.classList?.contains('open'))GameSettings.close();
   if(window.StarfieldShipUpgrades && window.StarfieldShipUpgrades.isOpen)window.StarfieldShipUpgrades.closeModal();
   else if(PhotoStudio.active)PhotoStudio.close();
   else if(typeof FleetCustomizer !== 'undefined' && FleetCustomizer.isOpen)FleetCustomizer.close();
@@ -41978,6 +41989,72 @@ body #toast {
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 20px rgba(0, 0, 0, 0.82) !important;
 }
 
+/* --- BUILD 234: P0/P1 HUD LEGIBILITY, TOAST ANTI-OVERLAP & FAST INTRO EXIT --- */
+body #intro {
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.36s ease !important;
+}
+body #intro.gone {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+@media (min-width: 901px) {
+  body #toast {
+    top: 112px !important;
+    bottom: auto !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    max-width: min(620px, 68vw) !important;
+    text-align: center !important;
+  }
+  body.sf-fullscreen #toast {
+    top: 162px !important;
+  }
+  body.sf-sling-active #toast {
+    top: 148px !important;
+  }
+  body.sf-fullscreen.sf-sling-active #toast {
+    top: 198px !important;
+  }
+  body #controls {
+    background: rgba(5, 9, 18, 0.46) !important;
+    border-radius: 999px !important;
+    padding: 3px 10px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.42) !important;
+  }
+  body #controls .control {
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.92)) !important;
+  }
+}
+
+body #camera-hud,
+body #journey,
+body #field-note,
+body #poem,
+body #hud-left,
+body #hud-right,
+body #hud-top-left {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.96), 0 2px 14px rgba(0, 0, 0, 0.88), 0 0 24px rgba(0, 0, 0, 0.72) !important;
+}
+
+body #camera-hud {
+  background: radial-gradient(ellipse at top left, rgba(4, 7, 14, 0.62) 0%, rgba(4, 7, 14, 0.24) 62%, transparent 100%) !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 6px 18px 14px 6px !important;
+  border-radius: 10px !important;
+}
+
+body #journey {
+  background: radial-gradient(ellipse at bottom left, rgba(4, 7, 14, 0.60) 0%, rgba(4, 7, 14, 0.22) 62%, transparent 100%) !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 12px 18px 6px 6px !important;
+  border-radius: 10px !important;
+}
+
 
 
 </style>
@@ -43841,7 +43918,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         var shDebrisBelt = buildBeltMerged(_dodProto, 26, 1.14, 1.82, 0.38, 0.045, 0.155, 2.9);
         _dodProto.dispose();
         var crystalBeltMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false });
-        var debrisBeltMat = new THREE.MeshStandardMaterial({ color: 0x161212, emissive: 0x7c2008, emissiveIntensity: 0.45, roughness: 0.94, metalness: 0.08, flatShading: true });
+        var debrisBeltMat = new THREE.MeshStandardMaterial({ color: 0x0c0b0e, emissive: 0x5c1404, emissiveIntensity: 0.22, roughness: 0.96, metalness: 0.06, flatShading: true });
 
         for (var pi = 0; pi < 24; pi++) {
           var pGroup = new THREE.Group();
@@ -43988,11 +44065,11 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           fragmentShader: BH_DISK_FRAG,
           side: THREE.DoubleSide,
           transparent: true,
-          depthWrite: true,
+          depthWrite: false,
           uniforms: { uTime: { value: 0 }, uFade: { value: 1.0 }, uLensMode: { value: 0.0 } }
         });
         var bhDisk = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 11.0), bhDiskMat);
-        bhDisk.renderOrder = 2;
+        bhDisk.renderOrder = 1;
         bhDisk.frustumCulled = false;
         bhG.add(bhDisk);
         var bhHalo = new THREE.Object3D();

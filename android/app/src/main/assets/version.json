@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.18",
-  "build": 233,
-  "updated_at": "2026-12-22T13:15:00+08:00",
+  "version": "3.0.0.19",
+  "build": 234,
+  "updated_at": "2026-12-22T13:50:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.18 (Build 233): 恢复并精修史诗级卡冈图雅黑洞 + 精确引力偏折半径",
-  "changelog": "1. 恢复并精修旧版震撼卡冈图雅吸积盘着色器（锐利开普勒等离子细丝、强对比黑体色温与双爱因斯坦光子环），同时收敛极端过曝白块与微调前景赤道细带；\n2. 合成管线引入真实投影视界半径 uniform uBhRadius，外环引力透镜偏折随距离精确避让黑洞视界，彻底杜绝任何视距下的套娃伪影；\n3. 炸毁裂解星环绕碎块升级为暗黑火山黑曜石材质。",
+  "title": "Starfield v3.0.0.19 (Build 234): P0+P1 全项修复（黑洞零遮挡/深度融合、防重叠、强光HUD可读、零CORS报错、快速退场）",
+  "changelog": "1. 修复卡冈图雅吸积盘 depthWrite/renderOrder 引发的大气层硬边裁剪接缝，并将米勒伴星外移至黑洞主锥面之外；\n2. 修复按 Escape 误弹设置抽屉并拦截模态框点击的状态粘滞问题；\n3. 桌面端 #toast 自动避让 #comms-hud 与 #slingshot-toast（实测重叠清零）；\n4. 强化强光天体（黑洞左翼/恒星）下左上/左下遥测与底部控制栏的可读性暗色渐变衬底与文字阴影；\n5. 修复 file:// 本地协议外链旁白音频 CORS 报错噪声，并将 #intro 淡出加速至 0.36s 消除手机端幽灵残影；\n6. 深化裂解星环绕碎块为冷冽暗黑火山黑曜石材质。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 233 (v3.0.0.18): Restore and refine epic Gargantua black hole shader with exact projected uBhRadius and obsidian shattered debris.",
-  "timestamp": "2026-12-22T05:15:00Z"
+  "description": "Build 234 (v3.0.0.19): Fix all P0+P1 QA defects including Gargantua depth/clearance, Escape drawer stickiness, desktop comms/toast overlap, bright-background HUD contrast, file:// audio CORS errors, and fast #intro exit.",
+  "timestamp": "2026-12-22T05:50:00Z"
 }

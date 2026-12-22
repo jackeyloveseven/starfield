@@ -2354,5 +2354,71 @@ body #toast {
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 20px rgba(0, 0, 0, 0.82) !important;
 }
 
+/* --- BUILD 234: P0/P1 HUD LEGIBILITY, TOAST ANTI-OVERLAP & FAST INTRO EXIT --- */
+body #intro {
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.36s ease !important;
+}
+body #intro.gone {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+@media (min-width: 901px) {
+  body #toast {
+    top: 112px !important;
+    bottom: auto !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    max-width: min(620px, 68vw) !important;
+    text-align: center !important;
+  }
+  body.sf-fullscreen #toast {
+    top: 162px !important;
+  }
+  body.sf-sling-active #toast {
+    top: 148px !important;
+  }
+  body.sf-fullscreen.sf-sling-active #toast {
+    top: 198px !important;
+  }
+  body #controls {
+    background: rgba(5, 9, 18, 0.46) !important;
+    border-radius: 999px !important;
+    padding: 3px 10px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.42) !important;
+  }
+  body #controls .control {
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.92)) !important;
+  }
+}
+
+body #camera-hud,
+body #journey,
+body #field-note,
+body #poem,
+body #hud-left,
+body #hud-right,
+body #hud-top-left {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.96), 0 2px 14px rgba(0, 0, 0, 0.88), 0 0 24px rgba(0, 0, 0, 0.72) !important;
+}
+
+body #camera-hud {
+  background: radial-gradient(ellipse at top left, rgba(4, 7, 14, 0.62) 0%, rgba(4, 7, 14, 0.24) 62%, transparent 100%) !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 6px 18px 14px 6px !important;
+  border-radius: 10px !important;
+}
+
+body #journey {
+  background: radial-gradient(ellipse at bottom left, rgba(4, 7, 14, 0.60) 0%, rgba(4, 7, 14, 0.22) 62%, transparent 100%) !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 12px 18px 6px 6px !important;
+  border-radius: 10px !important;
+}
+
 
 

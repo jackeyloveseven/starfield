@@ -1857,7 +1857,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         var shDebrisBelt = buildBeltMerged(_dodProto, 26, 1.14, 1.82, 0.38, 0.045, 0.155, 2.9);
         _dodProto.dispose();
         var crystalBeltMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false });
-        var debrisBeltMat = new THREE.MeshStandardMaterial({ color: 0x161212, emissive: 0x7c2008, emissiveIntensity: 0.45, roughness: 0.94, metalness: 0.08, flatShading: true });
+        var debrisBeltMat = new THREE.MeshStandardMaterial({ color: 0x0c0b0e, emissive: 0x5c1404, emissiveIntensity: 0.22, roughness: 0.96, metalness: 0.06, flatShading: true });
 
         for (var pi = 0; pi < 24; pi++) {
           var pGroup = new THREE.Group();
@@ -2004,11 +2004,11 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           fragmentShader: BH_DISK_FRAG,
           side: THREE.DoubleSide,
           transparent: true,
-          depthWrite: true,
+          depthWrite: false,
           uniforms: { uTime: { value: 0 }, uFade: { value: 1.0 }, uLensMode: { value: 0.0 } }
         });
         var bhDisk = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 11.0), bhDiskMat);
-        bhDisk.renderOrder = 2;
+        bhDisk.renderOrder = 1;
         bhDisk.frustumCulled = false;
         bhG.add(bhDisk);
         var bhHalo = new THREE.Object3D();
