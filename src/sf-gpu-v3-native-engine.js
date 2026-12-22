@@ -859,53 +859,53 @@
     'uniform float uFade;',
     'uniform float uLensMode;',
     'void main() {',
-    '  // Build 232: Authentic Interstellar Gargantua Physics (zero nested shadow, crisp photon ring, Keplerian filaments)',
+    '  // Build 233: Restored & Refined Epic Gargantua (sharp Keplerian plasma streams, crisp horizon, zero nested shadow)',
     '  vec2 q = vLocalPos.xy;',
     '  float tilt = 0.14;',
     '  vec2 p = vec2(q.x * cos(tilt) - q.y * sin(tilt), q.x * sin(tilt) + q.y * cos(tilt));',
     '  float r = length(p);',
     '  if (r > 5.35) discard;',
     '  float ang = atan(p.y, p.x);',
-    '  // 1. Pure pitch-black event horizon shadow (r < 1.0)',
-    '  float shadow = 1.0 - smoothstep(0.97, 1.015, r);',
-    '  // 2. Razor-sharp Einstein photon ring around critical curve',
-    '  float photon1 = exp(-pow((r - 1.022) * 58.0, 2.0)) * 1.45;',
-    '  float photon2 = exp(-pow((r - 1.065) * 28.0, 2.0)) * 0.42;',
-    '  // 3. Continuous upper/lower gravitational lensing arches + thin tilted equatorial disk',
-    '  float eqThickness = 0.055 + 0.022 * abs(p.x);',
-    '  float eqR = length(vec2(p.x, p.y / max(0.04, eqThickness * 3.8)));',
-    '  float eqRadial = smoothstep(0.92, 1.24, eqR) * exp(-max(0.0, eqR - 1.25) * 0.72) * (1.0 - smoothstep(3.8, 5.15, eqR));',
-    '  float eqBand = eqRadial * exp(-pow(p.y / (eqThickness * 1.65), 2.0));',
-    '  float upperMask = smoothstep(-0.08, 0.25, p.y);',
-    '  float upperArch = exp(-pow((r - 1.24) / 0.26, 2.0)) * smoothstep(0.98, 1.06, r) * upperMask * 0.88;',
-    '  float lowerMask = smoothstep(0.08, -0.25, p.y);',
-    '  float lowerArch = exp(-pow((r - 1.14) / 0.16, 2.0)) * smoothstep(0.98, 1.04, r) * lowerMask * 0.45;',
-    '  float diskDens = max(eqBand, max(upperArch, lowerArch));',
-    '  // 4. Smooth sheared Keplerian plasma filaments (zero zebra sine rings)',
-    '  float effR = mix(r, eqR, clamp(eqBand * 1.6, 0.0, 1.0));',
-    '  float swAng = ang + uTime * 0.55 - log(max(0.25, effR)) * 3.8;',
-    '  float flowA = fbm4(vec3(effR * 1.85, cos(swAng) * 1.6, sin(swAng) * 1.6));',
-    '  float flowB = fbm3(vec3(effR * 4.2 + flowA * 1.8, cos(swAng * 2.0) * 2.2, sin(swAng * 2.0) * 2.2));',
-    '  float streaks = 0.44 + 0.56 * smoothstep(0.22, 0.82, flowA * 0.58 + flowB * 0.42);',
-    '  // 5. Filmic relativistic Doppler beaming & blackbody temperature gradient',
-    '  float mu = clamp(-p.x / max(0.70, r), -1.0, 1.0);',
-    '  float doppler = clamp(1.0 + mu * 0.52, 0.42, 1.52);',
-    '  vec3 dopTint = mix(vec3(0.95, 0.42, 0.14), vec3(1.02, 0.96, 0.88), smoothstep(-0.80, 0.80, mu));',
-    '  float temp = clamp(1.0 - (effR - 1.0) / 3.6, 0.0, 1.0);',
-    '  vec3 cHot = vec3(1.75, 1.38, 0.88);',
-    '  vec3 cGold = vec3(1.42, 0.72, 0.20);',
-    '  vec3 cAmb = vec3(0.55, 0.16, 0.04);',
-    '  vec3 diskCol = mix(cAmb, mix(cGold, cHot, pow(max(temp, 0.0001), 2.0)), smoothstep(0.06, 0.86, temp));',
-    '  vec3 plasma = diskCol * diskDens * streaks * doppler * dopTint;',
-    '  vec3 ringCol = vec3(1.0, 0.90, 0.74) * (photon1 + photon2) * (0.72 + 0.36 * doppler);',
-    '  // Thin foreground equatorial sheet crossing in front of shadow center',
-    '  float frontSheet = exp(-pow(p.y / 0.055, 2.0)) * (1.0 - smoothstep(1.6, 4.6, abs(p.x))) * smoothstep(0.15, 0.85, eqRadial + 0.35);',
-    '  float horizonMask = shadow * (1.0 - clamp(frontSheet * 0.92, 0.0, 0.92));',
-    '  vec3 col = (plasma + ringCol) * (1.0 - horizonMask);',
-    '  col += diskCol * frontSheet * streaks * doppler * dopTint * 0.92;',
-    '  float haloGlow = exp(-max(0.0, r - 1.02) * 2.1) * 0.12 * doppler;',
-    '  col += vec3(0.88, 0.54, 0.24) * haloGlow * (1.0 - shadow);',
-    '  float lum = clamp(max(col.r, max(col.g, col.b)) * 0.78, 0.0, 1.0);',
+    '  // 1. Pitch-black Schwarzschild event horizon (r < 1.0)',
+    '  float shadow = 1.0 - smoothstep(0.965, 1.012, r);',
+    '  // 2. Crisp dual Einstein photon rings',
+    '  float photon1 = exp(-pow((r - 1.036) * 38.0, 2.0)) * 2.25;',
+    '  float photon2 = exp(-pow((r - 1.115) * 20.0, 2.0)) * 0.90;',
+    '  // 3. Grand upper/lower gravitational lensing arches + equatorial accretion disk',
+    '  float warpY = p.y * 5.2;',
+    '  float eqR = length(vec2(p.x, warpY));',
+    '  float eqBand = exp(-pow((eqR - 2.35) / 1.45, 2.0)) * smoothstep(0.88, 1.28, eqR) * (1.0 - smoothstep(3.9, 5.25, eqR));',
+    '  float bridgeMask = smoothstep(0.18, 0.85, abs(sin(ang))) * (1.0 - smoothstep(0.95, 1.02, 1.0 / max(0.01, r)));',
+    '  float upperBridge = exp(-pow((r - 1.46) / 0.34, 2.0)) * bridgeMask * 0.96;',
+    '  float lowerBridge = exp(-pow((r - 1.32) / 0.24, 2.0)) * (1.0 - smoothstep(-0.75, -0.15, sin(ang))) * 0.58;',
+    '  float diskDens = max(eqBand, max(upperBridge, lowerBridge));',
+    '  // 4. Razor-sharp sheared plasma filaments + close-up micro-stream harmonic',
+    '  float effR = mix(r, eqR, clamp(eqBand * 1.4, 0.0, 1.0));',
+    '  float swAng = ang + uTime * 0.85 - effR * 2.6;',
+    '  float swirl = fbm4(vec3(effR * 2.8, cos(swAng) * 2.2, sin(swAng) * 2.2));',
+    '  float streakMain = 0.50 + 0.50 * sin(effR * 26.0 - uTime * 2.8 + swirl * 7.2);',
+    '  float streakFine = 0.50 + 0.50 * sin(effR * 54.0 - uTime * 4.2 + swirl * 10.5);',
+    '  float streaks = mix(0.24, 1.0, streakMain * 0.72 + streakFine * 0.28);',
+    '  // 5. Relativistic Doppler beaming & vivid HDR blackbody gradient (detail preserved on bright wing)',
+    '  float mu = clamp(-p.x / max(0.65, r), -1.0, 1.0);',
+    '  float doppler = clamp(1.0 + mu * 0.68, 0.32, 1.78);',
+    '  vec3 dopTint = mix(vec3(1.00, 0.44, 0.14), vec3(0.98, 0.97, 1.04), smoothstep(-0.85, 0.85, mu));',
+    '  float temp = clamp(1.0 - (effR - 1.0) / 3.8, 0.0, 1.0);',
+    '  vec3 cHot = vec3(2.85, 2.38, 1.85);',
+    '  vec3 cGold = vec3(2.18, 1.06, 0.28);',
+    '  vec3 cAmb = vec3(0.84, 0.22, 0.05);',
+    '  vec3 diskCol = mix(cAmb, mix(cGold, cHot, pow(max(temp, 0.0001), 2.15)), smoothstep(0.07, 0.86, temp));',
+    '  vec3 plasma = diskCol * diskDens * (0.40 + 0.72 * streaks) * doppler * dopTint;',
+    '  vec3 ringCol = vec3(1.0, 0.95, 0.86) * (photon1 + photon2) * (0.68 + 0.50 * doppler);',
+    '  // Sculpted foreground equatorial ribbon slicing across event horizon shadow',
+    '  float frontCut = (1.0 - smoothstep(0.02, 0.22, abs(p.y))) * smoothstep(0.92, 1.25, r) * (1.0 - smoothstep(4.2, 5.2, abs(p.x)));',
+    '  float frontStrip = exp(-pow(p.y / 0.108, 2.0)) * (1.0 - smoothstep(3.6, 5.2, abs(p.x))) * 0.94;',
+    '  float horizonVis = shadow * (1.0 - clamp(frontStrip * 1.15, 0.0, 0.96));',
+    '  vec3 col = (plasma + ringCol) * (1.0 - horizonVis);',
+    '  col += diskCol * frontStrip * (0.45 + 0.65 * streaks) * doppler * dopTint * 1.12;',
+    '  float haloGlow = exp(-max(0.0, r - 1.0) * 1.75) * 0.15 * doppler;',
+    '  col += vec3(0.95, 0.60, 0.28) * haloGlow * (1.0 - shadow);',
+    '  float lum = clamp(max(col.r, max(col.g, col.b)) * 0.68 + frontCut * 0.18, 0.0, 1.0);',
     '  float alpha = clamp(max(shadow, lum) * uFade, 0.0, 1.0);',
     '  if (alpha < 0.01) discard;',
     '  gl_FragColor = vec4(col * uFade, alpha);',
@@ -992,6 +992,7 @@
     'uniform float uAspect;',
     'uniform float uTime;',
     'uniform vec3 uBhScreen;',
+    'uniform float uBhRadius;',
     'uniform vec3 uFlashCol;',
     'uniform float uFlashAmt;',
     'uniform vec2 uTexel;',
@@ -1001,14 +1002,14 @@
     '}',
     'void main() {',
     '  vec2 uv = vUv;',
-    '  // Build 232: Outer-annulus-only Einstein ring warp (strictly zero inside event horizon shadow)',
+    '  // Build 233: Outer-annulus-only Einstein ring warp scaled to exact projected horizon UV radius',
     '  if (uBhScreen.z > 0.005) {',
     '    vec2 toBh = uv - uBhScreen.xy;',
     '    toBh.x *= uAspect;',
     '    float bd = length(toBh);',
-    '    float bhR = max(0.06, 0.20 * uBhScreen.z);',
-    '    float outerMask = smoothstep(bhR * 1.15, bhR * 2.10, bd) * (1.0 - smoothstep(0.42, 0.78, bd));',
-    '    float pull = min(0.024, (0.0032 * uBhScreen.z) / max(0.018, bd * bd)) * outerMask;',
+    '    float bhR = max(0.05, uBhRadius);',
+    '    float outerMask = smoothstep(bhR * 1.38, bhR * 2.55, bd) * (1.0 - smoothstep(bhR * 3.8 + 0.25, bhR * 5.2 + 0.55, bd));',
+    '    float pull = min(0.020, (0.0028 * uBhScreen.z) / max(0.024, bd * bd)) * outerMask;',
     '    uv = clamp(uv - normalize(toBh + vec2(1e-5)) * vec2(pull / max(0.4, uAspect), pull), 0.001, 0.999);',
     '  }',
     '  vec2 fromC = uv - 0.5;',
@@ -1856,7 +1857,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         var shDebrisBelt = buildBeltMerged(_dodProto, 26, 1.14, 1.82, 0.38, 0.045, 0.155, 2.9);
         _dodProto.dispose();
         var crystalBeltMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false });
-        var debrisBeltMat = new THREE.MeshStandardMaterial({ color: 0x302926, emissive: 0xa83210, emissiveIntensity: 0.72, roughness: 0.85, metalness: 0.14 });
+        var debrisBeltMat = new THREE.MeshStandardMaterial({ color: 0x161212, emissive: 0x7c2008, emissiveIntensity: 0.45, roughness: 0.94, metalness: 0.08, flatShading: true });
 
         for (var pi = 0; pi < 24; pi++) {
           var pGroup = new THREE.Group();
@@ -2408,6 +2409,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             uAspect: { value: w / Math.max(1, h) },
             uTime: { value: 0.0 },
             uBhScreen: { value: new THREE.Vector3(0.5, 0.5, 0.0) },
+            uBhRadius: { value: 0.0 },
             uFlashCol: { value: new THREE.Vector3(1, 0.96, 0.88) },
             uFlashAmt: { value: 0.0 },
             uTexel: { value: new THREE.Vector2(1 / rtW, 1 / rtH) },
@@ -2904,10 +2906,14 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         var bhSy = this._bhProj.y * 0.5 + 0.5;
         var inFrustum = (this._bhProj.z > -1.0 && this._bhProj.z < 1.0 && bhSx > -0.35 && bhSx < 1.35 && bhSy > -0.35 && bhSy < 1.35);
         var bhProx = inFrustum ? Math.min(1.0, Math.max(0.0, (55000 - bhDist) / 48000)) * bhFade : 0.0;
+        var bhTanV = Math.tan((cam.fov || 58) * Math.PI / 360);
+        var bhUvR = inFrustum ? Math.min(0.65, (0.5 * br) / Math.max(1000, bhDist * bhTanV)) : 0.0;
         this._bhScreen.set(bhSx, bhSy, bhProx);
+        this._bhRadius = bhUvR;
       } else {
         this.bhGroup.group.visible = false;
         if (this._bhScreen) this._bhScreen.set(0.5, 0.5, 0.0);
+        this._bhRadius = 0.0;
       }
 
       // Sort candidate planets nearest-first and bind to GPU planet slots
@@ -3240,6 +3246,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           this.matComposite.uniforms.uAspect.value = W / Math.max(1, H);
           this.matComposite.uniforms.uTime.value = t;
           if (this._bhScreen) this.matComposite.uniforms.uBhScreen.value.copy(this._bhScreen);
+          if (this.matComposite.uniforms.uBhRadius) this.matComposite.uniforms.uBhRadius.value = this._bhRadius || 0.0;
           this.matComposite.uniforms.uFlashAmt.value = flashAmt;
           r.setRenderTarget(null);
           r.render(this.postScene, this.postCam);

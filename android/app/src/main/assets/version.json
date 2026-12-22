@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.17",
-  "build": 232,
-  "updated_at": "2026-12-22T12:40:00+08:00",
+  "version": "3.0.0.18",
+  "build": 233,
+  "updated_at": "2026-12-22T13:15:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.17 (Build 232): 消除椭圆球体（升级为炸毁裂解星）+ 根治拖拽视角星球消失",
-  "changelog": "1. 消除所有非均匀椭圆球体缩放（isOblate/isProlate），原椭圆变体统一升级为火山裂谷+3D碎屑环绕的炸毁裂解星（shattered_cataclysm），并收窄竖屏鱼眼 FOV；\n2. 根治拖拽视角正前方星球/星系消失与闪回：以轨道不变锚点锁定区块扫描与淡出半径、修正偏移光学中心视锥剔除，并将星球池与星系池扩充至 24/12；\n3. 重写《星际穿越》卡冈图雅黑洞物理着色器与外环引力偏折（根除视界内部套娃黑洞、过曝白块与同心斑马纹），优化近距离星球纹理/防穿模，并拉大宇宙星球稀疏排布间距。",
+  "title": "Starfield v3.0.0.18 (Build 233): 恢复并精修史诗级卡冈图雅黑洞 + 精确引力偏折半径",
+  "changelog": "1. 恢复并精修旧版震撼卡冈图雅吸积盘着色器（锐利开普勒等离子细丝、强对比黑体色温与双爱因斯坦光子环），同时收敛极端过曝白块与微调前景赤道细带；\n2. 合成管线引入真实投影视界半径 uniform uBhRadius，外环引力透镜偏折随距离精确避让黑洞视界，彻底杜绝任何视距下的套娃伪影；\n3. 炸毁裂解星环绕碎块升级为暗黑火山黑曜石材质。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 232 (v3.0.0.17): Eliminate ellipsoid spheres (upgrade to shattered planets) and fix camera-drag planet disappearance.",
-  "timestamp": "2026-12-22T04:40:00Z"
+  "description": "Build 233 (v3.0.0.18): Restore and refine epic Gargantua black hole shader with exact projected uBhRadius and obsidian shattered debris.",
+  "timestamp": "2026-12-22T05:15:00Z"
 }

@@ -19,7 +19,7 @@
 |---|---|---|
 | Codex.celestial | 6 / 7 / 10 | 26 / 30 / 34 |
 | Codex.wonders | 5 / 9 / 10 | 26 / 30 / 36 |
-| Codex.milestones | 4 / 6 / 8 | 0 / 11 / 29 |
+| Codex.milestones | 3 / 6 / 8 | 0 / 11 / 29 |
 | PLANET_MANIFESTATIONS | 6 / 7 / 8 | 11 / 11 / 12 |
 | POEMS (航行手记) | 13 / 17 / 17 | 13 / 20 / 27 |
 | UI 语录 | 4 / 4 / 4 | 14 / 18 / 26 |
