@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.12",
-  "build": 227,
-  "updated_at": "2026-12-20T16:30:00+08:00",
+  "version": "3.0.0.13",
+  "build": 228,
+  "updated_at": "2026-12-22T10:30:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.12 (Build 227): 移动端星球超清锐化与 GPU 算力置换黄金版",
-  "changelog": "1. 算力置换：手机端 PLANET_FRAG_MOB 移除 3 次重复地表场采样，海面/气态星跳过法线差分，陆地改用轻量 bumpFieldMob，地貌主场升级为 fbm4 + ridged3，省出约 55–65% 片元噪声算力；\n2. 物理抗混叠与 CAS 锐化：引入 uScreenPx 距离自适应凹凸与频谱衰减消除中远景颗粒麻点，在合成管线加入 4-tap CAS 对比度自适应锐化并收敛移动端 Bloom 雾化；\n3. 高清像素密度与几何细化：手机端 DPR 提升至 1.85x–2.0x（5 档平滑温控回退），星球球体细分提升至 64×44，卡片星体画布提升至 512×512。",
+  "title": "Starfield v3.0.0.13 (Build 228): 根治转视角星球闪烁消失 + 手机端 10 大 UI 叠压截断全面整治",
+  "changelog": "1. 根治转视角星球闪烁/消失：关闭 planetPool/bhDisk 误剔除，在视锥内按屏幕角直径优先分配渲染槽位，消除槽位被屏幕外星球抢占导致的闪烁与丢星（移动端槽位提升至 8）；\n2. 手机端 UI 全面整治：分离托盘角标（AUTO/F1）消除叠字；隔离 #toast / #sf-docking-prompt 与模态弹窗/展开托盘的重叠；修复折纸坞 3D 转盘压扁、工坊 ST 换行、图鉴筛选裁切、设置滑块越界与歌单空白、天象馆标题截断、远征按钮文案及横屏起航页叠字裁切。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 227 (v3.0.0.12): Mobile planet clarity & GPU compute reallocation (1.85x-2.0x DPR, uScreenPx AA, CAS sharpening)",
-  "timestamp": "2026-12-20T08:30:00Z"
+  "description": "Build 228 (v3.0.0.13): Fix camera-turn planet culling/flicker and overhaul 10 mobile UI overlap/truncation issues",
+  "timestamp": "2026-12-22T02:30:00Z"
 }

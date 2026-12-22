@@ -1609,3 +1609,213 @@ body #sf-contract-hud .sc-act-btn {
     top: 112px !important;
   }
 }
+
+/* --- BUILD 228 MOBILE UI POLISH & ZERO-OVERLAP OVERHAUL --- */
+
+/* 1. Hide #toast whenever any modal/debrief/surface/choice is active */
+body.sf-modal-open #toast,
+body.modal-open #toast,
+body.sf-debrief-open #toast,
+body.sf-surface-active #toast,
+body.sf-choice-open #toast {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+/* 2. Hide bottom flight banners/prompts when mobile More Tray is expanded */
+body.sf-tray-open #toast,
+body.sf-tray-open #sf-docking-prompt,
+body.sf-tray-open #sf-mob-onboard-pill,
+body.sf-tray-open #sf-descent-btn {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+/* 3. Hide mobile touch dock when Debrief modal is open */
+body.sf-debrief-open .sf-touch-cluster {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  /* 4. Separate tray .sf-insitu-badge (AUTO / F1) to top-right corner so it never overlaps .label */
+  body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn {
+    position: relative !important;
+  }
+  body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn .sf-insitu-badge {
+    position: absolute !important;
+    top: 2px !important;
+    right: 2px !important;
+    font-size: 7px !important;
+    line-height: 1.15 !important;
+    padding: 0 3px !important;
+    border-radius: 999px !important;
+    background: rgba(143, 216, 192, 0.18) !important;
+    border: 1px solid rgba(143, 216, 192, 0.35) !important;
+    margin: 0 !important;
+    pointer-events: none !important;
+  }
+  body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn.has-badge .icon-wrap,
+  body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn .icon-wrap {
+    transform: translateY(2px);
+  }
+
+  /* 5. Move #toast to upper-middle safe slot below #slingshot-toast & keep #sf-docking-prompt cleanly above dock */
+  body #toast {
+    top: calc(max(env(safe-area-inset-top, 0px), 10px) + 162px) !important;
+    bottom: auto !important;
+    max-width: min(330px, 86vw) !important;
+  }
+  body #sf-docking-prompt {
+    top: auto !important;
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), 12px) + 74px) !important;
+  }
+
+  /* 6. Hangar (#hangar-modal): clean vertical flow, 185px 3D turntable preview & 1-col crisp cards */
+  body #hangar-modal .hangar-body,
+  body #hangar-modal .hangar-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-y: auto !important;
+    gap: 12px !important;
+  }
+  body #hangar-modal .hangar-preview-col {
+    height: auto !important;
+    flex: 0 0 auto !important;
+    border-right: none !important;
+    border-bottom: 1px solid rgba(230, 237, 242, 0.12) !important;
+  }
+  body #hangar-modal .hangar-list-col,
+  body #hangar-modal .hangar-catalog-col {
+    height: auto !important;
+    flex: 0 0 auto !important;
+    overflow: visible !important;
+  }
+  body #hangar-modal .turntable-wrapper {
+    min-height: 185px !important;
+    height: 185px !important;
+    flex: 0 0 185px !important;
+  }
+  body #hangar-modal .turntable-hint {
+    bottom: 6px !important;
+    font-size: 9px !important;
+    max-width: 92% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  body #hangar-modal .hangar-grid {
+    grid-template-columns: 1fr !important;
+  }
+  body #hangar-modal .hangar-card {
+    padding: 12px !important;
+  }
+
+  /* 7. Upgrades (#sf-upgrades-modal): single-line credits pill & balanced header */
+  body #sf-upgrades-modal .sf-upgrades-header {
+    gap: 8px !important;
+    align-items: center !important;
+  }
+  body #sf-upgrades-modal .sf-upgrades-title {
+    font-size: 15px !important;
+    line-height: 1.3 !important;
+  }
+  body #sf-upgrades-modal .sf-upgrades-credits {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+  }
+
+  /* 8. Codex (#codex-modal): wrap filter groups & chips cleanly inside viewport & unify close button */
+  body #codex-modal .codex-filterbar {
+    flex-wrap: wrap !important;
+    gap: 6px 10px !important;
+    padding-bottom: 8px !important;
+    overflow-x: visible !important;
+    max-width: 100% !important;
+  }
+  body #codex-modal .codex-fgroup {
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+    gap: 4px 6px !important;
+  }
+  body #codex-modal .codex-close {
+    border: 1px solid rgba(230, 237, 242, 0.22) !important;
+    border-radius: 8px !important;
+    padding: 6px 12px !important;
+    min-height: 40px !important;
+  }
+
+  /* 9. Settings (#settings-drawer): keep range sliders inside container, uniform 2-col 8-track grid, bottom safe pad */
+  body #settings-drawer {
+    padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), 16px) + 28px) !important;
+  }
+  body #settings-drawer .slider-group {
+    padding-right: 4px !important;
+    box-sizing: border-box !important;
+  }
+  body #settings-drawer .range-slider {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 4px 0 !important;
+  }
+  body #settings-drawer .track-select-btn {
+    grid-column: auto !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  /* 10. Hatch List (#sf-hatch-list): prevent title truncation */
+  body #sf-hatch-list .sf-hl-title {
+    font-size: 16px !important;
+    letter-spacing: 0.08em !important;
+  }
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  /* Separate #comms-hud below #camera-hud bottom so portrait HUD has 0px overlap */
+  body #comms-hud {
+    top: calc(max(env(safe-area-inset-top, 0px), 12px) + 104px) !important;
+  }
+}
+
+@media (max-width: 440px) {
+  /* Stack Hangar craft cards cleanly on narrow phones so text never wraps mid-word */
+  body #hangar-modal .hangar-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-height: 500px) {
+  /* Landscape intro purification: eliminate top-right #edition overlap & bottom clipping */
+  body:not(.flying) #edition {
+    display: none !important;
+  }
+  body:not(.flying) #intro .intro-inner {
+    transform: translateY(-48%) !important;
+  }
+  body:not(.flying) #intro h1 {
+    font-size: 40px !important;
+    margin: 4px 0 0 !important;
+  }
+  body:not(.flying) #intro .english-title {
+    margin-bottom: 8px !important;
+  }
+  body:not(.flying) #intro .intro-poem {
+    margin: 4px 0 8px !important;
+    font-size: 12px !important;
+  }
+  body:not(.flying) #sf-gpu-v3-badge {
+    margin-top: 6px !important;
+    padding: 3px 10px !important;
+    font-size: 9px !important;
+  }
+  body:not(.flying) #intro .intro-note {
+    display: none !important;
+  }
+}

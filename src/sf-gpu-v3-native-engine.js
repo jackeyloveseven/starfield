@@ -1563,7 +1563,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     { bw: 4.6, ns: 3.6, dk: 0.54, bright: 0.65 }    // 4 事件视界：极暗深空、保留星云层次
   ];
   var _EMPTY_ARR = [];
-  function _cmpCandDist(a, b) { return a.dist - b.dist; }
+  function _cmpCandDist(a, b) { return (a.score - b.score) || (a.dist - b.dist); }
   function _cmpPulsarDist(a, b) { return a.d - b.d; }
   function _isMobileEnv() {
     return !!(window._isMobileDevice || (typeof navigator !== 'undefined' && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '')));
@@ -1911,6 +1911,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           });
           var pBody = new THREE.Mesh(shSphere, pMat);
           pBody.renderOrder = 1;
+          pBody.frustumCulled = false;
           pGroup.add(pBody);
 
           var aMat = new THREE.ShaderMaterial({
@@ -1929,6 +1930,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           });
           var pAtmo = new THREE.Mesh(shAtmo, aMat);
           pAtmo.renderOrder = 3;
+          pAtmo.frustumCulled = false;
           pGroup.add(pAtmo);
 
           var rMat = new THREE.ShaderMaterial({
@@ -1950,6 +1952,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           });
           var pRing = new THREE.Mesh(shRing, rMat);
           pRing.renderOrder = 2;
+          pRing.frustumCulled = false;
           pRing.rotation.x = Math.PI * 0.5 - 0.34;
           pRing.rotation.y = 0.22;
           pGroup.add(pRing);
@@ -1973,6 +1976,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           });
           var pRing2 = new THREE.Mesh(shRing2, rMat2);
           pRing2.renderOrder = 2;
+          pRing2.frustumCulled = false;
           pRing2.rotation.x = Math.PI * 0.5 - 0.34;
           pRing2.rotation.y = 0.22;
           pRing2.visible = false;
@@ -1980,27 +1984,33 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
           var pWonder = new THREE.Mesh(shWonder, wonderMat);
           pWonder.renderOrder = 4;
+          pWonder.frustumCulled = false;
           pWonder.rotation.x = Math.PI * 0.42;
           pGroup.add(pWonder);
 
           var pCyberRing = new THREE.Mesh(shCyberRing, cyberRingMat);
           pCyberRing.renderOrder = 4;
+          pCyberRing.frustumCulled = false;
           pCyberRing.rotation.set(Math.PI * 0.28, 0.55, 0.18);
           pCyberRing.visible = false;
           pGroup.add(pCyberRing);
 
           var pCrystalBelt = new THREE.Mesh(shCrystalBelt, crystalBeltMat);
           pCrystalBelt.renderOrder = 4;
+          pCrystalBelt.frustumCulled = false;
           pCrystalBelt.visible = false;
           pGroup.add(pCrystalBelt);
 
           var pDebrisBelt = new THREE.Mesh(shDebrisBelt, debrisBeltMat);
           pDebrisBelt.renderOrder = 4;
+          pDebrisBelt.frustumCulled = false;
           pDebrisBelt.visible = false;
           pGroup.add(pDebrisBelt);
 
           var m1 = new THREE.Mesh(shMoon, moonMat);
           var m2 = new THREE.Mesh(shMoon, moonMat);
+          m1.frustumCulled = false;
+          m2.frustumCulled = false;
           pGroup.add(m1);
           pGroup.add(m2);
 
@@ -2028,6 +2038,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         });
         var bhDisk = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 11.0), bhDiskMat);
         bhDisk.renderOrder = 2;
+        bhDisk.frustumCulled = false;
         bhG.add(bhDisk);
         var bhHalo = new THREE.Object3D();
         bhHalo.visible = false;
@@ -2647,8 +2658,10 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
       // 3. Active Chunks World Sync (Planets, Black Hole, Galaxies, Stations, Gates, Deep-Space Wonders)
       var k0 = Math.floor(gc.eye[2] / env.CHUNK);
-      var backR = isMobFrame ? 8 : 20;
-      var fwdR = isMobFrame ? 16 : 26;
+      var backR = isMobFrame ? 14 : 22;
+      var fwdR = isMobFrame ? 18 : 26;
+      var tanHalfV = (H * 0.5) / Math.max(100, gc.focal || H);
+      var tanHalfH = tanHalfV * (W / Math.max(1, H));
       var cands = this._cands; cands.length = 0;
       var pCands = this._pulsarCands; pCands.length = 0;
       var bestM = null, bestMD = 1e9;
@@ -2712,6 +2725,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           for (var mi = 0; mi < ch.masses.length; mi++) {
             var m = ch.masses[mi];
             var mdx = m.x - gc.eye[0], mdy = m.y - gc.eye[1], mdz = m.z - gc.eye[2];
+            var vx = mdx * gc.right[0] + mdy * gc.right[1] + mdz * gc.right[2];
+            var vy = mdx * gc.up[0] + mdy * gc.up[1] + mdz * gc.up[2];
             var vz = mdx * gc.forward[0] + mdy * gc.forward[1] + mdz * gc.forward[2];
             var mDist = Math.hypot(mdx, mdy, mdz);
             if (m.kind === 4 || m.isBlackHole) {
@@ -2719,12 +2734,16 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
               continue;
             }
             var maxFar = isMobFrame ? 68000 : 84000;
-            if (mDist > maxFar || vz < -m.r * 1.8) continue;
+            var pad = (m.r || 2400) * 3.4;
+            if (mDist > maxFar || vz < -pad) continue;
+            var fwdZ = Math.max(0.0, vz);
+            if (Math.abs(vx) > fwdZ * tanHalfH + pad || Math.abs(vy) > fwdZ * tanHalfV + pad) continue;
             var fade = Math.min(1.0, Math.max(0.0, (maxFar - mDist) / 22000));
             if (fade <= 0.01) continue;
             var cSlot = this._candPool[cands.length];
-            if (!cSlot) { cSlot = { m: null, dist: 0, fade: 0 }; this._candPool.push(cSlot); }
+            if (!cSlot) { cSlot = { m: null, dist: 0, fade: 0, score: 0 }; this._candPool.push(cSlot); }
             cSlot.m = m; cSlot.dist = mDist; cSlot.fade = fade;
+            cSlot.score = mDist / Math.max(800, m.r || 2400);
             cands.push(cSlot);
           }
         }
@@ -2888,7 +2907,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       // Sort candidate planets nearest-first and bind to GPU planet slots
       if (cands.length > 1) cands.sort(_cmpCandDist);
       var pUsed = 0;
-      var maxPlanets = isMobFrame ? 5 : 10;
+      var maxPlanets = isMobFrame ? 8 : 10;
       for (var ci2 = 0; ci2 < cands.length && pUsed < maxPlanets && pUsed < this.planetPool.length; ci2++) {
         var cd = cands[ci2];
         var pm = cd.m;
