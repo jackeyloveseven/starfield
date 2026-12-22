@@ -9669,7 +9669,7 @@ body:has(#photo-ui.active) .sf-touch-cluster{
     <div class="shortcut-list">
       <div class="shortcut-row">
         <span>客户端版本</span>
-        <span class="shortcut-key" id="sf-version-tag">v3.0.0.13 (Build 228)</span>
+        <span class="shortcut-key" id="sf-version-tag">v3.0.0.14 (Build 229)</span>
       </div>
       <div class="shortcut-row">
         <span>OTA 实时热更新</span>
@@ -18593,6 +18593,9 @@ const StarfieldSonar = {
 
   draw(c) {
     if (!this.activeSonarRings.length) return;
+    if (window._frameModalOpen) return;
+    var bCls = document.body && document.body.classList;
+    if (bCls && (bCls.contains('sf-modal-open') || bCls.contains('modal-open') || bCls.contains('sf-surface-active') || bCls.contains('cinema-mode'))) return;
     c.save();
     for (let i = 0; i < this.activeSonarRings.length; i++) {
       const ring = this.activeSonarRings[i];
@@ -18604,17 +18607,23 @@ const StarfieldSonar = {
       ];
       const q = project(currPos);
       if (!q || q[2] <= 0) continue;
-      const screenR = clamp((350 / q[2]) * ring.r * 0.08, 12, 280);
-      const aCore = (ring.life * 0.72).toFixed(2);
-      const aHalo = (ring.life * 0.22).toFixed(2);
+      const screenR = clamp((350 / q[2]) * ring.r * 0.08, 12, 260);
+      const fade = clamp(ring.life, 0, 1);
       c.beginPath();
       c.arc(q[0], q[1], screenR, 0, TAU);
-      c.strokeStyle = `rgba(143, 216, 192, ${aHalo})`;
-      c.lineWidth = 6.0;
+      c.strokeStyle = `rgba(143, 216, 192, ${(fade * 0.18).toFixed(3)})`;
+      c.lineWidth = 5.0;
       c.stroke();
-      c.strokeStyle = `rgba(230, 237, 242, ${aCore})`;
-      c.lineWidth = 1.6;
+      c.strokeStyle = `rgba(226, 240, 248, ${(fade * 0.68).toFixed(3)})`;
+      c.lineWidth = 1.35;
       c.stroke();
+      if (screenR > 26) {
+        c.beginPath();
+        c.arc(q[0], q[1], screenR * 0.68, 0, TAU);
+        c.strokeStyle = `rgba(143, 216, 192, ${(fade * 0.24).toFixed(3)})`;
+        c.lineWidth = 0.9;
+        c.stroke();
+      }
     }
     c.restore();
   }
@@ -19474,61 +19483,82 @@ const StarfieldInFlightExtraction = {
     }
     c.restore();
 
-    // Subtle Sci-Fi Beacon & Clean Telemetry
+    // Subtle Sci-Fi Beacon & Clean Telemetry Pill
     c.save();
-    c.translate(q[0], q[1]);
     const distM = Math.round(q[2]);
     const bSz = sz * 0.85;
     if (distM < 5000) {
-      c.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-      c.lineWidth = 1.2;
+      c.save();
+      c.translate(q[0], q[1]);
+      c.strokeStyle = 'rgba(124, 232, 255, 0.56)';
+      c.lineWidth = 1.15;
       c.beginPath();
       c.moveTo(-bSz, -bSz + 5); c.lineTo(-bSz, -bSz); c.lineTo(-bSz + 5, -bSz);
       c.moveTo(bSz - 5, -bSz); c.lineTo(bSz, -bSz); c.lineTo(bSz, -bSz + 5);
       c.moveTo(-bSz, bSz - 5); c.lineTo(-bSz, bSz); c.lineTo(-bSz + 5, bSz);
       c.moveTo(bSz - 5, bSz); c.lineTo(bSz, bSz); c.lineTo(bSz, bSz - 5);
       c.stroke();
-      c.font = '9.5px "SFMono-Regular", Consolas, monospace';
-      c.fillStyle = 'rgba(56, 189, 248, 0.85)';
-      c.textAlign = 'center';
-      c.fillText(`${d.name}`, 0, -bSz - 6);
+      c.restore();
+      if (window.__sfDrawTagPill) {
+        window.__sfDrawTagPill(c, q[0], q[1] - bSz - 16, `${d.name} · ${distM}m`, {
+          dot: '#38bdf8',
+          border: 'rgba(56, 189, 248, 0.36)',
+          fg: 'rgba(224, 242, 254, 0.94)'
+        });
+      }
     }
     c.restore();
 
-    // 3D Automated Tractor Beam & Recovery Progress Bar
+    // 3D Automated Tractor Beam & Recovery Progress Pill
     if (this.salvageTarget === d) {
       c.save();
       const originQ = leadQ || [camera.cx || ((typeof W !== 'undefined' ? W : 400) * 0.5), (typeof H !== 'undefined' ? H : 600) * 0.92];
-      const tOffset = Math.sin(performance.now() * 0.01) * 6;
+      const nowT = performance.now();
+      const tOffset = Math.sin(nowT * 0.008) * 10;
+      const mx = (originQ[0] + q[0]) * 0.5, my = (originQ[1] + q[1]) * 0.5;
+      const gradBeam = c.createLinearGradient(originQ[0], originQ[1], q[0], q[1]);
+      gradBeam.addColorStop(0, 'rgba(143, 216, 192, 0.12)');
+      gradBeam.addColorStop(0.5, 'rgba(124, 232, 255, 0.85)');
+      gradBeam.addColorStop(1, 'rgba(244, 208, 111, 0.92)');
+      c.lineCap = 'round';
       c.beginPath();
       c.moveTo(originQ[0], originQ[1]);
-      c.quadraticCurveTo((originQ[0] + q[0]) * 0.5 + tOffset, (originQ[1] + q[1]) * 0.5 - tOffset, q[0], q[1]);
-      c.strokeStyle = 'rgba(143, 216, 192, 0.82)';
-      c.lineWidth = 1.8;
-      c.setLineDash([8, 4]);
+      c.quadraticCurveTo(mx + tOffset, my - tOffset, q[0], q[1]);
+      c.strokeStyle = 'rgba(124, 232, 255, 0.22)';
+      c.lineWidth = 4.6;
+      c.stroke();
+      c.strokeStyle = gradBeam;
+      c.lineWidth = 1.5;
       c.stroke();
 
       c.beginPath();
       c.moveTo(originQ[0], originQ[1]);
-      c.quadraticCurveTo((originQ[0] + q[0]) * 0.5 - tOffset, (originQ[1] + q[1]) * 0.5 + tOffset, q[0], q[1]);
-      c.strokeStyle = 'rgba(251, 191, 36, 0.75)';
-      c.lineWidth = 1.4;
+      c.quadraticCurveTo(mx - tOffset * 0.8, my + tOffset * 0.8, q[0], q[1]);
+      c.strokeStyle = 'rgba(244, 208, 111, 0.52)';
+      c.lineWidth = 1.1;
       c.stroke();
       c.restore();
 
       c.save();
       c.translate(q[0], q[1] + bSz + 14);
-      c.fillStyle = 'rgba(15, 23, 42, 0.85)';
-      c.fillRect(-50, 0, 100, 6);
+      c.fillStyle = 'rgba(8, 13, 24, 0.84)';
+      c.beginPath();
+      if (c.roundRect) c.roundRect(-54, 0, 108, 5, 3);
+      else c.rect(-54, 0, 108, 5);
+      c.fill();
       c.fillStyle = '#38bdf8';
-      c.fillRect(-50, 0, 100 * this.salvageProgress, 6);
-      c.strokeStyle = 'rgba(56, 189, 248, 0.6)';
-      c.strokeRect(-50, 0, 100, 6);
-      c.font = '9.5px ui-monospace, sans-serif';
-      c.fillStyle = '#e0f2fe';
-      c.textAlign = 'center';
-      c.fillText(`牵引回收中 ${Math.round(this.salvageProgress * 100)}% [E]`, 0, 16);
+      c.beginPath();
+      if (c.roundRect) c.roundRect(-54, 0, Math.max(4, 108 * this.salvageProgress), 5, 3);
+      else c.rect(-54, 0, 108 * this.salvageProgress, 5);
+      c.fill();
       c.restore();
+      if (window.__sfDrawTagPill) {
+        window.__sfDrawTagPill(c, q[0], q[1] + bSz + 33, `牵引回收 ${Math.round(this.salvageProgress * 100)}% [E]`, {
+          dot: '#8fd8c0',
+          border: 'rgba(143, 216, 192, 0.42)',
+          fg: 'rgba(224, 242, 254, 0.94)'
+        });
+      }
     }
   },
 
@@ -20625,87 +20655,225 @@ const StarfieldOrbitalMechanics = {
   },
 
   draw(c) {
-    // 起航前（标题 / 选起航点）不画任何飞行仪表，否则会压在标题文字上。
+    // 起航前与弹窗/菜单/纯净模式下不画飞行轨迹叠加
     if (window.Starfield && window.Starfield.getState && !window.Starfield.getState().started) return;
-    // 1. Draw High-Precision Dynamic Orbital Trajectory Arc
-    if (this.slingshotArc.length > 2 && this.activePlanet) {
-      c.save();
-      c.beginPath();
-      let first = true;
+    if (window._frameModalOpen) return;
+    const bCls = document.body && document.body.classList;
+    if (bCls && (bCls.contains('sf-modal-open') || bCls.contains('modal-open') || bCls.contains('sf-surface-active') || bCls.contains('sf-debrief-open') || bCls.contains('sf-tray-open') || bCls.contains('cinema-mode'))) return;
+
+    const vw = typeof W !== 'undefined' ? W : innerWidth;
+    const vh = typeof H !== 'undefined' ? H : innerHeight;
+
+    // Shared Canvas2D NASA-punk micro-pill helper
+    if (!window.__sfDrawTagPill) {
+      window.__sfDrawTagPill = function (ctx2d, px, py, text, opts) {
+        if (!text || !Number.isFinite(px) || !Number.isFinite(py)) return null;
+        const o = opts || {};
+        const isMob = typeof _isMobileDevice !== 'undefined' ? !!_isMobileDevice : (innerWidth <= 900);
+        const isFs = !!(document.body && document.body.classList.contains('sf-fullscreen'));
+        const font = o.font || (isMob ? '500 9.5px ui-monospace, SFMono-Regular, Menlo, monospace' : '500 10px ui-monospace, SFMono-Regular, Menlo, monospace');
+        ctx2d.save();
+        ctx2d.font = font;
+        const tw = ctx2d.measureText(text).width;
+        const hasDot = !!o.dot;
+        const padL = hasDot ? 16 : 9;
+        const padR = 9;
+        const pillW = Math.ceil(tw + padL + padR);
+        const pillH = 20;
+        const minX = 14 + pillW * 0.5;
+        const maxX = Math.max(minX, vw - 14 - pillW * 0.5);
+        const minY = isMob ? 156 : (isFs ? 136 : 82);
+        const maxY = Math.max(minY, vh - (isMob ? 98 : 88));
+        const cx = Math.max(minX, Math.min(maxX, px));
+        const cy = Math.max(minY, Math.min(maxY, py));
+        const rx = cx - pillW * 0.5;
+        const ry = cy - pillH * 0.5;
+        ctx2d.fillStyle = o.bg || 'rgba(7, 11, 20, 0.78)';
+        ctx2d.strokeStyle = o.border || 'rgba(226, 236, 248, 0.22)';
+        ctx2d.lineWidth = 1.0;
+        ctx2d.beginPath();
+        if (ctx2d.roundRect) ctx2d.roundRect(rx, ry, pillW, pillH, 999);
+        else ctx2d.rect(rx, ry, pillW, pillH);
+        ctx2d.fill();
+        ctx2d.stroke();
+        if (hasDot) {
+          ctx2d.fillStyle = o.dot;
+          ctx2d.beginPath();
+          ctx2d.arc(rx + 8.5, cy, 2.2, 0, TAU);
+          ctx2d.fill();
+        }
+        ctx2d.fillStyle = o.fg || 'rgba(238, 244, 252, 0.94)';
+        ctx2d.textAlign = 'left';
+        ctx2d.textBaseline = 'middle';
+        ctx2d.fillText(text, rx + padL, cy + 0.5);
+        ctx2d.restore();
+        return { x: cx, y: cy, w: pillW, h: pillH };
+      };
+    }
+
+    // 1. Smooth Tapered Quadratic Bezier Slingshot Trajectory
+    if (this.slingshotArc.length > 3 && this.activePlanet) {
+      const pts = [];
+      let periScreen = null;
+      const targetPeriIdx = Math.max(0, Math.min(this.slingshotArc.length - 1, this.slingshotPeriapsisIdx || Math.floor(this.slingshotArc.length * 0.45)));
       for (let i = 0; i < this.slingshotArc.length; i++) {
-        const pt = this.slingshotArc[i];
-        const q = project(pt);
-        if (!q || q[2] <= 0) continue;
-        if (first) { c.moveTo(q[0], q[1]); first = false; }
-        else { c.lineTo(q[0], q[1]); }
+        const q = project(this.slingshotArc[i]);
+        // Reject points too close to camera or overlapping top-left HUD corner
+        if (!q || q[2] <= 260 || !Number.isFinite(q[0]) || !Number.isFinite(q[1])) continue;
+        if (q[0] < -48 || q[0] > vw + 48 || q[1] < 78 || q[1] > vh - 56) continue;
+        const p2 = [q[0], q[1]];
+        pts.push(p2);
+        if (i === targetPeriIdx) periScreen = p2;
       }
-      c.strokeStyle = 'rgba(230, 237, 242, 0.36)';
-      c.lineWidth = 1.1;
-      c.setLineDash([5, 7]);
-      c.lineDashOffset = -(performance.now() * 0.02) % 12;
-      c.stroke();
-      c.restore();
 
-      // Periapsis Sweet-Spot Marker
-      const midIdx = Math.max(0, Math.min(this.slingshotArc.length - 1, this.slingshotPeriapsisIdx || Math.floor(this.slingshotArc.length * 0.45)));
-      const midQ = project(this.slingshotArc[midIdx]);
-      if (midQ && midQ[2] > 0) {
-        c.save();
-        c.translate(midQ[0], midQ[1]);
-        // Tangent trajectory marker diamond
-        c.strokeStyle = '#ffd700';
-        c.lineWidth = 1.6;
-        c.beginPath();
-        c.moveTo(0, -6); c.lineTo(6, 0); c.lineTo(0, 6); c.lineTo(-6, 0);
-        c.closePath();
-        c.stroke();
+      if (pts.length >= 4) {
+        const pStart = pts[0], pEnd = pts[pts.length - 1];
+        const span = Math.hypot(pEnd[0] - pStart[0], pEnd[1] - pStart[1]);
+        if (span >= 36) {
+          c.save();
+          c.lineCap = 'round';
+          c.lineJoin = 'round';
 
-        c.font = '9.5px "SFMono-Regular", Consolas, monospace';
-        c.fillStyle = 'rgba(255, 215, 0, 0.7)';
-        c.textAlign = 'center';
-        c.fillText('✦ 弹弓借力', 0, -10);
-        c.restore();
+          const buildSpline = () => {
+            c.beginPath();
+            c.moveTo(pts[0][0], pts[0][1]);
+            for (let i = 1; i < pts.length - 1; i++) {
+              const mx = (pts[i][0] + pts[i + 1][0]) * 0.5;
+              const my = (pts[i][1] + pts[i + 1][1]) * 0.5;
+              c.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+            }
+            c.lineTo(pEnd[0], pEnd[1]);
+          };
+
+          const gradHalo = c.createLinearGradient(pStart[0], pStart[1], pEnd[0], pEnd[1]);
+          gradHalo.addColorStop(0.0, 'rgba(244, 208, 111, 0.0)');
+          gradHalo.addColorStop(0.35, 'rgba(244, 208, 111, 0.16)');
+          gradHalo.addColorStop(0.75, 'rgba(186, 230, 253, 0.12)');
+          gradHalo.addColorStop(1.0, 'rgba(186, 230, 253, 0.0)');
+
+          const gradCore = c.createLinearGradient(pStart[0], pStart[1], pEnd[0], pEnd[1]);
+          gradCore.addColorStop(0.0, 'rgba(244, 208, 111, 0.0)');
+          gradCore.addColorStop(0.24, 'rgba(244, 208, 111, 0.78)');
+          gradCore.addColorStop(0.72, 'rgba(186, 230, 253, 0.52)');
+          gradCore.addColorStop(1.0, 'rgba(186, 230, 253, 0.0)');
+
+          buildSpline();
+          c.strokeStyle = gradHalo;
+          c.lineWidth = 4.2;
+          c.stroke();
+
+          buildSpline();
+          c.strokeStyle = gradCore;
+          c.lineWidth = 1.35;
+          c.stroke();
+
+          // Luminous photon pulse traveling along trajectory
+          const pulseU = (performance.now() * 0.00055) % 1;
+          const fIdx = pulseU * (pts.length - 1);
+          const idx0 = Math.min(pts.length - 2, Math.floor(fIdx));
+          const frac = fIdx - idx0;
+          const bx = pts[idx0][0] + (pts[idx0 + 1][0] - pts[idx0][0]) * frac;
+          const by = pts[idx0][1] + (pts[idx0 + 1][1] - pts[idx0][1]) * frac;
+          const rg = c.createRadialGradient(bx, by, 0, bx, by, 7);
+          rg.addColorStop(0, 'rgba(255, 246, 205, 0.95)');
+          rg.addColorStop(0.45, 'rgba(244, 208, 111, 0.42)');
+          rg.addColorStop(1, 'rgba(244, 208, 111, 0)');
+          c.fillStyle = rg;
+          c.beginPath();
+          c.arc(bx, by, 7, 0, TAU);
+          c.fill();
+
+          // Periapsis Sweet-Spot Node & NASA-punk Pill Callout
+          const pMark = periScreen || pts[Math.floor(pts.length * 0.45)];
+          if (pMark && pMark[0] > 70 && pMark[0] < vw - 70 && pMark[1] > 110 && pMark[1] < vh - 110) {
+            c.save();
+            c.translate(pMark[0], pMark[1]);
+            const nodeGlow = c.createRadialGradient(0, 0, 0, 0, 0, 12);
+            nodeGlow.addColorStop(0, 'rgba(244, 208, 111, 0.48)');
+            nodeGlow.addColorStop(1, 'rgba(244, 208, 111, 0)');
+            c.fillStyle = nodeGlow;
+            c.beginPath();
+            c.arc(0, 0, 12, 0, TAU);
+            c.fill();
+
+            c.strokeStyle = 'rgba(255, 236, 176, 0.92)';
+            c.lineWidth = 1.25;
+            c.beginPath();
+            c.moveTo(0, -4.5); c.lineTo(4.5, 0); c.lineTo(0, 4.5); c.lineTo(-4.5, 0);
+            c.closePath();
+            c.stroke();
+
+            // Delicate leader tick up to pill
+            c.strokeStyle = 'rgba(244, 208, 111, 0.55)';
+            c.lineWidth = 0.9;
+            c.beginPath();
+            c.moveTo(3, -3);
+            c.lineTo(10, -11);
+            c.stroke();
+            c.restore();
+
+            window.__sfDrawTagPill(c, pMark[0] + 10, pMark[1] - 23, 'PERIAPSIS · 引力弹弓', {
+              dot: '#f4d06f',
+              border: 'rgba(244, 208, 111, 0.42)',
+              fg: 'rgba(254, 240, 192, 0.96)'
+            });
+          }
+          c.restore();
+        }
       }
     }
 
-    // 2. 弹弓激活时不再画辐射流光（18 条线从屏幕中心向四面八方辐射，
-    //    遮挡视野且无信息量）。速度感改由星尘拖尾与粒子层承担。
-
-    // Atmospheric Entry Plasma Compression Glow during Low-Orbit Skims
+    // 2. Subtle Physical Low-Orbit Bow-Shock Crescent (replaces ugly floating orange ring)
     const activeRad = this.activePlanet ? (this.activePlanet.r || this.activePlanet.rad || 300) : 300;
-    if (this.activePlanet && this.periapsisDist < activeRad * 2.2) {
-      c.save();
-      const pColor = this.activePlanet.w && this.activePlanet.w.type && this.activePlanet.w.type.id === 'forest' ? 'rgba(52, 211, 153, 0.45)' :
-                     this.activePlanet.w && this.activePlanet.w.type && this.activePlanet.w.type.id === 'ocean' ? 'rgba(56, 189, 248, 0.55)' :
-                     'rgba(251, 146, 60, 0.45)';
+    if (this.activePlanet && this.periapsisDist < activeRad * 1.85 && fleet[LEAD]) {
       const leadPt = craftWorld(fleet[LEAD]);
       const lq = project(leadPt);
-      if (lq && lq[2] > 0) {
-        c.beginPath();
-        c.arc(lq[0], lq[1] - 4, 36, Math.PI * 0.8, Math.PI * 2.2);
-        c.strokeStyle = pColor;
-        c.lineWidth = 2.4;
-        c.stroke();
-      }
-      c.restore();
-    }
-
-    // 3. Render Stylized Space Bird Gravity Probes & Ribbon Particle Trails
-    for (const pr of this.probes) {
-      if (pr.trail.length > 1) {
+      if (lq && lq[2] > 0 && lq[0] > vw * 0.12 && lq[0] < vw * 0.88 && lq[1] > vh * 0.18 && lq[1] < vh * 0.82) {
         c.save();
+        const tid = this.activePlanet.w && this.activePlanet.w.type && this.activePlanet.w.type.id;
+        const rgb = tid === 'forest' ? '52, 211, 153' : tid === 'ocean' ? '56, 189, 248' : '244, 208, 111';
+        const bowGrad = c.createLinearGradient(lq[0] - 18, lq[1] - 14, lq[0] + 18, lq[1] - 14);
+        bowGrad.addColorStop(0.0, `rgba(${rgb}, 0)`);
+        bowGrad.addColorStop(0.5, `rgba(${rgb}, 0.42)`);
+        bowGrad.addColorStop(1.0, `rgba(${rgb}, 0)`);
         c.beginPath();
-        let f = true;
-        for (let j = 0; j < pr.trail.length; j++) {
-          const q = project(pr.trail[j]);
-          if (!q || q[2] <= 0) continue;
-          if (f) { c.moveTo(q[0], q[1]); f = false; }
-          else { c.lineTo(q[0], q[1]); }
-        }
-        c.strokeStyle = 'rgba(244, 208, 111, 0.78)';
-        c.lineWidth = 1.8;
+        c.arc(lq[0], lq[1] + 2, 19, -Math.PI * 0.72, -Math.PI * 0.28);
+        c.strokeStyle = bowGrad;
+        c.lineWidth = 1.5;
+        c.lineCap = 'round';
         c.stroke();
         c.restore();
+      }
+    }
+
+    // 3. Render Stylized Space Bird Gravity Probes & Smooth Tapered Ribbon Trails
+    for (const pr of this.probes) {
+      if (pr.trail.length > 2) {
+        const tPts = [];
+        for (let j = 0; j < pr.trail.length; j++) {
+          const q = project(pr.trail[j]);
+          if (!q || q[2] <= 200 || !Number.isFinite(q[0]) || !Number.isFinite(q[1])) continue;
+          tPts.push([q[0], q[1]]);
+        }
+        if (tPts.length > 2) {
+          c.save();
+          const tGrad = c.createLinearGradient(tPts[0][0], tPts[0][1], tPts[tPts.length - 1][0], tPts[tPts.length - 1][1]);
+          tGrad.addColorStop(0, 'rgba(244, 208, 111, 0.0)');
+          tGrad.addColorStop(1, 'rgba(244, 208, 111, 0.78)');
+          c.beginPath();
+          c.moveTo(tPts[0][0], tPts[0][1]);
+          for (let j = 1; j < tPts.length - 1; j++) {
+            const mx = (tPts[j][0] + tPts[j + 1][0]) * 0.5;
+            const my = (tPts[j][1] + tPts[j + 1][1]) * 0.5;
+            c.quadraticCurveTo(tPts[j][0], tPts[j][1], mx, my);
+          }
+          c.lineTo(tPts[tPts.length - 1][0], tPts[tPts.length - 1][1]);
+          c.strokeStyle = tGrad;
+          c.lineWidth = 1.6;
+          c.lineCap = 'round';
+          c.stroke();
+          c.restore();
+        }
       }
 
       const headQ = project([pr.x, pr.y, pr.z]);
@@ -20714,27 +20882,23 @@ const StarfieldOrbitalMechanics = {
         c.translate(headQ[0], headQ[1]);
         c.rotate(pr.spin || 0);
 
-        // Stylized Orbital Bird Probe Satellite
         c.beginPath();
-        c.arc(0, 0, 5, 0, TAU);
+        c.arc(0, 0, 4.5, 0, TAU);
         c.fillStyle = '#ffedd5';
         c.fill();
 
-        // Twin deployable solar panels
         c.fillStyle = '#38bdf8';
-        c.fillRect(-9, -1.5, 4, 3);
-        c.fillRect(5, -1.5, 4, 3);
+        c.fillRect(-8.5, -1.3, 3.8, 2.6);
+        c.fillRect(4.7, -1.3, 3.8, 2.6);
 
-        // Pulsing telemetry broadcast wave
         c.beginPath();
-        c.arc(0, 0, 9 + Math.sin(performance.now() * 0.01) * 3, 0, TAU);
-        c.strokeStyle = 'rgba(251, 146, 60, 0.55)';
-        c.lineWidth = 1.0;
+        c.arc(0, 0, 8.5 + Math.sin(performance.now() * 0.01) * 2.5, 0, TAU);
+        c.strokeStyle = 'rgba(251, 146, 60, 0.45)';
+        c.lineWidth = 0.95;
         c.stroke();
         c.restore();
       }
     }
-
   },
 
   queue3D() {
@@ -24008,9 +24172,28 @@ function drawRoute(){
  if(el.width!==Math.round(w*DPR)||el.height!==Math.round(h*DPR)){el.width=Math.round(w*DPR);el.height=Math.round(h*DPR);}
  routeCtx.setTransform(DPR,0,0,DPR,0,0);routeCtx.clearRect(0,0,w,h);
  const y=x=>h*.56+Math.sin(x/w*4.7+travel*.00023)*h*.13;
- routeCtx.strokeStyle=css(currentPalette.ink,.22);routeCtx.lineWidth=.7;routeCtx.beginPath();for(let x=0;x<=w;x+=2){if(x===0)routeCtx.moveTo(x,y(x));else routeCtx.lineTo(x,y(x));}routeCtx.stroke();
- for(let i=0;i<5;i++){const x=(i+.5)/5*w;routeCtx.fillStyle=css(currentPalette.ink,i===currentPalette.index?.55:.16);routeCtx.beginPath();routeCtx.arc(x,y(x),i===currentPalette.index?2.5:1.6,0,TAU);routeCtx.fill();}
- const x=mod(travel,SEGMENT*5)/(SEGMENT*5)*w;routeCtx.strokeStyle=css(currentPalette.ink,.55);routeCtx.beginPath();routeCtx.arc(x,y(x),5,0,TAU);routeCtx.stroke();
+ routeCtx.lineCap='round';
+ // Subtle base trajectory wave
+ routeCtx.strokeStyle=css(currentPalette.ink,.18);routeCtx.lineWidth=.95;routeCtx.beginPath();for(let px=0;px<=w;px+=2){if(px===0)routeCtx.moveTo(px,y(px));else routeCtx.lineTo(px,y(px));}routeCtx.stroke();
+ // Active traversed luminous gradient segment
+ const curX=mod(travel,SEGMENT*5)/(SEGMENT*5)*w;
+ if(curX>2){
+  const rg=routeCtx.createLinearGradient(0,0,curX,0);
+  rg.addColorStop(0,'rgba(143,216,192,0.18)');
+  rg.addColorStop(0.75,'rgba(186,230,253,0.62)');
+  rg.addColorStop(1,'rgba(244,208,111,0.88)');
+  routeCtx.strokeStyle=rg;routeCtx.lineWidth=1.45;routeCtx.beginPath();
+  for(let px=0;px<=curX;px+=2){if(px===0)routeCtx.moveTo(px,y(px));else routeCtx.lineTo(px,y(px));}
+  routeCtx.lineTo(curX,y(curX));routeCtx.stroke();
+ }
+ for(let i=0;i<5;i++){
+  const wx=(i+.5)/5*w,wy=y(wx),isAct=i===currentPalette.index;
+  routeCtx.fillStyle=isAct?'rgba(244,208,111,0.92)':css(currentPalette.ink,.22);
+  routeCtx.beginPath();routeCtx.arc(wx,wy,isAct?2.2:1.35,0,TAU);routeCtx.fill();
+ }
+ const cy=y(curX);
+ routeCtx.fillStyle='rgba(255,246,205,0.95)';routeCtx.beginPath();routeCtx.arc(curX,cy,2.5,0,TAU);routeCtx.fill();
+ routeCtx.strokeStyle='rgba(244,208,111,0.52)';routeCtx.lineWidth=1.0;routeCtx.beginPath();routeCtx.arc(curX,cy,5.2,0,TAU);routeCtx.stroke();
 }
 const _uiCache={};
 function _setTxt(id,val){if(_uiCache[id]!==val){_uiCache[id]=val;const el=$(id);if(el)el.textContent=val;}}
@@ -24347,12 +24530,23 @@ speak(candidate, options = {}) {
 
  _executeSpeak(text, options) {
   this.speaking = true;
+  this._currentText = text || '';
   this.lastSpokenTime = performance.now();
   playRadioChirp(true);
 
   const el = document.getElementById('comms-hud');
   const body = document.getElementById('comms-text');
   const wave = document.getElementById('comms-wave');
+  const id = (options && options.id) || '';
+  if (el) {
+   const sig = (id + ' ' + (text || '')).toLowerCase();
+   const tone = /blackhole|gargantua|slingshot|warp|wonder|horizon|星核|奇观|黑洞|弹弓|曲速/.test(sig)
+    ? 'gold'
+    : /hazard|pirate|danger|hull|distress|警告|拦截|碎片|危机/.test(sig)
+    ? 'alert'
+    : 'nav';
+   el.dataset.tone = tone;
+  }
   let startTyping = null;
   if (el && body) {
    el.classList.add('active');
@@ -24373,11 +24567,10 @@ speak(candidate, options = {}) {
     };
     typeChar();
    };
-   // Default comfortable reading cadence (~22 chars/sec)
-   startTyping(45);
+   // Default comfortable reading cadence (~24 chars/sec)
+   startTyping(42);
   }
 
-  const id = options.id || '';
   const clip = (typeof NarratorClips !== 'undefined') ? NarratorClips[id] : null;
 
   if (clip && (!sound || sound.enabled)) {
@@ -24455,6 +24648,11 @@ speak(candidate, options = {}) {
  _onSpeechEnd(duration) {
   if (!this.speaking) return;
   this.speaking = false;
+  clearTimeout(this.typeTimer);
+  const body = document.getElementById('comms-text');
+  if (body && this._currentText && body.textContent !== this._currentText) {
+   body.textContent = this._currentText;
+  }
   playRadioChirp(false);
   const wave = document.getElementById('comms-wave');
   if (wave) wave.classList.remove('talking');
@@ -25087,7 +25285,7 @@ window.addEventListener('resize', () => {
       })
       .then(data => {
         if (data && data.build) {
-          const localBuild = 228;
+          const localBuild = 229;
           if (data.build > localBuild) {
             showOtaNotification(data);
           } else if (manual && window.toast) {
@@ -25116,7 +25314,8 @@ function resize(){
  if(H<580)root.style.setProperty('--pad','22px');else root.style.setProperty('--pad',W>=3200?'80px':W>=2200?'60px':W<1000?'26px':'40px');
  _routeResizeDirty=true;updateDirector(.016);drawRoute();
 }
-window.addEventListener('resize',resize);document.addEventListener('fullscreenchange',resize);
+function __sfSyncFullscreenClass(){if(document.body)document.body.classList.toggle('sf-fullscreen',!!(document.fullscreenElement||document.webkitFullscreenElement));resize();}
+window.addEventListener('resize',resize);document.addEventListener('fullscreenchange',__sfSyncFullscreenClass);document.addEventListener('webkitfullscreenchange',__sfSyncFullscreenClass);__sfSyncFullscreenClass();
 $('edition-seed').textContent=`FIELD ${SEED.toString(16).toUpperCase().slice(0,6)}`;
 const btnOri = document.getElementById('orientation-toggle-btn'); if (btnOri) btnOri.addEventListener('click', () => { if (window.STARFIELD_ORIENTATION) window.STARFIELD_ORIENTATION.toggle(); });
 if(coarse){document.querySelector('.intro-footer').textContent='22 CRAFT.  ONE OPEN SKY.';document.querySelector('.intro-note').innerHTML='触摸屏幕，让风带路。<br>建议开启声音 · 无终点，无需抵达';$('hint').textContent='触摸引航 · 自由视角可拖拽缩放 · 旗舰特写平滑护航';}
@@ -25476,6 +25675,7 @@ function skyEventQueueRing() {
 /* The burst itself: one additive full-screen fill on the existing canvas,
  * after the depth queue has been flushed, before the existing post pass. */
 let __sfGravPulseT = 0, __sfGravLastWarp = 0, __sfGravLastReg = -1;
+let __sfReticleState = null;
 function drawNasaTelemetryOverlay(realDt) {
  const curWarp = Math.max(warp || 0, (typeof WarpDrive !== 'undefined' ? WarpDrive.currentWarp : 0));
  const curReg = currentPalette ? (currentPalette.index | 0) : -1;
@@ -25498,6 +25698,9 @@ function drawNasaTelemetryOverlay(realDt) {
  }
  if (!started || window._frameModalOpen) return;
  if (window.SFSurface && window.SFSurface.isActive && window.SFSurface.isActive()) return;
+ const bCls = document.body && document.body.classList;
+ if (bCls && (bCls.contains('sf-modal-open') || bCls.contains('modal-open') || bCls.contains('sf-debrief-open') || bCls.contains('sf-tray-open') || bCls.contains('cinema-mode'))) return;
+
  let best = null, bestD = 1e9;
  const isMobOvl = !!_isMobileDevice;
  window.__sfOvlTick = ((window.__sfOvlTick || 0) + 1) | 0;
@@ -25506,7 +25709,7 @@ function drawNasaTelemetryOverlay(realDt) {
   const cd = Math.hypot(cm.x - camera.eye[0], cm.y - camera.eye[1], cm.z - camera.eye[2]);
   if (cd < 90000) {
    const cq = project([cm.x, cm.y, cm.z]);
-   if (cq && cq[2] > 600 && cq[0] > 64 && cq[0] < W - 64 && cq[1] > 76 && cq[1] < H - 110) {
+   if (cq && cq[2] > 600 && cq[0] > 64 && cq[0] < W - 64 && cq[1] > 88 && cq[1] < H - 110) {
     best = cm; bestD = cd; best._q = cq;
    }
   }
@@ -25520,7 +25723,7 @@ function drawNasaTelemetryOverlay(realDt) {
     const d = Math.hypot(m.x - camera.eye[0], m.y - camera.eye[1], m.z - camera.eye[2]);
     if (d < 90000 && d < bestD) {
      const q = project([m.x, m.y, m.z]);
-     if (q && q[2] > 600 && q[0] > 64 && q[0] < W - 64 && q[1] > 76 && q[1] < H - 110) {
+     if (q && q[2] > 600 && q[0] > 64 && q[0] < W - 64 && q[1] > 88 && q[1] < H - 110) {
       bestD = d; best = m; best._q = q;
      }
     }
@@ -25528,33 +25731,79 @@ function drawNasaTelemetryOverlay(realDt) {
   }
   if (isMobOvl) window.__sfOvlCached = best;
  }
- if (!best || !best._q) return;
- const qx = best._q[0], qy = best._q[1];
- const sr = Math.min(Math.min(W, H) * 0.24, Math.max(26, (best.r || 2000) * best._q[3] * 1.16));
- const isBH = !!(best.isBlackHole || best.kind === 4);
- const col = isBH ? 'rgba(244,208,111,0.52)' : 'rgba(203,213,225,0.40)';
- ctx.save();
- ctx.strokeStyle = col;
- ctx.lineWidth = 0.85;
- const gap = 0.22;
- for (let a = 0; a < 4; a++) {
-  const sA = a * Math.PI * 0.5 + gap, eA = (a + 1) * Math.PI * 0.5 - gap;
-  ctx.beginPath(); ctx.arc(qx, qy, sr, sA, eA); ctx.stroke();
+
+ const dtClamped = Math.min(0.05, Math.max(0.004, realDt || 0.016));
+ const kSmooth = 1 - Math.exp(-dtClamped * 11.5);
+ if (!best || !best._q) {
+  if (__sfReticleState) {
+   __sfReticleState.alpha *= Math.exp(-dtClamped * 8.0);
+   if (__sfReticleState.alpha < 0.03) __sfReticleState = null;
+  }
+  return;
  }
- const tick = 5;
+
+ const targetX = best._q[0], targetY = best._q[1];
+ const targetR = Math.min(Math.min(W, H) * 0.23, Math.max(26, (best.r || 2000) * best._q[3] * 1.16));
+ if (!__sfReticleState || Math.hypot(targetX - __sfReticleState.x, targetY - __sfReticleState.y) > Math.min(W, H) * 0.48) {
+  __sfReticleState = { x: targetX, y: targetY, r: targetR, alpha: 0.25 };
+ } else {
+  __sfReticleState.x += (targetX - __sfReticleState.x) * kSmooth;
+  __sfReticleState.y += (targetY - __sfReticleState.y) * kSmooth;
+  __sfReticleState.r += (targetR - __sfReticleState.r) * kSmooth;
+  __sfReticleState.alpha += (1.0 - __sfReticleState.alpha) * kSmooth;
+ }
+
+ const qx = __sfReticleState.x, qy = __sfReticleState.y, sr = __sfReticleState.r, rAlpha = __sfReticleState.alpha;
+ const isBH = !!(best.isBlackHole || best.kind === 4);
+ const baseRgb = isBH ? '244,208,111' : '186,230,253';
+ ctx.save();
+ ctx.globalAlpha = rAlpha;
+ ctx.strokeStyle = `rgba(${baseRgb},${isBH ? 0.56 : 0.42})`;
+ ctx.lineWidth = 1.0;
+ // Precision 4-corner aerospace reticle arcs
+ const arcHalf = 0.12 * Math.PI;
+ for (let a = 0; a < 4; a++) {
+  const cAng = (a * 0.5 + 0.25) * Math.PI;
+  ctx.beginPath();
+  ctx.arc(qx, qy, sr, cAng - arcHalf, cAng + arcHalf);
+  ctx.stroke();
+ }
+ const tick = 4;
  ctx.beginPath();
  ctx.moveTo(qx - sr - tick, qy); ctx.lineTo(qx - sr + 2, qy);
  ctx.moveTo(qx + sr - 2, qy); ctx.lineTo(qx + sr + tick, qy);
  ctx.stroke();
+
  const au = (bestD / 14000).toFixed(2);
  const label = isBH
   ? ('GARGANTUA · ' + au + ' AU · ΔT ' + Math.max(0.18, 1 - Math.max(0, 1 - bestD / 65000) * 0.72).toFixed(2) + 'x')
   : (((best.w && best.w.name) ? best.w.name.toUpperCase() : 'CELESTIAL') + ' · ' + au + ' AU');
- ctx.font = '500 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
- ctx.fillStyle = isBH ? 'rgba(244,208,111,0.78)' : 'rgba(226,232,240,0.68)';
- ctx.textAlign = 'center';
- ctx.fillText(label, qx, Math.max(54, qy - sr - 9));
+
+ // 45-deg angled leader arm + horizontal shoulder to readable frosted pill
+ const flipLeft = qx > W * 0.66;
+ const dirX = flipLeft ? -1 : 1;
+ const ax0 = qx + dirX * sr * 0.72, ay0 = qy - sr * 0.72;
+ const ax1 = ax0 + dirX * 14, ay1 = Math.max(isMobOvl ? 156 : 82, ay0 - 14);
+ const ax2 = ax1 + dirX * 16;
+ ctx.strokeStyle = `rgba(${baseRgb},0.52)`;
+ ctx.lineWidth = 0.9;
+ ctx.beginPath();
+ ctx.moveTo(ax0, ay0);
+ ctx.lineTo(ax1, ay1);
+ ctx.lineTo(ax2, ay1);
+ ctx.stroke();
  ctx.restore();
+
+ if (window.__sfDrawTagPill) {
+  ctx.save();
+  ctx.globalAlpha = rAlpha;
+  window.__sfDrawTagPill(ctx, ax2 + dirX * 52, ay1, label, {
+   dot: isBH ? '#f4d06f' : '#bae6fd',
+   border: isBH ? 'rgba(244, 208, 111, 0.38)' : 'rgba(186, 230, 253, 0.28)',
+   fg: isBH ? 'rgba(254, 240, 192, 0.95)' : 'rgba(232, 242, 252, 0.94)'
+  });
+  ctx.restore();
+ }
 }
 function drawSkyEvents() {
  if (!skyEventsOn()) return;
@@ -33904,27 +34153,37 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.restore();
     }
 
-    // —— Build 226 P2: 引力弹弓甜点区导引弧（仅在非弹窗且非地表模式绘制） ——
+    // —— Build 226/229 P2: 引力弹弓甜点区导引弧（柔和双层发光弧 + 太空胶囊标签） ——
     var _sl = window.StarfieldSkillLoop;
-    if (_sl && _sl.sweetSpot && _sl.sweetSpot.mass && S.project && !document.body.classList.contains('sf-modal-open') && !document.body.classList.contains('sf-surface-active')) {
+    var _bCls = document.body && document.body.classList;
+    if (_sl && _sl.sweetSpot && _sl.sweetSpot.mass && S.project && !(_bCls && (_bCls.contains('sf-modal-open') || _bCls.contains('modal-open') || _bCls.contains('sf-surface-active') || _bCls.contains('sf-debrief-open') || _bCls.contains('sf-tray-open') || _bCls.contains('cinema-mode')))) {
       var _ss = _sl.sweetSpot;
       var _sp = S.project(_ss.mass.x, _ss.mass.y, _ss.mass.z);
       if (_sp && _sp[2] > 0 && _sp[0] > -120 && _sp[0] < Wv + 120 && _sp[1] > -120 && _sp[1] < Hv + 120) {
         var _arcR = Math.max(44, Math.min(180, (_ss.mass.r || 2200) * _sp[2] * 1.18));
         var _pulse = 0.55 + 0.35 * Math.sin(tsec * 5.2);
+        var _a0 = -Math.PI * 0.68 + tsec * 0.35, _a1 = Math.PI * 0.12 + tsec * 0.35;
+        var _op = 0.35 + _ss.pct * 0.45 * _pulse;
         ctx.save();
-        ctx.strokeStyle = 'rgba(244,208,111,' + (0.35 + _ss.pct * 0.45 * _pulse).toFixed(2) + ')';
-        ctx.lineWidth = 1.6;
-        ctx.setLineDash([8, 6]);
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba(244,208,111,' + (_op * 0.25).toFixed(2) + ')';
+        ctx.lineWidth = 4.5;
         ctx.beginPath();
-        ctx.arc(_sp[0], _sp[1], _arcR, -Math.PI * 0.68 + tsec * 0.35, Math.PI * 0.12 + tsec * 0.35);
+        ctx.arc(_sp[0], _sp[1], _arcR, _a0, _a1);
         ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.font = '600 10px ui-monospace, "SFMono-Regular", Consolas, monospace';
-        ctx.fillStyle = 'rgba(255,236,176,0.92)';
-        ctx.textAlign = 'center';
-        ctx.fillText('SLINGSHOT · 转向/提速 ×2.5', _sp[0], _sp[1] - _arcR - 10);
+        ctx.strokeStyle = 'rgba(255,236,176,' + _op.toFixed(2) + ')';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(_sp[0], _sp[1], _arcR, _a0, _a1);
+        ctx.stroke();
         ctx.restore();
+        if (window.__sfDrawTagPill) {
+          window.__sfDrawTagPill(ctx, _sp[0], _sp[1] - _arcR - 14, '✦ 弹弓甜点 · 转向提速 ×2.5', {
+            dot: '#f4d06f',
+            border: 'rgba(244, 208, 111, 0.46)',
+            fg: 'rgba(255, 240, 192, 0.96)'
+          });
+        }
       }
     }
   }
@@ -41149,6 +41408,188 @@ body.sf-debrief-open .sf-touch-cluster {
     display: none !important;
   }
 }
+
+/* --- BUILD 229: CINEMA EVENT SUBTITLES, CURVE TELEMETRY & FULLSCREEN SAFE BAND --- */
+body #comms-hud {
+  background: linear-gradient(180deg, rgba(7, 11, 20, 0.78) 0%, rgba(7, 11, 20, 0.62) 100%) !important;
+  border: 1px solid rgba(226, 236, 248, 0.14) !important;
+  border-radius: 10px !important;
+  padding: 9px 18px 11px !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+  transition: opacity 0.34s ease, transform 0.36s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+body #comms-hud[data-tone="gold"] {
+  border-color: rgba(244, 208, 111, 0.34) !important;
+}
+body #comms-hud[data-tone="gold"] .comms-dot {
+  background: #f4d06f !important;
+  box-shadow: 0 0 10px rgba(244, 208, 111, 0.85) !important;
+}
+body #comms-hud[data-tone="alert"] {
+  border-color: rgba(251, 113, 133, 0.38) !important;
+}
+body #comms-hud[data-tone="alert"] .comms-dot {
+  background: #fb7185 !important;
+  box-shadow: 0 0 10px rgba(251, 113, 133, 0.85) !important;
+}
+body #comms-hud .comms-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  border-bottom: 1px solid rgba(226, 236, 248, 0.08) !important;
+  padding-bottom: 5px !important;
+  margin-bottom: 6px !important;
+}
+body #comms-hud .comms-title {
+  font-size: 9px !important;
+  letter-spacing: 0.22em !important;
+  color: rgba(203, 224, 240, 0.78) !important;
+}
+body #comms-hud .comms-body {
+  font-size: 13.5px !important;
+  line-height: 1.56 !important;
+  letter-spacing: 0.04em !important;
+  color: rgba(244, 248, 252, 0.96) !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85) !important;
+}
+
+@media (min-width: 901px) {
+  body #comms-hud {
+    top: 22px !important;
+    width: min(560px, 72vw) !important;
+    max-width: min(560px, 72vw) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+  body #slingshot-toast {
+    top: 122px !important;
+  }
+  body.sf-fullscreen #comms-hud {
+    top: 76px !important;
+  }
+  body.sf-fullscreen #slingshot-toast {
+    top: 174px !important;
+  }
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  body #comms-hud {
+    background: linear-gradient(180deg, rgba(7, 11, 20, 0.76) 0%, rgba(7, 11, 20, 0.58) 100%) !important;
+    border: 1px solid rgba(226, 236, 248, 0.14) !important;
+    border-radius: 10px !important;
+    padding: 7px 12px 8px !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body #comms-hud .comms-header {
+    display: flex !important;
+    justify-content: center !important;
+    padding-bottom: 3px !important;
+    margin-bottom: 4px !important;
+    border-bottom: none !important;
+  }
+  body #comms-hud .comms-title {
+    font-size: 8.5px !important;
+    letter-spacing: 0.18em !important;
+  }
+  body #comms-hud .comms-body {
+    font-size: 12px !important;
+    line-height: 1.46 !important;
+    -webkit-line-clamp: 3 !important;
+    color: rgba(244, 248, 252, 0.95) !important;
+  }
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  body #comms-hud {
+    top: calc(max(env(safe-area-inset-top, 0px), 12px) + 104px) !important;
+  }
+  body #slingshot-toast {
+    top: calc(max(env(safe-area-inset-top, 0px), 12px) + 194px) !important;
+  }
+  body #toast {
+    top: calc(max(env(safe-area-inset-top, 0px), 12px) + 230px) !important;
+    bottom: auto !important;
+  }
+}
+
+@media (max-width: 900px) and (max-height: 580px) {
+  body #comms-hud {
+    top: max(env(safe-area-inset-top, 0px), 8px) !important;
+    padding: 5px 10px !important;
+  }
+  body #comms-hud .comms-header {
+    display: none !important;
+  }
+  body #comms-hud .comms-body {
+    font-size: 11px !important;
+    line-height: 1.38 !important;
+    -webkit-line-clamp: 2 !important;
+  }
+  body #slingshot-toast {
+    top: calc(max(env(safe-area-inset-top, 0px), 8px) + 54px) !important;
+  }
+  body #toast {
+    top: calc(max(env(safe-area-inset-top, 0px), 8px) + 84px) !important;
+    bottom: auto !important;
+  }
+}
+
+body #slingshot-toast {
+  padding: 6px 16px !important;
+  border-radius: 999px !important;
+  background: rgba(9, 13, 24, 0.80) !important;
+  border: 1px solid rgba(244, 208, 111, 0.44) !important;
+  color: #fde8a6 !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.14em !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42) !important;
+}
+body #toast {
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  background: rgba(8, 13, 22, 0.82) !important;
+  border: 1px solid rgba(186, 230, 253, 0.24) !important;
+  color: rgba(240, 246, 252, 0.94) !important;
+  font-size: 10.5px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: calc(100vw - 24px) !important;
+}
+body #poem {
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92), 0 0 4px rgba(0, 0, 0, 0.85) !important;
+}
+body #poem #poem-index {
+  letter-spacing: 0.22em !important;
+  color: rgba(226, 236, 248, 0.62) !important;
+}
+body #poem #poem-rule {
+  opacity: 0.48 !important;
+}
+body.sf-modal-open #poem,
+body.modal-open #poem,
+body.sf-debrief-open #poem,
+body.sf-surface-active #poem,
+body.cinema-mode #poem {
+  opacity: 0 !important;
+}
+body #sf-tactical-capsule {
+  border-radius: 10px !important;
+  background: rgba(7, 12, 22, 0.80) !important;
+  border: 1px solid rgba(216, 230, 246, 0.20) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+}
+body #sf-tactical-capsule .sf-tac-btn {
+  border-radius: 7px !important;
+}
+
 </style>
 
 <script id="sf-gpu-v3-native-engine">
@@ -44221,33 +44662,10 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       }
       for (var rlHide = rlUsed; rlHide < this.relicPool.length; rlHide++) this.relicPool[rlHide].visible = false;
 
-      if (ext && ext.salvageTarget && !ext.salvageTarget.collected && leadWorld) {
-        this.tractorLine.visible = true;
-        var tp = this.tractorLine.geometry.attributes.position.array;
-        tp[0] = leadWorld[0]; tp[1] = leadWorld[1]; tp[2] = -leadWorld[2];
-        tp[3] = ext.salvageTarget.x; tp[4] = ext.salvageTarget.y; tp[5] = -ext.salvageTarget.z;
-        this.tractorLine.geometry.attributes.position.needsUpdate = true;
-        this.tractorLine.material.opacity = 0.55 + 0.35 * Math.sin(t * 18.0);
-      } else {
-        this.tractorLine.visible = false;
-      }
-
-      // 6. 3D Slingshot Golden Trajectory Arc
-      var orb = window.StarfieldOrbitalMechanics;
-      if (orb && orb.slingshotArc && orb.slingshotArc.length > 3) {
-        this.slingshotLine.visible = true;
-        var sp = this.slingshotLine.geometry.attributes.position.array;
-        var arc = orb.slingshotArc;
-        var count = Math.min(64, arc.length);
-        for (var ai = 0; ai < count; ai++) {
-          var ap = arc[ai];
-          sp[ai*3] = ap[0]; sp[ai*3+1] = ap[1]; sp[ai*3+2] = -ap[2];
-        }
-        this.slingshotLine.geometry.setDrawRange(0, count);
-        this.slingshotLine.geometry.attributes.position.needsUpdate = true;
-      } else {
-        this.slingshotLine.visible = false;
-      }
+      // 5.5 Tractor Beam & 6. Slingshot Trajectory Arc:
+      // Handled by DPR-antialiased 2D Bezier spline overlays (eliminates 1px WebGL staircase aliasing & double lines)
+      this.tractorLine.visible = false;
+      this.slingshotLine.visible = false;
 
       // 7. 14 Sculptural Origami Cranes + Hangar Customizer Color Sync + Silk Trails
       var customTrailHex = null;

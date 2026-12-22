@@ -3068,33 +3068,10 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       }
       for (var rlHide = rlUsed; rlHide < this.relicPool.length; rlHide++) this.relicPool[rlHide].visible = false;
 
-      if (ext && ext.salvageTarget && !ext.salvageTarget.collected && leadWorld) {
-        this.tractorLine.visible = true;
-        var tp = this.tractorLine.geometry.attributes.position.array;
-        tp[0] = leadWorld[0]; tp[1] = leadWorld[1]; tp[2] = -leadWorld[2];
-        tp[3] = ext.salvageTarget.x; tp[4] = ext.salvageTarget.y; tp[5] = -ext.salvageTarget.z;
-        this.tractorLine.geometry.attributes.position.needsUpdate = true;
-        this.tractorLine.material.opacity = 0.55 + 0.35 * Math.sin(t * 18.0);
-      } else {
-        this.tractorLine.visible = false;
-      }
-
-      // 6. 3D Slingshot Golden Trajectory Arc
-      var orb = window.StarfieldOrbitalMechanics;
-      if (orb && orb.slingshotArc && orb.slingshotArc.length > 3) {
-        this.slingshotLine.visible = true;
-        var sp = this.slingshotLine.geometry.attributes.position.array;
-        var arc = orb.slingshotArc;
-        var count = Math.min(64, arc.length);
-        for (var ai = 0; ai < count; ai++) {
-          var ap = arc[ai];
-          sp[ai*3] = ap[0]; sp[ai*3+1] = ap[1]; sp[ai*3+2] = -ap[2];
-        }
-        this.slingshotLine.geometry.setDrawRange(0, count);
-        this.slingshotLine.geometry.attributes.position.needsUpdate = true;
-      } else {
-        this.slingshotLine.visible = false;
-      }
+      // 5.5 Tractor Beam & 6. Slingshot Trajectory Arc:
+      // Handled by DPR-antialiased 2D Bezier spline overlays (eliminates 1px WebGL staircase aliasing & double lines)
+      this.tractorLine.visible = false;
+      this.slingshotLine.visible = false;
 
       // 7. 14 Sculptural Origami Cranes + Hangar Customizer Color Sync + Silk Trails
       var customTrailHex = null;

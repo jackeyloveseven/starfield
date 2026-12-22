@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.13",
-  "build": 228,
-  "updated_at": "2026-12-22T10:30:00+08:00",
+  "version": "3.0.0.14",
+  "build": 229,
+  "updated_at": "2026-12-22T11:50:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.13 (Build 228): 根治转视角星球闪烁消失 + 手机端 10 大 UI 叠压截断全面整治",
-  "changelog": "1. 根治转视角星球闪烁/消失：关闭 planetPool/bhDisk 误剔除，在视锥内按屏幕角直径优先分配渲染槽位，消除槽位被屏幕外星球抢占导致的闪烁与丢星（移动端槽位提升至 8）；\n2. 手机端 UI 全面整治：分离托盘角标（AUTO/F1）消除叠字；隔离 #toast / #sf-docking-prompt 与模态弹窗/展开托盘的重叠；修复折纸坞 3D 转盘压扁、工坊 ST 换行、图鉴筛选裁切、设置滑块越界与歌单空白、天象馆标题截断、远征按钮文案及横屏起航页叠字裁切。",
+  "title": "Starfield v3.0.0.14 (Build 229): 屏幕曲线轨迹与事件字幕/遥测胶囊深度重构",
+  "changelog": "1. 消除 1px WebGL 锯齿折线与突兀橙色半圆，升级为全 DPR 抗锯齿二次贝塞尔渐变引力弹弓轨迹、流光脉冲与 NASA-punk 胶囊标签；\n2. 升级星球追踪准星为平滑阻尼插值 + 45° 引线标签，优化左下角航迹曲线、牵引光束与弹弓甜点弧；\n3. 重构 #comms-hud 电影级暗角渐隐事件字幕（含全屏退出按钮安全避让与双端防裁切），统一 #slingshot-toast / #toast / #sf-tactical-capsule 视觉规范。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 228 (v3.0.0.13): Fix camera-turn planet culling/flicker and overhaul 10 mobile UI overlap/truncation issues",
-  "timestamp": "2026-12-22T02:30:00Z"
+  "description": "Build 229 (v3.0.0.14): Deeply optimize on-screen Bezier trajectories, smoothed telemetry callouts, and cinema event subtitles.",
+  "timestamp": "2026-12-22T03:50:00Z"
 }
