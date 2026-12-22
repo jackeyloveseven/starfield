@@ -10,8 +10,8 @@ android {
         applicationId "com.starfield.focus"
         minSdk 24
         targetSdk 34
-        versionCode 229
-        versionName "3.0.0.14"
+        versionCode 230
+        versionName "3.0.0.15"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }

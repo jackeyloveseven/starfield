@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.14",
-  "build": 229,
-  "updated_at": "2026-12-22T11:50:00+08:00",
+  "version": "3.0.0.15",
+  "build": 230,
+  "updated_at": "2026-12-22T12:05:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.14 (Build 229): 屏幕曲线轨迹与事件字幕/遥测胶囊深度重构",
-  "changelog": "1. 消除 1px WebGL 锯齿折线与突兀橙色半圆，升级为全 DPR 抗锯齿二次贝塞尔渐变引力弹弓轨迹、流光脉冲与 NASA-punk 胶囊标签；\n2. 升级星球追踪准星为平滑阻尼插值 + 45° 引线标签，优化左下角航迹曲线、牵引光束与弹弓甜点弧；\n3. 重构 #comms-hud 电影级暗角渐隐事件字幕（含全屏退出按钮安全避让与双端防裁切），统一 #slingshot-toast / #toast / #sf-tactical-capsule 视觉规范。",
+  "title": "Starfield v3.0.0.15 (Build 230): 手机端弹窗信息减负与防轰炸瘦身（电脑端保持不变）",
+  "changelog": "1. 手机端飞行浮层防轰炸：#comms-hud 收口为轻语双行字幕，#comms-hud / #slingshot-toast 激活时自动让渡 #toast，消除三层叠压；\n2. 手机端 8 大弹窗信息减负（折纸坞、装备工坊、星图手札、专注模式、星核卡、天象馆、设置抽屉、深空抉择/结算）：隐藏冗余英文副标题、长篇说明墙与页脚噪音，卡片描述精简裁切，桌面端保持完整信息不变。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 229 (v3.0.0.14): Deeply optimize on-screen Bezier trajectories, smoothed telemetry callouts, and cinema event subtitles.",
-  "timestamp": "2026-12-22T03:50:00Z"
+  "description": "Build 230 (v3.0.0.15): Mobile-only popup information diet & anti-bombardment overhaul (desktop untouched).",
+  "timestamp": "2026-12-22T04:05:00Z"
 }
