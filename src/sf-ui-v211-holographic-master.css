@@ -2254,4 +2254,105 @@ body #sf-tactical-capsule .sf-tac-btn {
   }
 }
 
+/* --- BUILD 231: PURE MINIMALIST BORDERLESS SUBTITLES & FLOATING TELEMETRY --- */
+body #comms-hud,
+body #comms-hud[data-tone="gold"],
+body #comms-hud[data-tone="alert"] {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 2px 10px !important;
+}
+body #comms-hud .comms-header {
+  border-bottom: none !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 4px !important;
+  gap: 6px !important;
+}
+body #comms-hud .comms-dot {
+  width: 4.5px !important;
+  height: 4.5px !important;
+  opacity: 0.72 !important;
+  box-shadow: 0 0 6px currentColor !important;
+}
+body #comms-hud .comms-title {
+  font-size: 8.5px !important;
+  letter-spacing: 0.28em !important;
+  color: rgba(214, 228, 240, 0.46) !important;
+}
+body #comms-hud .comms-wave {
+  opacity: 0.38 !important;
+  transform: scale(0.82);
+}
+body #comms-hud .comms-body {
+  font-size: 13.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.62 !important;
+  letter-spacing: 0.06em !important;
+  color: rgba(242, 246, 252, 0.90) !important;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.96), 0 1px 6px rgba(0, 0, 0, 0.92), 0 0 28px rgba(0, 0, 0, 0.84) !important;
+}
+@media (min-width: 901px) {
+  body #comms-hud {
+    top: 26px !important;
+  }
+  body.sf-fullscreen #comms-hud {
+    top: 76px !important;
+  }
+  body #slingshot-toast {
+    top: 108px !important;
+  }
+  body.sf-fullscreen #slingshot-toast {
+    top: 158px !important;
+  }
+}
+@media (max-width: 900px), (pointer: coarse) {
+  body #comms-hud .comms-header {
+    display: none !important;
+  }
+  body #comms-hud .comms-body {
+    font-size: 11.5px !important;
+    line-height: 1.48 !important;
+    -webkit-line-clamp: 2 !important;
+  }
+}
+body #slingshot-toast {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 2px 8px !important;
+  color: rgba(248, 224, 152, 0.90) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.24em !important;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.96), 0 0 14px rgba(244, 208, 111, 0.26) !important;
+}
+body #slingshot-toast::after {
+  content: '';
+  display: block;
+  width: 72px;
+  height: 1px;
+  margin: 5px auto 0;
+  background: linear-gradient(90deg, transparent, rgba(244, 208, 111, 0.45), transparent);
+}
+body #toast {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 2px 8px !important;
+  color: rgba(234, 242, 250, 0.88) !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.14em !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 20px rgba(0, 0, 0, 0.82) !important;
+}
+
+
 

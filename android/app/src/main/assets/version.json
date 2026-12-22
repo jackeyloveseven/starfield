@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.15",
-  "build": 230,
-  "updated_at": "2026-12-22T12:05:00+08:00",
+  "version": "3.0.0.16",
+  "build": 231,
+  "updated_at": "2026-12-22T12:25:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.15 (Build 230): 手机端弹窗信息减负与防轰炸瘦身（电脑端保持不变）",
-  "changelog": "1. 手机端飞行浮层防轰炸：#comms-hud 收口为轻语双行字幕，#comms-hud / #slingshot-toast 激活时自动让渡 #toast，消除三层叠压；\n2. 手机端 8 大弹窗信息减负（折纸坞、装备工坊、星图手札、专注模式、星核卡、天象馆、设置抽屉、深空抉择/结算）：隐藏冗余英文副标题、长篇说明墙与页脚噪音，卡片描述精简裁切，桌面端保持完整信息不变。",
+  "title": "Starfield v3.0.0.16 (Build 231): 根治桌面端 18.75s 卡死 + 手机端高分 MSAA 抗锯齿 + 极简无框字幕",
+  "changelog": "1. 根治桌面端开屏/起航卡死：精简 PLANET_FRAG 地形法线差分调用并移除同步全量 compile+gl.finish()，将 RTX 5070 Ti 着色器阻塞从 18.75s 降至毫秒级，同时惰性加载音轨 1-7；\n2. 根治手机端像素颗粒感：开启 WebGL highp + 硬件 MSAA (samples:4) + 柔和 CAS 锐化 (0.18)，解封移动端 2.25x-2.6x DPR 上限并修复 60Hz 降频棘轮锁定；\n3. 恢复极简无框字幕美学：移除 #comms-hud 与 #slingshot-toast / #toast 外框与底噪，还原本真通透星空视界。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 230 (v3.0.0.15): Mobile-only popup information diet & anti-bombardment overhaul (desktop untouched).",
-  "timestamp": "2026-12-22T04:05:00Z"
+  "description": "Build 231 (v3.0.0.16): Fix 18.75s desktop shader freeze, fix mobile pixelation with MSAA/highp/DPR unlock, and restore borderless minimalist subtitles.",
+  "timestamp": "2026-12-22T04:25:00Z"
 }

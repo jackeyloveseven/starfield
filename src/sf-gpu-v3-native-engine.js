@@ -308,42 +308,44 @@
     'float surfaceField(vec3 p, vec3 sOff, float style, float gs) {',
     '  float res = 0.0;',
     '  if (style > 5.5 && style < 6.5) {',
-    '    float turb = fbm6(p * (3.2 * gs) + sOff);',
+    '    float turb = fbm4(p * (3.2 * gs) + sOff);',
     '    float bands = sin(p.y * (18.0 * gs) + turb * 5.8) * 0.5 + 0.5;',
     '    float eyeLon = sin(uSeed * 7.3) * 0.65;',
     '    float eyeLat = cos(uSeed * 5.1) * 0.28;',
     '    float eye = (1.0 - smoothstep(0.04, 0.25, length(p.xz - vec2(0.55, eyeLon)) + abs(p.y - eyeLat) * 1.45));',
     '    res = mix(bands * 0.74 + turb * 0.26, 0.97, eye);',
     '  } else if (style > 4.5 && style < 5.5) {',
-    '    float duneFlow = fbm4(p * (2.6 * gs) + sOff);',
+    '    float duneFlow = fbm3(p * (2.6 * gs) + sOff);',
     '    float dunes = sin((p.x * 0.82 + p.z * 0.57) * (15.0 * gs) + duneFlow * 4.2) * 0.5 + 0.5;',
-    '    float basin = fbm6(p * (1.9 * gs) + sOff * 0.7);',
+    '    float basin = fbm4(p * (1.9 * gs) + sOff * 0.7);',
     '    res = clamp(basin * 0.58 + dunes * 0.42, 0.0, 1.0);',
     '  } else if (style > 3.5 && style < 4.5) {',
-    '    float iceSheet = fbm6(p * (2.1 * gs) + sOff);',
-    '    float fracture = 1.0 - ridged4(p * (3.4 * gs) + sOff * 1.3);',
+    '    float iceSheet = fbm4(p * (2.1 * gs) + sOff);',
+    '    float fracture = 1.0 - ridged3(p * (3.4 * gs) + sOff * 1.3);',
     '    res = clamp(iceSheet * 0.68 + fracture * 0.34, 0.0, 1.0);',
     '  } else if (style > 0.5 && style < 1.5) {',
     '    float plates = fbm4(p * (1.85 * gs) + sOff);',
-    '    float rifts = ridged4(p * (3.2 * gs) + sOff * 1.4);',
+    '    float rifts = ridged3(p * (3.2 * gs) + sOff * 1.4);',
     '    res = clamp(plates * 0.62 + rifts * 0.42, 0.0, 1.0);',
     '  } else if (style > 2.5 && style < 3.5) {',
     '    float block = fbm4(p * (2.4 * gs) + sOff);',
     '    float terrace = floor(block * 6.0) / 6.0;',
-    '    float ridgeC = ridged4(p * (3.6 * gs) + sOff);',
+    '    float ridgeC = ridged3(p * (3.6 * gs) + sOff);',
     '    res = clamp(mix(block, terrace, 0.35) * 0.72 + ridgeC * 0.30, 0.0, 1.0);',
     '  } else {',
-    '    vec3 warp = vec3(',
-    '      fbm4(p * (2.15 * gs) + sOff),',
-    '      fbm4(p * (2.15 * gs) + sOff + vec3(5.2, 1.3, 2.8)),',
-    '      fbm4(p * (2.15 * gs) + sOff + vec3(9.1, 4.7, 6.4))',
-    '    ) - 0.5;',
-    '    vec3 wp = p * (2.65 * gs) + warp * 0.72 + sOff;',
-    '    float cont = fbm6(wp);',
-    '    float ridge = ridged4(wp * 2.35 + 3.7);',
+    '    float wx = fbm3(p * (2.15 * gs) + sOff) - 0.5;',
+    '    float wy = fbm3(p * (2.15 * gs) + sOff + vec3(5.2, 1.3, 2.8)) - 0.5;',
+    '    vec3 wp = p * (2.65 * gs) + vec3(wx, wy, -wx * 0.7) * 0.72 + sOff;',
+    '    float cont = fbm4(wp);',
+    '    float ridge = ridged3(wp * 2.35 + 3.7);',
     '    res = cont * 0.74 + ridge * 0.32;',
     '  }',
     '  return res;',
+    '}',
+    'float bumpField(vec3 p, vec3 sOff, float style, float gs) {',
+    '  if (style > 3.5 && style < 4.5) return fbm3(p * (2.4 * gs) + sOff) * 0.72 + (1.0 - ridged2(p * (3.4 * gs) + sOff * 1.3)) * 0.28;',
+    '  if (style > 0.5 && style < 1.5) return fbm3(p * (2.0 * gs) + sOff) * 0.62 + ridged2(p * (3.2 * gs) + sOff * 1.4) * 0.38;',
+    '  return fbm3(p * (2.8 * gs) + sOff) * 0.72 + ridged2(p * (4.6 * gs) + sOff) * 0.28;',
     '}',
     'void main() {',
     '  vec3 p = normalize(vObjPos);',
@@ -356,15 +358,11 @@
     '  vec3 upRef = (abs(p.y) < 0.92) ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);',
     '  vec3 tU = normalize(cross(upRef, p));',
     '  vec3 tV = cross(p, tU);',
-    '  float hu = surfaceField(normalize(p + tU * eps), sOff, uStyle, gs);',
-    '  float hv = surfaceField(normalize(p + tV * eps), sOff, uStyle, gs);',
-    '  vec3 gradObj = tU * ((hu - h) / eps) + tV * ((hv - h) / eps);',
-    '  vec3 gradW = vRot0 * gradObj.x + vRot1 * gradObj.y + vRot2 * gradObj.z;',
     '  vec3 Nw = normalize(vWorldNormal);',
     '  vec3 V = normalize(cameraPosition - vWorldPos);',
     '  vec3 L = normalize(uSunDir);',
     '  if (uStyle > 6.5) {',
-    '    float gran = fbm6(p * 9.0 + vec3(uTime * 0.06, -uTime * 0.04, uSeed));',
+    '    float gran = fbm4(p * 9.0 + vec3(uTime * 0.06, -uTime * 0.04, uSeed));',
     '    float limbDark = pow(max(0.04, dot(Nw, V)), 0.42);',
     '    vec3 starCol = mix(uColDeep, uColHigh, smoothstep(0.28, 0.78, gran)) * (1.55 + gran * 0.95) * limbDark;',
     '    gl_FragColor = vec4(starCol, uFade);',
@@ -372,6 +370,14 @@
     '  }',
     '  bool isGas = (uStyle > 5.5 && uStyle < 6.5);',
     '  bool isOcean = (!isGas) && (h < uSeaLevel);',
+    '  vec3 gradObj = vec3(0.0);',
+    '  if (!isGas && !isOcean) {',
+    '    float hb = bumpField(p, sOff, uStyle, gs);',
+    '    float hu = bumpField(normalize(p + tU * eps), sOff, uStyle, gs);',
+    '    float hv = bumpField(normalize(p + tV * eps), sOff, uStyle, gs);',
+    '    gradObj = tU * ((hu - hb) / eps) + tV * ((hv - hb) / eps);',
+    '  }',
+    '  vec3 gradW = vRot0 * gradObj.x + vRot1 * gradObj.y + vRot2 * gradObj.z;',
     '  // Build 212 第二波 A2 + Build 227: 按海拔与屏幕像素尺度自适应凹凸，消除中远景颗粒混叠',
     '  float elevN = clamp((h - uSeaLevel) / max(0.08, 1.0 - uSeaLevel), 0.0, 1.0);',
     '  float bumpStrength = (isGas ? 0.030 : (isOcean ? 0.012 : mix(0.065, 0.34, smoothstep(0.06, 0.88, elevN)))) * mix(0.24, 0.85, lodDetail);',
@@ -385,7 +391,7 @@
     '  vec3 sunObj = normalize(vec3(dot(L, vRot0), dot(L, vRot1), dot(L, vRot2)));',
     '  float cloudSwirl = fbm4(p * 3.6 + vec3(uTime * 0.012, 0.0, -uTime * 0.008) + sOff * 0.5);',
     '  vec3 cp = p * 4.5 + vec3(cloudSwirl * 1.15 - uTime * 0.015, cloudSwirl * 0.45, uTime * 0.009);',
-    '  float cVal = fbm6(cp);',
+    '  float cVal = fbm4(cp);',
     '  float clouds = (uCloudCov > 0.01) ? smoothstep(0.54 - uCloudCov * 0.24, 0.80, cVal) * uCloudCov : 0.0;',
     '  vec3 cpShadow = (p + sunObj * 0.022) * 4.5 + vec3(cloudSwirl * 1.15 - uTime * 0.015, cloudSwirl * 0.45, uTime * 0.009);',
     '  float shadowCloud = (uCloudCov > 0.01) ? smoothstep(0.54 - uCloudCov * 0.24, 0.80, fbm4(cpShadow)) * uCloudCov : 0.0;',
@@ -394,7 +400,7 @@
     '  float shininess = 28.0;',
     '  vec3 emissive = vec3(0.0);',
     '  if (isGas) {',
-    '    float fine = fbm6(p * 11.0 + vec3(h * 2.8, 0.0, uSeed * 4.0));',
+    '    float fine = fbm4(p * 11.0 + vec3(h * 2.8, 0.0, uSeed * 4.0));',
     '    albedo = mix(uColDeep, uColShallow, smoothstep(0.20, 0.58, h));',
     '    albedo = mix(albedo, uColLow, smoothstep(0.52, 0.86, fine));',
     '    albedo = mix(albedo, uColHigh, smoothstep(0.84, 0.98, h));',
@@ -431,7 +437,7 @@
     '    }',
     '  }',
     '  if (uStyle > 0.5 && uStyle < 1.5 || abs(uManif - 7.0) < 0.4) {',
-    '    float crack = (1.0 - smoothstep(0.004, 0.052, abs(fbm6(p * 6.5 + sOff * 1.4) - 0.50)));',
+    '    float crack = (1.0 - smoothstep(0.004, 0.052, abs(fbm4(p * 6.5 + sOff * 1.4) - 0.50)));',
     '    emissive += vec3(2.4, 0.58, 0.08) * crack * (0.78 + 0.22 * sin(uTime * 2.4 + h * 15.0)) * (0.12 + 0.88 * day);',
     '  }',
     '  if (abs(uManif - 2.0) < 0.4 || abs(uManif - 3.0) < 0.4) {',
@@ -492,70 +498,10 @@
     '}'
   ].join('\n');
 
-  // Build 227 Plan B: Mobile shader compute reallocation (~60% lower fragment ALU, crisp fbm4+ridged3 terrain, ocean/gas skip normal diffs)
+  // Build 227/231: Mobile fast shader variant (skips shadow-cloud pass & lightens cloud swirl)
   var PLANET_FRAG_MOB = NOISE_GLSL + PLANET_FRAG.slice(NOISE_GLSL.length)
-    .replace(
-      /vec3 warp = vec3\([\s\S]*?res = cont \* 0\.74 \+ ridge \* 0\.32;/,
-      'float wMob = fbm2(p * (2.15 * gs) + sOff) - 0.5; vec3 wp = p * (2.65 * gs) + vec3(wMob * 0.62, -wMob * 0.48, wMob * 0.36) + sOff; float cont = fbm4(wp); float ridge = ridged3(wp * 2.25 + 3.7); res = cont * 0.74 + ridge * 0.30;'
-    )
-    .replace(
-      'void main() {',
-      [
-        'float bumpFieldMob(vec3 p, vec3 sOff, float style, float gs) {',
-        '  if (style > 3.5 && style < 4.5) return fbm3(p * (2.4 * gs) + sOff) * 0.72 + (1.0 - ridged2(p * (3.4 * gs) + sOff * 1.3)) * 0.28;',
-        '  if (style > 0.5 && style < 1.5) return fbm3(p * (2.0 * gs) + sOff) * 0.62 + ridged2(p * (3.2 * gs) + sOff * 1.4) * 0.38;',
-        '  return fbm3(p * (2.8 * gs) + sOff) * 0.72 + ridged2(p * (4.6 * gs) + sOff) * 0.28;',
-        '}',
-        'void main() {'
-      ].join('\n')
-    )
-    .replace(
-      [
-        '  float hu = surfaceField(normalize(p + tU * eps), sOff, uStyle, gs);',
-        '  float hv = surfaceField(normalize(p + tV * eps), sOff, uStyle, gs);',
-        '  vec3 gradObj = tU * ((hu - h) / eps) + tV * ((hv - h) / eps);',
-        '  vec3 gradW = vRot0 * gradObj.x + vRot1 * gradObj.y + vRot2 * gradObj.z;',
-        '  vec3 Nw = normalize(vWorldNormal);',
-        '  vec3 V = normalize(cameraPosition - vWorldPos);',
-        '  vec3 L = normalize(uSunDir);',
-        '  if (uStyle > 6.5) {',
-        '    float gran = fbm6(p * 9.0 + vec3(uTime * 0.06, -uTime * 0.04, uSeed));',
-        '    float limbDark = pow(max(0.04, dot(Nw, V)), 0.42);',
-        '    vec3 starCol = mix(uColDeep, uColHigh, smoothstep(0.28, 0.78, gran)) * (1.55 + gran * 0.95) * limbDark;',
-        '    gl_FragColor = vec4(starCol, uFade);',
-        '    return;',
-        '  }',
-        '  bool isGas = (uStyle > 5.5 && uStyle < 6.5);',
-        '  bool isOcean = (!isGas) && (h < uSeaLevel);'
-      ].join('\n'),
-      [
-        '  vec3 Nw = normalize(vWorldNormal);',
-        '  vec3 V = normalize(cameraPosition - vWorldPos);',
-        '  vec3 L = normalize(uSunDir);',
-        '  if (uStyle > 6.5) {',
-        '    float gran = fbm3(p * 9.0 + vec3(uTime * 0.06, -uTime * 0.04, uSeed));',
-        '    float limbDark = pow(max(0.04, dot(Nw, V)), 0.42);',
-        '    vec3 starCol = mix(uColDeep, uColHigh, smoothstep(0.28, 0.78, gran)) * (1.55 + gran * 0.95) * limbDark;',
-        '    gl_FragColor = vec4(starCol, uFade);',
-        '    return;',
-        '  }',
-        '  bool isGas = (uStyle > 5.5 && uStyle < 6.5);',
-        '  bool isOcean = (!isGas) && (h < uSeaLevel);',
-        '  vec3 gradObj = vec3(0.0);',
-        '  if (!isGas && !isOcean) {',
-        '    float hb = bumpFieldMob(p, sOff, uStyle, gs);',
-        '    float hu = bumpFieldMob(normalize(p + tU * eps), sOff, uStyle, gs);',
-        '    float hv = bumpFieldMob(normalize(p + tV * eps), sOff, uStyle, gs);',
-        '    gradObj = tU * ((hu - hb) / eps) + tV * ((hv - hb) / eps);',
-        '  }',
-        '  vec3 gradW = vRot0 * gradObj.x + vRot1 * gradObj.y + vRot2 * gradObj.z;'
-      ].join('\n')
-    )
     .replace('float cloudSwirl = fbm4(p * 3.6', 'float cloudSwirl = fbm2(p * 3.6')
-    .replace('float cVal = fbm6(cp);', 'float cVal = fbm4(cp);')
-    .replace('float shadowCloud = (uCloudCov > 0.01) ? smoothstep(0.54 - uCloudCov * 0.24, 0.80, fbm4(cpShadow)) * uCloudCov : 0.0;', 'float shadowCloud = clouds * 0.55;')
-    .replace(/fbm6\(/g, 'fbm4(')
-    .replace(/ridged4\(/g, 'ridged3(');
+    .replace('float shadowCloud = (uCloudCov > 0.01) ? smoothstep(0.54 - uCloudCov * 0.24, 0.80, fbm4(cpShadow)) * uCloudCov : 0.0;', 'float shadowCloud = clouds * 0.55;');
 
   // Build 212 第二波 A3: 翼尖柔光光带着色器（替代原来单薄的 LineBasicMaterial 折线）
   var TRAIL_VERT = [
@@ -1067,7 +1013,7 @@
     '    float amp = clamp(min(mn.g, 1.0 - mx.g) / max(mx.g, 0.04), 0.0, 1.0);',
     '    float wCas = -sqrt(amp) * (0.145 * uSharpness);',
     '    vec3 casCol = (sceneCol + (cN + cS + cE + cW) * wCas) / max(0.25, 1.0 + 4.0 * wCas);',
-    '    sceneCol = max(mix(sceneCol, casCol, step(0.012, mx.g)), vec3(0.0));',
+    '    sceneCol = max(mix(sceneCol, casCol, smoothstep(0.018, 0.10, mx.g)), vec3(0.0));',
     '  }',
     '  vec3 bloomCol = texture2D(tBloom, uv).rgb;',
     '  // Build 223: IMAX 70mm 横向变形镜头高光丝 (Anamorphic Horizontal Streak)',
@@ -1668,8 +1614,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       this.tractorLine = null;
       this.slingshotLine = null;
       this._dtEma = 16.6;
-      this._mobDprMax = Math.min(2.0, Math.max(1.25, window.devicePixelRatio || 2.0));
-      this._mobDprCap = Math.min(1.85, this._mobDprMax);
+      this._mobDprMax = Math.min(2.6, Math.max(1.5, window.devicePixelRatio || 2.0));
+      this._mobDprCap = Math.min(2.25, this._mobDprMax);
       this._dprHoldFrames = 0;
       this._dprOverFrames = 0;
       this._dprGoodFrames = 0;
@@ -1694,12 +1640,14 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         var isMobInit = _isMobileEnv();
         var r = new THREE.WebGLRenderer({
           canvas: cv,
-          antialias: !isMobInit,
+          antialias: true,
           alpha: false,
+          precision: 'highp',
           powerPreference: 'high-performance',
           stencil: false,
           depth: true
         });
+        if (r.debug) r.debug.checkShaderErrors = false;
         r.setClearColor(0x03060c, 1.0);
         r.autoClear = true;
         this.renderer = r;
@@ -2318,12 +2266,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             this.dysonPool.push({ mesh: dMesh, U: dMat.uniforms });
           } catch (eMeteor) {}
 
-          // Build 216: 移动端跳过同步全量 compile+gl.finish()，防止 Android WebView GPU 看门狗超时黑屏
-          var _isMobInit = !!(window._isMobileDevice || (typeof navigator !== 'undefined' && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '')));
-          if (!_isMobInit) {
-            this.renderer.compile(sc, cam);
-            this.renderer.getContext().finish();
-          }
+          // Build 231: Skip synchronous full-scene compile + gl.finish() (was blocking desktop main thread 18.7s on ANGLE D3D11)
         } catch (e) {}
         this._gpuFrameN = 0;
         this._blackStage = 0;
@@ -2352,19 +2295,33 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         var blW = isMob ? Math.max(2, Math.floor(rtW / 5)) : Math.max(2, rtW >> 2);
         var blH = isMob ? Math.max(2, Math.floor(rtH / 5)) : Math.max(2, rtH >> 2);
 
+        var msaaSamples = (r.capabilities && r.capabilities.isWebGL2) ? 4 : 0;
         var testRT = new THREE.WebGLRenderTarget(rtW, rtH, {
           minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
-          format: THREE.RGBAFormat, type: texType, depthBuffer: true, stencilBuffer: false
+          format: THREE.RGBAFormat, type: texType, depthBuffer: true, stencilBuffer: false,
+          samples: msaaSamples
         });
         r.setRenderTarget(testRT);
         var status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
         r.setRenderTarget(null);
+        if (status !== gl.FRAMEBUFFER_COMPLETE && msaaSamples > 0) {
+          testRT.dispose();
+          testRT = new THREE.WebGLRenderTarget(rtW, rtH, {
+            minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+            format: THREE.RGBAFormat, type: texType, depthBuffer: true, stencilBuffer: false,
+            samples: 0
+          });
+          r.setRenderTarget(testRT);
+          status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+          r.setRenderTarget(null);
+        }
         if (status !== gl.FRAMEBUFFER_COMPLETE && texType !== THREE.UnsignedByteType) {
           testRT.dispose();
           texType = THREE.UnsignedByteType;
           testRT = new THREE.WebGLRenderTarget(rtW, rtH, {
             minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
-            format: THREE.RGBAFormat, type: texType, depthBuffer: true, stencilBuffer: false
+            format: THREE.RGBAFormat, type: texType, depthBuffer: true, stencilBuffer: false,
+            samples: 0
           });
           r.setRenderTarget(testRT);
           status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
@@ -2431,7 +2388,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             uFlashCol: { value: new THREE.Vector3(1, 0.96, 0.88) },
             uFlashAmt: { value: 0.0 },
             uTexel: { value: new THREE.Vector2(1 / rtW, 1 / rtH) },
-            uSharpness: { value: isMob ? 0.56 : 0.24 }
+            uSharpness: { value: isMob ? 0.18 : 0.22 }
           }
         });
         this.postQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.matComposite);
@@ -2446,8 +2403,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     resize: function (w, h, gameDpr) {
       if (!this.inited || this.failed || !this.renderer) return;
       var isMob = _isMobileEnv();
-      var maxDpr = isMob ? (this._mobDprCap || 1.85) : 2.0;
-      var effDpr = Math.min(Math.max(gameDpr || 1.85, 1.0), maxDpr);
+      var maxDpr = isMob ? (this._mobDprCap || 2.25) : 2.0;
+      var effDpr = Math.min(Math.max(gameDpr || (isMob ? 2.25 : 1.5), 1.0), maxDpr);
       this.dpr = effDpr;
       this.renderer.setPixelRatio(effDpr);
       this.renderer.setSize(w, h, false);
@@ -2517,39 +2474,37 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       var dtMs = dtSec * 1000.0;
       this._dtEma = this._dtEma * 0.88 + dtMs * 0.12;
       if (isMobFrame) {
-        var dprCeiling = this._mobDprMax || 2.0;
+        var dprCeiling = this._mobDprMax || 2.25;
         if (env.powersave) {
-          this._mobDprCap = 1.15;
+          this._mobDprCap = 1.35;
         } else if ((this._gpuFrameN || 0) > 40) {
           if (this._dprHoldFrames > 0) {
             this._dprHoldFrames--;
-          } else if (this._dtEma > 18.8) {
+          } else if (this._dtEma > 26.0) {
             this._dprOverFrames++;
             this._dprGoodFrames = 0;
-            if (this._dprOverFrames >= 15) {
-              if (this._mobDprCap > 1.90) this._mobDprCap = 1.85;
-              else if (this._mobDprCap > 1.65) this._mobDprCap = 1.60;
-              else if (this._mobDprCap > 1.40) this._mobDprCap = 1.35;
-              else if (this._mobDprCap > 1.15) this._mobDprCap = 1.10;
+            if (this._dprOverFrames >= 25) {
+              if (this._mobDprCap > 2.30) this._mobDprCap = 2.25;
+              else if (this._mobDprCap > 2.00) this._mobDprCap = 1.95;
+              else if (this._mobDprCap > 1.70) this._mobDprCap = 1.65;
               this._dprOverFrames = 0;
-              this._dprHoldFrames = 80;
+              this._dprHoldFrames = 90;
             }
-          } else if (this._dtEma < 13.8 && this._mobDprCap < dprCeiling) {
+          } else if (this._dtEma < 18.5 && this._mobDprCap < dprCeiling) {
             this._dprGoodFrames++;
             this._dprOverFrames = 0;
-            if (this._dprGoodFrames >= 140) {
-              if (this._mobDprCap < 1.30) this._mobDprCap = 1.35;
-              else if (this._mobDprCap < 1.55) this._mobDprCap = 1.60;
-              else if (this._mobDprCap < 1.80) this._mobDprCap = Math.min(1.85, dprCeiling);
+            if (this._dprGoodFrames >= 90) {
+              if (this._mobDprCap < 1.80) this._mobDprCap = 1.95;
+              else if (this._mobDprCap < 2.15) this._mobDprCap = Math.min(2.25, dprCeiling);
               else this._mobDprCap = dprCeiling;
               this._dprGoodFrames = 0;
-              this._dprHoldFrames = 140;
+              this._dprHoldFrames = 120;
             }
           } else if (this._dprOverFrames > 0) {
             this._dprOverFrames--;
           }
-          if (this.useBloom && this._mobDprCap <= 1.15 && this._dtEma > 23.0) {
-            if (++this._bloomOverFrames >= 24) {
+          if (this.useBloom && this._mobDprCap <= 1.65 && this._dtEma > 29.0) {
+            if (++this._bloomOverFrames >= 28) {
               this.useBloom = false;
               this._bloomOverFrames = 0;
             }
@@ -2559,7 +2514,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         }
       }
       var maxDpr = isMobFrame ? this._mobDprCap : 2.0;
-      var effDpr = Math.min(Math.max(env.DPR || (isMobFrame ? 1.85 : 1.5), 1.0), maxDpr);
+      var effDpr = Math.min(Math.max(env.DPR || (isMobFrame ? 2.25 : 1.5), 1.0), maxDpr);
       var reqW = Math.round(W * effDpr), reqH = Math.round(H * effDpr);
       if (Math.abs(this.renderer.domElement.width - reqW) > 2 || Math.abs(this.renderer.domElement.height - reqH) > 2) {
         this.resize(W, H, effDpr);
@@ -3247,32 +3202,26 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         r.render(this.scene, cam);
       }
 
-      // Build 216 + Build 224: 双级黑屏自愈看门狗（零日常开销，仅在第 18 / 36 帧或 resize/全屏重装后采样）
+      // Build 231: Single-shot black-screen watchdog (eliminates repeated GPU readPixels pipeline stalls)
       this._gpuFrameN = (this._gpuFrameN || 0) + 1;
-      var runWatchdog = (this._gpuFrameN === 18 || this._gpuFrameN === 36);
-      if (this._watchdogArm > 0) {
-        this._watchdogArm--;
-        if (this._watchdogArm === 0) runWatchdog = true;
-      }
-      if (runWatchdog) {
+      if (this._gpuFrameN === 28 && !this._watchdogChecked) {
+        this._watchdogChecked = true;
         try {
           var glW = r.getContext();
           if (glW && glW.drawingBufferWidth > 4 && glW.drawingBufferHeight > 4) {
             var px = new Uint8Array(4);
             var bw = glW.drawingBufferWidth, bh = glW.drawingBufferHeight;
-            var pts = [[bw >> 1, bh >> 1], [bw >> 2, bh >> 2], [(bw * 3) >> 2, (bh * 3) >> 2], [bw >> 2, (bh * 3) >> 2], [(bw * 3) >> 2, bh >> 2]];
+            var pts = [[bw >> 1, bh >> 1], [bw >> 2, bh >> 2], [(bw * 3) >> 2, (bh * 3) >> 2]];
             var maxSum = 0;
             for (var pi = 0; pi < pts.length; pi++) {
               glW.readPixels(pts[pi][0], pts[pi][1], 1, 1, glW.RGBA, glW.UNSIGNED_BYTE, px);
               var s = px[0] + px[1] + px[2];
               if (s > maxSum) maxSum = s;
             }
-            if (maxSum <= 3) {
+            if (maxSum === 0) {
               if (this.useBloom) {
-                console.warn('[StarfieldGPURendererV3] Black FBO detected on frame ' + this._gpuFrameN + ', disabling Bloom to direct 3D');
+                console.warn('[StarfieldGPURendererV3] Black FBO detected on frame 28, disabling Bloom');
                 this.useBloom = false;
-                this._gpuFrameN = 19;
-                this._watchdogArm = 16;
               } else {
                 console.warn('[StarfieldGPURendererV3] Black WebGL output detected, falling back to 2D renderer');
                 this.failed = true;
@@ -3331,6 +3280,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         var cv = document.createElement('canvas');
         cv.width = 512; cv.height = 512;
         var r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, premultipliedAlpha: false });
+        if (r.debug) r.debug.checkShaderErrors = false;
         // Build 214 W8: 补上全页其它渲染器都有、唯独这里缺失的 contextlost 监听。
         // 没有它时上下文一旦丢失，卡面会静默变黑且再也不恢复。
         try {
