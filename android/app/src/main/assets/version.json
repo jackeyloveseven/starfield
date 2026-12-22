@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.16",
-  "build": 231,
-  "updated_at": "2026-12-22T12:25:00+08:00",
+  "version": "3.0.0.17",
+  "build": 232,
+  "updated_at": "2026-12-22T12:40:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.16 (Build 231): 根治桌面端 18.75s 卡死 + 手机端高分 MSAA 抗锯齿 + 极简无框字幕",
-  "changelog": "1. 根治桌面端开屏/起航卡死：精简 PLANET_FRAG 地形法线差分调用并移除同步全量 compile+gl.finish()，将 RTX 5070 Ti 着色器阻塞从 18.75s 降至毫秒级，同时惰性加载音轨 1-7；\n2. 根治手机端像素颗粒感：开启 WebGL highp + 硬件 MSAA (samples:4) + 柔和 CAS 锐化 (0.18)，解封移动端 2.25x-2.6x DPR 上限并修复 60Hz 降频棘轮锁定；\n3. 恢复极简无框字幕美学：移除 #comms-hud 与 #slingshot-toast / #toast 外框与底噪，还原本真通透星空视界。",
+  "title": "Starfield v3.0.0.17 (Build 232): 消除椭圆球体（升级为炸毁裂解星）+ 根治拖拽视角星球消失",
+  "changelog": "1. 消除所有非均匀椭圆球体缩放（isOblate/isProlate），原椭圆变体统一升级为火山裂谷+3D碎屑环绕的炸毁裂解星（shattered_cataclysm），并收窄竖屏鱼眼 FOV；\n2. 根治拖拽视角正前方星球/星系消失与闪回：以轨道不变锚点锁定区块扫描与淡出半径、修正偏移光学中心视锥剔除，并将星球池与星系池扩充至 24/12；\n3. 重写《星际穿越》卡冈图雅黑洞物理着色器与外环引力偏折（根除视界内部套娃黑洞、过曝白块与同心斑马纹），优化近距离星球纹理/防穿模，并拉大宇宙星球稀疏排布间距。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 231 (v3.0.0.16): Fix 18.75s desktop shader freeze, fix mobile pixelation with MSAA/highp/DPR unlock, and restore borderless minimalist subtitles.",
-  "timestamp": "2026-12-22T04:25:00Z"
+  "description": "Build 232 (v3.0.0.17): Eliminate ellipsoid spheres (upgrade to shattered planets) and fix camera-drag planet disappearance.",
+  "timestamp": "2026-12-22T04:40:00Z"
 }

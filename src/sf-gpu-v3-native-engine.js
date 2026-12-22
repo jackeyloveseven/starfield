@@ -353,6 +353,7 @@
     '  float gs = max(0.55, uGeoScale);',
     '  float pxRad = max(uScreenPx, 10.0);',
     '  float lodDetail = smoothstep(16.0, 110.0, pxRad);',
+    '  float closeLod = smoothstep(110.0, 340.0, pxRad);',
     '  float h = surfaceField(p, sOff, uStyle, gs);',
     '  float eps = clamp(0.95 / pxRad, 0.0038, 0.028);',
     '  vec3 upRef = (abs(p.y) < 0.92) ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);',
@@ -424,6 +425,10 @@
     '    float beach = (1.0 - smoothstep(0.0, 0.07, elev)) * step(0.05, uSeaLevel);',
     '    albedo = mix(uColLow, uColHigh, smoothstep(0.14, 0.78, elev));',
     '    albedo = mix(albedo, vec3(0.84, 0.78, 0.64), beach * 0.65);',
+    '    if (closeLod > 0.01) {',
+    '      float micro = fbm3(p * (18.0 * gs) + sOff * 2.1) - 0.5;',
+    '      albedo = clamp(albedo * (1.0 + micro * 0.28 * closeLod), 0.0, 1.0);',
+    '    }',
     '    if (uStyle < 0.5 || (uStyle > 1.5 && uStyle < 4.5)) {',
     '      float snow = smoothstep(0.76, 0.92, lat + elev * 0.42 - fbm4(p * 10.0) * 0.10);',
     '      albedo = mix(albedo, vec3(0.94, 0.97, 1.0), snow * 0.86);',
@@ -438,11 +443,24 @@
     '  }',
     '  if (uStyle > 0.5 && uStyle < 1.5 || abs(uManif - 7.0) < 0.4) {',
     '    float crack = (1.0 - smoothstep(0.004, 0.052, abs(fbm4(p * 6.5 + sOff * 1.4) - 0.50)));',
-    '    emissive += vec3(2.4, 0.58, 0.08) * crack * (0.78 + 0.22 * sin(uTime * 2.4 + h * 15.0)) * (0.12 + 0.88 * day);',
+    '    if (abs(uManif - 7.0) < 0.4) {',
+    '      float chasm = (1.0 - smoothstep(0.0, 0.095, abs(fbm4(p * 3.8 + sOff * 0.9) - 0.48)));',
+    '      float rimBurn = smoothstep(0.15, 0.65, chasm) * (1.0 - smoothstep(0.65, 0.95, chasm));',
+    '      albedo = mix(albedo, vec3(0.04, 0.03, 0.03), rimBurn * 0.85);',
+    '      float pulse = 0.76 + 0.24 * sin(uTime * 2.6 + h * 14.0);',
+    '      emissive += vec3(3.0, 0.88, 0.18) * (chasm * 1.15 + crack * 0.65) * pulse;',
+    '    } else {',
+    '      emissive += vec3(2.4, 0.58, 0.08) * crack * (0.78 + 0.22 * sin(uTime * 2.4 + h * 15.0)) * (0.12 + 0.88 * day);',
+    '    }',
     '  }',
     '  if (abs(uManif - 2.0) < 0.4 || abs(uManif - 3.0) < 0.4) {',
-    '    float vein = (1.0 - smoothstep(0.003, 0.038, abs(fbm4(p * 8.2 + sOff) - 0.49)));',
-    '    emissive += uColNight * vein * 1.25;',
+    '    float vW = mix(0.032, 0.012, closeLod);',
+    '    float vein = (1.0 - smoothstep(0.002, vW, abs(fbm4(p * 8.2 + sOff) - 0.49)));',
+    '    if (closeLod > 0.01) {',
+    '      float fineVein = (1.0 - smoothstep(0.001, 0.010, abs(fbm3(p * 19.0 + sOff * 1.6) - 0.50)));',
+    '      vein = max(vein, fineVein * 0.55 * closeLod);',
+    '    }',
+    '    emissive += uColNight * vein * mix(1.15, 0.85, closeLod);',
     '  }',
     '  if (!isGas && (uStyle > 2.5 && uStyle < 3.5 || abs(uManif - 4.0) < 0.4 || abs(uManif - 5.0) < 0.4)) {',
     '    float nightMask = (1.0 - smoothstep(-0.26, 0.10, rawSun));',
@@ -841,52 +859,53 @@
     'uniform float uFade;',
     'uniform float uLensMode;',
     'void main() {',
-    '  // Build 223: 《星际穿越》卡冈图雅解析引力弯曲黑洞（单公告板零接缝渲染）',
+    '  // Build 232: Authentic Interstellar Gargantua Physics (zero nested shadow, crisp photon ring, Keplerian filaments)',
     '  vec2 q = vLocalPos.xy;',
     '  float tilt = 0.14;',
     '  vec2 p = vec2(q.x * cos(tilt) - q.y * sin(tilt), q.x * sin(tilt) + q.y * cos(tilt));',
     '  float r = length(p);',
     '  if (r > 5.35) discard;',
     '  float ang = atan(p.y, p.x);',
-    '  // 1. 绝对漆黑史瓦西视界（r < 1.0）',
-    '  float shadow = 1.0 - smoothstep(0.95, 1.02, r);',
-    '  // 2. 双重爱因斯坦光子环',
-    '  float photon1 = exp(-pow((r - 1.045) * 32.0, 2.0)) * 2.4;',
-    '  float photon2 = exp(-pow((r - 1.125) * 18.0, 2.0)) * 0.95;',
-    '  // 3. 引力弯曲拱起的上下吸积盘光桥 + 视界前方倾斜赤道吸积盘',
-    '  float warpY = p.y * 5.2;',
-    '  float eqR = length(vec2(p.x, warpY));',
-    '  float eqBand = exp(-pow((eqR - 2.35) / 1.45, 2.0)) * smoothstep(0.88, 1.28, eqR) * (1.0 - smoothstep(3.9, 5.25, eqR));',
-    '  float bridgeMask = smoothstep(0.18, 0.85, abs(sin(ang))) * (1.0 - smoothstep(0.95, 1.02, 1.0 / max(0.01, r)));',
-    '  float upperBridge = exp(-pow((r - 1.46) / 0.34, 2.0)) * bridgeMask * 0.92;',
-    '  float lowerBridge = exp(-pow((r - 1.32) / 0.24, 2.0)) * (1.0 - smoothstep(-0.75, -0.15, sin(ang))) * 0.55;',
-    '  float diskDens = max(eqBand, max(upperBridge, lowerBridge));',
-    '  // 4. 剪切旋转等离子细丝',
-    '  float effR = mix(r, eqR, clamp(eqBand * 1.4, 0.0, 1.0));',
-    '  float swAng = ang + uTime * 0.85 - effR * 2.6;',
-    '  float swirl = fbm4(vec3(effR * 2.8, cos(swAng) * 2.2, sin(swAng) * 2.2));',
-    '  float streaks = 0.48 + 0.52 * sin(effR * 26.0 - uTime * 2.8 + swirl * 7.2);',
-    '  // 5. 强相对论多普勒聚束（左侧迎流炽亮白金，右侧离流暗红压低）',
-    '  float mu = clamp(-p.x / max(0.65, r), -1.0, 1.0);',
-    '  float doppler = clamp(1.0 + mu * 0.72, 0.30, 1.92);',
-    '  vec3 dopTint = mix(vec3(1.00, 0.46, 0.16), vec3(0.96, 0.96, 1.04), smoothstep(-0.85, 0.85, mu));',
-    '  // 6. 黑体辐射色温梯度：白炽核 -> 熔金 -> 暗琥珀 -> 余烬',
-    '  float temp = clamp(1.0 - (effR - 1.0) / 3.8, 0.0, 1.0);',
-    '  vec3 cHot = vec3(3.2, 2.75, 2.20);',
-    '  vec3 cGold = vec3(2.2, 1.08, 0.30);',
-    '  vec3 cAmb = vec3(0.82, 0.22, 0.05);',
-    '  vec3 diskCol = mix(cAmb, mix(cGold, cHot, pow(max(temp, 0.0001), 2.2)), smoothstep(0.08, 0.85, temp));',
-    '  vec3 plasma = diskCol * diskDens * (0.42 + 0.68 * streaks) * doppler * dopTint;',
-    '  vec3 ringCol = vec3(1.0, 0.95, 0.88) * (photon1 + photon2) * (0.65 + 0.55 * doppler);',
-    '  // 前景赤道盘横穿视界中心时可压过球影（p.y 接近 0 且在盘厚度内）',
-    '  float frontCut = (1.0 - smoothstep(0.02, 0.28, abs(p.y))) * smoothstep(0.92, 1.25, r) * (1.0 - smoothstep(4.2, 5.2, abs(p.x)));',
-    '  float frontStrip = exp(-pow(p.y / 0.14, 2.0)) * (1.0 - smoothstep(3.6, 5.2, abs(p.x))) * 0.92;',
-    '  float horizonVis = shadow * (1.0 - clamp(frontStrip * 1.1, 0.0, 0.95));',
-    '  vec3 col = (plasma + ringCol) * (1.0 - horizonVis);',
-    '  col += diskCol * frontStrip * streaks * doppler * dopTint * 1.15;',
-    '  float haloGlow = exp(-max(0.0, r - 1.0) * 1.65) * 0.16 * doppler;',
-    '  col += vec3(0.95, 0.62, 0.30) * haloGlow * (1.0 - shadow);',
-    '  float lum = clamp(max(col.r, max(col.g, col.b)) * 0.65 + frontCut * 0.2, 0.0, 1.0);',
+    '  // 1. Pure pitch-black event horizon shadow (r < 1.0)',
+    '  float shadow = 1.0 - smoothstep(0.97, 1.015, r);',
+    '  // 2. Razor-sharp Einstein photon ring around critical curve',
+    '  float photon1 = exp(-pow((r - 1.022) * 58.0, 2.0)) * 1.45;',
+    '  float photon2 = exp(-pow((r - 1.065) * 28.0, 2.0)) * 0.42;',
+    '  // 3. Continuous upper/lower gravitational lensing arches + thin tilted equatorial disk',
+    '  float eqThickness = 0.055 + 0.022 * abs(p.x);',
+    '  float eqR = length(vec2(p.x, p.y / max(0.04, eqThickness * 3.8)));',
+    '  float eqRadial = smoothstep(0.92, 1.24, eqR) * exp(-max(0.0, eqR - 1.25) * 0.72) * (1.0 - smoothstep(3.8, 5.15, eqR));',
+    '  float eqBand = eqRadial * exp(-pow(p.y / (eqThickness * 1.65), 2.0));',
+    '  float upperMask = smoothstep(-0.08, 0.25, p.y);',
+    '  float upperArch = exp(-pow((r - 1.24) / 0.26, 2.0)) * smoothstep(0.98, 1.06, r) * upperMask * 0.88;',
+    '  float lowerMask = smoothstep(0.08, -0.25, p.y);',
+    '  float lowerArch = exp(-pow((r - 1.14) / 0.16, 2.0)) * smoothstep(0.98, 1.04, r) * lowerMask * 0.45;',
+    '  float diskDens = max(eqBand, max(upperArch, lowerArch));',
+    '  // 4. Smooth sheared Keplerian plasma filaments (zero zebra sine rings)',
+    '  float effR = mix(r, eqR, clamp(eqBand * 1.6, 0.0, 1.0));',
+    '  float swAng = ang + uTime * 0.55 - log(max(0.25, effR)) * 3.8;',
+    '  float flowA = fbm4(vec3(effR * 1.85, cos(swAng) * 1.6, sin(swAng) * 1.6));',
+    '  float flowB = fbm3(vec3(effR * 4.2 + flowA * 1.8, cos(swAng * 2.0) * 2.2, sin(swAng * 2.0) * 2.2));',
+    '  float streaks = 0.44 + 0.56 * smoothstep(0.22, 0.82, flowA * 0.58 + flowB * 0.42);',
+    '  // 5. Filmic relativistic Doppler beaming & blackbody temperature gradient',
+    '  float mu = clamp(-p.x / max(0.70, r), -1.0, 1.0);',
+    '  float doppler = clamp(1.0 + mu * 0.52, 0.42, 1.52);',
+    '  vec3 dopTint = mix(vec3(0.95, 0.42, 0.14), vec3(1.02, 0.96, 0.88), smoothstep(-0.80, 0.80, mu));',
+    '  float temp = clamp(1.0 - (effR - 1.0) / 3.6, 0.0, 1.0);',
+    '  vec3 cHot = vec3(1.75, 1.38, 0.88);',
+    '  vec3 cGold = vec3(1.42, 0.72, 0.20);',
+    '  vec3 cAmb = vec3(0.55, 0.16, 0.04);',
+    '  vec3 diskCol = mix(cAmb, mix(cGold, cHot, pow(max(temp, 0.0001), 2.0)), smoothstep(0.06, 0.86, temp));',
+    '  vec3 plasma = diskCol * diskDens * streaks * doppler * dopTint;',
+    '  vec3 ringCol = vec3(1.0, 0.90, 0.74) * (photon1 + photon2) * (0.72 + 0.36 * doppler);',
+    '  // Thin foreground equatorial sheet crossing in front of shadow center',
+    '  float frontSheet = exp(-pow(p.y / 0.055, 2.0)) * (1.0 - smoothstep(1.6, 4.6, abs(p.x))) * smoothstep(0.15, 0.85, eqRadial + 0.35);',
+    '  float horizonMask = shadow * (1.0 - clamp(frontSheet * 0.92, 0.0, 0.92));',
+    '  vec3 col = (plasma + ringCol) * (1.0 - horizonMask);',
+    '  col += diskCol * frontSheet * streaks * doppler * dopTint * 0.92;',
+    '  float haloGlow = exp(-max(0.0, r - 1.02) * 2.1) * 0.12 * doppler;',
+    '  col += vec3(0.88, 0.54, 0.24) * haloGlow * (1.0 - shadow);',
+    '  float lum = clamp(max(col.r, max(col.g, col.b)) * 0.78, 0.0, 1.0);',
     '  float alpha = clamp(max(shadow, lum) * uFade, 0.0, 1.0);',
     '  if (alpha < 0.01) discard;',
     '  gl_FragColor = vec4(col * uFade, alpha);',
@@ -982,14 +1001,15 @@
     '}',
     'void main() {',
     '  vec2 uv = vUv;',
-    '  // Build 223: 黑洞爱因斯坦环屏幕空间引力偏折',
+    '  // Build 232: Outer-annulus-only Einstein ring warp (strictly zero inside event horizon shadow)',
     '  if (uBhScreen.z > 0.005) {',
     '    vec2 toBh = uv - uBhScreen.xy;',
     '    toBh.x *= uAspect;',
     '    float bd = length(toBh);',
-    '    float einstein = 0.065 * uBhScreen.z;',
-    '    float pull = einstein * einstein / max(0.0025, bd * bd + 0.008);',
-    '    uv = clamp(uv - normalize(toBh + vec2(1e-5)) * vec2(pull / max(0.4, uAspect), pull) * 0.35, 0.001, 0.999);',
+    '    float bhR = max(0.06, 0.20 * uBhScreen.z);',
+    '    float outerMask = smoothstep(bhR * 1.15, bhR * 2.10, bd) * (1.0 - smoothstep(0.42, 0.78, bd));',
+    '    float pull = min(0.024, (0.0032 * uBhScreen.z) / max(0.018, bd * bd)) * outerMask;',
+    '    uv = clamp(uv - normalize(toBh + vec2(1e-5)) * vec2(pull / max(0.4, uAspect), pull), 0.001, 0.999);',
     '  }',
     '  vec2 fromC = uv - 0.5;',
     '  float rDist = length(fromC);',
@@ -1572,6 +1592,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     _tmpTipV: new THREE.Vector3(),
     _cands: [],
     _candPool: [],
+    _galCands: [],
+    _galCandPool: [],
     _pulsarCands: [],
     _pulsarCandPool: [],
     _placed: [],
@@ -1831,12 +1853,12 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         var shCrystalBelt = buildBeltMerged(_octaProto, 8, 1.36, 1.56, 0.18, 0.055, 0.095, 1.7);
         _octaProto.dispose();
         var _dodProto = new THREE.DodecahedronGeometry(1, 0);
-        var shDebrisBelt = buildBeltMerged(_dodProto, 14, 1.32, 1.72, 0.24, 0.045, 0.090, 2.9);
+        var shDebrisBelt = buildBeltMerged(_dodProto, 26, 1.14, 1.82, 0.38, 0.045, 0.155, 2.9);
         _dodProto.dispose();
         var crystalBeltMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false });
-        var debrisBeltMat = new THREE.MeshStandardMaterial({ color: 0x3b3532, emissive: 0x5c1d0c, emissiveIntensity: 0.45, roughness: 0.88, metalness: 0.12 });
+        var debrisBeltMat = new THREE.MeshStandardMaterial({ color: 0x302926, emissive: 0xa83210, emissiveIntensity: 0.72, roughness: 0.85, metalness: 0.14 });
 
-        for (var pi = 0; pi < 10; pi++) {
+        for (var pi = 0; pi < 24; pi++) {
           var pGroup = new THREE.Group();
           pGroup.visible = false;
           var pUniforms = {
@@ -1997,9 +2019,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         this._bhScreen = this._bhScreen || new THREE.Vector3(0.5, 0.5, 0.0);
         this._bhProj = this._bhProj || new THREE.Vector3();
 
-        // 5. Spiral Galaxy Pool (5 galaxies)
+        // 5. Spiral Galaxy Pool (12 galaxies)
         var galGeo = new THREE.PlaneGeometry(2, 2);
-        for (var gi = 0; gi < 5; gi++) {
+        for (var gi = 0; gi < 12; gi++) {
           var gMat = new THREE.ShaderMaterial({
             vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
             fragmentShader: GALAXY_FRAG,
@@ -2016,6 +2038,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           });
           var gm = new THREE.Mesh(galGeo, gMat);
           gm.visible = false;
+          gm.frustumCulled = false;
           sc.add(gm);
           this.galaxyPool.push(gm);
         }
@@ -2611,13 +2634,21 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         wsU.uInvRes.value.set(1.0 / Math.max(2, reqW), 1.0 / Math.max(2, reqH));
       }
 
-      // 3. Active Chunks World Sync (Planets, Black Hole, Galaxies, Stations, Gates, Deep-Space Wonders)
-      var k0 = Math.floor(gc.eye[2] / env.CHUNK);
-      var backR = isMobFrame ? 14 : 22;
-      var fwdR = isMobFrame ? 18 : 26;
-      var tanHalfV = (H * 0.5) / Math.max(100, gc.focal || H);
-      var tanHalfH = tanHalfV * (W / Math.max(1, H));
+      // 3. Active Chunks World Sync (Orbit-Invariant Pivot + Shifted Optical Center Frustum)
+      var pivZ = (typeof env.travel === 'number') ? env.travel : gc.eye[2];
+      var pivX = (typeof env.routeX === 'function') ? env.routeX(pivZ) : gc.eye[0];
+      var pivY = (typeof env.courseY === 'function') ? env.courseY(pivZ) : gc.eye[1];
+      var k0 = Math.floor(pivZ / env.CHUNK);
+      var maxFar = isMobFrame ? 68000 : 84000;
+      var spanChunks = Math.ceil(maxFar / Math.max(1000, env.CHUNK)) + 4;
+      var backR = spanChunks;
+      var fwdR = spanChunks;
+      var halfW = Math.max(gc.cx !== undefined ? gc.cx : W * 0.5, W - (gc.cx !== undefined ? gc.cx : W * 0.5));
+      var halfH = Math.max(gc.cy !== undefined ? gc.cy : H * 0.5, H - (gc.cy !== undefined ? gc.cy : H * 0.5));
+      var tanHalfH = (halfW / Math.max(100, gc.focal || H)) * 1.08;
+      var tanHalfV = (halfH / Math.max(100, gc.focal || H)) * 1.08;
       var cands = this._cands; cands.length = 0;
+      var galCands = this._galCands; galCands.length = 0;
       var pCands = this._pulsarCands; pCands.length = 0;
       var bestM = null, bestMD = 1e9;
       var bestD = null, bestDD = 1e9;
@@ -2626,7 +2657,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
       if (window.activeShips) window.activeShips.length = 0;
       for (var ck of env.chunks.keys()) {
-        if (ck < k0 - 40 || ck > k0 + fwdR + 16) env.chunks.delete(ck);
+        if (ck < k0 - spanChunks - 10 || ck > k0 + spanChunks + 10) env.chunks.delete(ck);
       }
 
       for (var k = k0 - backR; k <= k0 + fwdR; k++) {
@@ -2642,21 +2673,26 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           }
         }
 
-        // Galaxies
-        if (ch.galaxies && galIdx < this.galaxyPool.length) {
-          for (var gi2 = 0; gi2 < ch.galaxies.length && galIdx < this.galaxyPool.length; gi2++) {
+        // Galaxies (frustum-filtered & sorted nearest-first so dragging never drops galaxies)
+        if (ch.galaxies) {
+          for (var gi2 = 0; gi2 < ch.galaxies.length; gi2++) {
             var g = ch.galaxies[gi2];
+            var gpDist = Math.hypot(g.x - pivX, g.y - pivY, g.z - pivZ);
+            if (gpDist > maxFar) continue;
             var gdx = g.x - gc.eye[0], gdy = g.y - gc.eye[1], gdz = g.z - gc.eye[2];
             var gDist = Math.hypot(gdx, gdy, gdz);
-            if (gDist < 800 || gDist > 82000) continue;
-            var gm = this.galaxyPool[galIdx++];
-            gm.visible = true;
-            gm.position.set(g.x, g.y, -g.z);
-            var gScale = (g.rad || 2400) * 1.35;
-            gm.scale.set(gScale, gScale, gScale);
-            gm.rotation.set(0.65 + (k % 3) * 0.25, (k % 5) * 0.6, (g.tilt || 0.4));
-            gm.material.uniforms.uFade.value = Math.min(0.85, Math.max(0.0, (82000 - gDist) / 28000));
-            gm.material.uniforms.uTime.value = t;
+            if (gDist < 600) continue;
+            var gvz = gdx * gc.forward[0] + gdy * gc.forward[1] + gdz * gc.forward[2];
+            var gPad = (g.rad || 2400) * 3.0;
+            if (gvz < -gPad) continue;
+            var gvx = gdx * gc.right[0] + gdy * gc.right[1] + gdz * gc.right[2];
+            var gvy = gdx * gc.up[0] + gdy * gc.up[1] + gdz * gc.up[2];
+            var gFwd = Math.max(0.0, gvz);
+            if (Math.abs(gvx) > gFwd * tanHalfH + gPad || Math.abs(gvy) > gFwd * tanHalfV + gPad) continue;
+            var gSlot = this._galCandPool[galCands.length];
+            if (!gSlot) { gSlot = { g: null, k: 0, dist: 0, pivDist: 0 }; this._galCandPool.push(gSlot); }
+            gSlot.g = g; gSlot.k = k; gSlot.dist = gDist; gSlot.pivDist = gpDist;
+            galCands.push(gSlot);
           }
         }
 
@@ -2688,17 +2724,19 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
               if (mDist < 175000 && vz > -m.r * 3.0) bhFound = m;
               continue;
             }
-            var maxFar = isMobFrame ? 68000 : 84000;
-            var pad = (m.r || 2400) * 3.4;
-            if (mDist > maxFar || vz < -pad) continue;
+            var pivDist = Math.hypot(m.x - pivX, m.y - pivY, m.z - pivZ);
+            var pad = (m.r || 2400) * 3.6;
+            if (pivDist > maxFar || vz < -pad) continue;
             var fwdZ = Math.max(0.0, vz);
             if (Math.abs(vx) > fwdZ * tanHalfH + pad || Math.abs(vy) > fwdZ * tanHalfV + pad) continue;
-            var fade = Math.min(1.0, Math.max(0.0, (maxFar - mDist) / 22000));
+            var fade = Math.min(1.0, Math.max(0.0, (maxFar - pivDist) / 22000));
             if (fade <= 0.01) continue;
+            var inScreen = (vz > 0 && Math.abs(vx) <= fwdZ * tanHalfH && Math.abs(vy) <= fwdZ * tanHalfV);
             var cSlot = this._candPool[cands.length];
             if (!cSlot) { cSlot = { m: null, dist: 0, fade: 0, score: 0 }; this._candPool.push(cSlot); }
             cSlot.m = m; cSlot.dist = mDist; cSlot.fade = fade;
-            cSlot.score = mDist / Math.max(800, m.r || 2400);
+            var scVal = mDist / Math.max(800, m.r || 2400);
+            cSlot.score = inScreen ? (scVal * 0.55) : scVal;
             cands.push(cSlot);
           }
         }
@@ -2735,6 +2773,19 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         }
       }
 
+      if (galCands.length > 1) galCands.sort(_cmpCandDist);
+      for (var gi3 = 0; gi3 < galCands.length && galIdx < this.galaxyPool.length; gi3++) {
+        var gcnd = galCands[gi3];
+        var gg = gcnd.g;
+        var gm = this.galaxyPool[galIdx++];
+        gm.visible = true;
+        gm.position.set(gg.x, gg.y, -gg.z);
+        var gScale = (gg.rad || 2400) * 1.35;
+        gm.scale.set(gScale, gScale, gScale);
+        gm.rotation.set(0.65 + (gcnd.k % 3) * 0.25, (gcnd.k % 5) * 0.6, (gg.tilt || 0.4));
+        gm.material.uniforms.uFade.value = Math.min(0.85, Math.max(0.0, (maxFar - gcnd.pivDist) / 28000));
+        gm.material.uniforms.uTime.value = t;
+      }
       for (var gHide = galIdx; gHide < this.galaxyPool.length; gHide++) this.galaxyPool[gHide].visible = false;
       for (var sHide = stIdx; sHide < this.stationPool.length; sHide++) this.stationPool[sHide].group.visible = false;
 
@@ -2862,7 +2913,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       // Sort candidate planets nearest-first and bind to GPU planet slots
       if (cands.length > 1) cands.sort(_cmpCandDist);
       var pUsed = 0;
-      var maxPlanets = isMobFrame ? 8 : 10;
+      var maxPlanets = isMobFrame ? 18 : 24;
       for (var ci2 = 0; ci2 < cands.length && pUsed < maxPlanets && pUsed < this.planetPool.length; ci2++) {
         var cd = cands[ci2];
         var pm = cd.m;
@@ -2872,21 +2923,21 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
         var rad = pm.r || 2400;
         var isStar = (pm.kind >= 5 && pm.kind <= 7);
-        var isOblate = !isStar && !!(pm.w && pm.w.shape && pm.w.shape.id === 'oblate');
-        var isProlate = !isStar && !isOblate && ((pm.seed || 0) % 7 === 0);
-        var sy = isOblate ? rad * 0.84 : (isProlate ? rad * 1.12 : rad);
-        var sxz = isOblate ? rad * 1.16 : (isProlate ? rad * 0.94 : rad);
-        slot.body.scale.set(sxz, sy, sxz);
+        // Build 232: Pure uniform spherical bodies (zero squashed oblate/prolate ellipsoids)
+        slot.body.scale.setScalar(rad);
         var spin = (pm.phase || 0) + t * (pm.spinSpeed || 0.032);
         slot.body.rotation.set(0.16, spin, (pm.axis ? pm.axis[0] * 0.45 : 0.12));
 
+        var mId = (pm.w && pm.w.manif) ? pm.w.manif.id : '';
+        var isShattered = !isStar && (mId === 'shattered_cataclysm' || (pm.w && pm.w.shape && (pm.w.shape.id === 'fractured' || pm.w.shape.id === 'oblate')) || ((pm.seed || 0) % 7 === 0));
         var wp = paletteForWorld(pm.w, pm.kind);
         var u = slot.pU;
         var pSeed = pm.seed || 101;
+        var screenPx = Math.max(8.0, (rad / Math.max(1.0, cd.dist)) * reqH * 0.92);
         u.uTime.value = t;
         u.uSeed.value = (pSeed % 997) * 0.013 + 0.17;
         u.uStyle.value = wp.style;
-        u.uManif.value = wp.manif;
+        u.uManif.value = isShattered ? 7.0 : wp.manif;
         u.uSeaLevel.value = wp.sea;
         u.uCloudCov.value = wp.cloud;
         u.uFade.value = cd.fade;
@@ -2895,7 +2946,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         u.uHueShift.value = isStar ? 0.0 : ((((rawHue % 360) / 360) - 0.5) * 0.52);
         var hasRings = !isStar && !!((pm.w && pm.w.hasRings) || pm.kind === 8);
         u.uHasRing.value = hasRings ? 1.0 : 0.0;
-        u.uScreenPx.value = Math.max(8.0, (rad / Math.max(1.0, cd.dist)) * reqH * 0.92);
+        u.uScreenPx.value = screenPx;
         u.uColDeep.value.set(wp.deep[0], wp.deep[1], wp.deep[2]);
         u.uColShallow.value.set(wp.shallow[0], wp.shallow[1], wp.shallow[2]);
         u.uColLow.value.set(wp.low[0], wp.low[1], wp.low[2]);
@@ -2904,14 +2955,14 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         u.uColNight.value.set(wp.night[0], wp.night[1], wp.night[2]);
         u.uColCloud.value.set(wp.cloudCol[0], wp.cloudCol[1], wp.cloudCol[2]);
 
-        slot.atmo.visible = !isStar;
-        if (!isStar) {
-          slot.atmo.scale.set(sxz, sy, sxz);
+        var nearDetail = (screenPx > 14);
+        slot.atmo.visible = !isStar && nearDetail;
+        if (slot.atmo.visible) {
+          slot.atmo.scale.setScalar(rad);
           slot.aU.uColAtmo.value.set(wp.atmo[0], wp.atmo[1], wp.atmo[2]);
           slot.aU.uIntensity.value = cd.fade * 0.96;
         }
 
-        var hasRings = !isStar && !!((pm.w && pm.w.hasRings) || pm.kind === 8);
         slot.ring.visible = hasRings;
         var hasDoubleRing = hasRings && ((pm.w && pm.w.typeIdx === 6) || (pSeed % 3 === 0));
         if (slot.ring2) slot.ring2.visible = hasDoubleRing;
@@ -2937,29 +2988,29 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           }
         }
 
-        var mId = (pm.w && pm.w.manif) ? pm.w.manif.id : '';
-        var showWonder = !isStar && (mId === 'cyber_metropolis' || mId === 'protoss_crystal' || mId === 'mothership_fleet');
+        var closeSafe = (cd.dist > rad * 2.35);
+        var showWonder = !isStar && nearDetail && closeSafe && (mId === 'cyber_metropolis' || mId === 'protoss_crystal' || mId === 'mothership_fleet');
         slot.wonder.visible = showWonder;
         if (showWonder) {
           slot.wonder.scale.setScalar(rad);
           slot.wonder.rotation.z = t * 0.12;
         }
         if (slot.cyberRing) {
-          slot.cyberRing.visible = !isStar && (mId === 'cyber_metropolis' || (pm.w && pm.w.typeIdx === 3 && pSeed % 2 === 0));
+          slot.cyberRing.visible = !isStar && nearDetail && closeSafe && (mId === 'cyber_metropolis' || (pm.w && pm.w.typeIdx === 3 && pSeed % 2 === 0));
           if (slot.cyberRing.visible) {
             slot.cyberRing.scale.setScalar(rad);
             slot.cyberRing.rotation.y = t * 0.08 + 0.55;
           }
         }
         if (slot.crystalBelt) {
-          slot.crystalBelt.visible = !isStar && (mId === 'protoss_crystal');
+          slot.crystalBelt.visible = !isStar && nearDetail && (mId === 'protoss_crystal');
           if (slot.crystalBelt.visible) {
             slot.crystalBelt.scale.setScalar(rad);
             slot.crystalBelt.rotation.y = t * 0.11;
           }
         }
         if (slot.debrisBelt) {
-          slot.debrisBelt.visible = !isStar && (mId === 'shattered_cataclysm' || (pm.w && pm.w.typeIdx === 1 && pSeed % 3 === 1));
+          slot.debrisBelt.visible = isShattered && nearDetail;
           if (slot.debrisBelt.visible) {
             slot.debrisBelt.scale.setScalar(rad);
             slot.debrisBelt.rotation.y = -t * 0.09;
@@ -2967,7 +3018,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           }
         }
 
-        var showMoons = !isStar && !!pm.hasSatellites && cd.dist < 42000;
+        var showMoons = !isStar && nearDetail && !!pm.hasSatellites && cd.dist < 42000;
         slot.m1.visible = showMoons;
         slot.m2.visible = showMoons && ((pm.seed || 0) % 2 === 0);
         if (showMoons) {
