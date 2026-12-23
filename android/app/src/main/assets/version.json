@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.19",
-  "build": 234,
-  "updated_at": "2026-12-22T13:50:00+08:00",
+  "version": "3.0.0.20",
+  "build": 235,
+  "updated_at": "2026-12-23T13:50:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.19 (Build 234): P0+P1 全项修复（黑洞零遮挡/深度融合、防重叠、强光HUD可读、零CORS报错、快速退场）",
-  "changelog": "1. 修复卡冈图雅吸积盘 depthWrite/renderOrder 引发的大气层硬边裁剪接缝，并将米勒伴星外移至黑洞主锥面之外；\n2. 修复按 Escape 误弹设置抽屉并拦截模态框点击的状态粘滞问题；\n3. 桌面端 #toast 自动避让 #comms-hud 与 #slingshot-toast（实测重叠清零）；\n4. 强化强光天体（黑洞左翼/恒星）下左上/左下遥测与底部控制栏的可读性暗色渐变衬底与文字阴影；\n5. 修复 file:// 本地协议外链旁白音频 CORS 报错噪声，并将 #intro 淡出加速至 0.36s 消除手机端幽灵残影；\n6. 深化裂解星环绕碎块为冷冽暗黑火山黑曜石材质。",
+  "title": "Starfield v3.0.0.20 (Build 235): 架构深度重构（18 模块化 src/、主样式表去重等价证明、GPU v3 引擎拆解）",
+  "changelog": "1. 抽离 starfield.html 中 14 个核心子系统 JS 至 src/（共 18 个核心块接入 build_starfield.py 与 CI 漂移守门）；\n2. 清洗 src/sf-ui-v211-holographic-master.css 同作用域被覆盖死声明（-50 条 !important / -12 条空规则 / -4,378 B），并通过 verify_css_equiv.py 计算样式零差异验证；\n3. 将 src/sf-gpu-v3-native-engine.js 中 840 行 init() 与 850 行 renderFrame() 拆解为职责单一、零每帧堆分配的清晰子方法，并抽取共享 _makeLcg(seed)。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 234 (v3.0.0.19): Fix all P0+P1 QA defects including Gargantua depth/clearance, Escape drawer stickiness, desktop comms/toast overlap, bright-background HUD contrast, file:// audio CORS errors, and fast #intro exit.",
-  "timestamp": "2026-12-22T05:50:00Z"
+  "description": "Build 235 (v3.0.0.20): Deep modular refactoring — extract 14 core JS subsystems into src/ (18 total), detox master CSS with computed-style equivalence proof, and decompose GPU v3 init()/renderFrame() into single-purpose zero-alloc methods.",
+  "timestamp": "2026-12-23T05:50:00Z"
 }

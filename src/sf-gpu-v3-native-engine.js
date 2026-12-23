@@ -1368,12 +1368,18 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     g.setAttribute('aUV', new THREE.BufferAttribute(new Float32Array(uvs), 2));
     return g;
   }
+  function _makeLcg(seed) {
+    var st = seed >>> 0;
+    return function () {
+      st = (Math.imul(st, 1664525) + 1013904223) >>> 0;
+      return st / 4294967296;
+    };
+  }
   function buildMeteorGeometry(count) {
     var n = count || 96;
     var pos = new Float32Array(n * 3), ph = new Float32Array(n);
     var sp = new Float32Array(n), sz = new Float32Array(n), sd = new Float32Array(n);
-    var st = 0x9E3779B9 >>> 0;
-    function rnd() { st = (Math.imul(st, 1664525) + 1013904223) >>> 0; return st / 4294967296; }
+    var rnd = _makeLcg(0x9E3779B9);
     for (var i = 0; i < n; i++) {
       var a = rnd() * Math.PI * 2, rho = Math.sqrt(rnd()) * 0.5;
       pos[i * 3 + 0] = Math.cos(a) * rho;
@@ -1402,8 +1408,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     var seed = new Float32Array(n * 4);
     var col = new Float32Array(n * 4 * 3);
     var idx = new Uint16Array(n * 6);
-    var st = 0x51F15E21 >>> 0;
-    function rnd() { st = (Math.imul(st, 1664525) + 1013904223) >>> 0; return st / 4294967296; }
+    var rnd = _makeLcg(0x51F15E21);
     var palette = [
       [0.24, 0.68, 1.00],
       [0.42, 0.92, 1.00],
@@ -1707,6 +1712,29 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         rim.position.set(-6000, -2400, -5000);
         sc.add(rim);
 
+        this._gpuFrameN = 0;
+        this._blackStage = 0;
+        this._fc = {
+          effDpr: 1.5, reqW: 800, reqH: 600, dtSec: 0.0166,
+          ex: 0, ey: 0, ez: 0, focalScale: 1.0,
+          bestM: null, bestMD: 1e9, bestD: null, bestDD: 1e9, bhFound: null
+        };
+        this._initSkyAndStars(sc, isMobInit);
+        this._initPlanetAndGalaxyPools(sc, isMobInit);
+        this._initBlackHole(sc);
+        this._initFleetAndEscorts(sc);
+        this._initGatesRelicsAndStations(sc);
+        this._initWondersAndPost(sc, isMobInit);
+        return true;
+      } catch (err) {
+        console.warn('[StarfieldGPURendererV3] Init fallback:', err);
+        this.failed = true;
+        try { if (this.canvas) this.canvas.style.display = 'none'; } catch (_) {}
+        return false;
+      }
+    },
+
+    _initSkyAndStars: function (sc, isMobInit) {
         // 1. 360° Sky Dome
         var skyMat = new THREE.ShaderMaterial({
           vertexShader: SKY_VERT,
@@ -1718,8 +1746,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             uSkyTint: { value: new THREE.Vector3(0.02, 0.04, 0.08) },
             uNebulaA: { value: new THREE.Vector3(0.08, 0.22, 0.42) },
             uNebulaB: { value: new THREE.Vector3(0.32, 0.16, 0.36) },
-          uBandW: { value: 5.2 }, uNoiseScale: { value: 2.8 }, uDustK: { value: 0.58 },
-          uSkyBright: { value: 1.0 }
+            uBandW: { value: 5.2 }, uNoiseScale: { value: 2.8 }, uDustK: { value: 0.58 },
+            uSkyBright: { value: 1.0 }
           }
         });
         this.skyDome = new THREE.Mesh(new THREE.SphereGeometry(190000, 32, 24), skyMat);
@@ -1734,11 +1762,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         var sCol = new Float32Array(starN * 3);
         var sSize = new Float32Array(starN);
         var sPhase = new Float32Array(starN);
-        var seed = 2463534242;
-        var srng = function () {
-          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-          return seed / 4294967296;
-        };
+        var srng = _makeLcg(2463534242);
         var starTints = [
           [0.68, 0.80, 1.00], [0.86, 0.92, 1.00], [1.00, 0.98, 0.94],
           [1.00, 0.88, 0.68], [1.00, 0.72, 0.48]
@@ -1805,6 +1829,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         this.warpStreaks.frustumCulled = false;
         this.warpStreaks.renderOrder = -50;
         sc.add(this.warpStreaks);
+    },
+
+    _initPlanetAndGalaxyPools: function (sc, isMobInit) {
 
         // 3. Shared Planet Geometries & Pre-Allocated Pool (mobile tessellation tuned for GPU fill/vertex load)
         var shSphere = new THREE.SphereGeometry(1, isMobInit ? 64 : 96, isMobInit ? 44 : 64);
@@ -1994,6 +2021,10 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         }
 
         // 4. Gargantua Supermassive Black Hole Group (Build 223: 单公告板解析引力弯曲黑洞)
+    },
+
+    _initBlackHole: function (sc) {
+        var shSphere = new THREE.SphereGeometry(1, 24, 18);
         var bhG = new THREE.Group();
         bhG.visible = false;
         var bhCore = new THREE.Mesh(shSphere, new THREE.MeshBasicMaterial({ color: 0x000000 }));
@@ -2043,6 +2074,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           sc.add(gm);
           this.galaxyPool.push(gm);
         }
+    },
+
+    _initFleetAndEscorts: function (sc) {
 
         // 6. 14 Origami Cranes + Luminous HDR Wingtip Trails + 3 Escort Mini-Orbs
         for (var ci = 0; ci < 16; ci++) {
@@ -2112,6 +2146,10 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           sc.add(em);
           this.escortMeshes.push(em);
         }
+    },
+
+    _initGatesRelicsAndStations: function (sc) {
+        var self = this;
 
         // 7. Resonance Gates Pool (6 gates), Relic Beacons (6), Stations (3), Tractor & Slingshot Lines
         var gateGeo = new THREE.TorusGeometry(1, 0.022, 12, 72);
@@ -2215,17 +2253,15 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         this.slingshotLine.visible = false;
         this.slingshotLine.frustumCulled = false;
         sc.add(this.slingshotLine);
+    },
 
+    _initWondersAndPost: function (sc, isMobInit) {
         // 8. Multi-Pass GPU HDR Bloom Setup (with FBO Completeness Check & Safe Fallback)
         this.initPostPipeline(window.innerWidth, window.innerHeight, Math.min(window.devicePixelRatio || 1, isMobInit ? 1.25 : 2.0));
 
         // Build 213 W6: 预热编译全部已建材质与后处理 pass。
-        // bench_perf_gc 实测：两轮预热后 600 帧内仍新增 2 个 shader program（黑洞与卡面首次
-        // 出现时才编译），真机上就是一次性卡顿。引擎 init 结束时一次性 compile 是唯一能在
-        // 这一侧覆盖的做法；gl.finish() 确保编译真的落地而不是被延迟到下次 draw。
         try {
-          // Build 214 W10-B: 流星雨池（1 槽 = 1 draw）。必须在 renderer.compile 之前建好，
-          // 否则首帧现编译会让 bench_perf_gc 的 new_programs==0 闸破。
+          // Build 214 W10-B: 流星雨池（1 槽 = 1 draw）。必须在 renderer.compile 之前建好。
           try {
             var meteorGeo = buildMeteorGeometry(96);
             var meteorMat = new THREE.ShaderMaterial({
@@ -2243,8 +2279,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             meteorPts.frustumCulled = false;
             sc.add(meteorPts);
             this.meteorPool.push({ points: meteorPts, U: meteorMat.uniforms });
-            // Build 214 W10-A: 脉冲星池（2 槽）。星体 + 6 张喷流叶片合在同一份 geometry、
-            // 同一个 material（aPart 分支），所以每槽仍是 1 draw。
+            // Build 214 W10-A: 脉冲星池（2 槽）
             var pulsarGeo = buildPulsarGeometry(3, 10);
             for (var ps = 0; ps < 2; ps++) {
               var pGrp = new THREE.Group();
@@ -2289,18 +2324,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             sc.add(dMesh);
             this.dysonPool.push({ mesh: dMesh, U: dMat.uniforms });
           } catch (eMeteor) {}
-
           // Build 231: Skip synchronous full-scene compile + gl.finish() (was blocking desktop main thread 18.7s on ANGLE D3D11)
         } catch (e) {}
-        this._gpuFrameN = 0;
-        this._blackStage = 0;
-        return true;
-      } catch (err) {
-        console.warn('[StarfieldGPURendererV3] Init fallback:', err);
-        this.failed = true;
-        try { if (this.canvas) this.canvas.style.display = 'none'; } catch (_) {}
-        return false;
-      }
     },
 
     initPostPipeline: function (w, h, dpr) {
@@ -2490,14 +2515,35 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       if (this.canvas.style.display === 'none') this.canvas.style.display = 'block';
 
       try {
-      this._lastEnv = env;
-      var W = env.W || window.innerWidth;
-      var H = env.H || window.innerHeight;
-      var isMobFrame = !!(env.isMobile || _isMobileEnv());
-      // Round 1: Pure scalar EMA thermal DPR throttling on mobile (1.5 -> 1.2 -> 1.0, smooth recovery)
+        var fc = this._fc;
+        this._lastEnv = env;
+        var W = env.W || window.innerWidth;
+        var H = env.H || window.innerHeight;
+        var isMobFrame = !!(env.isMobile || _isMobileEnv());
+        this._adaptMobileThermal(env, W, H, isMobFrame, fc);
+
+        var gc = env.camera;
+        if (!gc || !gc.eye || !gc.forward || !gc.right || !gc.up) return false;
+        this._syncCameraAndSky(env, gc, W, H, fc);
+
+        this._scanActiveChunks(env, gc, W, H, isMobFrame, fc);
+        this._updateWonders(gc, fc);
+        this._updateBlackHole(fc.bhFound, gc, this.cam, fc.ex, fc.ey, fc.ez, fc.t);
+        this._updatePlanetPool(this._cands, isMobFrame, fc.reqH, fc.t);
+        this._updateGatesRelicsAndFleet(env, gc, fc.effDpr, fc.focalScale, isMobFrame, fc.t);
+        return this._renderPostProcess(env, this.cam, W, H, fc.t, isMobFrame);
+      } catch (renderErr) {
+        console.warn('[StarfieldGPURendererV3] renderFrame fallback to 2D:', renderErr);
+        this.failed = true;
+        try { if (this.canvas) this.canvas.style.display = 'none'; } catch (_) {}
+        return false;
+      }
+    },
+
+    _adaptMobileThermal: function (env, W, H, isMobFrame, fc) {
+      // Pure scalar EMA thermal DPR throttling on mobile (1.65 -> 1.95 -> 2.25 -> 2.60)
       var dtSec = (env.realDt > 0 && env.realDt < 0.2) ? env.realDt : 0.0166;
-      var dtMs = dtSec * 1000.0;
-      this._dtEma = this._dtEma * 0.88 + dtMs * 0.12;
+      this._dtEma = this._dtEma * 0.88 + (dtSec * 1000.0) * 0.12;
       if (isMobFrame) {
         var dprCeiling = this._mobDprMax || 2.25;
         if (env.powersave) {
@@ -2544,10 +2590,14 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       if (Math.abs(this.renderer.domElement.width - reqW) > 2 || Math.abs(this.renderer.domElement.height - reqH) > 2) {
         this.resize(W, H, effDpr);
       }
+      fc.dtSec = dtSec;
+      fc.effDpr = effDpr;
+      fc.reqW = reqW;
+      fc.reqH = reqH;
+    },
 
+    _syncCameraAndSky: function (env, gc, W, H, fc) {
       // 1. Sub-pixel exact camera matrix synchronization with projectXYZ()
-      var gc = env.camera;
-      if (!gc || !gc.eye || !gc.forward || !gc.right || !gc.up) return false;
       var ex = gc.eye[0], ey = gc.eye[1], ez = -gc.eye[2];
       var rx = gc.right[0], ry = gc.right[1], rz = -gc.right[2];
       var ux = gc.up[0], uy = gc.up[1], uz = -gc.up[2];
@@ -2575,10 +2625,6 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       cam.position.set(ex, ey, ez);
 
       var t = env.time || 0;
-      // Gently sweeping key sunlight so every planet displays a dramatic crescent + specular ocean glint
-      // Build 212 A2b: z 原来是 +0.56，也就是光源在玩家身后那一侧 —— 玩家朝 -z 看，看到的永远是
-      // 行星的背光面（只剩 0.020 环境光），于是「环能看见、球体是黑块」。改成 -0.52 让光从
-      // 玩家前方斜上方打过来，行星近侧受光，弯月面与海洋高光才真的出现。
       this.sunDir.set(
         Math.cos(t * 0.014) * 0.72 + 0.22,
         0.34 + Math.sin(t * 0.009) * 0.12,
@@ -2590,11 +2636,6 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       var skyU = this.skyDome.material.uniforms;
       skyU.uTime.value = t;
       var pal = env.currentPalette;
-      // Build 215 W13 修复：原来这里判断 pal.skyTop && pal.haze，但 rawStyles 里
-      // 根本没有 skyTop 字段（只有 sky/horizon/fog/ground/fields...），haze 则是一个
-      // 函数而不是颜色。于是这个 if 从 W2 加天空穹顶那天起就恒为 false ——
-      // 五个星域的天空一直用的是 uniform 初始值，难怪两两差异只有 0.03。
-      // 现在改用真实存在的 sky / horizon / fog 三个字段。
       if (pal && pal.sky && pal.horizon) {
         skyU.uSkyTint.value.set(pal.sky[0] / 255, pal.sky[1] / 255, pal.sky[2] / 255);
         skyU.uNebulaA.value.set(pal.horizon[0] / 255, pal.horizon[1] / 255, pal.horizon[2] / 255);
@@ -2602,17 +2643,17 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       if (pal && pal.fog) {
         skyU.uNebulaB.value.set(pal.fog[0] / 255, pal.fog[1] / 255, pal.fog[2] / 255);
       }
-      // Build 215 W13 + Build 218: 模块常量 SKY_REGIONS（零每帧分配）与五大星域亮度/对比度平衡
       var _sr = SKY_REGIONS[(pal && pal.index | 0) % 5] || SKY_REGIONS[0];
       skyU.uBandW.value = _sr.bw;
       skyU.uNoiseScale.value = _sr.ns;
       skyU.uDustK.value = _sr.dk;
       skyU.uSkyBright.value = _sr.bright;
+
       var rawWarp = Math.max(0.0, env.warp || 0.0);
       var rawSling = Math.max(0.0, env.sling || 0.0);
       var targetWarpFx = Math.min(1.0, (1.0 - Math.exp(-rawWarp * 0.14)) * 0.92 + rawSling * 0.55);
       var targetSlingFx = Math.min(1.0, rawSling * 1.15);
-      var fxLerp = 1.0 - Math.exp(-dtSec * 8.5);
+      var fxLerp = 1.0 - Math.exp(-fc.dtSec * 8.5);
       this._warpFx += (targetWarpFx - this._warpFx) * fxLerp;
       this._slingFx += (targetSlingFx - this._slingFx) * fxLerp;
       var focalScale = Math.min(1.55, Math.max(0.68, (gc.focal || H) / 720.0));
@@ -2620,7 +2661,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       var stU = this.starPoints.material.uniforms;
       stU.uTime.value = t;
       stU.uWarp.value = rawWarp + rawSling;
-      stU.uDpr.value = effDpr;
+      stU.uDpr.value = fc.effDpr;
       stU.uFocalScale.value = focalScale;
       stU.uCamPos.value.set(ex, ey, ez);
 
@@ -2631,20 +2672,24 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         wsU.uWarpFx.value = this._warpFx;
         wsU.uSlingFx.value = this._slingFx;
         wsU.uTime.value = t;
-        wsU.uDpr.value = effDpr;
-        wsU.uRes.value.set(Math.max(2, reqW), Math.max(2, reqH));
-        wsU.uInvRes.value.set(1.0 / Math.max(2, reqW), 1.0 / Math.max(2, reqH));
+        wsU.uDpr.value = fc.effDpr;
+        wsU.uRes.value.set(Math.max(2, fc.reqW), Math.max(2, fc.reqH));
+        wsU.uInvRes.value.set(1.0 / Math.max(2, fc.reqW), 1.0 / Math.max(2, fc.reqH));
       }
+      fc.ex = ex; fc.ey = ey; fc.ez = ez;
+      fc.t = t;
+      fc.focalScale = focalScale;
+    },
 
+    _scanActiveChunks: function (env, gc, W, H, isMobFrame, fc) {
       // 3. Active Chunks World Sync (Orbit-Invariant Pivot + Shifted Optical Center Frustum)
+      var t = fc.t;
       var pivZ = (typeof env.travel === 'number') ? env.travel : gc.eye[2];
       var pivX = (typeof env.routeX === 'function') ? env.routeX(pivZ) : gc.eye[0];
       var pivY = (typeof env.courseY === 'function') ? env.courseY(pivZ) : gc.eye[1];
       var k0 = Math.floor(pivZ / env.CHUNK);
       var maxFar = isMobFrame ? 68000 : 84000;
       var spanChunks = Math.ceil(maxFar / Math.max(1000, env.CHUNK)) + 4;
-      var backR = spanChunks;
-      var fwdR = spanChunks;
       var halfW = Math.max(gc.cx !== undefined ? gc.cx : W * 0.5, W - (gc.cx !== undefined ? gc.cx : W * 0.5));
       var halfH = Math.max(gc.cy !== undefined ? gc.cy : H * 0.5, H - (gc.cy !== undefined ? gc.cy : H * 0.5));
       var tanHalfH = (halfW / Math.max(100, gc.focal || H)) * 1.08;
@@ -2655,18 +2700,17 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       var bestM = null, bestMD = 1e9;
       var bestD = null, bestDD = 1e9;
       var bhFound = null;
-      var galIdx = 0, stIdx = 0, gateIdx = 0;
+      var galIdx = 0, stIdx = 0;
 
       if (window.activeShips) window.activeShips.length = 0;
       for (var ck of env.chunks.keys()) {
         if (ck < k0 - spanChunks - 10 || ck > k0 + spanChunks + 10) env.chunks.delete(ck);
       }
 
-      for (var k = k0 - backR; k <= k0 + fwdR; k++) {
+      for (var k = k0 - spanChunks; k <= k0 + spanChunks; k++) {
         var ch = env.chunk(k);
         if (!ch) continue;
 
-        // Encounter ships tracking for radar/sonar
         if (ch.ships && window.activeShips) {
           for (var shi = 0; shi < ch.ships.length; shi++) {
             var sh = ch.ships[shi];
@@ -2675,7 +2719,6 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           }
         }
 
-        // Galaxies (frustum-filtered & sorted nearest-first so dragging never drops galaxies)
         if (ch.galaxies) {
           for (var gi2 = 0; gi2 < ch.galaxies.length; gi2++) {
             var g = ch.galaxies[gi2];
@@ -2698,7 +2741,6 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           }
         }
 
-        // Supply Stations (with 3D GLB Mothership!)
         if (ch.stations && stIdx < this.stationPool.length) {
           for (var si3 = 0; si3 < ch.stations.length && stIdx < this.stationPool.length; si3++) {
             var st = ch.stations[si3];
@@ -2713,7 +2755,6 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           }
         }
 
-        // Masses (Planets, Stars, Black Hole)
         if (ch.masses) {
           for (var mi = 0; mi < ch.masses.length; mi++) {
             var m = ch.masses[mi];
@@ -2743,7 +2784,6 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           }
         }
 
-        // Accumulate natural Deep-Space Wonders across ALL active chunks (zero GC)
         if (ch.iceMeteors && ch.iceMeteors.length) {
           for (var miC = 0; miC < ch.iceMeteors.length; miC++) {
             var mmC = ch.iceMeteors[miC];
@@ -2791,7 +2831,15 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       for (var gHide = galIdx; gHide < this.galaxyPool.length; gHide++) this.galaxyPool[gHide].visible = false;
       for (var sHide = stIdx; sHide < this.stationPool.length; sHide++) this.stationPool[sHide].group.visible = false;
 
-      // ---- Build 214 W10-B: 冰晶流星雨绑定（距离门限 + 两端柔化 + 穿过奖励）----
+      fc.bestM = bestM; fc.bestMD = bestMD;
+      fc.bestD = bestD; fc.bestDD = bestDD;
+      fc.bhFound = bhFound;
+    },
+
+    _updateWonders: function (gc, fc) {
+      var t = fc.t, bestM = fc.bestM, bestMD = fc.bestMD, bestD = fc.bestD, bestDD = fc.bestDD;
+      var pCands = this._pulsarCands;
+      // ---- Build 214 W10-B: 冰晶流星雨绑定 ----
       try {
         if (this.meteorPool && this.meteorPool.length) {
           var mpB = this.meteorPool[0];
@@ -2808,7 +2856,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             mpB.U.uTime.value = t;
             mpB.U.uFade.value = Math.min(1, Math.max(0, (bestMD - 1600) / 2600));
             mpB.U.uSpan.value = bestM.span / bestM.r;
-            mpB.U.uScale.value = 430.0 * effDpr * focalScale;
+            mpB.U.uScale.value = 430.0 * fc.effDpr * fc.focalScale;
             if (!bestM.announced && bestMD < 6000) {
               bestM.announced = true;
               try { if (window.StarfieldTrauma) window.StarfieldTrauma.bump('small'); } catch (eT) {}
@@ -2887,9 +2935,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           } else { dm.mesh.visible = false; }
         }
       } catch (eDB) {}
+    },
 
-
-      // Gargantua Black Hole Update (Build 223: 公告板面向相机 + 屏幕空间引力偏折坐标)
+    _updateBlackHole: function (bhFound, gc, cam, ex, ey, ez, t) {
       if (bhFound) {
         var bh = this.bhGroup;
         bh.group.visible = true;
@@ -2915,8 +2963,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         if (this._bhScreen) this._bhScreen.set(0.5, 0.5, 0.0);
         this._bhRadius = 0.0;
       }
+    },
 
-      // Sort candidate planets nearest-first and bind to GPU planet slots
+    _updatePlanetPool: function (cands, isMobFrame, reqH, t) {
       if (cands.length > 1) cands.sort(_cmpCandDist);
       var pUsed = 0;
       var maxPlanets = isMobFrame ? 18 : 24;
@@ -3043,6 +3092,10 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       }
 
       // 4. Resonance Gates (3D Glowing Rings)
+    },
+
+    _updateGatesRelicsAndFleet: function (env, gc, effDpr, focalScale, isMobFrame, t) {
+      var gateIdx = 0;
       if (window.StarfieldResonanceGates && window.StarfieldResonanceGates.gates) {
         var rgs = window.StarfieldResonanceGates.gates;
         for (var gri = 0; gri < rgs.length && gateIdx < this.gatePool.length; gri++) {
@@ -3198,7 +3251,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         }
       }
       for (var eHide = escUsed; eHide < this.escortMeshes.length; eHide++) this.escortMeshes[eHide].visible = false;
+    },
 
+    _renderPostProcess: function (env, cam, W, H, t, isMobFrame) {
       // 9. Render Scene -> Multi-Pass GPU HDR Bloom -> ACES Filmic Composite!
       var r = this.renderer;
       var flashAmt = (env.gateFlash || 0) * 0.55;
@@ -3291,12 +3346,6 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         } catch (_) {}
       }
       return true;
-      } catch (renderErr) {
-        console.warn('[StarfieldGPURendererV3] renderFrame fallback to 2D:', renderErr);
-        this.failed = true;
-        try { if (this.canvas) this.canvas.style.display = 'none'; } catch (_) {}
-        return false;
-      }
     }
   };
 

@@ -8,7 +8,7 @@
 基于 Canvas2D + WebGL + Web Audio 纯原生技术栈，零构建工具、零运行时请求（three.js 等运行时库全部本地内置，仅在内置文件缺失时才回落到 CDN），双击 `starfield.html` 即可起航。
 
 [![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-Online_Demo-58C4DD?style=for-the-badge&logo=github)](https://jackeyloveseven.github.io/starfield/)
-[![Release](https://img.shields.io/badge/Release-v3.0.0.19_(Build_234)-F9C74F?style=for-the-badge&logo=android)](https://github.com/jackeyloveseven/starfield/releases)
+[![Release](https://img.shields.io/badge/Release-v3.0.0.20_(Build_235)-F9C74F?style=for-the-badge&logo=android)](https://github.com/jackeyloveseven/starfield/releases)
 [![Godot 4.3](https://img.shields.io/badge/Godot-4.3_Native_3D-478CBF?style=for-the-badge&logo=godotengine)](godot/)
 [![License](https://img.shields.io/badge/License-MIT-9A79DB?style=for-the-badge)](CREDITS.md)
 [![Zero Dependency](https://img.shields.io/badge/Zero-Dependencies-success?style=for-the-badge)](#技术架构)

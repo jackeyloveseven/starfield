@@ -1,7 +1,7 @@
 # Starfield 架构与交接总纲（Architecture & Handoff Bible）
 
-> **适用基线**：`v3.0.0.19`（Build 234，`master` 分支）  
-> **核心入口**：[`starfield.html`](../starfield.html)（~9.27 MB 自包含单文件 WebGL2 引擎）  
+> **适用基线**：`v3.0.0.20`（Build 235，`master` 分支）  
+> **核心入口**：[`starfield.html`](../starfield.html)（~9.26 MB 自包含单文件 WebGL2 引擎）  
 > **兄弟文档**：设计愿景与数值/文案圣经见 [`VISION_AND_GAME_DESIGN.md`](VISION_AND_GAME_DESIGN.md)；日常构建命令、技能路由与硬性红线见 [`../AGENTS.md`](../AGENTS.md)
 
 ---
@@ -27,11 +27,11 @@
 starfield-pub/
 ├── starfield.html              # 主干单文件产物 (~9.27 MB, CRLF, 含内联 Three.js/GLB/基础音频)
 ├── AGENTS.md                   # AI 协作者速查手册（仓库地图、.agents/skills/ 路由、6 门禁 CI、硬性不变量）
-├── src/                        # 核心模块源码（与 starfield.html 双向同步）
-│   ├── sf-gpu-v3-native-engine.js       # GPU v3 全屏 WebGL2/Three.js 渲染与编队引擎
-│   ├── sf-ui-v211-holographic-master.css # 全息 HUD、Safe Area、模态互斥与移动端响应式样式
-│   ├── sf-surface.js                    # SFSurface 地表探索生命周期管理
-│   ├── sf-save-manager.js               # localStorage 原子存档与状态恢复
+├── src/                        # 18 个核心模块源码（17 .js + 1 .css，与 starfield.html 双向同步 + check-drift 守门）
+│   ├── sf-gpu-v3-native-engine.js       # GPU v3 全屏 WebGL2/Three.js 渲染与编队引擎（init/renderFrame 已模块化拆解）
+│   ├── sf-ui-v211-holographic-master.css # 全息 HUD、Safe Area、模态互斥与移动端响应式样式（已通过 equiv 零差异去重）
+│   ├── sf-surface.js / sf-save-manager.js / sf-fleet-customizer.js / sf-gamepad-touch.js / sf-anomaly-scanner.js
+│   ├── sf-living-planet-engine.js / sf-focus-engine.js / sf-hatch-*.js / sf-voyage-contracts.js / sf-hazard.js ...
 │   └── data/                            # anomaly-chains.json, codex-280.json
 ├── android/                    # Android WebView 离线壳工程（assets/ 须与根目录字节一致）
 ├── .agents/skills/             # 10 个项目级游戏开发专业 Skill（Shader/Three.js/UI/手感/优化等）

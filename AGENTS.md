@@ -1,6 +1,6 @@
 # AGENTS.md — Starfield AI 协作者速查指南
 
-> 当前主干基线：**v3.0.0.19 (Build 234)** ｜ 核心产物：`starfield.html`（~9.27 MB，单文件自包含 WebGL2 纸上宇宙）  
+> 当前主干基线：**v3.0.0.20 (Build 235)** ｜ 核心产物：`starfield.html`（~9.26 MB，单文件自包含 WebGL2 纸上宇宙）  
 > - 愿景、玩法闭环、词条经济公式与文案规范：[`docs/VISION_AND_GAME_DESIGN.md`](docs/VISION_AND_GAME_DESIGN.md)  
 > - 深度架构、Build 185–234 踩坑铁律与四轨演进蓝图：[`docs/ARCHITECTURE_AND_HANDOFF.md`](docs/ARCHITECTURE_AND_HANDOFF.md)
 
@@ -11,7 +11,7 @@
 | 路径 | 职责与定位 | 修改约束 |
 | :--- | :--- | :--- |
 | `starfield.html` | 唯一生产入口（Web / PWA / Android WebView OTA），含内联资源与 `src/` 注入块 | **不可低于 8 MB**；须保持严格 CRLF |
-| `src/` | 主干已抽离的 4 个核心源码模块 + `src/data/`（`anomaly-chains.json`, `codex-280.json`） | 修改后须回写并同步 `starfield.html` 与 Android 镜像 |
+| `src/` | 主干已抽离的 **18 个核心源码模块**（17 `.js` + 1 `.css`）+ `src/data/`（`anomaly-chains.json`, `codex-280.json`） | 修改后须回写并同步 `starfield.html` 与 Android 镜像 |
 | `src/sf-gpu-v3-native-engine.js` | 全屏 WebGL2/Three.js GPU v3 渲染管线（`PLANET_FRAG`, `BH_DISK_FRAG`, `COMPOSITE_FRAG`, 14 折纸鹤编队） | 注意 FXC 编译耗时与移动端 DPR/MSAA 契约 |
 | `src/sf-ui-v211-holographic-master.css` | 统一全息 HUD、移动端触控轮盘、Safe Area 与模态互斥样式 | **严禁在注释外出现 `:has(`** |
 | `src/sf-surface.js` | `SFSurface` 星球地表探索生命周期子系统 | 配合 `body.sf-surface-active` 互斥状态 |

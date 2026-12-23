@@ -9669,7 +9669,7 @@ body:has(#photo-ui.active) .sf-touch-cluster{
     <div class="shortcut-list">
       <div class="shortcut-row">
         <span>客户端版本</span>
-        <span class="shortcut-key" id="sf-version-tag">v3.0.0.19 (Build 234)</span>
+        <span class="shortcut-key" id="sf-version-tag">v3.0.0.20 (Build 235)</span>
       </div>
       <div class="shortcut-row">
         <span>OTA 实时热更新</span>
@@ -9712,7 +9712,7 @@ body:has(#photo-ui.active) .sf-touch-cluster{
 <div id="slingshot-toast">引力弹弓加速锁定 · 航速激增</div>
 
 </main>
-<script>
+<script id="sf-fleet-customizer">
 /* FLEET CUSTOMIZER MODULE INLINED */
 /**
  * 🚀 STARFIELD FLEET CUSTOMIZER & QUANTUM WARP TRAIL ENGINE
@@ -25329,7 +25329,7 @@ window.addEventListener('resize', () => {
       })
       .then(data => {
         if (data && data.build) {
-          const localBuild = 234;
+          const localBuild = 235;
           if (data.build > localBuild) {
             showOtaNotification(data);
           } else if (manual && window.toast) {
@@ -26122,7 +26122,7 @@ requestAnimationFrame(frame);
 })();
 
 </script>
-<script>
+<script id="sf-gamepad-touch">
 /* GAMEPAD & TOUCH CONTROLS MODULE INLINED */
 /**
  * ============================================================================
@@ -27963,7 +27963,7 @@ requestAnimationFrame(frame);
 })(typeof window !== 'undefined' ? window : this);
 
 </script>
-<script>
+<script id="sf-anomaly-scanner">
 /* ANOMALY SCANNER & RELIC TUNER MODULE INLINED */
 /**
  * ============================================================================
@@ -29704,7 +29704,7 @@ requestAnimationFrame(frame);
 
 </script>
 
-<script>
+<script id="sf-living-planet-engine">
 /* ============================================================================
  * THREE.JS LIVING PLANET ENGINE (INLINED)
  * ============================================================================ */
@@ -30936,7 +30936,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 <!-- STARFIELD FOCUS EXPEDITION MODULE INLINED -->
-<script>
+<script id="sf-focus-engine">
 (function(global) {
   'use strict';
 
@@ -31594,7 +31594,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 
-<script>
+<script id="sf-hatch-roll">
 /* ---- hatch roll ---------------------------------------------------------
  * A planet is a function of (seed, minutes, session index): deterministic, so
  * the same history always yields the same collection.
@@ -31960,7 +31960,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-<script>
+<script id="sf-hatch-card-ui">
 (function(){
   var TIERS = (window.StarfieldHatch && window.StarfieldHatch.tiers) || {};
   function el(tag, cls, txt){ var e=document.createElement(tag); if(cls)e.className=cls; if(txt)e.textContent=txt; return e; }
@@ -32761,7 +32761,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-<script>
+<script id="sf-hatch-list-ui">
 (function(){
   var root=null;
   function render(){
@@ -40178,13 +40178,13 @@ body #sf-hatch .sf-hatch-close:active {
 
 @media (hover: hover) and (pointer: fine) {
   body #sf-hatch .sf-card-actions .sf-card-act-btn:hover {
-    background: rgba(234, 240, 246, 0.12) !important;
-    border-color: rgba(234, 240, 246, 0.30) !important;
-  }
+  background: rgba(234, 240, 246, 0.12) !important;
+  border-color: rgba(234, 240, 246, 0.30) !important;
+}
   body #sf-hatch .sf-hatch-close:hover {
-    border-color: rgba(234, 240, 246, 0.46) !important;
-    color: #ffffff !important;
-  }
+  border-color: rgba(234, 240, 246, 0.46) !important;
+  color: #ffffff !important;
+}
 }
 
 /* --- PLANETARIUM COLLECTION LIST (#sf-hatch-list): OPAQUE BACKDROP + >=44px --- */
@@ -40492,76 +40492,76 @@ body #sf-hatch-list .sf-hl-tier-badge {
 @media (max-width: 900px), (pointer: coarse) {
   /* Eliminate expensive full-screen backdrop-filter over WebGL on Android WebView */
   #sf-hatch {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    background: radial-gradient(ellipse at 50% 40%, rgba(12, 20, 38, 0.96) 0%, rgba(3, 6, 12, 0.985) 100%) !important;
-  }
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: radial-gradient(ellipse at 50% 40%, rgba(12, 20, 38, 0.96) 0%, rgba(3, 6, 12, 0.985) 100%) !important;
+}
   body #sf-hatch .sf-hatch-card {
-    box-shadow:
+  box-shadow:
       0 14px 30px rgba(0, 0, 0, 0.78),
       0 0 18px var(--tier-glow, rgba(244, 208, 111, 0.18)),
       inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
-  }
+}
   body #sf-hatch .sf-hatch-card .sf-card-holo {
-    opacity: 0.44 !important;
-  }
+  opacity: 0.44 !important;
+}
   body #sf-hatch .sf-hatch-orb {
-    box-shadow: 0 0 20px var(--tier-glow, rgba(244, 208, 111, 0.20)) !important;
-  }
+  box-shadow: 0 0 20px var(--tier-glow, rgba(244, 208, 111, 0.20)) !important;
+}
 
   /* Boot screen safe-area & >=44px tactile departure selectors + premium #begin */
   body #masthead {
-    top: max(env(safe-area-inset-top, 0px), 12px) !important;
-    left: max(env(safe-area-inset-left, 0px), 14px) !important;
-    right: max(env(safe-area-inset-right, 0px), 14px) !important;
-  }
+  top: max(env(safe-area-inset-top, 0px), 12px) !important;
+  left: max(env(safe-area-inset-left, 0px), 14px) !important;
+  right: max(env(safe-area-inset-right, 0px), 14px) !important;
+}
   body #intro .destinations {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    justify-content: center !important;
-    gap: 6px !important;
-    margin-bottom: 14px !important;
-  }
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  margin-bottom: 14px !important;
+}
   body #intro .destination {
-    min-height: 44px !important;
-    height: 44px !important;
-    box-sizing: border-box !important;
-    padding: 0 11px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    font-size: 11.5px !important;
-    border-radius: 999px !important;
-    border: 1px solid rgba(234, 240, 246, 0.14) !important;
-    background: rgba(10, 16, 26, 0.42) !important;
-    touch-action: manipulation !important;
-    -webkit-tap-highlight-color: transparent !important;
-    transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease !important;
-  }
+  min-height: 44px !important;
+  height: 44px !important;
+  box-sizing: border-box !important;
+  padding: 0 11px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 11.5px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(234, 240, 246, 0.14) !important;
+  background: rgba(10, 16, 26, 0.42) !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease !important;
+}
   body #intro .destination[aria-checked="true"],
   body #intro .destination.active {
-    border: 1px solid rgba(244, 208, 111, 0.58) !important;
-    background: rgba(244, 208, 111, 0.13) !important;
-    color: #ffffff !important;
-    box-shadow: 0 0 14px rgba(244, 208, 111, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
-  }
+  border: 1px solid rgba(244, 208, 111, 0.58) !important;
+  background: rgba(244, 208, 111, 0.13) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 14px rgba(244, 208, 111, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
   body #intro .destination:active {
-    transform: scale(0.95) !important;
-    background: rgba(244, 208, 111, 0.16) !important;
-  }
+  transform: scale(0.95) !important;
+  background: rgba(244, 208, 111, 0.16) !important;
+}
   body #intro #begin {
-    min-height: 48px !important;
-    box-sizing: border-box !important;
-    touch-action: manipulation !important;
-    -webkit-tap-highlight-color: transparent !important;
-    transition: transform 0.16s cubic-bezier(0.22, 1.18, 0.36, 1), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease !important;
-  }
+  min-height: 48px !important;
+  box-sizing: border-box !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1.18, 0.36, 1), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease !important;
+}
   body #intro #begin:active {
-    transform: scale(0.965) !important;
-    background: rgba(244, 208, 111, 0.14) !important;
-    border-color: rgba(244, 208, 111, 0.72) !important;
-    box-shadow: 0 0 22px rgba(244, 208, 111, 0.24) !important;
-  }
+  transform: scale(0.965) !important;
+  background: rgba(244, 208, 111, 0.14) !important;
+  border-color: rgba(244, 208, 111, 0.72) !important;
+  box-shadow: 0 0 22px rgba(244, 208, 111, 0.24) !important;
+}
 
   /* Pure flight HUD declutter (Build 224: >=92% pure cosmos on mobile) */
   .flying #edition,
@@ -40574,315 +40574,304 @@ body #sf-hatch-list .sf-hl-tier-badge {
   body.flying #sf-pilot-telemetry-bar,
   body.flying #sf-contract-hud,
   body.flying #sf-tactical-capsule {
-    display: none !important;
-  }
+  display: none !important;
+}
   body.flying #sf-inflight-extract-hud {
-    top: max(env(safe-area-inset-top, 0px), 10px) !important;
-    right: max(env(safe-area-inset-right, 0px), 12px) !important;
-    max-width: min(168px, 44vw) !important;
-  }
+  top: max(env(safe-area-inset-top, 0px), 10px) !important;
+  right: max(env(safe-area-inset-right, 0px), 12px) !important;
+  max-width: min(168px, 44vw) !important;
+}
   .flying #camera-hud {
-    top: max(env(safe-area-inset-top, 0px), 10px) !important;
-    left: max(env(safe-area-inset-left, 0px), 14px) !important;
-    gap: 1px !important;
-    contain: layout style;
-  }
+  top: max(env(safe-area-inset-top, 0px), 10px) !important;
+  left: max(env(safe-area-inset-left, 0px), 14px) !important;
+  gap: 1px !important;
+  contain: layout style;
+}
   .flying #camera-name {
-    font-size: 12.5px !important;
-    letter-spacing: 0.12em !important;
-    opacity: 0.84 !important;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.88) !important;
-  }
+  font-size: 12.5px !important;
+  letter-spacing: 0.12em !important;
+  opacity: 0.84 !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.88) !important;
+}
   .flying #flight-stats {
-    font-size: 9px !important;
-    opacity: 0.54 !important;
-    margin-top: 0 !important;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.88) !important;
-  }
+  font-size: 9px !important;
+  opacity: 0.54 !important;
+  margin-top: 0 !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.88) !important;
+}
   .flying #camera-hud .hud-meter {
-    max-width: 112px !important;
-    height: 16px !important;
-    gap: 6px !important;
-    opacity: 0.72 !important;
-  }
+  max-width: 112px !important;
+  height: 16px !important;
+  gap: 6px !important;
+  opacity: 0.72 !important;
+}
   .flying #journey {
-    left: max(env(safe-area-inset-left, 0px), 14px) !important;
-    bottom: max(env(safe-area-inset-bottom, 0px), 14px) !important;
-    width: auto !important;
-    max-width: 44vw !important;
-    contain: layout style;
-  }
+  left: max(env(safe-area-inset-left, 0px), 14px) !important;
+  bottom: max(env(safe-area-inset-bottom, 0px), 14px) !important;
+  width: auto !important;
+  max-width: 44vw !important;
+  contain: layout style;
+}
   .flying #region-name {
-    font-size: 11px !important;
-    letter-spacing: 0.12em !important;
-    opacity: 0.76 !important;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.88) !important;
-  }
+  font-size: 11px !important;
+  letter-spacing: 0.12em !important;
+  opacity: 0.76 !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.88) !important;
+}
 
   /* Weightless Borderless Cinema Subtitle #comms-hud (zero heavy dark box) */
   body #comms-hud {
-    position: fixed !important;
-    left: 50% !important;
-    right: auto !important;
-    bottom: auto !important;
-    top: calc(max(env(safe-area-inset-top, 0px), 10px) + 96px) !important;
-    width: min(86vw, 340px) !important;
-    max-width: min(86vw, 340px) !important;
-    padding: 2px 6px !important;
-    box-sizing: border-box !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    border: none !important;
-    border-left: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    box-shadow: none !important;
-    text-align: center !important;
-    transform: translateX(-50%) translateY(-6px) !important;
-    z-index: 830 !important;
-    contain: layout style;
-  }
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  top: calc(max(env(safe-area-inset-top, 0px), 10px) + 96px) !important;
+  width: min(86vw, 340px) !important;
+  max-width: min(86vw, 340px) !important;
+  box-sizing: border-box !important;
+  border: none !important;
+  border-left: none !important;
+  text-align: center !important;
+  transform: translateX(-50%) translateY(-6px) !important;
+  z-index: 830 !important;
+  contain: layout style;
+}
   body #comms-hud.active {
-    transform: translateX(-50%) translateY(0) !important;
-  }
-  body #comms-hud .comms-header {
-    display: none !important;
-  }
+  transform: translateX(-50%) translateY(0) !important;
+}
+  
   body #comms-hud .comms-body {
-    font-size: 10.5px !important;
-    line-height: 1.38 !important;
-    letter-spacing: 0.04em !important;
-    color: rgba(236, 242, 248, 0.84) !important;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.96), 0 0 2px rgba(0, 0, 0, 0.85) !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-  }
+  font-size: 10.5px !important;
+  line-height: 1.38 !important;
+  letter-spacing: 0.04em !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.96), 0 0 2px rgba(0, 0, 0, 0.85) !important;
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
 
   /* Slingshot Banner: light translucent pill */
   body #slingshot-toast {
-    position: fixed !important;
-    left: 50% !important;
-    right: auto !important;
-    bottom: auto !important;
-    top: calc(max(env(safe-area-inset-top, 0px), 10px) + 138px) !important;
-    transform: translateX(-50%) scale(0.94) !important;
-    padding: 5px 12px !important;
-    border-radius: 999px !important;
-    background: rgba(8, 12, 20, 0.62) !important;
-    border: 1px solid rgba(244, 208, 111, 0.36) !important;
-    color: #fce79a !important;
-    font-size: 10px !important;
-    letter-spacing: 0.14em !important;
-    white-space: nowrap !important;
-    max-width: calc(100vw - 28px) !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36) !important;
-    z-index: 845 !important;
-  }
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  top: calc(max(env(safe-area-inset-top, 0px), 10px) + 138px) !important;
+  transform: translateX(-50%) scale(0.94) !important;
+  padding: 5px 12px !important;
+  border-radius: 999px !important;
+  background: rgba(8, 12, 20, 0.62) !important;
+  border: 1px solid rgba(244, 208, 111, 0.36) !important;
+  color: #fce79a !important;
+  font-size: 10px !important;
+  letter-spacing: 0.14em !important;
+  white-space: nowrap !important;
+  max-width: calc(100vw - 28px) !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36) !important;
+  z-index: 845 !important;
+}
   body #slingshot-toast.show {
-    opacity: 1 !important;
-    transform: translateX(-50%) scale(1) !important;
-  }
+  opacity: 1 !important;
+  transform: translateX(-50%) scale(1) !important;
+}
 
   /* Bottom Toast safe band cleanly above 3-button slim dock */
   body #toast {
-    top: auto !important;
-    bottom: calc(max(env(safe-area-inset-bottom, 0px), 12px) + 74px) !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    padding: 6px 14px !important;
-    border-radius: 999px !important;
-    background: rgba(8, 12, 20, 0.72) !important;
-    border: 1px solid rgba(234, 240, 246, 0.16) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    max-width: min(86vw, 340px) !important;
-    z-index: 860 !important;
-  }
+  top: auto !important;
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), 12px) + 74px) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  background: rgba(8, 12, 20, 0.72) !important;
+  border: 1px solid rgba(234, 240, 246, 0.16) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  z-index: 860 !important;
+}
 
   /* Whisper-quiet mobile gesture micro-guide */
   body .sf-onboard-pill {
-    bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 58px) !important;
-    padding: 4px 12px !important;
-    font-size: 10px !important;
-    letter-spacing: 0.08em !important;
-    background: rgba(6, 10, 18, 0.44) !important;
-    border: 1px solid rgba(234, 240, 246, 0.10) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    box-shadow: none !important;
-    color: rgba(236, 242, 248, 0.78) !important;
-  }
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 58px) !important;
+  padding: 4px 12px !important;
+  font-size: 10px !important;
+  letter-spacing: 0.08em !important;
+  background: rgba(6, 10, 18, 0.44) !important;
+  border: 1px solid rgba(234, 240, 246, 0.10) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  color: rgba(236, 242, 248, 0.78) !important;
+}
 
   /* Ultra-Slim 3-Button Thumb Dock (40x40px CI-safe hit area, borderless airy look, zero backdrop-filter) */
   body .sf-touch-cluster {
-    right: calc(max(env(safe-area-inset-right, 0px), 10px)) !important;
-    bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 2px) !important;
-    gap: 6px !important;
-    contain: layout style;
-  }
+  right: calc(max(env(safe-area-inset-right, 0px), 10px)) !important;
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 2px) !important;
+  gap: 6px !important;
+  contain: layout style;
+}
   body .sf-touch-cluster .sf-touch-primary-row {
-    gap: 3px !important;
-    padding: 3px 5px !important;
-    background: rgba(6, 10, 18, 0.54) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    border: 1px solid rgba(234, 240, 246, 0.13) !important;
-    border-radius: 999px !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36) !important;
-  }
+  gap: 3px !important;
+  padding: 3px 5px !important;
+  background: rgba(6, 10, 18, 0.54) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(234, 240, 246, 0.13) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36) !important;
+}
   body .sf-touch-cluster .sf-touch-primary-row .sf-touch-btn {
-    box-sizing: border-box !important;
-    flex: 0 0 40px !important;
-    width: 40px !important;
-    height: 40px !important;
-    min-width: 40px !important;
-    min-height: 40px !important;
-    border-radius: 50% !important;
-    overflow: visible !important;
-    background: transparent !important;
-    border: 1px solid transparent !important;
-    transition: transform 0.12s cubic-bezier(0.22, 1.18, 0.36, 1), background 0.14s ease !important;
-  }
+  box-sizing: border-box !important;
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  border-radius: 50% !important;
+  overflow: visible !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  transition: transform 0.12s cubic-bezier(0.22, 1.18, 0.36, 1), background 0.14s ease !important;
+}
   body .sf-touch-cluster .sf-touch-primary-row .sf-touch-btn .icon-wrap {
-    width: 16px !important;
-    height: 16px !important;
-  }
+  width: 16px !important;
+  height: 16px !important;
+}
   body .sf-touch-cluster .sf-touch-primary-row .sf-touch-btn .icon-wrap svg {
-    width: 16px !important;
-    height: 16px !important;
-    stroke-width: 1.7 !important;
-  }
+  width: 16px !important;
+  height: 16px !important;
+  stroke-width: 1.7 !important;
+}
   body .sf-touch-cluster .sf-touch-primary-row .sf-touch-btn .sf-insitu-badge {
-    font-size: 8px !important;
-    opacity: 0.78 !important;
-  }
+  font-size: 8px !important;
+  opacity: 0.78 !important;
+}
   body .sf-touch-cluster .sf-touch-primary-row .sf-touch-btn:active {
-    transform: scale(0.92) !important;
-    background: rgba(244, 208, 111, 0.16) !important;
-  }
+  transform: scale(0.92) !important;
+  background: rgba(244, 208, 111, 0.16) !important;
+}
   body .sf-touch-cluster .sf-touch-primary-row #sf-touch-core-quick {
-    border-color: rgba(244, 208, 111, 0.28) !important;
-    background: rgba(244, 208, 111, 0.08) !important;
-    color: #fce79a !important;
-  }
+  border-color: rgba(244, 208, 111, 0.28) !important;
+  background: rgba(244, 208, 111, 0.08) !important;
+  color: #fce79a !important;
+}
   body .sf-touch-cluster #sf-touch-more-tray {
-    contain: layout style;
-    width: auto !important;
-    max-width: min(214px, calc(100vw - 20px)) !important;
-    padding: 8px !important;
-    gap: 5px !important;
-    border-radius: 14px !important;
-    justify-content: start !important;
-    background: rgba(7, 11, 20, 0.86) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    border: 1px solid rgba(234, 240, 246, 0.15) !important;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.50) !important;
-    animation: sfTrayInClean 0.18s cubic-bezier(0.16, 1, 0.3, 1) both !important;
-  }
+  contain: layout style;
+  width: auto !important;
+  max-width: min(214px, calc(100vw - 20px)) !important;
+  padding: 8px !important;
+  gap: 5px !important;
+  border-radius: 14px !important;
+  justify-content: start !important;
+  background: rgba(7, 11, 20, 0.86) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(234, 240, 246, 0.15) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.50) !important;
+  animation: sfTrayInClean 0.18s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
   body .sf-touch-cluster #sf-touch-more-tray.open {
-    display: grid !important;
-    grid-template-columns: repeat(4, 42px) !important;
-    justify-content: start !important;
-    align-items: center !important;
-    will-change: transform, opacity;
-  }
+  display: grid !important;
+  grid-template-columns: repeat(4, 42px) !important;
+  justify-content: start !important;
+  align-items: center !important;
+  will-change: transform, opacity;
+}
   body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn {
-    box-sizing: border-box !important;
-    flex: 0 0 42px !important;
-    width: 42px !important;
-    height: 42px !important;
-    min-width: 42px !important;
-    min-height: 42px !important;
-    padding: 2px !important;
-    border-radius: 10px !important;
-    background: rgba(234, 240, 246, 0.045) !important;
-    border: 1px solid rgba(234, 240, 246, 0.10) !important;
-    overflow: visible !important;
-  }
+  box-sizing: border-box !important;
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  padding: 2px !important;
+  border-radius: 10px !important;
+  background: rgba(234, 240, 246, 0.045) !important;
+  border: 1px solid rgba(234, 240, 246, 0.10) !important;
+  overflow: visible !important;
+}
   body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn .icon-wrap {
-    width: 15px !important;
-    height: 15px !important;
-  }
+  width: 15px !important;
+  height: 15px !important;
+}
   body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn .icon-wrap svg {
-    width: 15px !important;
-    height: 15px !important;
-  }
+  width: 15px !important;
+  height: 15px !important;
+}
   body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn:active {
-    transform: scale(0.93) !important;
-    background: rgba(234, 240, 246, 0.16) !important;
-  }
+  transform: scale(0.93) !important;
+  background: rgba(234, 240, 246, 0.16) !important;
+}
   body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn span.label {
-    font-size: 8.5px !important;
-    line-height: 1.1 !important;
-    margin-top: 2px !important;
-  }
+  font-size: 8.5px !important;
+  line-height: 1.1 !important;
+  margin-top: 2px !important;
+}
   body .sf-touch-cluster .sf-touch-core-badge {
-    border-radius: 999px !important;
-    background: linear-gradient(135deg, #f4d06f, #e59a3a) !important;
-    color: #060910 !important;
-    border: 1px solid rgba(255, 245, 210, 0.72) !important;
-    font-weight: 800 !important;
-  }
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #f4d06f, #e59a3a) !important;
+  color: #060910 !important;
+  border: 1px solid rgba(255, 245, 210, 0.72) !important;
+  font-weight: 800 !important;
+}
 
   #sf-debrief {
-    background: rgba(7, 11, 18, 0.94);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.54);
-  }
+  background: rgba(7, 11, 18, 0.94);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.54);
+}
   .sf-dc-btn {
-    background: rgba(7, 11, 18, 0.90);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
+  background: rgba(7, 11, 18, 0.90);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
 }
 
 /* Portrait phone bottom symmetry: align #journey cleanly beside 3-button slim capsule */
 @media (max-width: 560px) and (orientation: portrait) {
   .flying #journey {
-    left: max(env(safe-area-inset-left, 0px), 14px) !important;
-    bottom: max(env(safe-area-inset-bottom, 0px), 14px) !important;
-    max-width: 44vw !important;
-  }
+  left: max(env(safe-area-inset-left, 0px), 14px) !important;
+  bottom: max(env(safe-area-inset-bottom, 0px), 14px) !important;
+  max-width: 44vw !important;
+}
 }
 
 /* Ultra-narrow phone safety (360x780 android-small): keep all targets >=40px with zero crowding */
 @media (max-width: 380px) {
   body #intro .destination {
-    padding: 0 7px !important;
-    font-size: 10.5px !important;
-  }
+  padding: 0 7px !important;
+  font-size: 10.5px !important;
+}
   body .sf-touch-cluster .sf-touch-primary-row {
-    gap: 2px !important;
-    padding: 3px 4px !important;
-  }
+  gap: 2px !important;
+  padding: 3px 4px !important;
+}
   body .sf-touch-cluster .sf-touch-primary-row .sf-touch-btn {
-    flex: 0 0 40px !important;
-    width: 40px !important;
-    height: 40px !important;
-    min-width: 40px !important;
-    min-height: 40px !important;
-  }
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+}
   body .sf-touch-cluster #sf-touch-more-tray {
-    max-width: min(204px, calc(100vw - 20px)) !important;
-    padding: 7px !important;
-    gap: 4px !important;
-  }
+  max-width: min(204px, calc(100vw - 20px)) !important;
+  padding: 7px !important;
+  gap: 4px !important;
+}
   body .sf-touch-cluster #sf-touch-more-tray.open {
-    grid-template-columns: repeat(4, 40px) !important;
-  }
+  grid-template-columns: repeat(4, 40px) !important;
+}
   body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn {
-    flex: 0 0 40px !important;
-    width: 40px !important;
-    height: 40px !important;
-    min-width: 40px !important;
-    min-height: 40px !important;
-  }
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+}
 }
 
 /* ============================================================================
@@ -40893,297 +40882,297 @@ body #sf-hatch-list .sf-hl-tier-badge {
    ========================================================================== */
 @media (max-height: 580px) and (orientation: portrait) {
   #sf-hatch {
-    gap: 8px !important;
-    padding: max(env(safe-area-inset-top, 0px), 8px) 12px max(env(safe-area-inset-bottom, 0px), 8px) !important;
-  }
+  gap: 8px !important;
+  padding: max(env(safe-area-inset-top, 0px), 8px) 12px max(env(safe-area-inset-bottom, 0px), 8px) !important;
+}
   body #sf-hatch .sf-hatch-card {
-    padding: 10px 12px 10px !important;
-    gap: 4px !important;
-    max-height: calc(100dvh - 64px) !important;
-  }
+  padding: 10px 12px 10px !important;
+  gap: 4px !important;
+  max-height: calc(100dvh - 64px) !important;
+}
   body #sf-hatch .sf-hatch-card > .sf-card-orb-stage {
-    width: 112px !important;
-    height: 112px !important;
-    max-height: 112px !important;
-    min-height: 0 !important;
-    margin: 2px auto !important;
-  }
+  width: 112px !important;
+  height: 112px !important;
+  max-height: 112px !important;
+  min-height: 0 !important;
+  margin: 2px auto !important;
+}
   body #sf-hatch .sf-hatch-name {
-    font-size: 18px !important;
-  }
+  font-size: 18px !important;
+}
   body #sf-hatch .sf-card-evolution {
-    font-size: 10px !important;
-    line-height: 1.3 !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-  }
+  font-size: 10px !important;
+  line-height: 1.3 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
   body #sf-hatch .sf-hatch-card .sf-hatch-back {
-    top: 40px !important;
-    bottom: 114px !important;
-    padding: 8px 10px !important;
-  }
+  top: 40px !important;
+  bottom: 114px !important;
+  padding: 8px 10px !important;
+}
 }
 
 @media (max-height: 580px) and (orientation: landscape) {
   /* Compact boot screen rhythm on 915x412 landscape while preserving >=44px buttons */
   body #intro h1,
   body #intro #title {
-    font-size: clamp(28px, 8.5dvh, 42px) !important;
-    margin-bottom: 4px !important;
-  }
+  font-size: clamp(28px, 8.5dvh, 42px) !important;
+  margin-bottom: 4px !important;
+}
   body #intro .intro-poem {
-    margin-bottom: 8px !important;
-    line-height: 1.45 !important;
-  }
+  margin-bottom: 8px !important;
+  line-height: 1.45 !important;
+}
   body #intro .departure-label {
-    margin-bottom: 4px !important;
-  }
+  margin-bottom: 4px !important;
+}
   body #intro .destinations {
-    margin-bottom: 8px !important;
-    gap: 6px !important;
-  }
+  margin-bottom: 8px !important;
+  gap: 6px !important;
+}
   body #intro #begin {
-    padding: 8px 22px !important;
-    min-height: 44px !important;
-  }
+  padding: 8px 22px !important;
+  min-height: 44px !important;
+}
 
   /* Luxury 2-Column Landscape Holographic Collector Card (width: min(680px, 90vw)) */
   #sf-hatch {
-    gap: 8px !important;
-    padding: max(env(safe-area-inset-top, 0px), 8px) max(env(safe-area-inset-right, 0px), 16px) max(env(safe-area-inset-bottom, 0px), 8px) max(env(safe-area-inset-left, 0px), 16px) !important;
-  }
+  gap: 8px !important;
+  padding: max(env(safe-area-inset-top, 0px), 8px) max(env(safe-area-inset-right, 0px), 16px) max(env(safe-area-inset-bottom, 0px), 8px) max(env(safe-area-inset-left, 0px), 16px) !important;
+}
   body #sf-hatch .sf-hatch-card {
-    width: min(680px, 90vw) !important;
-    min-height: min(304px, calc(100dvh - 70px)) !important;
-    max-height: calc(100dvh - 66px) !important;
-    padding: 12px 18px 12px !important;
-    display: grid !important;
-    grid-template-columns: 204px minmax(0, 1fr) !important;
-    grid-template-rows: auto auto 1fr auto !important;
-    column-gap: 18px !important;
-    row-gap: 4px !important;
-    align-items: center !important;
-  }
+  width: min(680px, 90vw) !important;
+  min-height: min(304px, calc(100dvh - 70px)) !important;
+  max-height: calc(100dvh - 66px) !important;
+  padding: 12px 18px 12px !important;
+  display: grid !important;
+  grid-template-columns: 204px minmax(0, 1fr) !important;
+  grid-template-rows: auto auto 1fr auto !important;
+  column-gap: 18px !important;
+  row-gap: 4px !important;
+  align-items: center !important;
+}
   body #sf-hatch .sf-hatch-card > .sf-card-header {
-    grid-column: 1 / -1 !important;
-    grid-row: 1 !important;
-    padding-bottom: 6px !important;
-  }
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+  padding-bottom: 6px !important;
+}
   body #sf-hatch .sf-hatch-card > .sf-card-orb-stage {
-    grid-column: 1 !important;
-    grid-row: 2 / 5 !important;
-    align-self: center !important;
-    justify-self: center !important;
-    width: clamp(156px, 40dvh, 176px) !important;
-    height: clamp(156px, 40dvh, 176px) !important;
-    min-height: 156px !important;
-    max-height: 176px !important;
-    margin: 0 !important;
-  }
+  grid-column: 1 !important;
+  grid-row: 2 / 5 !important;
+  align-self: center !important;
+  justify-self: center !important;
+  width: clamp(156px, 40dvh, 176px) !important;
+  height: clamp(156px, 40dvh, 176px) !important;
+  min-height: 156px !important;
+  max-height: 176px !important;
+  margin: 0 !important;
+}
   body #sf-hatch .sf-hatch-card > .sf-card-coords {
-    grid-column: 2 !important;
-    grid-row: 2 !important;
-    display: block !important;
-    text-align: left !important;
-    letter-spacing: 0.18em !important;
-  }
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  display: block !important;
+  text-align: left !important;
+  letter-spacing: 0.18em !important;
+}
   body #sf-hatch .sf-hatch-card > .sf-card-info {
-    grid-column: 2 !important;
-    grid-row: 3 !important;
-    align-items: flex-start !important;
-    text-align: left !important;
-    justify-content: center !important;
-    padding: 0 !important;
-    gap: 3px !important;
-  }
+  grid-column: 2 !important;
+  grid-row: 3 !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  gap: 3px !important;
+}
   body #sf-hatch .sf-hatch-name {
-    font-size: 20px !important;
-    line-height: 1.15 !important;
-  }
+  font-size: 20px !important;
+  line-height: 1.15 !important;
+}
   body #sf-hatch .sf-card-specs {
-    font-size: 10px !important;
-    letter-spacing: 0.06em !important;
-    line-height: 1.35 !important;
-  }
+  font-size: 10px !important;
+  letter-spacing: 0.06em !important;
+  line-height: 1.35 !important;
+}
   body #sf-hatch .sf-card-evolution {
-    font-size: 10.5px !important;
-    line-height: 1.35 !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-  }
+  font-size: 10.5px !important;
+  line-height: 1.35 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
   body #sf-hatch .sf-hatch-card > .sf-card-actions {
-    grid-column: 2 !important;
-    grid-row: 4 !important;
-    align-self: end !important;
-    padding-top: 8px !important;
-    margin-top: 2px !important;
-    gap: 6px !important;
-  }
+  grid-column: 2 !important;
+  grid-row: 4 !important;
+  align-self: end !important;
+  padding-top: 8px !important;
+  margin-top: 2px !important;
+  gap: 6px !important;
+}
   body #sf-hatch .sf-card-actions .sf-card-act-btn {
-    height: 44px !important;
-    min-height: 44px !important;
-  }
+  height: 44px !important;
+  min-height: 44px !important;
+}
   body #sf-hatch .sf-hatch-card .sf-hatch-back {
-    top: 12px !important;
-    left: 14px !important;
-    right: 14px !important;
-    bottom: 72px !important;
-    padding: 12px 16px !important;
-    display: grid !important;
-    grid-template-columns: 1.05fr 1.25fr !important;
-    grid-template-rows: auto auto auto !important;
-    column-gap: 18px !important;
-    row-gap: 6px !important;
-    align-content: center !important;
-    align-items: center !important;
-  }
+  top: 12px !important;
+  left: 14px !important;
+  right: 14px !important;
+  bottom: 72px !important;
+  padding: 12px 16px !important;
+  display: grid !important;
+  grid-template-columns: 1.05fr 1.25fr !important;
+  grid-template-rows: auto auto auto !important;
+  column-gap: 18px !important;
+  row-gap: 6px !important;
+  align-content: center !important;
+  align-items: center !important;
+}
   body #sf-hatch .sf-hatch-card .sf-hatch-back .sf-hb-top-seal {
-    grid-column: 1 !important;
-    grid-row: 1 !important;
-    align-items: flex-start !important;
-    text-align: left !important;
-    padding-bottom: 6px !important;
-    border-bottom: 1px solid rgba(234, 240, 246, 0.10) !important;
-  }
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  padding-bottom: 6px !important;
+  border-bottom: 1px solid rgba(234, 240, 246, 0.10) !important;
+}
   body #sf-hatch .sf-hatch-card .sf-hatch-back .sf-hb-quote-box {
-    grid-column: 1 !important;
-    grid-row: 2 !important;
-    margin: 2px 0 !important;
-  }
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  margin: 2px 0 !important;
+}
   body #sf-hatch .sf-hatch-card .sf-hatch-back .sf-hb-flip-hint {
-    grid-column: 1 !important;
-    grid-row: 3 !important;
-    text-align: left !important;
-    margin-top: 2px !important;
-  }
+  grid-column: 1 !important;
+  grid-row: 3 !important;
+  text-align: left !important;
+  margin-top: 2px !important;
+}
   body #sf-hatch .sf-hatch-card .sf-hatch-back .sf-hb-telemetry-grid {
-    grid-column: 2 !important;
-    grid-row: 1 / 4 !important;
-    align-self: center !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 2px !important;
-    margin: 0 !important;
-  }
+  grid-column: 2 !important;
+  grid-row: 1 / 4 !important;
+  align-self: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  margin: 0 !important;
+}
   body #sf-hatch .sf-hatch-card .sf-hatch-back .sf-hb-row {
-    padding: 6px 0 !important;
-    font-size: 11px !important;
-  }
+  padding: 6px 0 !important;
+  font-size: 11px !important;
+}
   body #sf-hatch .sf-hatch-card .sf-hatch-back .sf-hb-name-ui {
-    grid-column: 1 / -1 !important;
-    margin-top: 4px !important;
-    padding-top: 6px !important;
-  }
+  grid-column: 1 / -1 !important;
+  margin-top: 4px !important;
+  padding-top: 6px !important;
+}
   /* Flipped landscape card: full-width single-row action bar eliminates bottom-left void */
   body #sf-hatch .sf-hatch-card.flipped > .sf-card-orb-stage {
-    grid-row: 2 / 4 !important;
-  }
+  grid-row: 2 / 4 !important;
+}
   body #sf-hatch .sf-hatch-card.flipped > .sf-card-actions {
-    grid-column: 1 / -1 !important;
-    grid-template-columns: 1fr 1.18fr 0.92fr 0.92fr 1.24fr !important;
-    padding-top: 8px !important;
-  }
+  grid-column: 1 / -1 !important;
+  grid-template-columns: 1fr 1.18fr 0.92fr 0.92fr 1.24fr !important;
+  padding-top: 8px !important;
+}
   body #sf-hatch .sf-hatch-card.flipped > .sf-card-actions #sf-btn-next-core {
-    grid-column: span 1 !important;
-  }
+  grid-column: span 1 !important;
+}
   body #sf-hatch .sf-hatch-close {
-    height: 44px !important;
-    min-height: 44px !important;
-    padding: 0 26px !important;
-    font-size: 11px !important;
-  }
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 26px !important;
+  font-size: 11px !important;
+}
 
   /* Landscape Zero-Occlusion Top-Center Borderless Subtitle (frees 100% of center 3D view) */
   body #comms-hud {
-    top: max(env(safe-area-inset-top, 0px), 8px) !important;
-    left: 50% !important;
-    right: auto !important;
-    bottom: auto !important;
-    width: min(390px, 44vw) !important;
-    max-width: min(390px, 44vw) !important;
-    padding: 2px 8px !important;
-    transform: translateX(-50%) translateY(-6px) !important;
-  }
+  top: max(env(safe-area-inset-top, 0px), 8px) !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: min(390px, 44vw) !important;
+  max-width: min(390px, 44vw) !important;
+  padding: 2px 8px !important;
+  transform: translateX(-50%) translateY(-6px) !important;
+}
   body #comms-hud.active {
-    transform: translateX(-50%) translateY(0) !important;
-  }
+  transform: translateX(-50%) translateY(0) !important;
+}
   body #comms-hud .comms-body {
-    font-size: 10px !important;
-    line-height: 1.32 !important;
-    -webkit-line-clamp: 2 !important;
-  }
+  font-size: 10px !important;
+  line-height: 1.32 !important;
+  -webkit-line-clamp: 2 !important;
+}
 
   /* Landscape Slingshot & Toast safely below top-center comms */
   body #slingshot-toast {
-    top: calc(max(env(safe-area-inset-top, 0px), 8px) + 42px) !important;
-    left: 50% !important;
-  }
+  top: calc(max(env(safe-area-inset-top, 0px), 8px) + 42px) !important;
+  left: 50% !important;
+}
   body #toast {
-    bottom: auto !important;
-    top: calc(max(env(safe-area-inset-top, 0px), 8px) + 44px) !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-  }
+  bottom: auto !important;
+  top: calc(max(env(safe-area-inset-top, 0px), 8px) + 44px) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+}
 
   /* Bottom-right controls & compact 2-row 6-column tray on landscape */
   .flying #journey {
-    left: max(env(safe-area-inset-left, 0px), 14px) !important;
-    bottom: max(env(safe-area-inset-bottom, 0px), 10px) !important;
-    max-width: 34vw !important;
-  }
+  left: max(env(safe-area-inset-left, 0px), 14px) !important;
+  bottom: max(env(safe-area-inset-bottom, 0px), 10px) !important;
+  max-width: 34vw !important;
+}
   body .sf-touch-cluster {
-    bottom: calc(max(env(safe-area-inset-bottom, 0px), 8px) + 2px) !important;
-  }
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), 8px) + 2px) !important;
+}
   body .sf-touch-cluster #sf-touch-more-tray {
-    max-width: min(310px, 68vw) !important;
-    padding: 7px 9px !important;
-    gap: 5px !important;
-  }
+  max-width: min(310px, 68vw) !important;
+  padding: 7px 9px !important;
+  gap: 5px !important;
+}
   body .sf-touch-cluster #sf-touch-more-tray.open {
-    display: grid !important;
-    grid-template-columns: repeat(6, 42px) !important;
-    justify-content: start !important;
-  }
+  display: grid !important;
+  grid-template-columns: repeat(6, 42px) !important;
+  justify-content: start !important;
+}
 
   #sf-deep-choice {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
-    gap: 4px;
-  }
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
+  gap: 4px;
+}
   .sf-dc-sub {
-    display: none;
-  }
+  display: none;
+}
   .sf-dc-btn {
-    min-height: 44px;
-    padding: 7px 9px;
-  }
+  min-height: 44px;
+  padding: 7px 9px;
+}
   #sf-debrief {
-    padding: 12px 16px 12px;
-    gap: 6px;
-    max-height: calc(100dvh - 20px);
-    overflow-y: auto;
-  }
+  padding: 12px 16px 12px;
+  gap: 6px;
+  max-height: calc(100dvh - 20px);
+  overflow-y: auto;
+}
 }
 
 @media (prefers-reduced-motion: reduce) {
   body #sf-hatch.on .sf-hatch-card,
   body .sf-touch-cluster #sf-touch-more-tray {
-    animation: none !important;
-  }
+  animation: none !important;
+}
   body #sf-hatch .sf-hatch-card,
   body #sf-hatch .sf-hatch-card .sf-hatch-back,
   body #sf-hatch .sf-hatch-card > .sf-card-orb-stage,
   body #sf-hatch .sf-hatch-card > .sf-card-info,
   #sf-deep-choice,
   #sf-debrief {
-    transition: none !important;
-  }
+  transition: none !important;
+}
   body #sf-hatch .sf-hatch-card {
-    transform: none !important;
-  }
+  transform: none !important;
+}
 }
 
 /* --- NASA-PUNK PRECISION AVIONICS TYPOGRAPHY & INSTRUMENT BORDERS (BUILD 223) --- */
@@ -41201,9 +41190,9 @@ body #sf-contract-hud .sc-act-btn {
 }
 @media (min-width: 901px) and (pointer: fine) {
   body #comms-hud {
-    border-color: rgba(214, 224, 236, 0.20) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 20px rgba(3, 6, 12, 0.42);
-  }
+  border-color: rgba(214, 224, 236, 0.20) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 20px rgba(3, 6, 12, 0.42);
+}
 }
 
 /* --- BUILD 226 P0: FOCUS CLOSE BUTTON + DESKTOP COMMS/TOAST SEPARATION --- */
@@ -41236,14 +41225,7 @@ body #sf-contract-hud .sc-act-btn {
   background: rgba(34, 54, 82, 0.88);
   border-color: rgba(244, 208, 111, 0.56);
 }
-@media (min-width: 901px) {
-  body #comms-hud {
-    top: 18px !important;
-  }
-  body #slingshot-toast {
-    top: 112px !important;
-  }
-}
+
 
 /* --- BUILD 228 MOBILE UI POLISH & ZERO-OVERLAP OVERHAUL --- */
 
@@ -41278,181 +41260,174 @@ body.sf-debrief-open .sf-touch-cluster {
 @media (max-width: 900px), (pointer: coarse) {
   /* 4. Separate tray .sf-insitu-badge (AUTO / F1) to top-right corner so it never overlaps .label */
   body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn {
-    position: relative !important;
-  }
+  position: relative !important;
+}
   body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn .sf-insitu-badge {
-    position: absolute !important;
-    top: 2px !important;
-    right: 2px !important;
-    font-size: 7px !important;
-    line-height: 1.15 !important;
-    padding: 0 3px !important;
-    border-radius: 999px !important;
-    background: rgba(143, 216, 192, 0.18) !important;
-    border: 1px solid rgba(143, 216, 192, 0.35) !important;
-    margin: 0 !important;
-    pointer-events: none !important;
-  }
+  position: absolute !important;
+  top: 2px !important;
+  right: 2px !important;
+  font-size: 7px !important;
+  line-height: 1.15 !important;
+  padding: 0 3px !important;
+  border-radius: 999px !important;
+  background: rgba(143, 216, 192, 0.18) !important;
+  border: 1px solid rgba(143, 216, 192, 0.35) !important;
+  margin: 0 !important;
+  pointer-events: none !important;
+}
   body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn.has-badge .icon-wrap,
   body .sf-touch-cluster #sf-touch-more-tray .sf-touch-btn .icon-wrap {
-    transform: translateY(2px);
-  }
+  transform: translateY(2px);
+}
 
   /* 5. Move #toast to upper-middle safe slot below #slingshot-toast & keep #sf-docking-prompt cleanly above dock */
   body #toast {
-    top: calc(max(env(safe-area-inset-top, 0px), 10px) + 162px) !important;
-    bottom: auto !important;
-    max-width: min(330px, 86vw) !important;
-  }
+  top: calc(max(env(safe-area-inset-top, 0px), 10px) + 162px) !important;
+  bottom: auto !important;
+  max-width: min(330px, 86vw) !important;
+}
   body #sf-docking-prompt {
-    top: auto !important;
-    bottom: calc(max(env(safe-area-inset-bottom, 0px), 12px) + 74px) !important;
-  }
+  top: auto !important;
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), 12px) + 74px) !important;
+}
 
   /* 6. Hangar (#hangar-modal): clean vertical flow, 185px 3D turntable preview & 1-col crisp cards */
   body #hangar-modal .hangar-body,
   body #hangar-modal .hangar-layout {
-    display: flex !important;
-    flex-direction: column !important;
-    overflow-y: auto !important;
-    gap: 12px !important;
-  }
+  display: flex !important;
+  flex-direction: column !important;
+  overflow-y: auto !important;
+  gap: 12px !important;
+}
   body #hangar-modal .hangar-preview-col {
-    height: auto !important;
-    flex: 0 0 auto !important;
-    border-right: none !important;
-    border-bottom: 1px solid rgba(230, 237, 242, 0.12) !important;
-  }
+  height: auto !important;
+  flex: 0 0 auto !important;
+  border-right: none !important;
+  border-bottom: 1px solid rgba(230, 237, 242, 0.12) !important;
+}
   body #hangar-modal .hangar-list-col,
   body #hangar-modal .hangar-catalog-col {
-    height: auto !important;
-    flex: 0 0 auto !important;
-    overflow: visible !important;
-  }
+  height: auto !important;
+  flex: 0 0 auto !important;
+  overflow: visible !important;
+}
   body #hangar-modal .turntable-wrapper {
-    min-height: 185px !important;
-    height: 185px !important;
-    flex: 0 0 185px !important;
-  }
+  min-height: 185px !important;
+  height: 185px !important;
+  flex: 0 0 185px !important;
+}
   body #hangar-modal .turntable-hint {
-    bottom: 6px !important;
-    font-size: 9px !important;
-    max-width: 92% !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-  }
+  bottom: 6px !important;
+  font-size: 9px !important;
+  max-width: 92% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
   body #hangar-modal .hangar-grid {
-    grid-template-columns: 1fr !important;
-  }
-  body #hangar-modal .hangar-card {
-    padding: 12px !important;
-  }
+  grid-template-columns: 1fr !important;
+}
+  
 
   /* 7. Upgrades (#sf-upgrades-modal): single-line credits pill & balanced header */
   body #sf-upgrades-modal .sf-upgrades-header {
-    gap: 8px !important;
-    align-items: center !important;
-  }
+  gap: 8px !important;
+  align-items: center !important;
+}
   body #sf-upgrades-modal .sf-upgrades-title {
-    font-size: 15px !important;
-    line-height: 1.3 !important;
-  }
+  font-size: 15px !important;
+  line-height: 1.3 !important;
+}
   body #sf-upgrades-modal .sf-upgrades-credits {
-    white-space: nowrap !important;
-    flex-shrink: 0 !important;
-    padding: 6px 10px !important;
-    font-size: 12px !important;
-  }
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+}
 
   /* 8. Codex (#codex-modal): wrap filter groups & chips cleanly inside viewport & unify close button */
   body #codex-modal .codex-filterbar {
-    flex-wrap: wrap !important;
-    gap: 6px 10px !important;
-    padding-bottom: 8px !important;
-    overflow-x: visible !important;
-    max-width: 100% !important;
-  }
+  flex-wrap: wrap !important;
+  gap: 6px 10px !important;
+  padding-bottom: 8px !important;
+  overflow-x: visible !important;
+  max-width: 100% !important;
+}
   body #codex-modal .codex-fgroup {
-    flex-wrap: wrap !important;
-    max-width: 100% !important;
-    gap: 4px 6px !important;
-  }
+  flex-wrap: wrap !important;
+  max-width: 100% !important;
+  gap: 4px 6px !important;
+}
   body #codex-modal .codex-close {
-    border: 1px solid rgba(230, 237, 242, 0.22) !important;
-    border-radius: 8px !important;
-    padding: 6px 12px !important;
-    min-height: 40px !important;
-  }
+  border: 1px solid rgba(230, 237, 242, 0.22) !important;
+  border-radius: 8px !important;
+  padding: 6px 12px !important;
+  min-height: 40px !important;
+}
 
   /* 9. Settings (#settings-drawer): keep range sliders inside container, uniform 2-col 8-track grid, bottom safe pad */
   body #settings-drawer {
-    padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), 16px) + 28px) !important;
-  }
+  padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), 16px) + 28px) !important;
+}
   body #settings-drawer .slider-group {
-    padding-right: 4px !important;
-    box-sizing: border-box !important;
-  }
+  padding-right: 4px !important;
+  box-sizing: border-box !important;
+}
   body #settings-drawer .range-slider {
-    width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-    margin: 4px 0 !important;
-  }
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 4px 0 !important;
+}
   body #settings-drawer .track-select-btn {
-    grid-column: auto !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-  }
+  grid-column: auto !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
 
   /* 10. Hatch List (#sf-hatch-list): prevent title truncation */
   body #sf-hatch-list .sf-hl-title {
-    font-size: 16px !important;
-    letter-spacing: 0.08em !important;
-  }
+  font-size: 16px !important;
+  letter-spacing: 0.08em !important;
+}
 }
 
-@media (max-width: 900px) and (orientation: portrait) {
-  /* Separate #comms-hud below #camera-hud bottom so portrait HUD has 0px overlap */
-  body #comms-hud {
-    top: calc(max(env(safe-area-inset-top, 0px), 12px) + 104px) !important;
-  }
-}
+
 
 @media (max-width: 440px) {
   /* Stack Hangar craft cards cleanly on narrow phones so text never wraps mid-word */
   body #hangar-modal .hangar-grid {
-    grid-template-columns: 1fr !important;
-  }
+  grid-template-columns: 1fr !important;
+}
 }
 
 @media (max-height: 500px) {
   /* Landscape intro purification: eliminate top-right #edition overlap & bottom clipping */
   body:not(.flying) #edition {
-    display: none !important;
-  }
+  display: none !important;
+}
   body:not(.flying) #intro .intro-inner {
-    transform: translateY(-48%) !important;
-  }
+  transform: translateY(-48%) !important;
+}
   body:not(.flying) #intro h1 {
-    font-size: 40px !important;
-    margin: 4px 0 0 !important;
-  }
+  font-size: 40px !important;
+  margin: 4px 0 0 !important;
+}
   body:not(.flying) #intro .english-title {
-    margin-bottom: 8px !important;
-  }
+  margin-bottom: 8px !important;
+}
   body:not(.flying) #intro .intro-poem {
-    margin: 4px 0 8px !important;
-    font-size: 12px !important;
-  }
+  margin: 4px 0 8px !important;
+  font-size: 12px !important;
+}
   body:not(.flying) #sf-gpu-v3-badge {
-    margin-top: 6px !important;
-    padding: 3px 10px !important;
-    font-size: 9px !important;
-  }
+  margin-top: 6px !important;
+  padding: 3px 10px !important;
+  font-size: 9px !important;
+}
   body:not(.flying) #intro .intro-note {
-    display: none !important;
-  }
+  display: none !important;
+}
 }
 
 /* --- BUILD 229: CINEMA EVENT SUBTITLES, CURVE TELEMETRY & FULLSCREEN SAFE BAND --- */
@@ -41484,126 +41459,86 @@ body #comms-hud .comms-header {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 7px !important;
-  border-bottom: 1px solid rgba(226, 236, 248, 0.08) !important;
-  padding-bottom: 5px !important;
-  margin-bottom: 6px !important;
 }
-body #comms-hud .comms-title {
-  font-size: 9px !important;
-  letter-spacing: 0.22em !important;
-  color: rgba(203, 224, 240, 0.78) !important;
-}
+
 body #comms-hud .comms-body {
   font-size: 13.5px !important;
   line-height: 1.56 !important;
-  letter-spacing: 0.04em !important;
-  color: rgba(244, 248, 252, 0.96) !important;
   white-space: normal !important;
   word-break: break-word !important;
   overflow-wrap: break-word !important;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85) !important;
 }
 
 @media (min-width: 901px) {
   body #comms-hud {
-    top: 22px !important;
-    width: min(560px, 72vw) !important;
-    max-width: min(560px, 72vw) !important;
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
-  }
-  body #slingshot-toast {
-    top: 122px !important;
-  }
-  body.sf-fullscreen #comms-hud {
-    top: 76px !important;
-  }
-  body.sf-fullscreen #slingshot-toast {
-    top: 174px !important;
-  }
+  width: min(560px, 72vw) !important;
+  max-width: min(560px, 72vw) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+  
+  
+  
 }
 
 @media (max-width: 900px), (pointer: coarse) {
   body #comms-hud {
-    background: linear-gradient(180deg, rgba(7, 11, 20, 0.76) 0%, rgba(7, 11, 20, 0.58) 100%) !important;
-    border: 1px solid rgba(226, 236, 248, 0.14) !important;
-    border-radius: 10px !important;
-    padding: 7px 12px 8px !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
+  border: 1px solid rgba(226, 236, 248, 0.14) !important;
+  border-radius: 10px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
   body #comms-hud .comms-header {
-    display: flex !important;
-    justify-content: center !important;
-    padding-bottom: 3px !important;
-    margin-bottom: 4px !important;
-    border-bottom: none !important;
-  }
+  justify-content: center !important;
+  padding-bottom: 3px !important;
+  margin-bottom: 4px !important;
+  border-bottom: none !important;
+}
   body #comms-hud .comms-title {
-    font-size: 8.5px !important;
-    letter-spacing: 0.18em !important;
-  }
+  font-size: 8.5px !important;
+  letter-spacing: 0.18em !important;
+}
   body #comms-hud .comms-body {
-    font-size: 12px !important;
-    line-height: 1.46 !important;
-    -webkit-line-clamp: 3 !important;
-    color: rgba(244, 248, 252, 0.95) !important;
-  }
+  font-size: 12px !important;
+  line-height: 1.46 !important;
+  color: rgba(244, 248, 252, 0.95) !important;
+}
 }
 
 @media (max-width: 900px) and (orientation: portrait) {
-  body #comms-hud {
-    top: calc(max(env(safe-area-inset-top, 0px), 12px) + 104px) !important;
-  }
+  
   body #slingshot-toast {
-    top: calc(max(env(safe-area-inset-top, 0px), 12px) + 194px) !important;
-  }
+  top: calc(max(env(safe-area-inset-top, 0px), 12px) + 194px) !important;
+}
   body #toast {
-    top: calc(max(env(safe-area-inset-top, 0px), 12px) + 230px) !important;
-    bottom: auto !important;
-  }
+  top: calc(max(env(safe-area-inset-top, 0px), 12px) + 230px) !important;
+  bottom: auto !important;
+}
 }
 
 @media (max-width: 900px) and (max-height: 580px) {
   body #comms-hud {
-    top: max(env(safe-area-inset-top, 0px), 8px) !important;
-    padding: 5px 10px !important;
-  }
+  padding: 5px 10px !important;
+}
   body #comms-hud .comms-header {
-    display: none !important;
-  }
+  display: none !important;
+}
   body #comms-hud .comms-body {
-    font-size: 11px !important;
-    line-height: 1.38 !important;
-    -webkit-line-clamp: 2 !important;
-  }
+  font-size: 11px !important;
+  line-height: 1.38 !important;
+  -webkit-line-clamp: 2 !important;
+}
   body #slingshot-toast {
-    top: calc(max(env(safe-area-inset-top, 0px), 8px) + 54px) !important;
-  }
+  top: calc(max(env(safe-area-inset-top, 0px), 8px) + 54px) !important;
+}
   body #toast {
-    top: calc(max(env(safe-area-inset-top, 0px), 8px) + 84px) !important;
-    bottom: auto !important;
-  }
+  top: calc(max(env(safe-area-inset-top, 0px), 8px) + 84px) !important;
+  bottom: auto !important;
+}
 }
 
-body #slingshot-toast {
-  padding: 6px 16px !important;
-  border-radius: 999px !important;
-  background: rgba(9, 13, 24, 0.80) !important;
-  border: 1px solid rgba(244, 208, 111, 0.44) !important;
-  color: #fde8a6 !important;
-  font-size: 10.5px !important;
-  letter-spacing: 0.14em !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42) !important;
-}
+
 body #toast {
-  padding: 6px 14px !important;
-  border-radius: 999px !important;
-  background: rgba(8, 13, 22, 0.82) !important;
-  border: 1px solid rgba(186, 230, 253, 0.24) !important;
-  color: rgba(240, 246, 252, 0.94) !important;
-  font-size: 10.5px !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
@@ -41640,64 +41575,61 @@ body #sf-tactical-capsule .sf-tac-btn {
 @media (max-width: 900px), (pointer: coarse) {
   /* 1. In-Flight Floating Popups: whisper-style comms & zero 3-deep stacking */
   body #comms-hud {
-    padding: 5px 12px !important;
-    background: rgba(7, 11, 20, 0.66) !important;
-    border-color: rgba(226, 236, 248, 0.10) !important;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34) !important;
-  }
-  body #comms-hud .comms-header {
-    display: none !important;
-  }
+  padding: 5px 12px !important;
+  background: rgba(7, 11, 20, 0.66) !important;
+  border-color: rgba(226, 236, 248, 0.10) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34) !important;
+}
+  
   body #comms-hud .comms-body {
-    font-size: 11px !important;
-    line-height: 1.42 !important;
-    -webkit-line-clamp: 2 !important;
-  }
+  font-size: 11px !important;
+  line-height: 1.42 !important;
+}
   body.sf-comms-active #toast,
   body.sf-sling-active #toast {
-    opacity: 0 !important;
-    pointer-events: none !important;
-    visibility: hidden !important;
-  }
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
 
   /* 2. In-Flight Banners & Decision Prompts */
   body #sf-docking-prompt {
-    padding: 6px 10px !important;
-    gap: 6px !important;
-  }
+  padding: 6px 10px !important;
+  gap: 6px !important;
+}
   body #sf-docking-prompt > span:nth-of-type(2) {
-    display: none !important;
-  }
+  display: none !important;
+}
   body #sf-deep-choice {
-    padding: 12px 12px !important;
-  }
+  padding: 12px 12px !important;
+}
   body #sf-deep-choice .sf-dc-head {
-    display: none !important;
-  }
+  display: none !important;
+}
   body #sf-deep-choice .sf-dc-sub {
-    font-size: 12px !important;
-    margin-bottom: 8px !important;
-  }
+  font-size: 12px !important;
+  margin-bottom: 8px !important;
+}
   body #sf-deep-choice .sf-dc-btn b {
-    font-size: 12.5px !important;
-  }
+  font-size: 12.5px !important;
+}
   body #sf-deep-choice .sf-dc-btn small {
-    font-size: 10px !important;
-    opacity: 0.78 !important;
-  }
+  font-size: 10px !important;
+  opacity: 0.78 !important;
+}
   body #sf-debrief {
-    padding: 16px 16px !important;
-  }
+  padding: 16px 16px !important;
+}
   body #sf-debrief .sf-db-kicker {
-    display: none !important;
-  }
+  display: none !important;
+}
   body #sf-debrief .sf-db-title {
-    font-size: 15px !important;
-  }
+  font-size: 15px !important;
+}
   body #sf-debrief .sf-db-rows {
-    gap: 6px !important;
-    font-size: 12px !important;
-  }
+  gap: 6px !important;
+  font-size: 12px !important;
+}
 
   /* 3. Hangar (#hangar-modal) Information Diet */
   body #hangar-modal .hangar-titles p,
@@ -41709,59 +41641,59 @@ body #sf-tactical-capsule .sf-tac-btn {
   body #hangar-modal .hangar-card .card-id-badge,
   body #hangar-modal .hangar-card .card-sub,
   body #hangar-modal .hangar-footer-bar {
-    display: none !important;
-  }
+  display: none !important;
+}
   body #hangar-modal .hangar-titles h2 {
-    font-size: 17px !important;
-    letter-spacing: 0.10em !important;
-  }
+  font-size: 17px !important;
+  letter-spacing: 0.10em !important;
+}
   body #hangar-modal .select-section-title {
-    font-size: 13px !important;
-    margin-bottom: 8px !important;
-  }
+  font-size: 13px !important;
+  margin-bottom: 8px !important;
+}
   body #hangar-modal .hangar-card {
-    padding: 10px 12px !important;
-    gap: 4px !important;
-  }
+  padding: 10px 12px !important;
+  gap: 4px !important;
+}
   body #hangar-modal .hangar-card .card-name {
-    font-size: 14px !important;
-  }
+  font-size: 14px !important;
+}
   body #hangar-modal .hangar-card .card-tag {
-    font-size: 10px !important;
-  }
+  font-size: 10px !important;
+}
   body #hangar-modal .hangar-card .card-desc {
-    font-size: 11px !important;
-    line-height: 1.38 !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 1 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-  }
+  font-size: 11px !important;
+  line-height: 1.38 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 1 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
 
   /* 4. Ship Upgrades (#sf-upgrades-modal) Information Diet */
   body #sf-upgrades-modal .sf-upgrades-header > div:first-child > div:nth-child(2) {
-    display: none !important;
-  }
+  display: none !important;
+}
   body #sf-upgrades-modal .sf-upgrade-card {
-    padding: 10px 12px !important;
-    gap: 6px !important;
-  }
+  padding: 10px 12px !important;
+  gap: 6px !important;
+}
   body #sf-upgrades-modal .sf-upgrade-name {
-    font-size: 13px !important;
-  }
+  font-size: 13px !important;
+}
   body #sf-upgrades-modal .sf-upgrade-desc {
-    font-size: 10.5px !important;
-    line-height: 1.35 !important;
-    margin-top: 3px !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 1 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-  }
+  font-size: 10.5px !important;
+  line-height: 1.35 !important;
+  margin-top: 3px !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 1 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
   body #sf-upgrades-modal .sf-upgrade-stat-row {
-    font-size: 10.5px !important;
-    padding: 2px 6px !important;
-  }
+  font-size: 10.5px !important;
+  padding: 2px 6px !important;
+}
 
   /* 5. Codex (#codex-modal) Information Diet */
   body #codex-modal .codex-titles p,
@@ -41769,124 +41701,124 @@ body #sf-tactical-capsule .sf-tac-btn {
   body #codex-modal .codex-flabel,
   body #codex-modal .codex-card-foot,
   body #codex-modal .codex-footer {
-    display: none !important;
-  }
+  display: none !important;
+}
   body #codex-modal .codex-titles h2 {
-    font-size: 17px !important;
-  }
+  font-size: 17px !important;
+}
   body #codex-modal .codex-fchip,
   body #codex-modal .codex-ftoggle {
-    font-size: 10.5px !important;
-    padding: 3px 8px !important;
-  }
+  font-size: 10.5px !important;
+  padding: 3px 8px !important;
+}
   body #codex-modal .codex-card {
-    padding: 10px 12px !important;
-  }
+  padding: 10px 12px !important;
+}
   body #codex-modal .codex-card-tag {
-    font-size: 9.5px !important;
-  }
+  font-size: 9.5px !important;
+}
   body #codex-modal .codex-card-title {
-    font-size: 14px !important;
-  }
+  font-size: 14px !important;
+}
   body #codex-modal .codex-card-desc {
-    font-size: 11px !important;
-    line-height: 1.42 !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-  }
+  font-size: 11px !important;
+  line-height: 1.42 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
 
   /* 6. Focus Mode (.sf-focus-modal-box) Information Diet */
   body .sf-focus-modal-box {
-    padding: 18px 16px !important;
-    gap: 12px !important;
-  }
+  padding: 18px 16px !important;
+  gap: 12px !important;
+}
   body .sf-focus-modal-box .sf-focus-badge,
   body .sf-focus-modal-box div.sf-focus-summary {
-    display: none !important;
-  }
+  display: none !important;
+}
   body .sf-focus-modal-box h2 {
-    font-size: 18px !important;
-    padding-right: 36px !important;
-  }
+  font-size: 18px !important;
+  padding-right: 36px !important;
+}
   body .sf-focus-modal-box .sf-focus-stats-row {
-    font-size: 11px !important;
-    padding: 8px 10px !important;
-  }
+  font-size: 11px !important;
+  padding: 8px 10px !important;
+}
 
   /* 7. Hatch Card (#sf-hatch) & Planetarium (#sf-hatch-list) Diet */
   body #sf-hatch .sf-card-coords,
   body #sf-hatch .sf-card-guide {
-    display: none !important;
-  }
+  display: none !important;
+}
   body #sf-hatch .sf-card-evolution {
-    display: -webkit-box !important;
-    -webkit-line-clamp: 1 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-  }
+  display: -webkit-box !important;
+  -webkit-line-clamp: 1 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
   body #sf-hatch .sf-card-specs {
-    font-size: 10px !important;
-  }
+  font-size: 10px !important;
+}
   body #sf-hatch .sf-hatch-meta {
-    font-size: 11px !important;
-  }
+  font-size: 11px !important;
+}
   body #sf-hatch-list .sf-hl-core-desc,
   body #sf-hatch-list .sf-hl-escort-bar-right {
-    display: none !important;
-  }
+  display: none !important;
+}
   body #sf-hatch-list .sf-hl-core-banner {
-    padding: 10px 12px !important;
-    margin-bottom: 10px !important;
-  }
+  padding: 10px 12px !important;
+  margin-bottom: 10px !important;
+}
   body #sf-hatch-list .sf-hl-escort-bar {
-    padding: 8px 12px !important;
-  }
+  padding: 8px 12px !important;
+}
 
   /* 8. Settings Drawer (#settings-drawer) Information Diet */
   body #settings-drawer .settings-section.touch-show,
   body #settings-drawer #classical-track-composer {
-    display: none !important;
-  }
+  display: none !important;
+}
   body #settings-drawer .settings-header h3 {
-    font-size: 16px !important;
-  }
+  font-size: 16px !important;
+}
   body #settings-drawer .settings-section {
-    margin-bottom: 12px !important;
-    padding-bottom: 10px !important;
-  }
+  margin-bottom: 12px !important;
+  padding-bottom: 10px !important;
+}
   body #settings-drawer .settings-section-title {
-    font-size: 10px !important;
-    letter-spacing: 0.12em !important;
-    margin-bottom: 8px !important;
-  }
+  font-size: 10px !important;
+  letter-spacing: 0.12em !important;
+  margin-bottom: 8px !important;
+}
   body #settings-drawer .slider-header,
   body #settings-drawer .shortcut-row {
-    font-size: 12px !important;
-  }
+  font-size: 12px !important;
+}
 }
 
 @media (max-width: 900px) and (orientation: portrait) {
   body #comms-hud {
-    top: calc(max(env(safe-area-inset-top, 0px), 12px) + 102px) !important;
-  }
+  top: calc(max(env(safe-area-inset-top, 0px), 12px) + 102px) !important;
+}
   body #slingshot-toast,
   body #toast {
-    top: calc(max(env(safe-area-inset-top, 0px), 12px) + 154px) !important;
-    bottom: auto !important;
-  }
+  top: calc(max(env(safe-area-inset-top, 0px), 12px) + 154px) !important;
+  bottom: auto !important;
+}
 }
 
 @media (max-width: 900px) and (max-height: 580px) {
   body #comms-hud {
-    top: max(env(safe-area-inset-top, 0px), 8px) !important;
-  }
+  top: max(env(safe-area-inset-top, 0px), 8px) !important;
+}
   body #slingshot-toast,
   body #toast {
-    top: calc(max(env(safe-area-inset-top, 0px), 8px) + 52px) !important;
-    bottom: auto !important;
-  }
+  top: calc(max(env(safe-area-inset-top, 0px), 8px) + 52px) !important;
+  bottom: auto !important;
+}
 }
 
 /* --- BUILD 231: PURE MINIMALIST BORDERLESS SUBTITLES & FLOATING TELEMETRY --- */
@@ -41932,27 +41864,27 @@ body #comms-hud .comms-body {
 }
 @media (min-width: 901px) {
   body #comms-hud {
-    top: 26px !important;
-  }
+  top: 26px !important;
+}
   body.sf-fullscreen #comms-hud {
-    top: 76px !important;
-  }
+  top: 76px !important;
+}
   body #slingshot-toast {
-    top: 108px !important;
-  }
+  top: 108px !important;
+}
   body.sf-fullscreen #slingshot-toast {
-    top: 158px !important;
-  }
+  top: 158px !important;
+}
 }
 @media (max-width: 900px), (pointer: coarse) {
   body #comms-hud .comms-header {
-    display: none !important;
-  }
+  display: none !important;
+}
   body #comms-hud .comms-body {
-    font-size: 11.5px !important;
-    line-height: 1.48 !important;
-    -webkit-line-clamp: 2 !important;
-  }
+  font-size: 11.5px !important;
+  line-height: 1.48 !important;
+  -webkit-line-clamp: 2 !important;
+}
 }
 body #slingshot-toast {
   background: transparent !important;
@@ -42001,32 +41933,32 @@ body #intro.gone {
 
 @media (min-width: 901px) {
   body #toast {
-    top: 112px !important;
-    bottom: auto !important;
-    left: 50% !important;
-    right: auto !important;
-    transform: translateX(-50%) !important;
-    max-width: min(620px, 68vw) !important;
-    text-align: center !important;
-  }
+  top: 112px !important;
+  bottom: auto !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  max-width: min(620px, 68vw) !important;
+  text-align: center !important;
+}
   body.sf-fullscreen #toast {
-    top: 162px !important;
-  }
+  top: 162px !important;
+}
   body.sf-sling-active #toast {
-    top: 148px !important;
-  }
+  top: 148px !important;
+}
   body.sf-fullscreen.sf-sling-active #toast {
-    top: 198px !important;
-  }
+  top: 198px !important;
+}
   body #controls {
-    background: rgba(5, 9, 18, 0.46) !important;
-    border-radius: 999px !important;
-    padding: 3px 10px !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.42) !important;
-  }
+  background: rgba(5, 9, 18, 0.46) !important;
+  border-radius: 999px !important;
+  padding: 3px 10px !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.42) !important;
+}
   body #controls .control {
-    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.92)) !important;
-  }
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.92)) !important;
+}
 }
 
 body #camera-hud,
@@ -43429,12 +43361,18 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     g.setAttribute('aUV', new THREE.BufferAttribute(new Float32Array(uvs), 2));
     return g;
   }
+  function _makeLcg(seed) {
+    var st = seed >>> 0;
+    return function () {
+      st = (Math.imul(st, 1664525) + 1013904223) >>> 0;
+      return st / 4294967296;
+    };
+  }
   function buildMeteorGeometry(count) {
     var n = count || 96;
     var pos = new Float32Array(n * 3), ph = new Float32Array(n);
     var sp = new Float32Array(n), sz = new Float32Array(n), sd = new Float32Array(n);
-    var st = 0x9E3779B9 >>> 0;
-    function rnd() { st = (Math.imul(st, 1664525) + 1013904223) >>> 0; return st / 4294967296; }
+    var rnd = _makeLcg(0x9E3779B9);
     for (var i = 0; i < n; i++) {
       var a = rnd() * Math.PI * 2, rho = Math.sqrt(rnd()) * 0.5;
       pos[i * 3 + 0] = Math.cos(a) * rho;
@@ -43463,8 +43401,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     var seed = new Float32Array(n * 4);
     var col = new Float32Array(n * 4 * 3);
     var idx = new Uint16Array(n * 6);
-    var st = 0x51F15E21 >>> 0;
-    function rnd() { st = (Math.imul(st, 1664525) + 1013904223) >>> 0; return st / 4294967296; }
+    var rnd = _makeLcg(0x51F15E21);
     var palette = [
       [0.24, 0.68, 1.00],
       [0.42, 0.92, 1.00],
@@ -43768,6 +43705,29 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         rim.position.set(-6000, -2400, -5000);
         sc.add(rim);
 
+        this._gpuFrameN = 0;
+        this._blackStage = 0;
+        this._fc = {
+          effDpr: 1.5, reqW: 800, reqH: 600, dtSec: 0.0166,
+          ex: 0, ey: 0, ez: 0, focalScale: 1.0,
+          bestM: null, bestMD: 1e9, bestD: null, bestDD: 1e9, bhFound: null
+        };
+        this._initSkyAndStars(sc, isMobInit);
+        this._initPlanetAndGalaxyPools(sc, isMobInit);
+        this._initBlackHole(sc);
+        this._initFleetAndEscorts(sc);
+        this._initGatesRelicsAndStations(sc);
+        this._initWondersAndPost(sc, isMobInit);
+        return true;
+      } catch (err) {
+        console.warn('[StarfieldGPURendererV3] Init fallback:', err);
+        this.failed = true;
+        try { if (this.canvas) this.canvas.style.display = 'none'; } catch (_) {}
+        return false;
+      }
+    },
+
+    _initSkyAndStars: function (sc, isMobInit) {
         // 1. 360° Sky Dome
         var skyMat = new THREE.ShaderMaterial({
           vertexShader: SKY_VERT,
@@ -43779,8 +43739,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             uSkyTint: { value: new THREE.Vector3(0.02, 0.04, 0.08) },
             uNebulaA: { value: new THREE.Vector3(0.08, 0.22, 0.42) },
             uNebulaB: { value: new THREE.Vector3(0.32, 0.16, 0.36) },
-          uBandW: { value: 5.2 }, uNoiseScale: { value: 2.8 }, uDustK: { value: 0.58 },
-          uSkyBright: { value: 1.0 }
+            uBandW: { value: 5.2 }, uNoiseScale: { value: 2.8 }, uDustK: { value: 0.58 },
+            uSkyBright: { value: 1.0 }
           }
         });
         this.skyDome = new THREE.Mesh(new THREE.SphereGeometry(190000, 32, 24), skyMat);
@@ -43795,11 +43755,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         var sCol = new Float32Array(starN * 3);
         var sSize = new Float32Array(starN);
         var sPhase = new Float32Array(starN);
-        var seed = 2463534242;
-        var srng = function () {
-          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-          return seed / 4294967296;
-        };
+        var srng = _makeLcg(2463534242);
         var starTints = [
           [0.68, 0.80, 1.00], [0.86, 0.92, 1.00], [1.00, 0.98, 0.94],
           [1.00, 0.88, 0.68], [1.00, 0.72, 0.48]
@@ -43866,6 +43822,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         this.warpStreaks.frustumCulled = false;
         this.warpStreaks.renderOrder = -50;
         sc.add(this.warpStreaks);
+    },
+
+    _initPlanetAndGalaxyPools: function (sc, isMobInit) {
 
         // 3. Shared Planet Geometries & Pre-Allocated Pool (mobile tessellation tuned for GPU fill/vertex load)
         var shSphere = new THREE.SphereGeometry(1, isMobInit ? 64 : 96, isMobInit ? 44 : 64);
@@ -44055,6 +44014,10 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         }
 
         // 4. Gargantua Supermassive Black Hole Group (Build 223: 单公告板解析引力弯曲黑洞)
+    },
+
+    _initBlackHole: function (sc) {
+        var shSphere = new THREE.SphereGeometry(1, 24, 18);
         var bhG = new THREE.Group();
         bhG.visible = false;
         var bhCore = new THREE.Mesh(shSphere, new THREE.MeshBasicMaterial({ color: 0x000000 }));
@@ -44104,6 +44067,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           sc.add(gm);
           this.galaxyPool.push(gm);
         }
+    },
+
+    _initFleetAndEscorts: function (sc) {
 
         // 6. 14 Origami Cranes + Luminous HDR Wingtip Trails + 3 Escort Mini-Orbs
         for (var ci = 0; ci < 16; ci++) {
@@ -44173,6 +44139,10 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           sc.add(em);
           this.escortMeshes.push(em);
         }
+    },
+
+    _initGatesRelicsAndStations: function (sc) {
+        var self = this;
 
         // 7. Resonance Gates Pool (6 gates), Relic Beacons (6), Stations (3), Tractor & Slingshot Lines
         var gateGeo = new THREE.TorusGeometry(1, 0.022, 12, 72);
@@ -44276,17 +44246,15 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         this.slingshotLine.visible = false;
         this.slingshotLine.frustumCulled = false;
         sc.add(this.slingshotLine);
+    },
 
+    _initWondersAndPost: function (sc, isMobInit) {
         // 8. Multi-Pass GPU HDR Bloom Setup (with FBO Completeness Check & Safe Fallback)
         this.initPostPipeline(window.innerWidth, window.innerHeight, Math.min(window.devicePixelRatio || 1, isMobInit ? 1.25 : 2.0));
 
         // Build 213 W6: 预热编译全部已建材质与后处理 pass。
-        // bench_perf_gc 实测：两轮预热后 600 帧内仍新增 2 个 shader program（黑洞与卡面首次
-        // 出现时才编译），真机上就是一次性卡顿。引擎 init 结束时一次性 compile 是唯一能在
-        // 这一侧覆盖的做法；gl.finish() 确保编译真的落地而不是被延迟到下次 draw。
         try {
-          // Build 214 W10-B: 流星雨池（1 槽 = 1 draw）。必须在 renderer.compile 之前建好，
-          // 否则首帧现编译会让 bench_perf_gc 的 new_programs==0 闸破。
+          // Build 214 W10-B: 流星雨池（1 槽 = 1 draw）。必须在 renderer.compile 之前建好。
           try {
             var meteorGeo = buildMeteorGeometry(96);
             var meteorMat = new THREE.ShaderMaterial({
@@ -44304,8 +44272,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             meteorPts.frustumCulled = false;
             sc.add(meteorPts);
             this.meteorPool.push({ points: meteorPts, U: meteorMat.uniforms });
-            // Build 214 W10-A: 脉冲星池（2 槽）。星体 + 6 张喷流叶片合在同一份 geometry、
-            // 同一个 material（aPart 分支），所以每槽仍是 1 draw。
+            // Build 214 W10-A: 脉冲星池（2 槽）
             var pulsarGeo = buildPulsarGeometry(3, 10);
             for (var ps = 0; ps < 2; ps++) {
               var pGrp = new THREE.Group();
@@ -44350,18 +44317,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             sc.add(dMesh);
             this.dysonPool.push({ mesh: dMesh, U: dMat.uniforms });
           } catch (eMeteor) {}
-
           // Build 231: Skip synchronous full-scene compile + gl.finish() (was blocking desktop main thread 18.7s on ANGLE D3D11)
         } catch (e) {}
-        this._gpuFrameN = 0;
-        this._blackStage = 0;
-        return true;
-      } catch (err) {
-        console.warn('[StarfieldGPURendererV3] Init fallback:', err);
-        this.failed = true;
-        try { if (this.canvas) this.canvas.style.display = 'none'; } catch (_) {}
-        return false;
-      }
     },
 
     initPostPipeline: function (w, h, dpr) {
@@ -44551,14 +44508,35 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       if (this.canvas.style.display === 'none') this.canvas.style.display = 'block';
 
       try {
-      this._lastEnv = env;
-      var W = env.W || window.innerWidth;
-      var H = env.H || window.innerHeight;
-      var isMobFrame = !!(env.isMobile || _isMobileEnv());
-      // Round 1: Pure scalar EMA thermal DPR throttling on mobile (1.5 -> 1.2 -> 1.0, smooth recovery)
+        var fc = this._fc;
+        this._lastEnv = env;
+        var W = env.W || window.innerWidth;
+        var H = env.H || window.innerHeight;
+        var isMobFrame = !!(env.isMobile || _isMobileEnv());
+        this._adaptMobileThermal(env, W, H, isMobFrame, fc);
+
+        var gc = env.camera;
+        if (!gc || !gc.eye || !gc.forward || !gc.right || !gc.up) return false;
+        this._syncCameraAndSky(env, gc, W, H, fc);
+
+        this._scanActiveChunks(env, gc, W, H, isMobFrame, fc);
+        this._updateWonders(gc, fc);
+        this._updateBlackHole(fc.bhFound, gc, this.cam, fc.ex, fc.ey, fc.ez, fc.t);
+        this._updatePlanetPool(this._cands, isMobFrame, fc.reqH, fc.t);
+        this._updateGatesRelicsAndFleet(env, gc, fc.effDpr, fc.focalScale, isMobFrame, fc.t);
+        return this._renderPostProcess(env, this.cam, W, H, fc.t, isMobFrame);
+      } catch (renderErr) {
+        console.warn('[StarfieldGPURendererV3] renderFrame fallback to 2D:', renderErr);
+        this.failed = true;
+        try { if (this.canvas) this.canvas.style.display = 'none'; } catch (_) {}
+        return false;
+      }
+    },
+
+    _adaptMobileThermal: function (env, W, H, isMobFrame, fc) {
+      // Pure scalar EMA thermal DPR throttling on mobile (1.65 -> 1.95 -> 2.25 -> 2.60)
       var dtSec = (env.realDt > 0 && env.realDt < 0.2) ? env.realDt : 0.0166;
-      var dtMs = dtSec * 1000.0;
-      this._dtEma = this._dtEma * 0.88 + dtMs * 0.12;
+      this._dtEma = this._dtEma * 0.88 + (dtSec * 1000.0) * 0.12;
       if (isMobFrame) {
         var dprCeiling = this._mobDprMax || 2.25;
         if (env.powersave) {
@@ -44605,10 +44583,14 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       if (Math.abs(this.renderer.domElement.width - reqW) > 2 || Math.abs(this.renderer.domElement.height - reqH) > 2) {
         this.resize(W, H, effDpr);
       }
+      fc.dtSec = dtSec;
+      fc.effDpr = effDpr;
+      fc.reqW = reqW;
+      fc.reqH = reqH;
+    },
 
+    _syncCameraAndSky: function (env, gc, W, H, fc) {
       // 1. Sub-pixel exact camera matrix synchronization with projectXYZ()
-      var gc = env.camera;
-      if (!gc || !gc.eye || !gc.forward || !gc.right || !gc.up) return false;
       var ex = gc.eye[0], ey = gc.eye[1], ez = -gc.eye[2];
       var rx = gc.right[0], ry = gc.right[1], rz = -gc.right[2];
       var ux = gc.up[0], uy = gc.up[1], uz = -gc.up[2];
@@ -44636,10 +44618,6 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       cam.position.set(ex, ey, ez);
 
       var t = env.time || 0;
-      // Gently sweeping key sunlight so every planet displays a dramatic crescent + specular ocean glint
-      // Build 212 A2b: z 原来是 +0.56，也就是光源在玩家身后那一侧 —— 玩家朝 -z 看，看到的永远是
-      // 行星的背光面（只剩 0.020 环境光），于是「环能看见、球体是黑块」。改成 -0.52 让光从
-      // 玩家前方斜上方打过来，行星近侧受光，弯月面与海洋高光才真的出现。
       this.sunDir.set(
         Math.cos(t * 0.014) * 0.72 + 0.22,
         0.34 + Math.sin(t * 0.009) * 0.12,
@@ -44651,11 +44629,6 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       var skyU = this.skyDome.material.uniforms;
       skyU.uTime.value = t;
       var pal = env.currentPalette;
-      // Build 215 W13 修复：原来这里判断 pal.skyTop && pal.haze，但 rawStyles 里
-      // 根本没有 skyTop 字段（只有 sky/horizon/fog/ground/fields...），haze 则是一个
-      // 函数而不是颜色。于是这个 if 从 W2 加天空穹顶那天起就恒为 false ——
-      // 五个星域的天空一直用的是 uniform 初始值，难怪两两差异只有 0.03。
-      // 现在改用真实存在的 sky / horizon / fog 三个字段。
       if (pal && pal.sky && pal.horizon) {
         skyU.uSkyTint.value.set(pal.sky[0] / 255, pal.sky[1] / 255, pal.sky[2] / 255);
         skyU.uNebulaA.value.set(pal.horizon[0] / 255, pal.horizon[1] / 255, pal.horizon[2] / 255);
@@ -44663,17 +44636,17 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       if (pal && pal.fog) {
         skyU.uNebulaB.value.set(pal.fog[0] / 255, pal.fog[1] / 255, pal.fog[2] / 255);
       }
-      // Build 215 W13 + Build 218: 模块常量 SKY_REGIONS（零每帧分配）与五大星域亮度/对比度平衡
       var _sr = SKY_REGIONS[(pal && pal.index | 0) % 5] || SKY_REGIONS[0];
       skyU.uBandW.value = _sr.bw;
       skyU.uNoiseScale.value = _sr.ns;
       skyU.uDustK.value = _sr.dk;
       skyU.uSkyBright.value = _sr.bright;
+
       var rawWarp = Math.max(0.0, env.warp || 0.0);
       var rawSling = Math.max(0.0, env.sling || 0.0);
       var targetWarpFx = Math.min(1.0, (1.0 - Math.exp(-rawWarp * 0.14)) * 0.92 + rawSling * 0.55);
       var targetSlingFx = Math.min(1.0, rawSling * 1.15);
-      var fxLerp = 1.0 - Math.exp(-dtSec * 8.5);
+      var fxLerp = 1.0 - Math.exp(-fc.dtSec * 8.5);
       this._warpFx += (targetWarpFx - this._warpFx) * fxLerp;
       this._slingFx += (targetSlingFx - this._slingFx) * fxLerp;
       var focalScale = Math.min(1.55, Math.max(0.68, (gc.focal || H) / 720.0));
@@ -44681,7 +44654,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       var stU = this.starPoints.material.uniforms;
       stU.uTime.value = t;
       stU.uWarp.value = rawWarp + rawSling;
-      stU.uDpr.value = effDpr;
+      stU.uDpr.value = fc.effDpr;
       stU.uFocalScale.value = focalScale;
       stU.uCamPos.value.set(ex, ey, ez);
 
@@ -44692,20 +44665,24 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         wsU.uWarpFx.value = this._warpFx;
         wsU.uSlingFx.value = this._slingFx;
         wsU.uTime.value = t;
-        wsU.uDpr.value = effDpr;
-        wsU.uRes.value.set(Math.max(2, reqW), Math.max(2, reqH));
-        wsU.uInvRes.value.set(1.0 / Math.max(2, reqW), 1.0 / Math.max(2, reqH));
+        wsU.uDpr.value = fc.effDpr;
+        wsU.uRes.value.set(Math.max(2, fc.reqW), Math.max(2, fc.reqH));
+        wsU.uInvRes.value.set(1.0 / Math.max(2, fc.reqW), 1.0 / Math.max(2, fc.reqH));
       }
+      fc.ex = ex; fc.ey = ey; fc.ez = ez;
+      fc.t = t;
+      fc.focalScale = focalScale;
+    },
 
+    _scanActiveChunks: function (env, gc, W, H, isMobFrame, fc) {
       // 3. Active Chunks World Sync (Orbit-Invariant Pivot + Shifted Optical Center Frustum)
+      var t = fc.t;
       var pivZ = (typeof env.travel === 'number') ? env.travel : gc.eye[2];
       var pivX = (typeof env.routeX === 'function') ? env.routeX(pivZ) : gc.eye[0];
       var pivY = (typeof env.courseY === 'function') ? env.courseY(pivZ) : gc.eye[1];
       var k0 = Math.floor(pivZ / env.CHUNK);
       var maxFar = isMobFrame ? 68000 : 84000;
       var spanChunks = Math.ceil(maxFar / Math.max(1000, env.CHUNK)) + 4;
-      var backR = spanChunks;
-      var fwdR = spanChunks;
       var halfW = Math.max(gc.cx !== undefined ? gc.cx : W * 0.5, W - (gc.cx !== undefined ? gc.cx : W * 0.5));
       var halfH = Math.max(gc.cy !== undefined ? gc.cy : H * 0.5, H - (gc.cy !== undefined ? gc.cy : H * 0.5));
       var tanHalfH = (halfW / Math.max(100, gc.focal || H)) * 1.08;
@@ -44716,18 +44693,17 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       var bestM = null, bestMD = 1e9;
       var bestD = null, bestDD = 1e9;
       var bhFound = null;
-      var galIdx = 0, stIdx = 0, gateIdx = 0;
+      var galIdx = 0, stIdx = 0;
 
       if (window.activeShips) window.activeShips.length = 0;
       for (var ck of env.chunks.keys()) {
         if (ck < k0 - spanChunks - 10 || ck > k0 + spanChunks + 10) env.chunks.delete(ck);
       }
 
-      for (var k = k0 - backR; k <= k0 + fwdR; k++) {
+      for (var k = k0 - spanChunks; k <= k0 + spanChunks; k++) {
         var ch = env.chunk(k);
         if (!ch) continue;
 
-        // Encounter ships tracking for radar/sonar
         if (ch.ships && window.activeShips) {
           for (var shi = 0; shi < ch.ships.length; shi++) {
             var sh = ch.ships[shi];
@@ -44736,7 +44712,6 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           }
         }
 
-        // Galaxies (frustum-filtered & sorted nearest-first so dragging never drops galaxies)
         if (ch.galaxies) {
           for (var gi2 = 0; gi2 < ch.galaxies.length; gi2++) {
             var g = ch.galaxies[gi2];
@@ -44759,7 +44734,6 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           }
         }
 
-        // Supply Stations (with 3D GLB Mothership!)
         if (ch.stations && stIdx < this.stationPool.length) {
           for (var si3 = 0; si3 < ch.stations.length && stIdx < this.stationPool.length; si3++) {
             var st = ch.stations[si3];
@@ -44774,7 +44748,6 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           }
         }
 
-        // Masses (Planets, Stars, Black Hole)
         if (ch.masses) {
           for (var mi = 0; mi < ch.masses.length; mi++) {
             var m = ch.masses[mi];
@@ -44804,7 +44777,6 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           }
         }
 
-        // Accumulate natural Deep-Space Wonders across ALL active chunks (zero GC)
         if (ch.iceMeteors && ch.iceMeteors.length) {
           for (var miC = 0; miC < ch.iceMeteors.length; miC++) {
             var mmC = ch.iceMeteors[miC];
@@ -44852,7 +44824,15 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       for (var gHide = galIdx; gHide < this.galaxyPool.length; gHide++) this.galaxyPool[gHide].visible = false;
       for (var sHide = stIdx; sHide < this.stationPool.length; sHide++) this.stationPool[sHide].group.visible = false;
 
-      // ---- Build 214 W10-B: 冰晶流星雨绑定（距离门限 + 两端柔化 + 穿过奖励）----
+      fc.bestM = bestM; fc.bestMD = bestMD;
+      fc.bestD = bestD; fc.bestDD = bestDD;
+      fc.bhFound = bhFound;
+    },
+
+    _updateWonders: function (gc, fc) {
+      var t = fc.t, bestM = fc.bestM, bestMD = fc.bestMD, bestD = fc.bestD, bestDD = fc.bestDD;
+      var pCands = this._pulsarCands;
+      // ---- Build 214 W10-B: 冰晶流星雨绑定 ----
       try {
         if (this.meteorPool && this.meteorPool.length) {
           var mpB = this.meteorPool[0];
@@ -44869,7 +44849,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             mpB.U.uTime.value = t;
             mpB.U.uFade.value = Math.min(1, Math.max(0, (bestMD - 1600) / 2600));
             mpB.U.uSpan.value = bestM.span / bestM.r;
-            mpB.U.uScale.value = 430.0 * effDpr * focalScale;
+            mpB.U.uScale.value = 430.0 * fc.effDpr * fc.focalScale;
             if (!bestM.announced && bestMD < 6000) {
               bestM.announced = true;
               try { if (window.StarfieldTrauma) window.StarfieldTrauma.bump('small'); } catch (eT) {}
@@ -44948,9 +44928,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           } else { dm.mesh.visible = false; }
         }
       } catch (eDB) {}
+    },
 
-
-      // Gargantua Black Hole Update (Build 223: 公告板面向相机 + 屏幕空间引力偏折坐标)
+    _updateBlackHole: function (bhFound, gc, cam, ex, ey, ez, t) {
       if (bhFound) {
         var bh = this.bhGroup;
         bh.group.visible = true;
@@ -44976,8 +44956,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         if (this._bhScreen) this._bhScreen.set(0.5, 0.5, 0.0);
         this._bhRadius = 0.0;
       }
+    },
 
-      // Sort candidate planets nearest-first and bind to GPU planet slots
+    _updatePlanetPool: function (cands, isMobFrame, reqH, t) {
       if (cands.length > 1) cands.sort(_cmpCandDist);
       var pUsed = 0;
       var maxPlanets = isMobFrame ? 18 : 24;
@@ -45104,6 +45085,10 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       }
 
       // 4. Resonance Gates (3D Glowing Rings)
+    },
+
+    _updateGatesRelicsAndFleet: function (env, gc, effDpr, focalScale, isMobFrame, t) {
+      var gateIdx = 0;
       if (window.StarfieldResonanceGates && window.StarfieldResonanceGates.gates) {
         var rgs = window.StarfieldResonanceGates.gates;
         for (var gri = 0; gri < rgs.length && gateIdx < this.gatePool.length; gri++) {
@@ -45259,7 +45244,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         }
       }
       for (var eHide = escUsed; eHide < this.escortMeshes.length; eHide++) this.escortMeshes[eHide].visible = false;
+    },
 
+    _renderPostProcess: function (env, cam, W, H, t, isMobFrame) {
       // 9. Render Scene -> Multi-Pass GPU HDR Bloom -> ACES Filmic Composite!
       var r = this.renderer;
       var flashAmt = (env.gateFlash || 0) * 0.55;
@@ -45352,12 +45339,6 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         } catch (_) {}
       }
       return true;
-      } catch (renderErr) {
-        console.warn('[StarfieldGPURendererV3] renderFrame fallback to 2D:', renderErr);
-        this.failed = true;
-        try { if (this.canvas) this.canvas.style.display = 'none'; } catch (_) {}
-        return false;
-      }
     }
   };
 
@@ -45591,7 +45572,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
   <div class="sf-dc-timer"><i id="sf-dc-bar"></i></div>
 </div>
 
-<script>
+<script id="sf-deep-choice">
 /* Build 212 战役 2: 深空战术抉择控制（独立作用域，只依赖 window 上的公开 API） */
 (function () {
   var wrap = document.getElementById('sf-deep-choice');
