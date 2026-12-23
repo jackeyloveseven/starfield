@@ -15,7 +15,7 @@
 [![Uncapped FPS](https://img.shields.io/badge/Display-120Hz_/_144Hz_Uncapped-FF6B6B?style=for-the-badge)](#性能与高刷)
 [![Retina 2K](https://img.shields.io/badge/Retina-2K_DPR_2.75x-58C4DD?style=for-the-badge)](#2k-视网膜与显示引擎)
 
-[在线体验](https://jackeyloveseven.github.io/starfield/) · [下载最新 Release (APK / PCK)](https://github.com/jackeyloveseven/starfield/releases) · [架构与交接总纲](docs/ARCHITECTURE_AND_HANDOFF.md) · [AI 协作者指南](AGENTS.md) · [宣传视频 (3b1b风格)](#宣传视频--数学之美) · [数学与物理引擎](#数学与物理引擎-3b1b-风格解构) · [更新日志 (CHANGELOG)](CHANGELOG.md)
+[在线体验](https://jackeyloveseven.github.io/starfield/) · [下载最新 Release (APK / PCK)](https://github.com/jackeyloveseven/starfield/releases) · [愿景与游戏设计圣经](docs/VISION_AND_GAME_DESIGN.md) · [架构与交接总纲](docs/ARCHITECTURE_AND_HANDOFF.md) · [AI 协作者指南](AGENTS.md) · [宣传图鉴 // 数学之美](#宣传图鉴--数学之美) · [数学与物理引擎](#数学与物理引擎-3b1b-风格解构) · [更新日志 (CHANGELOG)](CHANGELOG.md)
 
 </div>
 
@@ -35,9 +35,9 @@
 
 ---
 
-## 🎬 宣传视频 // 数学之美
+## 🎬 宣传图鉴 // 数学之美
 
-本项目宣传片采用 **3Blue1Brown (Manim)** 经典的数学几何美学风格制作，将引力测地线、时间膨胀与折纸运动学通过严谨的公式动画与时空图景呈现：
+本项目视觉解析图鉴采用 **3Blue1Brown (Manim)** 经典的数学几何美学风格制作，将引力测地线、时间膨胀与折纸运动学通过严谨的公式与时空图景呈现：
 
 | 01. 史瓦西测地线与引力透镜 | 02. 爱因斯坦引力时间膨胀 |
 | :---: | :---: |
@@ -46,8 +46,6 @@
 | **03. 折纸动力学与曲率航道** | **04. 单文件纯数学折纸宇宙** |
 | ![折纸三维动力学](docs/assets/promo_still_3_origami.png) | ![星空最终全景](docs/assets/promo_still_4_title.png) |
 | **4 款几何折叠舰体与量子尾迹** | **零依赖 · 120 FPS · 2K 视网膜** |
-
-> 📹 **高清 1080p 视频源文件**：可直接在代码库中运行 [`tools/generate_3b1b_promo_video.py`](tools/generate_3b1b_promo_video.py) 生成，或在本地下载目录查阅 `starfield_3b1b_promo.mp4`。
 
 ---
 
@@ -167,7 +165,8 @@ $$\mathbf{P}_{\text{ship}}(t) = \mathbf{r}_{\text{route}}(z) + \mathbf{R}_y(\the
 ```text
 starfield-pub/
 ├── starfield.html              # 核心主作品：单文件自包含 WebGL2 纸上宇宙引擎 (~9.27 MB，v3.0.0.19 / Build 234)
-├── AGENTS.md                   # AI 协作者速查手册（仓库地图、构建/CI 命令、硬性不变量）
+├── AGENTS.md                   # AI 协作者速查手册（仓库地图、.agents/skills/ 路由、6 门禁 CI、硬性不变量）
+├── .agents/skills/             # 10 个项目级游戏开发专业 Skill
 ├── src/                        # 核心抽离模块与数据
 │   ├── sf-gpu-v3-native-engine.js        # GPU v3 全屏 WebGL2/Three.js 渲染与 14 折纸鹤编队引擎
 │   ├── sf-ui-v211-holographic-master.css # 全息 HUD、Safe Area 与模态互斥样式（零 :has()）
@@ -182,12 +181,12 @@ starfield-pub/
 ├── android/                    # Android 原生轻量级离线 WebView 壳工程
 │   ├── app/build.gradle        # Android 构建与版本管理
 │   └── app/src/main/assets/    # 离线 Web 资产镜像（与根目录 100% 字节一致）
-├── docs/                       # 项目文档、基线产物与历史归档
+├── docs/                       # 项目文档、基线产物与图鉴资源
 │   ├── README.md                         # 文档目录总索引
-│   ├── ARCHITECTURE_AND_HANDOFF.md       # 架构与交接总纲（愿景、子系统、踩坑铁律与路线图）
-│   ├── assets/                           # 宣传视频关键帧与 UI 图鉴
-│   └── archive/                          # audits/ 历史审计 JSON 与 history/ 历史设计文档
-├── tools/                      # 无损拆装、护栏、CI 验证与宣传片脚本
+│   ├── VISION_AND_GAME_DESIGN.md         # 愿景与游戏设计圣经（7 大原点、专注闭环、词条公式、文案规范）
+│   ├── ARCHITECTURE_AND_HANDOFF.md       # 架构与交接总纲（子系统、Build 185–234 踩坑铁律与四轨路线图）
+│   └── assets/                           # 宣传关键帧与 UI 图鉴
+├── tools/                      # 无损拆装、护栏、CI 验证与审计脚本
 │   ├── build_starfield.py                # starfield.html 无损拆装与 src/ 注入构建
 │   ├── guard_starfield.py                # 单命令护栏自检（体积 / 骨架 / node --check / 契约）
 │   ├── verify_assets_parity.py           # 根目录 / Android 镜像 / 四处版本号一致性校验
@@ -245,7 +244,7 @@ python tools/verify_dilation.py starfield.html  # 引力时间膨胀物理校验
 ## 📜 作者与开源许可
 
 - **项目原创与架构设计**：[@jackeyloveseven](https://github.com/jackeyloveseven)
-- **开源协议**：本项目原创部分采用 **[MIT License](LICENSE)** 开源。
+- **开源协议**：本项目原创部分采用 **MIT License** 开源（第三方致谢见 [CREDITS.md](CREDITS.md)）。
 - **第三方致谢**：
   - 黑洞测地线着色器核心移植自 **sayed1145 / glsl-black-hole**（遵循 MIT License，全文见 [CREDITS.md](CREDITS.md)）。
   - 本项目无任何 AI 共同创作者标记，所有原创代码、物理推演与视觉资产均归作者所有。

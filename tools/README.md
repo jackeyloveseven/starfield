@@ -1,8 +1,8 @@
 # Starfield 工具链与验证套件指南 (Tools & Verification Suite)
 
-本目录包含 Starfield 作品的构建拆装、CI 门禁、布局与文案守门、性能基准、Android APK 打包、独立子引擎模块以及历史归档。
+本目录包含 Starfield 作品的构建拆装、CI 门禁、布局与文案守门、性能基准、仿真压测以及 Android APK 打包工具。
 
-This directory houses the build/split pipeline, CI verification gates, mobile layout & copy-gate auditors, performance benchmarks, Android APK packaging, standalone engine modules, and archived historical scripts.
+This directory houses the build/split pipeline, CI verification gates, mobile layout & copy-gate auditors, performance benchmarks, simulations, and Android APK packaging scripts.
 
 ---
 
@@ -39,34 +39,8 @@ This directory houses the build/split pipeline, CI verification gates, mobile la
 
 ---
 
-## 4. APK 打包、图标与宣传片 (APK Packaging, Icons & Multimedia)
+## 4. Android APK 打包 (Android APK Packaging)
 
-| 工具 / 产物 (Tool / Asset) | 说明 (Description) |
+| 工具 (Tool) | 说明 (Description) |
 | :--- | :--- |
 | [`build_apk.ps1`](build_apk.ps1) | 同步 Web 资源至 `android/app/src/main/assets` 并调用 Gradle 构建 Debug APK。 |
-| [`deploy_grok_blackhole_icon.py`](deploy_grok_blackhole_icon.py) | 分发黑洞视界自适应图标至 Web 清单与 Android 原生资源目录。 |
-| [`generate_blackhole_icon.py`](generate_blackhole_icon.py) | 生成深空奇点事件视界图标原图。 |
-| [`generate_app_icons.py`](generate_app_icons.py) | 生成多尺寸 PWA / Android 应用图标。 |
-| [`generate_3b1b_promo_video.py`](generate_3b1b_promo_video.py) | 3Blue1Brown 风格 1080p 数学宣传片生成器；产物为 [`starfield_3b1b_promo.mp4`](starfield_3b1b_promo.mp4)。 |
-
----
-
-## 5. 独立功能子引擎模块 (Standalone Engine Modules)
-
-- [`living_planet_engine.js`](living_planet_engine.js) — Three.js 3D 活体生态星球渲染引擎
-- [`classical_music_engine.js`](classical_music_engine.js) — Web Audio API 古典音乐物理建模合成器
-- [`gamepad_touch.js`](gamepad_touch.js) — 手柄 API 与移动端隐形浮动虚拟摇杆
-- [`fleet_customizer.js`](fleet_customizer.js) — Procedural 折叠纸艺舰体与量子曲率尾迹定制坞
-- [`anomaly_scanner.js`](anomaly_scanner.js) — 长程脉冲声呐雷达与示波器谐波共振破译
-- [`focus_engine.js`](focus_engine.js) — 引力时间膨胀沉浸式番茄钟
-
----
-
-## 6. 演进日志与历史归档 (`BUILD-LOG.md` & `archive/`)
-
-- [`BUILD-LOG.md`](BUILD-LOG.md) — 星空核心构建与架构演进日志。
-- [`archive/`](archive/) — 历史一次性脚本归档（不再参与日常构建或 CI）：
-  - `archive/legacy-patches/` — 历史版本增量补丁与迁移脚本（`v4_*.py`–`v331c_*.py`、`apply_*.py`、`bump_version_*.py` 等）
-  - `archive/legacy-verifiers/` — 历史阶段性验证脚本（`verify_build*.py`、一次性 `verify_*.py` / `test_*.py`）
-  - `archive/probes/` — 历史一次性调试、截图与性能探针（`*probe.py`、`capshot.py`、`frame.py`、`gx*.py` 等）
-  - `archive/*.py` — 早期已下线扩展玩法的遗留补丁与验证脚本
