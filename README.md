@@ -8,14 +8,14 @@
 基于 Canvas2D + WebGL + Web Audio 纯原生技术栈，零构建工具、零运行时请求（three.js 等运行时库全部本地内置，仅在内置文件缺失时才回落到 CDN），双击 `starfield.html` 即可起航。
 
 [![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-Online_Demo-58C4DD?style=for-the-badge&logo=github)](https://jackeyloveseven.github.io/starfield/)
-[![Release](https://img.shields.io/badge/Release-v1.19.1_(Build_153)-F9C74F?style=for-the-badge&logo=android)](https://github.com/jackeyloveseven/starfield/releases)
+[![Release](https://img.shields.io/badge/Release-v3.0.0.19_(Build_234)-F9C74F?style=for-the-badge&logo=android)](https://github.com/jackeyloveseven/starfield/releases)
 [![Godot 4.3](https://img.shields.io/badge/Godot-4.3_Native_3D-478CBF?style=for-the-badge&logo=godotengine)](godot/)
 [![License](https://img.shields.io/badge/License-MIT-9A79DB?style=for-the-badge)](CREDITS.md)
 [![Zero Dependency](https://img.shields.io/badge/Zero-Dependencies-success?style=for-the-badge)](#技术架构)
 [![Uncapped FPS](https://img.shields.io/badge/Display-120Hz_/_144Hz_Uncapped-FF6B6B?style=for-the-badge)](#性能与高刷)
 [![Retina 2K](https://img.shields.io/badge/Retina-2K_DPR_2.75x-58C4DD?style=for-the-badge)](#2k-视网膜与显示引擎)
 
-[在线体验](https://jackeyloveseven.github.io/starfield/) · [下载最新 Release (APK / PCK)](https://github.com/jackeyloveseven/starfield/releases) · [宣传视频 (3b1b风格)](#宣传视频--数学之美) · [数学与物理引擎](#数学与物理引擎-3b1b-风格解构) · [更新日志 (CHANGELOG)](CHANGELOG.md)
+[在线体验](https://jackeyloveseven.github.io/starfield/) · [下载最新 Release (APK / PCK)](https://github.com/jackeyloveseven/starfield/releases) · [架构与交接总纲](docs/ARCHITECTURE_AND_HANDOFF.md) · [AI 协作者指南](AGENTS.md) · [宣传视频 (3b1b风格)](#宣传视频--数学之美) · [数学与物理引擎](#数学与物理引擎-3b1b-风格解构) · [更新日志 (CHANGELOG)](CHANGELOG.md)
 
 </div>
 
@@ -164,34 +164,50 @@ $$\mathbf{P}_{\text{ship}}(t) = \mathbf{r}_{\text{route}}(z) + \mathbf{R}_y(\the
 
 ## 🛠️ 项目结构与技术架构
 
-```
-starfield/
-├── starfield.html              # 核心主作品：单文件零依赖纸上宇宙引擎 (~34 MB，含内嵌配乐)
+```text
+starfield-pub/
+├── starfield.html              # 核心主作品：单文件自包含 WebGL2 纸上宇宙引擎 (~9.27 MB，v3.0.0.19 / Build 234)
+├── AGENTS.md                   # AI 协作者速查手册（仓库地图、构建/CI 命令、硬性不变量）
+├── src/                        # 核心抽离模块与数据
+│   ├── sf-gpu-v3-native-engine.js        # GPU v3 全屏 WebGL2/Three.js 渲染与 14 折纸鹤编队引擎
+│   ├── sf-ui-v211-holographic-master.css # 全息 HUD、Safe Area 与模态互斥样式（零 :has()）
+│   ├── sf-surface.js                     # SFSurface 地表探索生命周期
+│   ├── sf-save-manager.js                # localStorage 原子存档管理器
+│   └── data/                             # anomaly-chains.json, codex-280.json
 ├── migration.html              # 姊妹篇：候鸟世界
 ├── planet_studio.html          # 3D 活体生态星球工坊与实时调参台
 ├── manifest.json               # PWA 清单声明
 ├── service-worker.js           # 离线缓存 Service Worker
-├── version.json                # OTA 热更新版本描述契约
-├── android/                    # Android 原生轻量级离线打包工程
-│   └── app/build.gradle        # Android 构建与版本管理 (v1.19.1 Build 153)
-├── godot/                      # Godot 4.3 原生 3D 引擎工程目录
-│   ├── project.godot           # 引擎工程定义
-│   ├── scenes/                 # 主场景与 HUD 界面
-│   ├── scripts/                # 飞行动力学、宇宙路径与音频流管理器
-│   ├── shaders/                # 广义相对论黑洞与折纸双面着色器
-│   └── builds/StarfieldNative.pck # PC 原生独立资源包 (~9.5 MB)
-├── docs/                       # 项目文档与多媒体展示
-│   └── assets/                 # 宣传视频关键帧与 3b1b 风格数学图鉴
-├── tools/                      # 验证套件、性能探针与 3b1b 宣传片渲染器
-│   ├── BUILD-LOG.md                  # 历代构建与踩坑实录 (v1 - v146)
-│   ├── generate_3b1b_promo_video.py  # 3Blue1Brown (Manim) 风格视频生成器
-│   ├── verify_cores_and_ui.py        # 天象馆与 UI 交互断言测试
-│   ├── verify_dilation.py            # 引力时间膨胀数学物理断言
-│   ├── verify_skyevent.py            # 天空事件确定性光学验证
-│   ├── verify_fps_and_telemetry.py   # 高刷与帧率性能监控验证
-│   ├── verify_assets_parity.py        # 根目录 / Android 镜像 / SW 版本号三处一致性
-│   └── verify_integrated_mechanics_adversarial.py  # 3D 搜打撤 · 轨道力学 · 狗斗整链回归
+├── version.json                # OTA 热更新版本描述契约 (v3.0.0.19 / Build 234)
+├── android/                    # Android 原生轻量级离线 WebView 壳工程
+│   ├── app/build.gradle        # Android 构建与版本管理
+│   └── app/src/main/assets/    # 离线 Web 资产镜像（与根目录 100% 字节一致）
+├── docs/                       # 项目文档、基线产物与历史归档
+│   ├── README.md                         # 文档目录总索引
+│   ├── ARCHITECTURE_AND_HANDOFF.md       # 架构与交接总纲（愿景、子系统、踩坑铁律与路线图）
+│   ├── assets/                           # 宣传视频关键帧与 UI 图鉴
+│   └── archive/                          # audits/ 历史审计 JSON 与 history/ 历史设计文档
+├── tools/                      # 无损拆装、护栏、CI 验证与宣传片脚本
+│   ├── build_starfield.py                # starfield.html 无损拆装与 src/ 注入构建
+│   ├── guard_starfield.py                # 单命令护栏自检（体积 / 骨架 / node --check / 契约）
+│   ├── verify_assets_parity.py           # 根目录 / Android 镜像 / 四处版本号一致性校验
+│   ├── verify_cores_and_ui.py            # 天象馆与 UI 交互断言测试
+│   ├── verify_dilation.py                # 引力时间膨胀数学物理断言
+│   ├── verify_skyevent.py                # 天空事件确定性光学验证
+│   └── verify_fps_and_telemetry.py       # 高刷与帧率性能监控验证
+├── godot/                      # [实验/归档] Godot 4.3 原生 3D 引擎工程
+├── next/                       # [实验/归档] Next.js 实验工程
 └── CREDITS.md                  # 第三方开源代码致谢与许可协议
+```
+
+### 快速构建与本地 CI 校验
+
+```bash
+python tools/build_starfield.py verify          # 无损拆装字节级往返校验
+python tools/guard_starfield.py starfield.html  # 体积红线、语法与契约符号护栏
+python tools/verify_assets_parity.py            # 根目录 vs Android 镜像 & 四处版本号一致性
+python tools/verify_cores_and_ui.py             # 核心 UI 与天象馆回归
+python tools/verify_dilation.py starfield.html  # 引力时间膨胀物理校验
 ```
 
 ---
