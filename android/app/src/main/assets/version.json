@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.20",
-  "build": 235,
-  "updated_at": "2026-12-23T13:50:00+08:00",
+  "version": "3.0.0.21",
+  "build": 236,
+  "updated_at": "2026-12-27T21:05:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.20 (Build 235): 架构深度重构（18 模块化 src/、主样式表去重等价证明、GPU v3 引擎拆解）",
-  "changelog": "1. 抽离 starfield.html 中 14 个核心子系统 JS 至 src/（共 18 个核心块接入 build_starfield.py 与 CI 漂移守门）；\n2. 清洗 src/sf-ui-v211-holographic-master.css 同作用域被覆盖死声明（-50 条 !important / -12 条空规则 / -4,378 B），并通过 verify_css_equiv.py 计算样式零差异验证；\n3. 将 src/sf-gpu-v3-native-engine.js 中 840 行 init() 与 850 行 renderFrame() 拆解为职责单一、零每帧堆分配的清晰子方法，并抽取共享 _makeLcg(seed)。",
+  "title": "Starfield v3.0.0.21 (Build 236): GPU v3 引擎重建资源释放与看门狗恢复加固",
+  "changelog": "1. 修复 src/sf-gpu-v3-native-engine.js 在 WebGL 上下文恢复或失败重试重建 Scene 时未释放旧场景/后处理几何体与着色器材质的问题；\n2. 重建时重置单次黑屏看门狗状态 (_watchdogChecked)，并为异步母舰 GLB 解析回调补充初始化代次守卫 (_initGen) 防止竞态重复挂载。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 235 (v3.0.0.20): Deep modular refactoring — extract 14 core JS subsystems into src/ (18 total), detox master CSS with computed-style equivalence proof, and decompose GPU v3 init()/renderFrame() into single-purpose zero-alloc methods.",
-  "timestamp": "2026-12-23T05:50:00Z"
+  "description": "Build 236 (v3.0.0.21): Harden GPU v3 engine re-initialization — dispose prior scene/post-processing geometries and materials, reset frame-28 black-screen watchdog across context restore, and guard async mothership GLB parsing with init generation.",
+  "timestamp": "2026-12-27T13:05:00Z"
 }

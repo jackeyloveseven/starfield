@@ -1540,6 +1540,30 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
   function _isMobileEnv() {
     return !!(window._isMobileDevice || (typeof navigator !== 'undefined' && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '')));
   }
+  function _disposeSceneTree(root) {
+    if (!root || typeof root.traverse !== 'function') return;
+    var geos = new Set();
+    var mats = new Set();
+    root.traverse(function (obj) {
+      if (obj.geometry && typeof obj.geometry.dispose === 'function' && !geos.has(obj.geometry)) {
+        geos.add(obj.geometry);
+        try { obj.geometry.dispose(); } catch (_) {}
+      }
+      if (obj.material) {
+        var mList = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (var i = 0; i < mList.length; i++) {
+          var m = mList[i];
+          if (m && typeof m.dispose === 'function' && !mats.has(m)) {
+            mats.add(m);
+            try { m.dispose(); } catch (_) {}
+          }
+        }
+      }
+    });
+    while (root.children && root.children.length > 0) {
+      root.remove(root.children[0]);
+    }
+  }
 
   var Engine = {
     enabled: true,
@@ -1558,6 +1582,8 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
     _dprGoodFrames: 0,
     _bloomOverFrames: 0,
     _watchdogArm: 0,
+    _watchdogChecked: false,
+    _initGen: 0,
     _warpFx: 0.0,
     _slingFx: 0.0,
     _isLdrFbo: 0.0,
@@ -1617,8 +1643,21 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
     init: function () {
       if (this.inited) return !this.failed;
-      // Build 217: 重建前释放旧 FBO 并清空全部 12 个场景对象池，
-      // 防止 webglcontextrestored 重建 Scene 后 renderFrame 仍操作旧 Scene 游离 Mesh 导致全场景 3D 物体消失。
+      this._initGen = (this._initGen || 0) + 1;
+      // Build 217 + Build 236: 重建前释放旧场景/后处理网格材质与 FBO，并清空全部 12 个场景对象池，
+      // 防止 webglcontextrestored 或失败后重试重建 Scene 时泄漏 GPU 缓冲/着色器或操作游离 Mesh。
+      _disposeSceneTree(this.scene);
+      _disposeSceneTree(this.postScene);
+      try { if (this.matPrefilter) this.matPrefilter.dispose(); } catch (_) {}
+      try { if (this.matBlur) this.matBlur.dispose(); } catch (_) {}
+      try { if (this.matComposite) this.matComposite.dispose(); } catch (_) {}
+      this.scene = null;
+      this.postScene = null;
+      this.postCam = null;
+      this.postQuad = null;
+      this.matPrefilter = null;
+      this.matBlur = null;
+      this.matComposite = null;
       try { if (this.rtScene) this.rtScene.dispose(); } catch (_) {}
       try { if (this.rtBloomA) this.rtBloomA.dispose(); } catch (_) {}
       try { if (this.rtBloomB) this.rtBloomB.dispose(); } catch (_) {}
@@ -1693,6 +1732,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             self.inited = false;
             self._gpuFrameN = 0;
             self._blackStage = 0;
+            self._watchdogChecked = false;
           }, false);
         }
 
@@ -1714,6 +1754,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
         this._gpuFrameN = 0;
         this._blackStage = 0;
+        this._watchdogChecked = false;
         this._fc = {
           effDpr: 1.5, reqW: 800, reqH: 600, dtSec: 0.0166,
           ex: 0, ey: 0, ez: 0, focalScale: 1.0,
@@ -2150,6 +2191,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
 
     _initGatesRelicsAndStations: function (sc) {
         var self = this;
+        var initGen = this._initGen;
 
         // 7. Resonance Gates Pool (6 gates), Relic Beacons (6), Stations (3), Tractor & Slingshot Lines
         var gateGeo = new THREE.TorusGeometry(1, 0.022, 12, 72);
@@ -2200,6 +2242,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
             var bytes = new Uint8Array(bin.length);
             for (var bi = 0; bi < bin.length; bi++) bytes[bi] = bin.charCodeAt(bi);
             new THREE.GLTFLoader().parse(bytes.buffer, '', function (gltf) {
+              if (self._initGen !== initGen || self.scene !== sc || !self.renderer) return;
               var shipObj = gltf.scene || (gltf.scenes && gltf.scenes[0]);
               if (!shipObj) return;
               shipObj.traverse(function (o) {
@@ -3379,10 +3422,12 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       if (this.ok) return true;
       if (this.failed) return false;
       try {
-        // Build 217: webglcontextlost 后重建前先释放旧 WebGLRenderer，防止上下文泄漏
+        // Build 217 + Build 236: webglcontextlost 后重建前释放旧 Scene 几何/材质与 WebGLRenderer，防止泄漏
+        _disposeSceneTree(this.scene);
         if (this.renderer && typeof this.renderer.dispose === 'function') {
           try { this.renderer.dispose(); } catch (_) {}
         }
+        this.scene = null;
         this.renderer = null;
         var cv = document.createElement('canvas');
         cv.width = 512; cv.height = 512;
