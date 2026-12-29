@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.21",
-  "build": 236,
-  "updated_at": "2026-12-27T21:05:00+08:00",
+  "version": "3.0.0.22",
+  "build": 237,
+  "updated_at": "2026-12-29T21:03:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.21 (Build 236): GPU v3 引擎重建资源释放与看门狗恢复加固",
-  "changelog": "1. 修复 src/sf-gpu-v3-native-engine.js 在 WebGL 上下文恢复或失败重试重建 Scene 时未释放旧场景/后处理几何体与着色器材质的问题；\n2. 重建时重置单次黑屏看门狗状态 (_watchdogChecked)，并为异步母舰 GLB 解析回调补充初始化代次守卫 (_initGen) 防止竞态重复挂载。",
+  "title": "Starfield v3.0.0.22 (Build 237): 折纸鹤翼尖尾迹状态重置与每帧矩阵裁剪优化",
+  "changelog": "1. 修复 src/sf-gpu-v3-native-engine.js 中折纸鹤隐藏或进入座舱视角时未清空翼尖尾迹环形缓冲计数 (trailHist.count)，导致退出座舱或编队恢复显示时跨屏拉出残留折线的问题；\n2. 裁剪未显示尾迹编队成员每帧多余的 updateMatrixWorld(true)、localToWorld 与缓冲写入，并延迟仅在座舱过渡时计算 dcam。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 236 (v3.0.0.21): Harden GPU v3 engine re-initialization — dispose prior scene/post-processing geometries and materials, reset frame-28 black-screen watchdog across context restore, and guard async mothership GLB parsing with init generation.",
-  "timestamp": "2026-12-27T13:05:00Z"
+  "description": "Build 237 (v3.0.0.22): Reset wingtip trail history when origami cranes are hidden or cockpit-culled to prevent stale cross-screen ribbon streaks, and skip redundant updateMatrixWorld/localToWorld transforms for non-trail fleet members.",
+  "timestamp": "2026-12-29T13:03:00Z"
 }

@@ -3188,25 +3188,32 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         if (trDef && trDef.colors && trDef.colors.hex) customTrailHex = trDef.colors.hex;
       }
 
+      var maxTrailIdx = isMobFrame ? 5 : 8;
+      var trailWarp = (env.warp || 0) + (env.sling || 0);
+      var tipV = this._tmpTipV;
+      var maxPts = ((14 + trailWarp * 10) | 0);
+      if (maxPts > 26) maxPts = 26;
       var fl = env.fleet || _EMPTY_ARR;
       for (var fi = 0; fi < this.craneMeshes.length; fi++) {
         var cm2 = this.craneMeshes[fi];
         var tl2 = this.trailLines[fi * 2];
         var tl2b = this.trailLines[fi * 2 + 1];
-        if (fi >= fl.length) {
-          cm2.visible = false;
-          if (tl2) tl2.visible = false;
-          if (tl2b) tl2b.visible = false;
-          continue;
-        }
-        var b = fl[fi];
-        var cw = env.craftWorld(b);
-        var dcam = Math.hypot(cw[0] - gc.eye[0], cw[1] - gc.eye[1], cw[2] - gc.eye[2]);
+        var thL = this.trailHist[fi * 2];
+        var thR = this.trailHist[fi * 2 + 1];
+        var b = (fi < fl.length) ? fl[fi] : null;
+        var cw = b ? env.craftWorld(b) : null;
         var isLeadC = (fi === env.LEAD);
-        if (env.cockpitBlend > 0.65 && (isLeadC || dcam < 95)) {
+        var cockpitCulled = false;
+        if (cw && env.cockpitBlend > 0.65) {
+          var dcam = Math.hypot(cw[0] - gc.eye[0], cw[1] - gc.eye[1], cw[2] - gc.eye[2]);
+          cockpitCulled = (isLeadC || dcam < 95);
+        }
+        if (!b || cockpitCulled) {
           cm2.visible = false;
           if (tl2) tl2.visible = false;
           if (tl2b) tl2b.visible = false;
+          if (thL) thL.count = 0;
+          if (thR) thR.count = 0;
           continue;
         }
         cm2.visible = true;
@@ -3223,15 +3230,19 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
         cm2.rotation.order = 'YXZ';
         cm2.rotation.set(pitch, yaw, roll);
 
+        if (!(isLeadC || fi < maxTrailIdx)) {
+          if (tl2) tl2.visible = false;
+          if (tl2b) tl2b.visible = false;
+          if (thL) thL.count = 0;
+          if (thR) thR.count = 0;
+          continue;
+        }
+
         // Build 212 第二波 A3: 双翼尖柔光光带（局部翼尖坐标经 world 矩阵变换）
         cm2.updateMatrixWorld(true);
-        var trailWarp = (env.warp || 0) + (env.sling || 0);
-        var tipV = this._tmpTipV;
-        var maxPts = ((14 + trailWarp * 10) | 0);
-        if (maxPts > 26) maxPts = 26;
         for (var sd = 0; sd < 2; sd++) {
           var tp = sd === 0 ? tl2 : tl2b;
-          var th = this.trailHist[fi * 2 + sd];
+          var th = sd === 0 ? thL : thR;
           if (!tp || !th) continue;
           tipV.set(sd === 0 ? -34 : 34, flap * 11.5, 14);
           cm2.localToWorld(tipV);
@@ -3243,7 +3254,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
           th.buf[tHead * 3 + 2] = tipV.z;
           var nPts = th.count < maxPts ? th.count + 1 : maxPts;
           th.count = nPts;
-          if (nPts >= 2 && (isLeadC || fi < (isMobFrame ? 5 : 8))) {
+          if (nPts >= 2) {
             tp.visible = true;
             var tu = tp.material.uniforms;
             if (customTrailHex) tu.uColor.value.set(customTrailHex);
