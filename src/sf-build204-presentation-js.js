@@ -12,6 +12,124 @@
     muted: false,
     paused: false,
     _lastSlingAt: 0,
+    _lastClickAt: 0,
+    _buffers: {},
+    _loading: {},
+    _preloaded: false,
+    _sfxFiles: {
+      ui_click: 'assets/audio/sfx/ui_click.mp3',
+      ui_toggle: 'assets/audio/sfx/ui_toggle.mp3',
+      radio_in: 'assets/audio/sfx/radio_in.mp3',
+      radio_out: 'assets/audio/sfx/radio_out.mp3',
+      gate_chime: 'assets/audio/sfx/gate_chime.mp3',
+      slingshot_boom: 'assets/audio/sfx/slingshot_boom.mp3',
+      sonar_ping: 'assets/audio/sfx/sonar_ping.mp3',
+      warp_engage: 'assets/audio/sfx/warp_engage.mp3',
+      warp_drop: 'assets/audio/sfx/warp_drop.mp3',
+      dock_chime: 'assets/audio/sfx/dock_chime.mp3'
+    },
+
+    _preloadSamples: function () {
+      if (this._preloaded || !this.ctx) return;
+      if (typeof location !== 'undefined' && location.protocol === 'file:') return;
+      if (typeof fetch !== 'function') return;
+      this._preloaded = true;
+      var keys = Object.keys(this._sfxFiles);
+      for (var i = 0; i < keys.length; i++) {
+        this._loadSample(keys[i]);
+      }
+    },
+
+    _loadSample: function (key) {
+      if (!key || this._buffers[key] || this._loading[key] || !this.ctx) return;
+      var rel = this._sfxFiles[key];
+      if (!rel) return;
+      var url = (typeof window.__sfResolveAudioUrl === 'function') ? window.__sfResolveAudioUrl(rel, false) : rel;
+      var self = this;
+      this._loading[key] = true;
+      fetch(url)
+        .then(function (res) {
+          if (!res || !res.ok) throw new Error('http ' + (res && res.status));
+          return res.arrayBuffer();
+        })
+        .then(function (buf) {
+          return self.ctx.decodeAudioData(buf);
+        })
+        .then(function (decoded) {
+          self._buffers[key] = decoded;
+          self._loading[key] = false;
+        })
+        .catch(function () {
+          self._loading[key] = false;
+        });
+    },
+
+    playSample: function (key, opts) {
+      if (!this.isSoundEnabled()) return false;
+      var c = this.ensureCtx();
+      if (!c || !this.master) return false;
+      var buf = this._buffers[key];
+      if (!buf) {
+        this._loadSample(key);
+        return false;
+      }
+      try {
+        opts = opts || {};
+        var src = c.createBufferSource();
+        src.buffer = buf;
+        var baseRate = opts.rate || 1.0;
+        var rateJitter = opts.rateJitter || 0.0;
+        src.playbackRate.value = Math.max(0.5, Math.min(2.0, baseRate + (rateJitter ? (Math.random() * 2 - 1) * rateJitter : 0)));
+        var g = c.createGain();
+        var baseGain = (opts.gain !== undefined) ? opts.gain : 0.45;
+        var gainJitter = opts.gainJitter || 0.0;
+        var vol = Math.max(0.01, Math.min(0.95, baseGain + (gainJitter ? (Math.random() * 2 - 1) * gainJitter : 0)));
+        g.gain.value = vol;
+        src.connect(g);
+        g.connect(this.master);
+        src.onended = function () {
+          try { src.disconnect(); g.disconnect(); } catch (_) {}
+        };
+        src.start(c.currentTime);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    },
+
+    playUiClick: function (isToggle) {
+      if (!this.isSoundEnabled()) return;
+      var tNow = performance.now();
+      if (tNow - this._lastClickAt < 45) return;
+      this._lastClickAt = tNow;
+      var c = this.ensureCtx();
+      if (!c) return;
+      var key = isToggle ? 'ui_toggle' : 'ui_click';
+      if (this.playSample(key, { gain: isToggle ? 0.24 : 0.20, rateJitter: 0.045, gainJitter: 0.025 })) return;
+      try {
+        var now = c.currentTime;
+        var o = c.createOscillator();
+        var g = c.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(isToggle ? 660 : 880, now);
+        o.frequency.exponentialRampToValueAtTime(isToggle ? 920 : 520, now + 0.032);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.024, now + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+        o.connect(g); g.connect(this.master);
+        o.start(now); o.stop(now + 0.045);
+      } catch (e) {}
+    },
+
+    playRadioChirp: function (isIn) {
+      if (!this.isSoundEnabled()) return false;
+      return this.playSample(isIn ? 'radio_in' : 'radio_out', { gain: isIn ? 0.26 : 0.22, rateJitter: 0.02 });
+    },
+
+    playDockChime: function () {
+      if (!this.isSoundEnabled()) return false;
+      return this.playSample('dock_chime', { gain: 0.52, rateJitter: 0.015 });
+    },
 
     isSoundEnabled: function () {
       if (this.muted || this.paused || document.hidden) return false;
@@ -57,6 +175,7 @@
         this.droneOsc = osc;
         this.droneFilter = flt;
         this.droneGain = dg;
+        this._preloadSamples();
         return c;
       } catch (e) {
         return null;
@@ -100,6 +219,9 @@
       if (!this.isSoundEnabled()) return;
       var c = this.ensureCtx();
       if (!c) return;
+      var gateRates = [1.0, 1.1225, 1.2599, 1.4983, 1.6818, 2.0];
+      var gateRate = gateRates[(Math.max(1, combo || 1) - 1) % gateRates.length];
+      if (this.playSample('gate_chime', { gain: 0.46, rate: gateRate * 0.85, rateJitter: 0.015 })) return;
       try {
         var scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
         var f = scale[(Math.max(1, combo || 1) - 1) % scale.length];
@@ -129,6 +251,7 @@
       this._lastSlingAt = tNow;
       var c = this.ensureCtx();
       if (!c) return;
+      if (this.playSample('slingshot_boom', { gain: 0.60, rateJitter: 0.05 })) return;
       try {
         var now = c.currentTime;
         var o = c.createOscillator();
@@ -150,6 +273,7 @@
       if (!this.isSoundEnabled()) return;
       var c = this.ensureCtx();
       if (!c) return;
+      if (this.playSample('sonar_ping', { gain: 0.40, rateJitter: 0.035 })) return;
       try {
         var now = c.currentTime;
         [880, 1318.5].forEach(function (freq, idx) {
@@ -173,6 +297,9 @@
       if (!this.isSoundEnabled()) return;
       var c = this.ensureCtx();
       if (!c) return;
+      var wKey = tier >= 1 ? 'warp_engage' : 'warp_drop';
+      var wRate = tier >= 2 ? 1.12 : (tier === 1 ? 0.96 : 1.0);
+      if (this.playSample(wKey, { gain: tier >= 2 ? 0.52 : 0.40, rate: wRate, rateJitter: 0.025 })) return;
       try {
         var now = c.currentTime;
         var o = c.createOscillator();
@@ -222,8 +349,17 @@
   function unlockAudioOnce() {
     FlightAudio.ensureCtx();
   }
+  function onUiButtonTap(ev) {
+    if (!ev || !ev.target || typeof ev.target.closest !== 'function') return;
+    var el = ev.target.closest('button, [role="button"], .btn, .photo-btn, .dock-btn, .sf-surf-btn');
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+    if (el.id === 'sound-toggle') return;
+    var isToggle = el.hasAttribute('aria-pressed') || el.getAttribute('role') === 'switch' || el.classList.contains('toggle-btn');
+    FlightAudio.playUiClick(isToggle);
+  }
   window.addEventListener('pointerdown', unlockAudioOnce, { passive: true, once: true });
   window.addEventListener('keydown', unlockAudioOnce, { passive: true, once: true });
+  document.addEventListener('pointerdown', onUiButtonTap, { passive: true });
   document.addEventListener('visibilitychange', function () {
     FlightAudio.setLifecyclePaused(document.hidden);
   });

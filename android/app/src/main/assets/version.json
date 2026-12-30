@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.22",
-  "build": 237,
-  "updated_at": "2026-12-29T21:03:00+08:00",
+  "version": "3.0.0.23",
+  "build": 238,
+  "updated_at": "2026-12-30T12:10:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.22 (Build 237): 折纸鹤翼尖尾迹状态重置与每帧矩阵裁剪优化",
-  "changelog": "1. 修复 src/sf-gpu-v3-native-engine.js 中折纸鹤隐藏或进入座舱视角时未清空翼尖尾迹环形缓冲计数 (trailHist.count)，导致退出座舱或编队恢复显示时跨屏拉出残留折线的问题；\n2. 裁剪未显示尾迹编队成员每帧多余的 updateMatrixWorld(true)、localToWorld 与缓冲写入，并延迟仅在座舱过渡时计算 dcam。",
+  "title": "Starfield v3.0.0.23 (Build 238): 离线 AIGC 真实音效、按键音、氛围配乐与缺失旁白 TTS 补全",
+  "changelog": "1. 使用本机 Stable Audio 生成并归一化 10 枚轻量 MP3 音效与按键音（assets/audio/sfx/：ui_click, ui_toggle, radio_in, radio_out, gate_chime, slingshot_boom, sonar_ping, warp_engage, warp_drop, dock_chime），接入 FlightAudio 采样池与轻微音高/音量微扰，保留 Web Audio 振荡器离线回退；\n2. 新增 30s 深空氛围配乐 assets/audio/scores/track_09_ambient.mp3 并追加至 SCORES（保留全部 7 首内联古典音轨）；\n3. 使用 Ming 3.0 TTS 克隆领航员音色补齐 8 条缺失旁白 MP3（ev_gundam/alt1, ev_eva/alt1, ev_ultraman/alt1, fuel_depleted, station_refueled）并注册至 NarratorClips。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 237 (v3.0.0.22): Reset wingtip trail history when origami cranes are hidden or cockpit-culled to prevent stale cross-screen ribbon streaks, and skip redundant updateMatrixWorld/localToWorld transforms for non-trail fleet members.",
-  "timestamp": "2026-12-29T13:03:00Z"
+  "description": "Build 238 (v3.0.0.23): Replace rough procedural SFX/UI clicks with 10 local Stable Audio MP3 samples (with pitch/gain variation & Web Audio fallback), add ambient space track_09_ambient.mp3, and synthesize 8 missing Ming 3.0 TTS narrator voice clips cloned from intro.mp3.",
+  "timestamp": "2026-12-30T04:10:00Z"
 }
