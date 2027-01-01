@@ -807,9 +807,10 @@ var SF_MANIFS = [
 ];
 
 function sfManifFor(item) {
-  if (item && item.manif) {
+  var wantId = item && (item.manif || item.codexManif);
+  if (wantId) {
     for (var i = 0; i < SF_MANIFS.length; i++) {
-      if (SF_MANIFS[i].id === item.manif) return SF_MANIFS[i];
+      if (SF_MANIFS[i].id === wantId) return SF_MANIFS[i];
     }
   }
   /* 没有指定就按 hue 确定性分配，保证同一颗星永远是同一形态 */

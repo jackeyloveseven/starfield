@@ -57,7 +57,7 @@
     {
       id: 'approach', name: '抵近观测', dur: 90,
       hint: '把与最近天体的距离压到 2,000 单位内',
-      feasible: function () { var n = P.nearest(); return !!(n && n.d < 9000); },
+      feasible: function () { var n = P.nearest(); return !!(n && n.d > 2000 && n.d < 9000); },
       begin: function (c) { var n = P.nearest(); c.base = n ? Math.round(n.d) : 0; },
       done: function () { var n = P.nearest(); return !!(n && n.d < 2000); },
       text: function () { var n = P.nearest(); return '最近天体 ' + (n ? Math.round(n.d) : '—') + ' / 2000'; },
@@ -117,7 +117,7 @@
     {
       id: 'cloud_pierce', name: '低空穿云', dur: 95,
       hint: '切入近地走廊压入 4,500 距离内',
-      feasible: function () { var n = P.nearest(); return !!(n && n.d < 12000); },
+      feasible: function () { var n = P.nearest(); return !!(n && n.d > 4500 && n.d < 12000); },
       begin: function (c) { var n = P.nearest(); c.base = n ? Math.round(n.d) : 0; },
       done: function () { var n = P.nearest(); return !!(n && n.d < 4500); },
       text: function () { var n = P.nearest(); return '近地距离 ' + (n ? Math.round(n.d) : '—') + ' / 4500'; },

@@ -109,8 +109,10 @@
     var shieldMul = (window.StarfieldShipUpgrades && typeof window.StarfieldShipUpgrades.getShieldReduction === 'function')
       ? window.StarfieldShipUpgrades.getShieldReduction()
       : 1.0;
-    var dmg = Math.round(hits * HIT_DMG * shieldMul * 10) / 10;
-    st.hull = Math.max(0, st.hull - dmg);
+    var hitCount = Number(hits);
+    if (!isFinite(hitCount) || hitCount <= 0) hitCount = 1;
+    var dmg = Math.round(hitCount * HIT_DMG * shieldMul * 10) / 10;
+    st.hull = Math.max(0, Math.min(100, st.hull - dmg));
     st.lastHit = performance.now();
     flash.classList.toggle('flare', !!gold);
     flash.style.opacity = '1';

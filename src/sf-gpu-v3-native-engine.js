@@ -2266,14 +2266,9 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
               // ← setProgram ← renderBufferDirect ← WebGLRenderer.render ← renderFrame）。
               // three 的 compile 对材质走 scene.traverse（不是 traverseVisible），
               // 所以 stationPool 此刻 visible=false 也能一次覆盖到。
-              // Build 216: 移动端跳过同步 compile+gl.finish()，防止 Android WebView GPU 看门狗超时丢上下文黑屏
-              var _isMobGlb = !!(window._isMobileDevice || (typeof navigator !== 'undefined' && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '')));
-              if (!_isMobGlb) {
-                try {
-                  self.renderer.compile(self.scene, self.cam);
-                  self.renderer.getContext().finish();
-                } catch (_) {}
-              }
+              // Build 239: drop the full-scene compile+gl.finish() in this async GLB callback too.
+              // Same reasoning as Build 231: it blocked the main thread on ANGLE/D3D11; the few new hull
+              // materials compile lazily the first time they become visible.
             });
           } catch (e) {}
         }
@@ -3282,8 +3277,17 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       // 8. Escort Mini-Planets Orbiting Flagship
       var escUsed = 0;
       if (leadWorld && window.StarfieldHatch && window.StarfieldHatch.getEscorts) {
-        var eIds = window.StarfieldHatch.getEscorts() || _EMPTY_ARR;
-        var eList = window.StarfieldHatch.list ? window.StarfieldHatch.list() : _EMPTY_ARR;
+        // Build 239: getEscorts()/list() each hit localStorage + JSON.parse; refresh at most twice a second.
+        var _ecNow = performance.now();
+        if (!this._escortCache || _ecNow - this._escortCache.at > 500) {
+          this._escortCache = {
+            at: _ecNow,
+            ids: window.StarfieldHatch.getEscorts() || _EMPTY_ARR,
+            list: window.StarfieldHatch.list ? window.StarfieldHatch.list() : _EMPTY_ARR
+          };
+        }
+        var eIds = this._escortCache.ids;
+        var eList = this._escortCache.list;
         for (var eIdx = 0; eIdx < eIds.length && escUsed < this.escortMeshes.length; eIdx++) {
           var foundIt = null;
           for (var li = 0; li < eList.length; li++) {
@@ -3541,7 +3545,7 @@ function buildPulsarGeometry(radialRibbons, axialSegs) {
       var item = p.item || {};
       var hue = (item.hue || 200) % 360;
       var tier = item.tier || 'common';
-      var mId = item.manif || '';
+      var mId = item.manif || item.codexManif || '';
       if (!mId && window.SFPlanetGL && window.SFPlanetGL.manifFor) {
         try { mId = window.SFPlanetGL.manifFor(item).id; } catch (e) {}
       }

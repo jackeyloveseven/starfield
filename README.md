@@ -8,7 +8,7 @@
 基于 Canvas2D + WebGL + Web Audio 纯原生技术栈，零构建工具、零运行时请求（three.js 等运行时库全部本地内置，仅在内置文件缺失时才回落到 CDN），双击 `starfield.html` 即可起航。
 
 [![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-Online_Demo-58C4DD?style=for-the-badge&logo=github)](https://jackeyloveseven.github.io/starfield/)
-[![Release](https://img.shields.io/badge/Release-v3.0.0.20_(Build_235)-F9C74F?style=for-the-badge&logo=android)](https://github.com/jackeyloveseven/starfield/releases)
+[![Release](https://img.shields.io/badge/Release-v3.0.0.24_(Build_239)-F9C74F?style=for-the-badge&logo=android)](https://github.com/jackeyloveseven/starfield/releases)
 [![Godot 4.3](https://img.shields.io/badge/Godot-4.3_Native_3D-478CBF?style=for-the-badge&logo=godotengine)](godot/)
 [![License](https://img.shields.io/badge/License-MIT-9A79DB?style=for-the-badge)](CREDITS.md)
 [![Zero Dependency](https://img.shields.io/badge/Zero-Dependencies-success?style=for-the-badge)](#技术架构)
@@ -28,7 +28,7 @@
 - **纯粹至简**：纯单文件 `starfield.html`，无需 Node.js、无需构建工具、无需配置任何服务器环境；
 - **全平台支持**：支持 PC 桌面浏览器、手机触控原生界面、iPad 平板、Xbox/PS4 手柄即插即用；
 - **专注番茄钟**：融合引力时间膨胀物理公式的深空沉浸式挂机放置与专注系统；
-- **声学合成器**：使用 Web Audio API 物理合成三角钢琴与室内乐弦乐团，实时演奏六首古典名曲，另加两首典藏原声（共 8 轨点播台）；
+- **候鸟星海点播台**：9 轨典藏配乐（前 7 轨内联于单文件：6 首原创母带 + Better Call Saul 主题曲；第 8 轨圣-桑 Op.28 原声与第 9 轨深空氛围曲外置按需加载），另有 10 枚离线音效采样与 Web Audio 振荡器回退；
 - **危险与损伤**：三种危险共用一条完整度——**碎片带**（对准缺口穿过去，撞密区 −15）、**恒星耀斑**（3.2 秒内把曲率提到 5.0c 才能甩掉，否则 −20）、**黑洞潮汐**（靠近视界持续剪切）。完整度低于 25% 曲率被锁回 1.0c，6 秒无伤自动维修——终于需要"开船"，而不是只看风景。
 - **航行委托**：航程中会持续下发短委托（深空测绘 / 曲率跃迁 / 抵近观测 / 引力借力 / 远航里程），完成换天体核心并累积连击倍率——给「一直往前飞」一个当下的目的，过期不惩罚。
 - **姊妹篇**：`migration.html`（候鸟 · MIGRATION）—— 同一个纸的世界，光影逆转。
@@ -138,25 +138,26 @@ $$\mathbf{P}_{\text{ship}}(t) = \mathbf{r}_{\text{route}}(z) + \mathbf{R}_y(\the
   - 摆脱传统浏览器 60 FPS 锁帧限制，动态对齐屏幕硬件原生刷新率（Native Display Hz）；
   - 采用基于当前真实物理帧率（`hz`）的自适应动态权重平滑算法，解决高刷屏幕微卡顿。
 - **2K Ultra 点对点真视网膜清晰度**：
-  - 移动端默认激活 2.75x 满血超高视网膜渲染，文字、星尘与折纸折痕极具针尖般的锐利质感。
+  - 移动端默认 `balanced` 档最高 2.25x DPR（2K 档最高 2.6x，桌面 2K 档最高 3.0x），并按帧率动态微调；文字、星尘与折纸折痕极具针尖般的锐利质感。
 - **挂机智能巡航降温守护 (Focus Eco Guard)**：
   - 在专注挂机放置状态下，若持续无触摸操作达 10 秒，引擎无感进入巡航节能模式（自动将后台物理开销降低 45% 以上）；
   - 手指轻触屏幕的瞬间毫秒级无缝唤醒，恢复满血高刷，彻底解决手机长时间运行发烫问题。
 
 ---
 
-## 🎹 世界级古典名曲点播台 (Classical Jukebox)
+## 🎹 候鸟星海点播台 (Jukebox)
 
-系统内置 Web Audio API 物理建模声学合成器，前六轨纯靠正弦波与包络实时合成、不加载任何采样文件；后两轨为内嵌典藏原声（按 `N` 键自由切歌）：
+点播台共 9 轨：前 7 轨内联于单文件，第 8、9 轨为外置 MP3 按需加载（`assets/audio/scores/`，由 Service Worker 缓存）；按 `N` / `]` 切下一首、`B` / `[` 切上一首，也可在设置抽屉直接点选：
 
-1. **德彪西 ·《月光》**(Clair de Lune · Claude Debussy)
-2. **萨蒂 ·《第一号裸体歌舞》**(Gymnopédie No. 1 · Erik Satie)
-3. **贝多芬 ·《月光奏鸣曲 第一乐章》**(Moonlight Sonata · Ludwig van Beethoven)
-4. **巴赫 ·《G弦上的咏叹调》**(Air on the G String · J.S. Bach · 旅行者金唱片收录曲目)
-5. **肖邦 ·《降E大调夜曲 Op. 9 No. 2》**(Nocturne Op. 9 No. 2 · Frédéric Chopin)
-6. **约翰·施特劳斯 ·《蓝色多瑙河》**(The Blue Danube · Johann Strauss II · 2001太空漫游致敬)
-7. **Little Barrie ·《Better Call Saul》主题曲**(律政狂想 · 15s 冲浪摇滚原声 OP)
-8. **圣-桑 ·《引子与回旋随想曲 Op.28》**(《四月是你的谎言》第4话现场版 · 9 分 15 秒完整录音)
+1. **原野 · 晨曦微光**（D 大调 / A 混合利底亚）— 和纸原野 · 66s 沉浸原曲
+2. **月图 · 远山水墨**（A 自然小调）— 水墨星海 · 71s 空灵原曲
+3. **暖纸 · 金箔流霞**（A 混合利底亚）— 金箔暖曦 · 71s 温暖原曲
+4. **暮粉 · 核心回响**（A 自然小调）— 核心薄暮 · 74s 冥想原曲
+5. **夜航 · 深渊行迹**（A 自然小调 · 深沉）— 深渊引力 · 78s 低频原曲
+6. **雪境 · 冰穹低语**（升 F 小调）— 冰晶漂流 · 69s 澄澈原曲
+7. **律政狂想 · Better Call Saul TV Theme** — Little Barrie · 15s 冲浪摇滚原声 OP
+8. **友人A · 四月是你的谎言 第4话《圣-桑：引子与回旋随想曲 Op.28》完整版** — 篠原悠那 & 河地恵理子 · 9 分 15 秒殿堂级原声现场
+9. **深空氛围 · 星海静泊** — 离线 AIGC · 30s 深空氛围配乐
 
 ---
 
@@ -164,7 +165,7 @@ $$\mathbf{P}_{\text{ship}}(t) = \mathbf{r}_{\text{route}}(z) + \mathbf{R}_y(\the
 
 ```text
 starfield-pub/
-├── starfield.html              # 核心主作品：单文件自包含 WebGL2 纸上宇宙引擎 (~9.27 MB，v3.0.0.19 / Build 234)
+├── starfield.html              # 核心主作品：单文件自包含 WebGL2 纸上宇宙引擎 (~9.27 MB，v3.0.0.24 / Build 239)
 ├── AGENTS.md                   # AI 协作者速查手册（仓库地图、.agents/skills/ 路由、6 门禁 CI、硬性不变量）
 ├── .agents/skills/             # 10 个项目级游戏开发专业 Skill
 ├── src/                        # 核心抽离模块与数据
@@ -173,18 +174,19 @@ starfield-pub/
 │   ├── sf-surface.js                     # SFSurface 地表探索生命周期
 │   ├── sf-save-manager.js                # localStorage 原子存档管理器
 │   └── data/                             # anomaly-chains.json, codex-280.json
+├── assets/audio/               # 外置音频：narrator/ 旁白、scores/ 第 8–9 轨、sfx/ 10 枚离线音效采样
 ├── migration.html              # 姊妹篇：候鸟世界
 ├── planet_studio.html          # 3D 活体生态星球工坊与实时调参台
 ├── manifest.json               # PWA 清单声明
 ├── service-worker.js           # 离线缓存 Service Worker
-├── version.json                # OTA 热更新版本描述契约 (v3.0.0.19 / Build 234)
+├── version.json                # OTA 热更新版本描述契约 (v3.0.0.24 / Build 239)
 ├── android/                    # Android 原生轻量级离线 WebView 壳工程
 │   ├── app/build.gradle        # Android 构建与版本管理
 │   └── app/src/main/assets/    # 离线 Web 资产镜像（与根目录 100% 字节一致）
 ├── docs/                       # 项目文档、基线产物与图鉴资源
 │   ├── README.md                         # 文档目录总索引
 │   ├── VISION_AND_GAME_DESIGN.md         # 愿景与游戏设计圣经（7 大原点、专注闭环、词条公式、文案规范）
-│   ├── ARCHITECTURE_AND_HANDOFF.md       # 架构与交接总纲（子系统、Build 185–234 踩坑铁律与四轨路线图）
+│   ├── ARCHITECTURE_AND_HANDOFF.md       # 架构与交接总纲（子系统、Build 185–239 踩坑铁律与四轨路线图）
 │   └── assets/                           # 宣传关键帧与 UI 图鉴
 ├── tools/                      # 无损拆装、护栏、CI 验证与审计脚本
 │   ├── build_starfield.py                # starfield.html 无损拆装与 src/ 注入构建

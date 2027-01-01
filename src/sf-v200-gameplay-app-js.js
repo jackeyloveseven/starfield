@@ -495,10 +495,6 @@
         if (window.StarfieldOrbitalMechanics && typeof window.StarfieldOrbitalMechanics.launchProbe === 'function') {
           window.StarfieldOrbitalMechanics.launchProbe();
         }
-        if (window.SFProbe && window.SFProbe.surges !== undefined) {
-          window.SFProbe.surges++;
-        }
-        this.recordAction('probe_shockwave', { stardust: 240 });
       } else if (activeId === 'salvage' || activeId === 'pirate') {
         if (window.StarfieldInFlightExtraction && window.StarfieldInFlightExtraction.salvageTarget && typeof window.StarfieldInFlightExtraction.fastLoot === 'function') {
           window.StarfieldInFlightExtraction.fastLoot();

@@ -1,6 +1,6 @@
 # Starfield 愿景与游戏设计圣经（Vision & Game Design Bible）
 
-> **适用基线**：`v3.0.0.19`（Build 234，`master` 分支）  
+> **适用基线**：`v3.0.0.24`（Build 239，`master` 分支）  
 > **定位**：Starfield 创意原点、核心玩法闭环、经济数值模型、文案规范与未合入设计蓝图的唯一权威总纲  
 > **工程对照**：渲染管线、源码边界、踩坑铁律与技术演进路线见 [`ARCHITECTURE_AND_HANDOFF.md`](ARCHITECTURE_AND_HANDOFF.md)；AI 协作者速查见 [`../AGENTS.md`](../AGENTS.md)
 

@@ -940,14 +940,34 @@
     }
     if (staged.length === 0) return importFail('E_EMPTY_PAYLOAD', 'save code carries no known key');
 
-    var applied = 0, writeErrors = [];
+    var applied = 0, writeErrors = [], rollbackFailed = [], backup = [];
     for (var j = 0; j < staged.length; j++) {
-      if (writeRaw(staged[j][0], staged[j][1])) applied++;
-      else writeErrors.push(staged[j][0]);
+      var bk = staged[j][0], oldRaw = readRaw(bk);
+      if (writeRaw(bk, staged[j][1])) {
+        backup.push([bk, oldRaw]);
+        applied++;
+      } else {
+        writeErrors.push(bk);
+        break;
+      }
+    }
+    if (writeErrors.length) {
+      /* Atomic promise: restore every key written before the failure. */
+      for (var rb = backup.length - 1; rb >= 0; rb--) {
+        var rk = backup[rb][0], rv = backup[rb][1];
+        if (rv === null) {
+          try { storage().removeItem(rk); } catch (e) { rollbackFailed.push(rk); }
+        } else if (!writeRaw(rk, rv)) {
+          rollbackFailed.push(rk);
+        }
+      }
+      applied = 0;
     }
     var out = {
       ok: writeErrors.length === 0,
       code: writeErrors.length ? 'E_WRITE_FAILED' : 'OK',
+      message: writeErrors.length ? ('save write failed: ' + writeErrors.join(', ')) : undefined,
+      rollbackFailed: rollbackFailed,
       keys: staged.length,
       applied: applied,
       repaired: repaired,

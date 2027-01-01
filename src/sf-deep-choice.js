@@ -274,8 +274,16 @@
         var raw = localStorage.getItem(this.KEY);
         if (!raw) return false;
         var s = JSON.parse(raw);
-        if (!s || !s.tierId || !s.start) return false;
-        if (!this.tier(s.tierId)) { localStorage.removeItem(this.KEY); return false; }
+        if (!s || !s.tierId || !s.start || typeof s.start !== 'object') return false;
+        var tier = this.tier(s.tierId);
+        if (!tier) { localStorage.removeItem(this.KEY); return false; }
+        var cleanStart = {};
+        for (var gi = 0; gi < tier.goals.length; gi++) {
+          var gk = tier.goals[gi].k;
+          var gv = s.start[gk];
+          cleanStart[gk] = (typeof gv === 'number' && isFinite(gv)) ? gv : 0;
+        }
+        s.start = cleanStart;
         this.active = s;
         return true;
       } catch (e) { return false; }
@@ -313,8 +321,10 @@
         if (!s || !s.chainId || !s.nodeId) return false;
         const chain = this._find(s.chainId);
         if (!chain || !(chain.nodes || {})[s.nodeId]) { localStorage.removeItem(this.KEY); return false; }
-        this.active = { chainId: s.chainId, nodeId: s.nodeId, depth: s.depth || 0,
-                        bond: s.bond || 0, log: s.log || [] };
+        this.active = { chainId: s.chainId, nodeId: s.nodeId,
+                        depth: Number.isFinite(s.depth) ? s.depth : 0,
+                        bond: Number.isFinite(s.bond) ? s.bond : 0,
+                        log: Array.isArray(s.log) ? s.log : [] };
         return true;
       } catch (e) { return false; }
     },

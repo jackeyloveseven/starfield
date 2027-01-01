@@ -1505,6 +1505,15 @@
     const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
     lastFrameTime = now;
 
+    // --- Steering smoothing runs every frame, including touch-only devices without a gamepad ---
+    const smoothFactor = Math.min(1.0, dt * 8.5);
+    steerX += (targetSteerX - steerX) * smoothFactor;
+    steerY += (targetSteerY - steerY) * smoothFactor;
+
+    if (Math.abs(steerX) > 0.001 || Math.abs(steerY) > 0.001 || joyActive) {
+      Engine.applySteer(steerX, steerY);
+    }
+
     // Manage Touch HUD visibility lifecycle (dirty-checked; reuses per-frame modal state)
     if (touchOverlay) {
       const flightActive = Engine.isFlightStarted();
@@ -1684,14 +1693,6 @@
       }
     }
 
-    // --- 5. Smooth Interpolation for Steering ---
-    const smoothFactor = Math.min(1.0, dt * 8.5);
-    steerX += (targetSteerX - steerX) * smoothFactor;
-    steerY += (targetSteerY - steerY) * smoothFactor;
-
-    if (Math.abs(steerX) > 0.001 || Math.abs(steerY) > 0.001 || joyActive) {
-      Engine.applySteer(steerX, steerY);
-    }
 
     // Driven via main engine tick
   }

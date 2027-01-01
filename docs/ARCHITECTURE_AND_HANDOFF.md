@@ -1,7 +1,7 @@
 # Starfield 架构与交接总纲（Architecture & Handoff Bible）
 
-> **适用基线**：`v3.0.0.20`（Build 235，`master` 分支）  
-> **核心入口**：[`starfield.html`](../starfield.html)（~9.26 MB 自包含单文件 WebGL2 引擎）  
+> **适用基线**：`v3.0.0.24`（Build 239，`master` 分支）  
+> **核心入口**：[`starfield.html`](../starfield.html)（~9.27 MB 自包含单文件 WebGL2 引擎）  
 > **兄弟文档**：设计愿景与数值/文案圣经见 [`VISION_AND_GAME_DESIGN.md`](VISION_AND_GAME_DESIGN.md)；日常构建命令、技能路由与硬性红线见 [`../AGENTS.md`](../AGENTS.md)
 
 ---
@@ -33,6 +33,7 @@ starfield-pub/
 │   ├── sf-surface.js / sf-save-manager.js / sf-fleet-customizer.js / sf-gamepad-touch.js / sf-anomaly-scanner.js
 │   ├── sf-living-planet-engine.js / sf-focus-engine.js / sf-hatch-*.js / sf-voyage-contracts.js / sf-hazard.js ...
 │   └── data/                            # anomaly-chains.json, codex-280.json
+├── assets/audio/               # 外置音频：narrator/ 旁白、scores/ 第 8–9 轨、sfx/ 10 枚离线音效采样
 ├── android/                    # Android WebView 离线壳工程（assets/ 须与根目录字节一致）
 ├── .agents/skills/             # 10 个项目级游戏开发专业 Skill（Shader/Three.js/UI/手感/优化等）
 ├── tools/                      # build_starfield.py / guard_starfield.py / verify_*.py / audit_*.py
@@ -43,7 +44,7 @@ starfield-pub/
 
 ### 2.1 无损拆装与多端同步链路
 
-1. **单文件拆装**：[`tools/build_starfield.py`](../tools/build_starfield.py) 通过正则定位 36 个 `<style>`、34 个 `<script>` 与 71 个 raw 块，在不破坏超过 200 KB 的 base64 内联资源前提下，将 `src/` 模块注入生成 `starfield.built.html`，并提供 `verify` 字节级往返校验。
+1. **单文件拆装**：[`tools/build_starfield.py`](../tools/build_starfield.py) 通过正则定位 36 个 `<style>`、39 个 `<script>` 与 76 个 raw 块，在不破坏超过 200 KB 的 base64 内联资源前提下，将 `src/` 模块注入生成 `starfield.built.html`，并提供 `verify` 字节级往返校验。
 2. **Android WebView 同步与 W7 桥接契约**：
    - 根目录的 `starfield.html`、`service-worker.js`、`planet_studio.html`、`version.json` 必须与 `android/app/src/main/assets/` 下镜像 100% 字节一致，由 [`tools/verify_assets_parity.py`](../tools/verify_assets_parity.py) 强校验（同时核对 `CACHE_VERSION`、`#sf-version-tag`、`localBuild` 与 `android/app/build.gradle` 版本号；`build_apk.ps1` 会用根 `version.json` 覆盖 assets 副本，因此**必须先改根再打包**）。
    - `MainActivity.java` 暴露 **17 个 `@JavascriptInterface` 方法**（接口别名 `StarfieldNativeBridge` / `StarfieldNative`），对应页面侧 9 处 + 壳注入 9 处共 18 个调用点，静态审计为 0 断链、0 参数失配。
@@ -74,7 +75,7 @@ starfield-pub/
 
 ### 3.4 离线音频、地表探索与原子存档
 
-- **声学合成器**：前 6 首古典名曲由 Web Audio API 纯数学物理合成（零外部采样），主输出带压缩器防削波（峰值 `<= 0.95`）。
+- **点播台与音效**：9 轨典藏配乐——第 1–7 轨内联为 `data:` URL，第 8 轨 `assets/audio/scores/track_08.mp3` 与第 9 轨 `assets/audio/scores/track_09_ambient.mp3` 外置按需加载；主输出带压缩器防削波（峰值 `<= 0.95`）。10 枚离线音效采样位于 `assets/audio/sfx/`，由 `FlightAudio` 以 `fetch` + `decodeAudioData` 解码，缺失时回退 Web Audio 振荡器；新增曲目必须同步 `SCORES`、`originalTracks` 与 `.track-select-btn` 三处。
 - **地表探索（`src/sf-surface.js`）**：`SFSurface` 管理 `IcosahedronGeometry(R, 12)` 地形 + 7 段海拔色带 + 海岸焦散，进出必须严格配对 `body.sf-surface-active` 互斥状态与资源释放（0 上下文泄漏）。
 - **原子存档（`src/sf-save-manager.js`）**：`localStorage` 原子写入航行进度、图鉴、星核库存与设置；任何增量发现写入（如 `Codex.discover()`）必须先合并既有存储再落盘。
 
@@ -86,7 +87,7 @@ starfield-pub/
 
 ---
 
-## 4. 血泪踩坑与铁律清单（Build 185–234 全量实录）
+## 4. 血泪踩坑与铁律清单（Build 185–239 全量实录）
 
 | 编号 | 踩坑现象 | 根因与修复铁律（禁止回退） |
 | :--- | :--- | :--- |
@@ -95,7 +96,7 @@ starfield-pub/
 | **3. 卡冈图雅套娃、硬边与糊屏** | 透镜重影套娃、吸积盘切出大气硬边、或起航帧整屏纯黑 | `uBhRadius` 未对齐；`bhDiskMat.depthWrite` 写入深度遮挡大气；旧 `r=6800` 导致视界张角 83° 糊满竖屏。**铁律**：同步 `uBhRadius`（Build 233），保持 `depthWrite = false`、81° 倾角、`r=1300` 及外移米勒水星（Build 212/234）。 |
 | **4. 拖拽视角时星球突然消失** | 旋转镜头或拖拽时近景/侧翼星球闪烁消失 | 视锥剔除或投影矩阵未考虑包围球余量。**铁律**：保留相机转向剔除余量与对象池同步逻辑（Build 228/232）。 |
 | **5. `Escape` 键状态粘滞误弹抽屉** | 按 `Escape` 关闭模态框时同时弹出系统抽屉并拦截点击 | 键盘事件冒泡与模态关闭状态未做单次消费互斥。**铁律**：`Escape` 优先关闭顶层模态/面板并阻断穿透（Build 234）。 |
-| **6. `file://` 协议外链音频 CORS 报错** | 双击打开 `starfield.html` 时控制台刷屏 CORS 错误 | 本地 `file://` 协议下 `fetch` 请求外部 `.mp3` 被同源策略拦截。**铁律**：检测 `file://` 协议时静默降级或跳过外链旁白拉取（Build 234）。 |
+| **6. `file://` 协议外链音频 CORS 报错** | 双击打开 `starfield.html` 时控制台刷屏 CORS 错误 | 本地 `file://` 协议下 `fetch` 请求外部 `.mp3` 被同源策略拦截。**铁律**：检测 `file://` 协议时静默降级或跳过外链音频拉取（Build 234 旁白、Build 239 SFX 采样）；`_loadSample()` 同样必须持有守卫，不能只在 `_preloadSamples()` 提前返回。 |
 | **7. `#intro` 启动遮罩手机端幽灵残影** | 开屏后触摸仍被半透明遮罩或缓慢淡出动画拦截 | `#intro` 淡出动画过长且未及时脱离交互流。**铁律**：保持 `#intro` 0.36s 快速退场并立即释放 `pointer-events`（Build 234）。 |
 | **8. CSS `:has()` 破坏旧版 Android WebView** | 部分安卓机面板互斥完全失效 | 旧版系统 WebView 不支持 CSS `:has()`。**铁律**：主样式注释外**零 `:has(`**，一律用 JS 切换 `body` 状态类。 |
 | **9. 色彩管线二次 Gamma 压暗** | 画面过暗或高光死白 | 显示空间直接套 ACES 或 RT 编码错配。**铁律**：保持 `sceneRT.texture.encoding = sRGBEncoding`，Bloom 与 ACES 仅在最终合成 pass 执行。 |
@@ -106,6 +107,7 @@ starfield-pub/
 | **14. 全文件正则改 CSS 误伤 JS / `!important` 覆盖隐藏** | CSS 批改脚本破坏 JS 花括号，或隐藏按钮突然可见 | 正则跨出 `<style>` 块；在 `.sc-act-btn` 写 `display: inline-flex !important` 盖掉 `#sf-contract-*-btn` 的 `display: none`。**铁律**：按 `<style>` 块边界遍历，撑热区用 `padding` 不用 `display !important`。 |
 | **15. `POEMS` 数组误调 `.replace()` 与测试假象** | 点开「航行手记」必崩；SwiftShader 下误报 `slow_step` / 音频静音故障 | `POEMS` 元素是行数组 `['行1','行2']`；无头 Chrome 下 `ctx.state === 'suspended'` 冻结音频时钟，软件光栅拉高单步往返耗时。**铁律**：手记渲染前先 `.join('\n')`；性能/音频绝对值标明 `ENV-LIMITED`，以真机为准。 |
 | **16. 生态暗面亮度不随色板变化** | W1 审计 10 组星球压暗 `uCol` 仍过亮 | 暗面亮度由 `PLANET_FRAG` 中 `atmoRim`、云层暗面透射率与 `emissive` 分支主导，与调色板无关。**铁律**：调整明暗对比须从着色器光照分支入手。 |
+| **17. 点播台 SCORES / originalTracks / 按钮三处脱节** | 第 9 轨（`track_09_ambient`）切到时标题不更新、无激活按钮，`N` 键切歌提示缺失 | Build 238 只向 `SCORES` 追加音频源，未补 `originalTracks` 元数据与设置抽屉 `data-track="8"` 按钮。**铁律**：新增曲目必须三处同步且下标一致（Build 239）。 |
 
 ---
 
@@ -120,7 +122,7 @@ starfield-pub/
 - **领地宇宙上线**：按 [`VISION_AND_GAME_DESIGN.md`](VISION_AND_GAME_DESIGN.md) 落地「探索遇见待孵化轮廓 → 15/30/60min 专注（8+1 保底 + 盲盒揭晓）→ 3:4 三层实体卡 → 自动排列 + 引力预算领地巡查」。
 
 ### Track 3：渐进式 `src/` 模块化与 CSS 债务清算（视觉基线先行）
-- **现状债务**：`starfield.html` 内仍残留 36 个 `<style>` 块（1,216 条规则、2,007 处 `!important`、143 个跨块重复选择器）及未抽离的音频/图鉴/合约脚本。
+- **现状债务**：`starfield.html` 内仍残留 36 个 `<style>` 块（`tools/audit_css.py` 扫描 37 个匹配块：1,478 条规则、2,850 处 `!important`、114 个跨块重复选择器，见 [`CSS_CONSOLIDATION_PLAN.md`](CSS_CONSOLIDATION_PLAN.md)）及未抽离的音频/图鉴/合约脚本。
 - **铁律路线**：
   1. **先锁视觉基线**：任何 CSS 合并/重排前，必须先跑通全状态截图哈希基线（`docs/visual_baseline.json`）与 `tools/verify_css_equiv.py`（11,760 组计算样式对比），严禁在无基线时一次性重排 36 个 `<style>` 块顺序；
   2. **按风险分批**：先合并同块高 `!important` 重复声明，再合并 `card-actions` / `card-bottom`，最后处理高特异性 `body #sf-hatch`；

@@ -310,6 +310,7 @@
     this.particles = [];
     this.phase = 'IDLE';
     this.tier = 'epic';
+    this.tiers = TIERS;
     this.resize();
     var self = this;
     window.addEventListener('resize', function() { self.resize(); });
@@ -517,9 +518,9 @@
       visitBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         if (!window.SFSurface || !cur) return;
-        var manifId = cur.manif;
-        if (!manifId && typeof sfManifFor === 'function') {
-          try { manifId = sfManifFor(cur).id; } catch (err) { manifId = null; }
+        var manifId = cur.manif || cur.codexManif || null;
+        if (!manifId && window.SFPlanetGL && typeof window.SFPlanetGL.manifFor === 'function') {
+          try { manifId = window.SFPlanetGL.manifFor(cur).id; } catch (err) { manifId = null; }
         }
         var opts = { manif: manifId || 'earth_egg', hue: cur.hue || 200, name: cur.name || '未命名星体', ts: cur.ts, at: cur.at, focusAtBirth: cur.focusAtBirth };
         hide();
@@ -617,7 +618,7 @@
       document.body.classList.add('modal-open');
     }
   if (window.SFAmbience) {
-    var mid = item.manif;
+    var mid = item.manif || item.codexManif;
     if (!mid && window.SFPlanetGL && window.SFPlanetGL.manifFor) {
       try { mid = window.SFPlanetGL.manifFor(item).id; } catch (e) { mid = null; }
     }

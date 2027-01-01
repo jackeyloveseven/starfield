@@ -45,6 +45,7 @@
       var rel = this._sfxFiles[key];
       if (!rel) return;
       var url = (typeof window.__sfResolveAudioUrl === 'function') ? window.__sfResolveAudioUrl(rel, false) : rel;
+      if (typeof location !== 'undefined' && location.protocol === 'file:' && !/^(data:|https?:)/i.test(url)) return;
       var self = this;
       this._loading[key] = true;
       fetch(url)
@@ -133,7 +134,7 @@
 
     isSoundEnabled: function () {
       if (this.muted || this.paused || document.hidden) return false;
-      var btn = document.getElementById('sound-toggle');
+      var btn = this._soundToggleEl || (this._soundToggleEl = document.getElementById('sound-toggle'));
       if (btn && btn.getAttribute('aria-pressed') === 'false') return false;
       if (window.StarfieldAppShell && window.StarfieldAppShell.lifecycleState === 'paused') return false;
       return true;

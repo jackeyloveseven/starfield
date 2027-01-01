@@ -528,6 +528,7 @@
     // ------------------------------------------------------------------------
     init(gameContext) {
       if (gameContext) this.game = gameContext;
+      if (this.initialized) return;
       this.loadState();
       this.injectStyles();
       this.injectDOM();

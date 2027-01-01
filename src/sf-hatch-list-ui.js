@@ -89,8 +89,8 @@
           if (curCores > 0) {
             if (H && H.openNextCore) H.openNextCore();
           } else {
-            if (window.StarfieldFocus && window.StarfieldFocus.openDashboard) {
-              window.StarfieldFocus.openDashboard();
+            if (window.StarfieldFocusEngine && window.StarfieldFocusEngine.openDashboard) {
+              window.StarfieldFocusEngine.openDashboard();
             }
           }
         });

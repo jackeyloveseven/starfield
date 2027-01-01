@@ -43,6 +43,7 @@
       this.wakeLock = null;
       this.selectedPresetIndex = 2; // Default 30min
       this.isDashboardOpen = false;
+      this.isFocusModalOpen = false;
       // v144: wall-clock anchor and the last dilation factor used.
       this.lastTickMs = 0;
       this.dilation = 1;
@@ -105,8 +106,12 @@
 
     async requestWakeLock() {
       try {
-        if ('wakeLock' in navigator && !this.wakeLock) {
-          this.wakeLock = await navigator.wakeLock.request('screen');
+        if ('wakeLock' in navigator && (!this.wakeLock || this.wakeLock.released)) {
+          const sentinel = await navigator.wakeLock.request('screen');
+          this.wakeLock = sentinel;
+          sentinel.addEventListener('release', () => {
+            if (this.wakeLock === sentinel) this.wakeLock = null;
+          });
         }
       } catch (_) {}
     }
@@ -128,6 +133,10 @@
     }
 
     openDashboard() {
+      if (this.state === 'RUNNING' || this.state === 'WARNING') {
+        this.showActiveStatusDialog();
+        return;
+      }
       // Build 226 P0: 同步维护 sf-modal-open & modal-open，并补全右上关闭键与遮罩点击关闭
       document.body.classList.add('sf-modal-open', 'modal-open');
       this.isDashboardOpen = true;
@@ -226,6 +235,7 @@
     }
 
     startMission(durationMinutes = 30) {
+      if (this.warningTimerId) { clearInterval(this.warningTimerId); this.warningTimerId = null; }
       this.targetDurationSec = Math.max(60, durationMinutes * 60);
       this.elapsedSec = 0;
       this.state = 'RUNNING';
@@ -335,6 +345,7 @@
       // v144: the warning seconds were wall-clock but not focus time; do not
       // dump that gap into the next tick.
       this.lastTickMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      this.requestWakeLock();
       showToast('[GRAVITY STABILIZED] 引力约束已恢复重稳 · 继续专注深空巡航', 4);
     }
 
@@ -520,6 +531,8 @@
       const modal = document.createElement('div');
       modal.id = 'sf-focus-active-modal';
       modal.className = 'sf-focus-modal-overlay';
+      this.isFocusModalOpen = true;
+      document.body.classList.add('sf-modal-open', 'modal-open');
 
       const content = document.createElement('div');
       content.className = 'sf-focus-modal-box';
@@ -546,6 +559,7 @@
       document.body.appendChild(modal);
 
       document.getElementById('sf-focus-resume-btn').addEventListener('click', () => {
+        this.isFocusModalOpen = false;
         if (!window.Starfield || !window.Starfield.isModalOpen || !window.Starfield.isModalOpen()) {
           document.body.classList.remove('sf-modal-open', 'modal-open');
         }
@@ -554,6 +568,7 @@
       });
 
       document.getElementById('sf-focus-abort-btn').addEventListener('click', () => {
+        this.isFocusModalOpen = false;
         if (!window.Starfield || !window.Starfield.isModalOpen || !window.Starfield.isModalOpen()) {
           document.body.classList.remove('sf-modal-open', 'modal-open');
         }
@@ -569,6 +584,8 @@
       const modal = document.createElement('div');
       modal.id = 'starfield-focus-modal';
       modal.className = 'sf-focus-modal-overlay';
+      this.isFocusModalOpen = true;
+      document.body.classList.add('sf-modal-open', 'modal-open');
 
       const content = document.createElement('div');
       content.className = `sf-focus-modal-box ${success ? 'success' : 'failed'}`;
@@ -624,19 +641,27 @@
       const planBtn = document.getElementById('sf-focus-planetarium-btn');
       if (planBtn) {
         planBtn.addEventListener('click', () => {
+          this.isFocusModalOpen = false;
           modal.classList.add('closing');
           setTimeout(() => modal.remove(), 250);
           this.state = 'IDLE';
           if (window.StarfieldHatch && typeof window.StarfieldHatch.openList === 'function') {
             window.StarfieldHatch.openList();
           }
+          if (!window.Starfield || !window.Starfield.isModalOpen || !window.Starfield.isModalOpen()) {
+            document.body.classList.remove('sf-modal-open', 'modal-open');
+          }
         });
       }
 
       document.getElementById('sf-focus-confirm-btn').addEventListener('click', () => {
+        this.isFocusModalOpen = false;
         modal.classList.add('closing');
         setTimeout(() => modal.remove(), 250);
         this.state = 'IDLE';
+        if (!window.Starfield || !window.Starfield.isModalOpen || !window.Starfield.isModalOpen()) {
+          document.body.classList.remove('sf-modal-open', 'modal-open');
+        }
       });
     }
   }

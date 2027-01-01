@@ -195,7 +195,7 @@
     { id: 'gate',    name: '共振门连击延长', short: '连击', unit: 1.20, kind: 'sec'  },
     { id: 'focus',   name: '番茄钟星核掉率', short: '星核', unit: 1.00, kind: 'core' }
   ];
-  const TIER_TRAIT_MULT = { common: 0.6, uncommon: 0.8, rare: 1.0, epic: 1.25, legendary: 1.5 };
+  const TIER_TRAIT_MULT = { common: 0.6, rare: 1.0, epic: 1.25, legend: 1.4, myth: 1.5 };
   const TRAIT_BY_ID = (function () {
     const m = {};
     for (let i = 0; i < ESCORT_TRAITS.length; i++) m[ESCORT_TRAITS[i].id] = ESCORT_TRAITS[i];
@@ -299,6 +299,7 @@
 
   function setEscorts(list) {
     try { localStorage.setItem(ESCORT_KEY, JSON.stringify(list.slice(0, 3))); } catch (e) {}
+    _bondCache = null; _bondAt = 0;
   }
 
   function toggleEscort(item) {
@@ -321,6 +322,19 @@
 
   function isEscorted(itemId) {
     return getEscorts().includes(itemId);
+  }
+
+  function saveItem(item) {
+    if (!item || !item.id) return false;
+    const list = read();
+    for (let i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === item.id) {
+        list[i] = item;
+        write(list);
+        return true;
+      }
+    }
+    return false;
   }
 
   function openNextCore() {
@@ -356,6 +370,7 @@
     formatTrait: formatTrait,
     escortTraits: ESCORT_TRAITS,
     openNextCore: openNextCore,
+    saveItem: saveItem,
     // exposed for distribution probe
     _pick: function (minutes, u) { return pick(minutes, u); }
   };

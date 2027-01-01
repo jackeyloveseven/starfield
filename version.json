@@ -1,14 +1,14 @@
 {
-  "version": "3.0.0.23",
-  "build": 238,
-  "updated_at": "2026-12-30T12:10:00+08:00",
+  "version": "3.0.0.24",
+  "build": 239,
+  "updated_at": "2027-01-01T23:59:00+08:00",
   "min_native_version": "1.0.0",
   "is_beta": false,
-  "title": "Starfield v3.0.0.23 (Build 238): 离线 AIGC 真实音效、按键音、氛围配乐与缺失旁白 TTS 补全",
-  "changelog": "1. 使用本机 Stable Audio 生成并归一化 10 枚轻量 MP3 音效与按键音（assets/audio/sfx/：ui_click, ui_toggle, radio_in, radio_out, gate_chime, slingshot_boom, sonar_ping, warp_engage, warp_drop, dock_chime），接入 FlightAudio 采样池与轻微音高/音量微扰，保留 Web Audio 振荡器离线回退；\n2. 新增 30s 深空氛围配乐 assets/audio/scores/track_09_ambient.mp3 并追加至 SCORES（保留全部 7 首内联古典音轨）；\n3. 使用 Ming 3.0 TTS 克隆领航员音色补齐 8 条缺失旁白 MP3（ev_gundam/alt1, ev_eva/alt1, ev_ultraman/alt1, fuel_depleted, station_refueled）并注册至 NarratorClips。",
+  "title": "Starfield v3.0.0.24 (Build 239): 代码审查修复（触摸转向、地表地标、加速建造落盘、存档导入回滚）与每帧读取/分配优化",
+  "changelog": "1. 修复纯触摸设备虚拟摇杆转向仅约 1Hz 生效：无手柄时 pollGamepad 提前 return，平滑与 applySteer 改为每帧执行；\n2. 修复地表 GLB 预编译缓存命中后城市/纪念碑/水晶簇/母舰四类地标被丢弃（回调同步执行时 active 尚未置位）；\n3. 修复加速建造扣星尘后 +60 分钟进度不落盘、1 星核支付必败：新增 StarfieldHatch.saveItem 原子回写，支付失败回滚星尘/星核；\n4. 补全点播台第 9 轨（track_09_ambient）元数据与按钮，标题改为 9 首；\n5. 修复 file:// 双击打开时 SFX 采样 fetch 触发 CORS 报错；\n6. 修复卡面/地表形态与 codexManif 不一致、前往此星固定 earth_egg；\n7. 修复护航词条 legend/myth 倍率低于 epic、羁绊缓存不随护航变更失效；\n8. 修复专注状态/结算弹窗未纳入 modal、切后台返回后 Wake Lock 不重申请、运行中 openDashboard 可重开任务；\n9. 修复图鉴空态 CTA 调用不存在的 StarfieldFocus、机库重复 init 导致 H 热键互相抵消、探针指令重复结算；\n10. 存档码导入写入失败改为逐键回滚并显示真实错误；委托/事件链/远征恢复增加字段校验；\n11. 性能：GPU v3 移除异步母舰 GLB 回调全场景 compile+finish，护航/图鉴数据 500ms 缓存，Engine.isFlightStarted 廉价接口，音效开关引用缓存；\n12. 文档：同步 AGENTS/README/ARCHITECTURE/VISION 基线到 Build 239，修正曲目数/DPR/块计数，CHANGELOG 增补 Build 146–238 发布索引。",
   "entry": "starfield.html",
   "download_url": "https://jackeyloveseven.github.io/starfield/starfield.html",
   "apk_release_url": "https://github.com/jackeyloveseven/starfield/releases/tag/v1.19.1-focus-apk",
-  "description": "Build 238 (v3.0.0.23): Replace rough procedural SFX/UI clicks with 10 local Stable Audio MP3 samples (with pitch/gain variation & Web Audio fallback), add ambient space track_09_ambient.mp3, and synthesize 8 missing Ming 3.0 TTS narrator voice clips cloned from intro.mp3.",
-  "timestamp": "2026-12-30T04:10:00Z"
+  "description": "Build 239 (v3.0.0.24): code-review fixes for touch steering at full frame rate, surface GLB landmark restoration, persisted build acceleration and atomic save-code import; 9-track jukebox metadata; per-frame localStorage/allocation reductions; documentation synced to Build 239.",
+  "timestamp": "2027-01-01T15:59:00Z"
 }

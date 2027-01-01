@@ -1,8 +1,8 @@
 # AGENTS.md — Starfield AI 协作者速查指南
 
-> 当前主干基线：**v3.0.0.20 (Build 235)** ｜ 核心产物：`starfield.html`（~9.26 MB，单文件自包含 WebGL2 纸上宇宙）  
+> 当前主干基线：**v3.0.0.24 (Build 239)** ｜ 核心产物：`starfield.html`（~9.27 MB，单文件自包含 WebGL2 纸上宇宙）  
 > - 愿景、玩法闭环、词条经济公式与文案规范：[`docs/VISION_AND_GAME_DESIGN.md`](docs/VISION_AND_GAME_DESIGN.md)  
-> - 深度架构、Build 185–234 踩坑铁律与四轨演进蓝图：[`docs/ARCHITECTURE_AND_HANDOFF.md`](docs/ARCHITECTURE_AND_HANDOFF.md)
+> - 深度架构、Build 185–239 踩坑铁律与四轨演进蓝图：[`docs/ARCHITECTURE_AND_HANDOFF.md`](docs/ARCHITECTURE_AND_HANDOFF.md)
 
 ---
 
@@ -19,6 +19,7 @@
 | `android/app/src/main/assets/` | Android WebView 离线镜像（须与根目录 100% 字节一致） | 修改根资产后必须同步镜像 |
 | `service-worker.js` / `version.json` / `manifest.json` / `planet_studio.html` | PWA 缓存、OTA 版本契约与 3D 星球调参台 | 4 处版本号必须严格自洽 |
 | `.agents/skills/` | **10 个项目级游戏开发专业 Skill**（Shader / Three.js / UI / 手感 / 性能 / 音频等） | 动手前先按第 2 节路由加载对应 `SKILL.md` |
+| `assets/audio/` | 外置音频资产：`narrator/` 旁白、`scores/track_08.mp3`、`scores/track_09_ambient.mp3`、`sfx/` 10 枚离线音效采样 | 按需 fetch + SW 缓存；`file://` 下必须静默降级，严禁发起外部 fetch |
 | `tools/` | 无损拆装脚本（`build_starfield.py`）、护栏（`guard_starfield.py`）、CI/审计脚本 | 仅在维护工具链时修改 |
 | `docs/` | 设计圣经（`VISION_AND_GAME_DESIGN.md`）、架构总纲（`ARCHITECTURE_AND_HANDOFF.md`）、工具绑定基线（`COPY_*.md`, `visual_baseline.json`）与 `assets/` | 根目录工具绑定文件勿随意移动 |
 | `.github/workflows/` | GitHub Actions（`ci-verify.yml`, `pages.yml`, `build-apk.yml`） | **只读禁区：严禁擅自修改** |

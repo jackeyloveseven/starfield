@@ -1311,7 +1311,7 @@
       /* 发达城市：sand3d 建筑群地标（使用预编译缓存） */
       if (manif === 'cyber_metropolis' && window.__cityGLB) {
         getParsedGLB('city', window.__cityGLB, { metal: 0.34, emis: 1.0 }, function (y) {
-          if (!y || !active || !scene || !planet || mySession !== window.__sfSurfaceSession) return;
+          if (!y || !scene || !planet || mySession !== window.__sfSurfaceSession) return;
           y.scale.setScalar(72);
           var dir = sph(0.16, 1.18, 1).normalize();
           var R0 = planet.cfg.radius;
@@ -1336,7 +1336,7 @@
       /* 灾变废墟：sand3d 断裂纪念碑（使用预编译缓存） */
       if (manif === 'shattered_cataclysm' && window.__monumentGLB) {
         getParsedGLB('monument', window.__monumentGLB, { metal: 0.22, emis: 1.0 }, function (m) {
-          if (!m || !active || !scene || !planet || mySession !== window.__sfSurfaceSession) return;
+          if (!m || !scene || !planet || mySession !== window.__sfSurfaceSession) return;
           m.scale.setScalar(150);
           var mp = sph(0.16, 1.12, 36 + 3);
           m.position.copy(mp);
@@ -1348,7 +1348,7 @@
       /* 星灵环境：sand3d 折光水晶簇地标（使用预编译缓存） */
       if (manif === 'protoss_crystal' && window.__crystalGLB) {
         getParsedGLB('crystal', window.__crystalGLB, { metal: 0.2, emis: 1.0 }, function (c) {
-          if (!c || !active || !scene || !planet || mySession !== window.__sfSurfaceSession) return;
+          if (!c || !scene || !planet || mySession !== window.__sfSurfaceSession) return;
           c.scale.setScalar(26);
           /* 星灵的建筑是浮空的，错开相机轨迹悬停在前方侧翼 */
           var cp = sph(0.26, 1.06, 36 + 5.8);
@@ -1384,7 +1384,7 @@
       /* 母舰：sand3d 建模，悬停在地表上方，舰艏朝前方（使用预编译缓存） */
       if (env.dock && window.__mothershipGLB) {
         getParsedGLB('mothership', window.__mothershipGLB, { metal: 0.32, emis: 1.0 }, function (ship) {
-          if (!ship || !active || !scene || !planet || mySession !== window.__sfSurfaceSession) return;
+          if (!ship || !scene || !planet || mySession !== window.__sfSurfaceSession) return;
           ship.scale.setScalar(70);
           var dir = sph(0.16, 1.12, 1).normalize();
           var R0 = planet.cfg.radius;
